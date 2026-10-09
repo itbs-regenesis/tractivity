@@ -30,7 +30,7 @@ export const BA_NAV: NavItem[] = [
   { href: '/ba/jual', label: id.nav.ba.sell, icon: ShoppingBag, available: false },
   { href: '/ba/stok', label: id.nav.ba.stock, icon: Boxes, available: false },
   { href: '/ba/riwayat', label: id.nav.ba.history, icon: History, available: false },
-  { href: '/ba/akun', label: id.nav.ba.account, icon: UserRound, available: false },
+  { href: '/ba/akun', label: id.nav.ba.account, icon: UserRound, available: true },
 ];
 
 export const SPV_NAV: NavItem[] = [
@@ -41,7 +41,7 @@ export const SPV_NAV: NavItem[] = [
   { href: '/spv/analitik', label: id.nav.spv.analytics, icon: BarChart3, available: false },
   { href: '/spv/promo', label: id.nav.spv.promo, icon: Megaphone, available: false },
   { href: '/spv/target', label: id.nav.spv.targets, icon: Target, available: false },
-  { href: '/spv/master', label: id.nav.spv.master, icon: Database, available: false },
+  { href: '/spv/master', label: id.nav.spv.master, icon: Database, available: true },
   { href: '/spv/audit', label: id.nav.spv.audit, icon: ScrollText, available: false },
   { href: '/spv/pengaturan', label: id.nav.spv.settings, icon: Settings, available: false },
 ];

@@ -28,3 +28,30 @@ export function formatNumber(value: number): string {
   if (!Number.isSafeInteger(value)) throw new RangeError(`Not a whole number: ${value}`);
   return numberFormat.format(value);
 }
+
+const dateTimeFormat = new Intl.DateTimeFormat('id-ID', {
+  timeZone: 'Asia/Jakarta',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+/** "9 Okt 2026 14.30" in Asia/Jakarta, the business time zone, whatever the phone's own zone is. */
+export function formatDateTime(date: Date): string {
+  return dateTimeFormat.format(date).replace(/\u00a0/g, ' ');
+}
+
+const dateFormat = new Intl.DateTimeFormat('id-ID', {
+  timeZone: 'Asia/Jakarta',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+/** "9 Okt 2026" in Asia/Jakarta. */
+export function formatDate(date: Date): string {
+  return dateFormat.format(date).replace(/\u00a0/g, ' ');
+}
