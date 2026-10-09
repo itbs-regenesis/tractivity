@@ -10,11 +10,37 @@ export const ERROR_CODES = [
   'INVALID_MOVEMENT',
   /** An amount or percentage is not a valid integer rupiah or basis point value. */
   'INVALID_AMOUNT',
+  /** No valid session. */
+  'UNAUTHENTICATED',
+  /** Signed in, but the role (or ownership) does not allow this. */
+  'FORBIDDEN',
+  /** Wrong username or password. The text is deliberately the same for both. */
+  'INVALID_CREDENTIALS',
+  /** Too many failed sign ins. details: { retryAfterSeconds } */
+  'ACCOUNT_LOCKED',
+  /** The account must set a new password before doing anything else. */
+  'PASSWORD_CHANGE_REQUIRED',
+  /** The new password breaks the policy. details: { reason } */
+  'WEAK_PASSWORD',
+  /** Request body, query or path failed validation. details: { fields } */
+  'VALIDATION_FAILED',
+  'NOT_FOUND',
+  /** The change conflicts with existing data (duplicate, overlapping price range, ...). */
+  'CONFLICT',
+  /** Too many requests. details: { retryAfterSeconds } */
+  'RATE_LIMITED',
+  /** The origin check or required header of a state changing request failed. */
+  'CSRF_REJECTED',
+  /** The outlet is inactive or not the user's active outlet. */
+  'OUTLET_NOT_ACTIVE',
+  /** Something unexpected failed on the server. Details stay in the log, never in the response. */
+  'INTERNAL_ERROR',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
-export type ErrorDetails = Record<string, string | number | boolean | null>;
+type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
+export type ErrorDetails = Record<string, Json>;
 
 export class AppError extends Error {
   readonly code: ErrorCode;
