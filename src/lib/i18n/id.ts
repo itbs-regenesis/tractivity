@@ -1,3 +1,5 @@
+import type { ErrorCode } from '@/domain/errors';
+
 /**
  * Single source of all user visible text (Indonesian). No string literals in components.
  * BA screens use "kamu"; supervisor screens use the neutral form.
@@ -58,6 +60,13 @@ export const id = {
     title: 'Kamu sedang offline',
     body: 'Periksa sinyal atau wifi kamu, lalu coba lagi.',
   },
+
+  // Messages for the typed errors in src/domain/errors.ts. {name} is filled from error details.
+  errors: {
+    STOCK_INSUFFICIENT: 'Stok tidak cukup: tersisa {available}',
+    INVALID_MOVEMENT: 'Mutasi stok tidak valid.',
+    INVALID_AMOUNT: 'Jumlah uang atau persentase tidak valid.',
+  } satisfies Record<ErrorCode, string>,
 
   states: {
     errorTitle: 'Terjadi kesalahan',

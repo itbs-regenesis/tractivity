@@ -13,6 +13,8 @@ type Rule = {
   pattern: RegExp;
   /** Path prefixes the rule applies to. Omitted means every scanned file. */
   scope?: string[];
+  /** Exact paths the rule skips (the one module that is allowed to do the thing). */
+  exclude?: string[];
 };
 
 // Built from a code point so this file does not contain the character it forbids.
@@ -63,6 +65,14 @@ const RULES: Rule[] = [
     scope: ['src/', 'scripts/'],
   },
   {
+    id: 'no-adhoc-locale-format',
+    message:
+      'Format numbers and dates through src/lib/format.ts so Indonesian formats stay consistent.',
+    pattern: /\.toLocale(?:Date|Time)?String\s*\(|new\s+Intl\.(?:NumberFormat|DateTimeFormat)\s*\(/,
+    scope: ['src/'],
+    exclude: ['src/lib/format.ts'],
+  },
+  {
     id: 'no-external-saas',
     message: 'Data stays on the company server. No third party hosts, fonts or analytics.',
     pattern: new RegExp(EXTERNAL_HOSTS.map((host) => host.replaceAll('.', '\\.')).join('|')),
@@ -81,6 +91,7 @@ export function findViolations(file: string, text: string): Violation[] {
   for (const rule of RULES) {
     if (path === SELF && rule.id !== 'no-em-dash') continue;
     if (rule.scope && !rule.scope.some((prefix) => path.startsWith(prefix))) continue;
+    if (rule.exclude?.includes(path)) continue;
     lines.forEach((content, index) => {
       if (rule.pattern.test(content)) {
         found.push({ file: path, line: index + 1, rule: rule.id, message: rule.message });

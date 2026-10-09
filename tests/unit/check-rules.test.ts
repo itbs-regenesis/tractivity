@@ -52,6 +52,20 @@ describe('check-rules', () => {
     ]);
   });
 
+  it('confines Intl and toLocale formatting to src/lib/format.ts', () => {
+    expect(rules('src/app/x.tsx', 'n.toLocaleString("id-ID")')).toEqual(['no-adhoc-locale-format']);
+    expect(rules('src/app/x.tsx', 'd.toLocaleDateString()')).toEqual(['no-adhoc-locale-format']);
+    expect(rules('src/components/x.tsx', "new Intl.NumberFormat('id-ID')")).toEqual([
+      'no-adhoc-locale-format',
+    ]);
+    expect(rules('src/domain/x.ts', "new Intl.DateTimeFormat('id-ID')")).toEqual([
+      'no-adhoc-locale-format',
+    ]);
+    expect(rules('src/lib/format.ts', "new Intl.NumberFormat('id-ID')")).toEqual([]);
+    // tests are allowed to use Intl as an independent reference
+    expect(rules('tests/unit/dates.test.ts', "new Intl.DateTimeFormat('en-CA')")).toEqual([]);
+  });
+
   it('flags dangerouslySetInnerHTML in source', () => {
     expect(rules('src/a.tsx', '<div dangerouslySetInnerHTML={{ __html: x }} />')).toEqual([
       'no-dangerous-html',
