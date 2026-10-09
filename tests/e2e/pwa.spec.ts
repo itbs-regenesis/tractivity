@@ -1,0 +1,71 @@
+import { expect, test } from './fixtures';
+
+test.describe('PWA', () => {
+  test('links the manifest and serves the worker with root scope', async ({ page, request }) => {
+    await page.goto('/ba');
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      'href',
+      '/manifest.webmanifest',
+    );
+
+    const sw = await request.get('/serwist/sw.js');
+    expect(sw.status()).toBe(200);
+    expect(sw.headers()['content-type']).toContain('javascript');
+    expect(sw.headers()['service-worker-allowed']).toBe('/');
+  });
+
+  test('registers a worker that controls the whole origin', async ({ page }) => {
+    await page.goto('/ba');
+    const scope = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      return registration.scope;
+    });
+    expect(scope).toBe(`${new URL(page.url()).origin}/`);
+  });
+
+  test('shows the offline page instead of serving stored pages when the network drops', async ({
+    page,
+    context,
+  }) => {
+    // Visit first so the worker installs and takes control, then reload so it controls the page.
+    await page.goto('/ba');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await expect
+      .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
+      .toBe(true);
+
+    await context.setOffline(true);
+    await page.goto('/ba').catch(() => {
+      // Chromium may report the offline navigation as failed even when the worker answered.
+    });
+    await expect(page.getByRole('heading', { name: 'Kamu sedang offline' })).toBeVisible();
+
+    // The signed-in view was never stored, so it must not appear from cache.
+    await expect(page.getByRole('heading', { name: 'Beranda', level: 1 })).toHaveCount(0);
+
+    await context.setOffline(false);
+  });
+
+  test('stores only build assets, never pages or API responses', async ({ page }) => {
+    await page.goto('/ba');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+
+    const cached = await page.evaluate(async () => {
+      const urls: string[] = [];
+      for (const name of await caches.keys()) {
+        const cache = await caches.open(name);
+        for (const request of await cache.keys()) urls.push(new URL(request.url).pathname);
+      }
+      return urls;
+    });
+
+    expect(cached.length).toBeGreaterThan(0);
+    for (const path of cached) {
+      const allowed = path.startsWith('/_next/static/') || path === '/~offline';
+      expect(allowed, `unexpected cached URL: ${path}`).toBe(true);
+    }
+    expect(cached).toContain('/~offline');
+  });
+});

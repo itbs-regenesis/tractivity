@@ -1,3 +1,4 @@
+import { SerwistProvider } from '@serwist/turbopack/react';
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
@@ -33,7 +34,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="id" data-theme={theme === 'system' ? undefined : theme}>
       <body>
         <NonceBridge nonce={nonce} />
-        {children}
+        {/* cacheOnNavigation and reloadOnOnline stay off: the first would store authenticated
+            pages, the second could reload the page and lose an unsaved cart. */}
+        <SerwistProvider
+          swUrl="/serwist/sw.js"
+          disable={process.env.NODE_ENV === 'development'}
+          cacheOnNavigation={false}
+          reloadOnOnline={false}
+        >
+          {children}
+        </SerwistProvider>
       </body>
     </html>
   );

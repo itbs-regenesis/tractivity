@@ -54,6 +54,11 @@ export const id = {
     dark: 'Gelap',
   },
 
+  offline: {
+    title: 'Kamu sedang offline',
+    body: 'Periksa sinyal atau wifi kamu, lalu coba lagi.',
+  },
+
   states: {
     errorTitle: 'Terjadi kesalahan',
     errorBody: 'Coba lagi sebentar lagi. Kalau terus berulang, hubungi supervisor.',

@@ -1,6 +1,8 @@
 # Dependency install scripts are denied unless listed here with a reason.
 # simple-git-hooks: hooks are installed by the root "prepare" script, so its own postinstall is not needed.
 allowBuilds:
+  '@swc/core': false
+  esbuild: false
   simple-git-hooks: false
 
 # Do not add entries to minimumReleaseAgeExclude. The release age gate is a supply chain safeguard:
