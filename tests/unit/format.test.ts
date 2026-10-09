@@ -48,3 +48,14 @@ describe('errorMessage', () => {
     expect(errorMessage('INVALID_AMOUNT')).not.toBe('');
   });
 });
+
+import { formatDate, formatDateTime } from '@/lib/format';
+
+describe('formatDateTime and formatDate', () => {
+  it('always show Asia/Jakarta time, whatever the machine zone is', () => {
+    // 16:59Z is 23:59 in Jakarta; 17:00Z is already the next day there
+    expect(formatDateTime(new Date('2026-10-09T16:59:00Z'))).toMatch(/^9 Okt 2026.*23[.:]59$/);
+    expect(formatDateTime(new Date('2026-10-09T17:00:00Z'))).toMatch(/^10 Okt 2026.*00[.:]00$/);
+    expect(formatDate(new Date('2026-12-31T17:00:00Z'))).toBe('1 Jan 2027');
+  });
+});

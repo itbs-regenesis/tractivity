@@ -17,6 +17,7 @@ describe('migrations on an empty database', () => {
     expect(rows.map((r) => r.table_name)).toEqual([
       'app_settings',
       'audit_log',
+      'login_attempts',
       'notifications',
       'order_promotions',
       'outlet_prices',

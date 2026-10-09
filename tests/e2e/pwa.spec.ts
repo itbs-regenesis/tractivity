@@ -1,8 +1,9 @@
+import { startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
 
 test.describe('PWA', () => {
   test('links the manifest and serves the worker with root scope', async ({ page, request }) => {
-    await page.goto('/ba');
+    await page.goto('/login');
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
       'href',
       '/manifest.webmanifest',
@@ -15,7 +16,7 @@ test.describe('PWA', () => {
   });
 
   test('registers a worker that controls the whole origin', async ({ page }) => {
-    await page.goto('/ba');
+    await page.goto('/login');
     const scope = await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       return registration.scope;
@@ -26,9 +27,10 @@ test.describe('PWA', () => {
   test('shows the offline page instead of serving stored pages when the network drops', async ({
     page,
     context,
-  }) => {
-    // Visit first so the worker installs and takes control, then reload so it controls the page.
+  }, info) => {
+    await startAs(page, info, 'ba');
     await page.goto('/ba');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Halo,');
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload();
     await expect
@@ -41,14 +43,15 @@ test.describe('PWA', () => {
     });
     await expect(page.getByRole('heading', { name: 'Kamu sedang offline' })).toBeVisible();
 
-    // The signed-in view was never stored, so it must not appear from cache.
-    await expect(page.getByRole('heading', { name: 'Beranda', level: 1 })).toHaveCount(0);
+    // the signed-in view was never stored, so none of it can appear from cache
+    await expect(page.getByText('Halo,')).toHaveCount(0);
+    await expect(page.getByText('Guardian Mal Pantai Indah')).toHaveCount(0);
 
     await context.setOffline(false);
   });
 
   test('stores only build assets, never pages or API responses', async ({ page }) => {
-    await page.goto('/ba');
+    await page.goto('/login');
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload();
 
