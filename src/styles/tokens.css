@@ -1,0 +1,83 @@
+/*
+ * Design tokens. A rebrand is a change to this file only.
+ *
+ * Every color is declared once as light-dark(<light>, <dark>). The active scheme follows the
+ * system by default and is forced by data-theme="light" or data-theme="dark" on <html>.
+ * Names follow the shadcn/ui convention so the component kit works unchanged.
+ * Contrast is enforced by tests/unit/tokens-contrast.test.ts (WCAG AA).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces and text: warm white, deep blue gray ink */
+  --background: light-dark(#fbf9f5, #0e181d);
+  --foreground: light-dark(#14262e, #e8eef0);
+  --card: light-dark(#ffffff, #15232a);
+  --card-foreground: light-dark(#14262e, #e8eef0);
+  --popover: light-dark(#ffffff, #15232a);
+  --popover-foreground: light-dark(#14262e, #e8eef0);
+  --muted: light-dark(#f1eee8, #1a2a31);
+  --muted-foreground: light-dark(#566871, #9db0b8);
+
+  /* Brand: thermal water blue (primary) and teal (accent) */
+  --primary: light-dark(#0a6a87, #5bc0dc);
+  --primary-foreground: light-dark(#ffffff, #06222b);
+  --secondary: light-dark(#e6f2f5, #1c323b);
+  --secondary-foreground: light-dark(#0a4a5f, #cde7ee);
+  --accent: light-dark(#d9f0ec, #17403d);
+  --accent-foreground: light-dark(#0b5c54, #bfede6);
+
+  /* Warm highlight, used sparingly for emphasis and gentle alerts */
+  --warm: light-dark(#a8480c, #f0a269);
+  --warm-soft: light-dark(#fce9da, #3a2414);
+
+  /* Semantic colors, each with a soft background and an AA text color for it */
+  --success: light-dark(#1b6f42, #6fd19a);
+  --success-soft: light-dark(#e2f4e9, #153423);
+  --warning: light-dark(#8f5200, #f2c26b);
+  --warning-soft: light-dark(#fdf0d9, #39290d);
+  --danger: light-dark(#b3261e, #f0746b);
+  --danger-soft: light-dark(#fce8e6, #3b1714);
+  --info: light-dark(#1d5ca6, #86b8f0);
+  --info-soft: light-dark(#e3eefa, #15283f);
+
+  /* Destructive actions use the danger color */
+  --destructive: var(--danger);
+  --destructive-foreground: light-dark(#ffffff, #2a0705);
+
+  /* Lines. --input and --ring must reach 3:1 against the background (non text contrast) */
+  --border: light-dark(#e2ddd3, #26373f);
+  --input: light-dark(#7c8a92, #6f838d);
+  --ring: light-dark(#0a6a87, #5bc0dc);
+
+  /* Shape */
+  --radius: 0.75rem;
+
+  /* Touch target: at least 48px for anything a thumb must hit */
+  --tap: 3rem;
+
+  /* Type */
+  --font-sans:
+    "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Elevation */
+  --shadow-color: light-dark(rgb(20 38 46 / 0.1), rgb(0 0 0 / 0.5));
+  --shadow-sm: 0 1px 2px var(--shadow-color);
+  --shadow-md: 0 4px 12px var(--shadow-color);
+  --shadow-lg: 0 12px 32px var(--shadow-color);
+
+  /* Motion. Reduced motion is handled in globals.css */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
