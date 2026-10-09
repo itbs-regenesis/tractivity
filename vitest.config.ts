@@ -22,6 +22,10 @@ export default defineConfig({
           name: 'integration',
           include: ['tests/integration/**/*.test.ts'],
           environment: 'node',
+          // One shared PostgreSQL container; files run one after another so a test that
+          // corrupts data on purpose can never disturb another file.
+          globalSetup: ['tests/integration/global-setup.ts'],
+          fileParallelism: false,
           testTimeout: 60_000,
           hookTimeout: 180_000,
         },
