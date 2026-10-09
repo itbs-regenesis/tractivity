@@ -96,17 +96,22 @@ describe('migrations from the previous schema', () => {
       const bootstrap = await readFile('docker/db/init/schema-bootstrap.psql', 'utf8');
       const owner = postgres(scratchUrl, { max: 1, onnotice: () => {} });
       await owner.unsafe(bootstrap);
+      // first deploy: no migration table exists yet, which must read as pending, not as an error
+      expect(await migrationStatus(owner)).toBe('pending');
       await owner.end({ timeout: 5 });
 
       await runMigrations(scratchUrl, tempDir);
       const old = postgres(scratchUrl, { max: 1, onnotice: () => {} });
       const [early] = await old`select count(*)::int as n from drizzle.__drizzle_migrations`;
       expect(early?.n).toBe(2);
+      // a deploy that forgot to migrate must not look ready
+      expect(await migrationStatus(old)).toBe('pending');
 
       // 2. the new build deploys: the remaining migrations apply on top
       await runMigrations(scratchUrl);
       const [later] = await old`select count(*)::int as n from drizzle.__drizzle_migrations`;
       expect(later?.n).toBe((await readExpectedMigrations()).count);
+      expect(await migrationStatus(old)).toBe('current');
 
       // and the upgraded schema has the late additions (triggers, settings)
       const [trigger] = await old`
