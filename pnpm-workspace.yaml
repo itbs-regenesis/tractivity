@@ -2,8 +2,11 @@
 # simple-git-hooks: hooks are installed by the root "prepare" script, so its own postinstall is not needed.
 allowBuilds:
   '@swc/core': false
+  cpu-features: false
   esbuild: false
+  protobufjs: false
   simple-git-hooks: false
+  ssh2: false
 
 # Do not add entries to minimumReleaseAgeExclude. The release age gate is a supply chain safeguard:
 # if a pinned version is too new, pin the previous release instead.
