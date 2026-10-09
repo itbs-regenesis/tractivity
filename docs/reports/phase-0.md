@@ -1,6 +1,7 @@
 # Phase 0 report: Foundation
 
 Status: complete. Waiting for the owner to say "lanjut".
+The reply sent to the owner follows the seven section format of spec section 19; this file holds the longer working notes (ASSUMPTIONS A25).
 Gate: `pnpm verify` exit 0; `pnpm test:e2e` 39 passed, 1 skipped (intentional, desktop only).
 
 ## What was built
@@ -85,10 +86,9 @@ measure; planned from the phases that build them).
   deploy this build anywhere reachable.
 - No database schema or migrations yet; `/api/ready` reports migrations as `not_checked`.
 - Lighthouse and the production Docker stack are not done (deployment phase).
-- Phases 6 to 8 in `PLAN.md` are inferred because the prompt was cut off (ASSUMPTIONS A1).
+- None from the prompt: the full text arrived after this phase and is saved as `docs/SPEC.md`; `PLAN.md` now uses its real Phase 5 to 8 definitions (ASSUMPTIONS A1).
 
 ## Decisions for the owner to confirm
 
-- **Resend the missing end of the master prompt** (from the middle of Phase 5 onward) before Phase 5.
 - Biome instead of ESLint, TypeScript held at 6.0.3, PostgreSQL 18 (A2, A3, A16).
 - Whether to reclaim bundle headroom early (A22) or when Sell is built.

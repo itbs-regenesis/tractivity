@@ -8,7 +8,7 @@ Workspace `c:\01_Workspace\Projects\App for Uriage Guardian` is empty and not a 
 
 ## Things the owner must know before we start
 
-1. **The pasted master prompt was cut off** at the 50,000 character limit, in the middle of Phase 5 ("attainment numbers match an indepen..."). Phases 6 onward and any closing section are missing. Phases 0 to 4 are fully specified. Phase 5 is mostly specified. I plan Phases 6 to 8 below as an inference from the rest of the document and mark them as such. **Please resend the missing tail before Phase 5 starts.** It does not block Phases 0 to 4.
+1. **RESOLVED (revision 1, 2026-10-09).** The first paste of the master prompt was cut off in the middle of Phase 5. The owner then sent the full text, which is saved verbatim as `docs/SPEC.md`. Phases 5 to 8 below are now the owner's real definitions, and the inferred versions are gone. The full text also added section 17 (Definition of Done), section 18 (edge case checklist) and section 19 (mandatory phase report format); they are tracked in `CLAUDE.md` and `docs/EDGE_CASES.md`.
 2. **Docker Desktop is installed (v29.7.2) but its daemon is not running.** Phase 0 (dev PostgreSQL) and Phase 1 (Testcontainers integration tests) need it. I will ask you to start it when Phase 0 reaches that step.
 3. **pnpm is not installed.** Node 24.19.0, npm 11.17.0, git 2.55 are present. I will enable pnpm through `corepack` and pin it in `packageManager`. If corepack needs admin rights on this machine, fallback is `npm i -g pnpm`. This changes your global toolchain, so I will do it only after plan approval.
 4. `make` is probably absent on this Windows host. Every Makefile command gets a `pnpm` script equivalent; the Makefile is for the Linux server.
@@ -93,15 +93,43 @@ Opening stock wizard and one time rule, price resolution (outlet override else b
 
 Restock, adjustment, void, return requests, spv approvals inbox (edit quantity, reject with reason), "Terima barang", direct spv stock entry, in app notifications, ledger stays reconciled after every flow.
 
-## Phase 5: Targets and BA home (partly specified; prompt truncated here)
+## Phase 5: Targets and BA home
 
-Target models and bulk grid, achievement (net of discounts and approved returns), pace metrics (`on_track` / `watch` / `behind`), BA home rings and per SKU highlights, WhatsApp daily summary link.
+Target models and the spv bulk edit grid (copy from previous month, "target belum diisi" empty state), achievement (net of discounts, minus approved returns, Asia/Jakarta month) and pace metrics (`on_track` / `watch` / `behind`) as pure domain code, BA home with revenue and quantity rings, pace messaging and per SKU target highlights, WhatsApp daily summary (`wa.me`, no server integration). *Done when:* attainment numbers match an independent SQL check on seeded data, including returns and month boundaries. This needs the 60 day seeded history (see "Seed schedule").
 
-## Phases 6 to 8 (INFERRED, to be replaced once the missing text is resent)
+## Phase 6: SPV dashboard and analytics
 
-- **6** Supervisor dashboard, analytics (4.10 definitions), stock matrix, restock suggestions, anomaly flags, SSE realtime with polling fallback, `pnpm db:seed` full 60 day history and `db:seed:load` (1M lines) with `EXPLAIN (ANALYZE, BUFFERS)` plans in `docs/PERFORMANCE.md`.
-- **7** PWA: offline outbox (Dexie), sync states "Menunggu sinyal" / "Perlu dicek", barcode scan, Web Push with quiet hours, XLSX/CSV exports, audit viewer and settings, Playwright offline/flaky/duplicate tests.
-- **8** Deployment hardening: compose (app, db, migrate one shot, Caddy, nightly backup with 14 daily + 8 weekly retention), Docker secrets, restore script, runbooks, security headers audit, Lighthouse and budget checks, Indonesian user guides with Playwright screenshots, digest pinned images. **Owner decision needed here**: reachability option (public IP + Let's Encrypt, Cloudflare Tunnel, or VPN).
+Dashboard, analytics tabs (outlet, BA, SKU, promo, hour by weekday heatmap), stock matrix, restock suggestions, anomaly flags (3.3), sales browser (void, backdated correction), promo manager with builder, simulator and performance, exports (XLSX streamed, CSV, audited, rate limited), print friendly monthly summary, `pnpm db:seed:load` (1M lines) and `docs/PERFORMANCE.md` with `EXPLAIN (ANALYZE, BUFFERS)` for the top queries. Charts use a palette validated with the dataviz skill. *Done when:* every definition in 4.10 is verified against SQL, exports open correctly, and dashboard queries meet the budget on the load dataset. The dashboard uses polling here; live SSE comes in Phase 7.
+
+## Phase 7: Realtime, PWA, offline, push
+
+SSE over `LISTEN/NOTIFY` with polling fallback and heartbeat, install UX and the "Update tersedia, muat ulang" prompt, runtime caching of reference data (scoped, cleared on sign out), Dexie offline outbox with the "Menunggu sinyal" and "Perlu dicek" states and conflict handling, barcode scanning (`BarcodeDetector`, lazy zxing fallback), Web Push with VAPID and quiet hours, `/api/metrics`. The service worker foundation, manifest and icons already exist from Phase 0 (ADR 0002). *Done when:* the offline, flaky network and duplicate send Playwright tests pass and a BA sale appears live on the spv dashboard.
+
+## Phase 8: Hardening, deployment, handover
+
+Review against section 10, full Docker Compose stack (app, db, one shot migrate, Caddy, nightly backup with 14 daily and 8 weekly retention) with backup and restore tested, Docker secrets, `Makefile`, runbooks, HTTPS and reachability option **chosen with the owner** (public IP and Let's Encrypt, Cloudflare Tunnel, or VPN), Lighthouse and API budget report, accessibility pass, seed polish, Indonesian user guides with Playwright screenshots, digest pinned images, `docs/DEPLOY.md`, `docs/HANDOVER.md`, release checklist. *Done when:* a fresh machine goes from `git clone` to a running HTTPS instance using only `docs/DEPLOY.md`, a backup restores into a clean database, and the Definition of Done (section 17) is satisfied.
+
+## Seed schedule
+
+The seed must use the same services as the app (so the ledger stays consistent), so it grows with the features instead of arriving at the end:
+
+| Phase | `pnpm db:seed` gains |
+|---|---|
+| 1 | Test factories only (no CLI seed yet) |
+| 2 | Settings, 2 spv and 10 BA users, 8 outlets (2 not initialized), 31 products, `data/products.sample.csv` |
+| 3 | Opening stock, outlet price overrides, one active promotion of each type plus a paused and an expired one |
+| 4 | Pending requests of each type, restocks received over time, notifications |
+| 5 | 60 days of sales with BA rotation, voids, returns, adjustments; targets for current and previous month; automatic reconcile at the end |
+| 6 | `pnpm db:seed:load` (1M lines) |
+| 8 | Polish, `is_demo_data` banner check |
+
+## Definition of Done and edge cases
+
+Section 17 of `docs/SPEC.md` is the project-level checklist; the items that can be enforced early already are (em dash, geolocation and external host scans in `pnpm check:rules`; every e2e test fails on an external network request). Section 18 is tracked item by item in `docs/EDGE_CASES.md`, each with an owner phase and either a test or a documented decision.
+
+## Phase report format
+
+Every phase ends with exactly the seven section report from section 19 (Hasil, Cara verifikasi, Bukti, Keputusan dan asumsi baru, Risiko dan kekurangan, Pertanyaan untuk owner, Berikutnya) and then stops. The longer working notes live in `docs/reports/phase-N.md`.
 
 ## Risks and mitigations
 
@@ -113,7 +141,8 @@ Target models and bulk grid, achievement (net of discounts and approved returns)
 | Docker daemon not running locally | Ask owner at Phase 0 step 1 and again before Phase 1 |
 | Deadlocks on multi line sales | Sorted lock order, covered by a concurrency test |
 | Promo engine ambiguity | Algorithm in section 4.5 implemented verbatim, worked examples in docs, property tests, conflict warning |
-| Prompt truncation hides requirements for Phases 5 to 8 | Ask owner to resend before Phase 5 |
+| ~~Prompt truncation hides requirements for Phases 5 to 8~~ | Resolved: full text received, saved as `docs/SPEC.md` |
+| JavaScript budget (200 KB gzip, Sell route) is tight: shell alone is 176 KB | Measure with `pnpm perf:bundle` every phase; reclaim options in ASSUMPTIONS A22 |
 | Scope is very large | Strict phase gating; each phase must pass `pnpm verify` before the report |
 
 ## Verification (per phase and overall)

@@ -1,7 +1,9 @@
 # CLAUDE.md: Uriage x Guardian Sales and Stock PWA
 
 Read this first. It survives context resets. If code, UI or tests disagree with the
-**Business rules** section, that section wins.
+**Business rules** section, that section wins. The owner's full master prompt is saved verbatim
+in `docs/SPEC.md` (data model, seed, tests, deployment, Definition of Done, edge cases): open it
+before starting any phase.
 
 ## 1. Product
 
@@ -231,16 +233,45 @@ On Windows, Git Bash rewrites arguments that start with `/`; use `MSYS_NO_PATHCO
 
 Work in phases (plan in `docs/PLAN.md`). After each phase: run `pnpm verify` (and
 `pnpm verify:e2e` when UI changed), update docs and this file, commit with conventional commits
-(one logical change each), write a short phase report (what was built, how to verify, bundle
-sizes and budgets, known gaps, decisions), then **STOP and wait for "lanjut"**.
+(one logical change each), then **STOP and wait for "lanjut"**. Never start the next phase on
+your own.
 
 Ambiguity that is not blocking: pick the most defensible option, implement it, and record it in
 `docs/ASSUMPTIONS.md` (decision, reason, how to change). Ask the owner only when blocked or when
 a wrong guess is expensive to undo.
 
-Phases: 0 Foundation, 1 Database and domain core, 2 Auth/users/outlets/products/active outlet,
-3 Stock initialization and sales (promo engine), 4 Requests and approvals, 5 Targets and BA home,
-6 to 8 (supervisor analytics and realtime, offline/push/exports, deployment) per the owner's
-final text.
+### Phase report (section 19 of the spec): reply with exactly this and nothing else
+
+1. **Hasil:** what now works (5 bullets max).
+2. **Cara verifikasi:** exact commands and click path.
+3. **Bukti:** `pnpm verify` result, test counts, budget numbers.
+4. **Keputusan dan asumsi baru:** additions to ASSUMPTIONS or ADRs.
+5. **Risiko dan kekurangan:** known gaps, honestly.
+6. **Pertanyaan untuk owner:** only real blockers.
+7. **Berikutnya:** one sentence on the next phase, then wait for "lanjut".
+
+Longer working notes go to `docs/reports/phase-N.md`. Update `docs/EDGE_CASES.md` every phase.
+
+### Phases
+
+| # | Phase | Done when |
+|---|---|---|
+| 0 | Foundation | Shell renders on mobile and desktop, `pnpm verify` passes, dev env starts with one command |
+| 1 | Database and domain core | Invariant and last unit race tests pass; `db:reset` and `db:migrate` work from empty |
+| 2 | Auth, users, outlets, products, active outlet | Authorization matrix test passes; spv can import `products.sample.csv` |
+| 3 | Stock initialization and sales (promo engine) | BA initializes an outlet, sells with promotions, stock drops correctly; every promo type tested; `PRICE_CHANGED` demonstrated |
+| 4 | Requests and approvals | Each request type completes end to end, ledger reconciled, unauthorized actions rejected |
+| 5 | Targets and BA home | Attainment matches an independent SQL check on seeded data, incl. returns and month boundaries |
+| 6 | SPV dashboard and analytics | Every 4.10 definition verified against SQL; exports open; dashboard queries meet budget on the load dataset |
+| 7 | Realtime, PWA, offline, push | Offline, flaky network and duplicate send tests pass; a BA sale appears live on the spv dashboard |
+| 8 | Hardening, deployment, handover | Fresh machine to HTTPS using only `docs/DEPLOY.md`; backup restores; Definition of Done met |
+
+### Definition of done (whole project, spec section 17)
+
+All section 3 features work on a phone viewport and desktop; every section 4 rule is enforced on
+the server and tested; `pnpm verify` green with Lighthouse and API budgets recorded; ledger
+reconcile shows zero drift after seed, load seed and the full e2e suite; no em dashes, no hard
+coded UI strings, no geolocation, no external SaaS calls (every e2e test already fails on a
+request to a foreign origin); docs complete; final `docs/HANDOVER.md`.
 
 Current status: **Phase 0 complete, waiting for "lanjut".**

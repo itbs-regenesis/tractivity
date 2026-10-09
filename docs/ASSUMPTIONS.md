@@ -5,11 +5,12 @@ double check is marked **(owner: confirm)**.
 
 ## Phase 0
 
-### A1. The master prompt was truncated **(owner: confirm)**
-The pasted prompt was cut at the 50,000 character limit, in the middle of Phase 5. Phases 0 to 4
-are fully specified; Phases 6 to 8 in `docs/PLAN.md` are inferred. Reason: the tool that carried
-the message has a size limit. Change: resend the missing text before Phase 5 starts and update
-`docs/PLAN.md` and `CLAUDE.md` section 8.
+### A1. The master prompt was truncated (RESOLVED)
+The first paste was cut off in the middle of Phase 5. The owner then sent the full text, saved
+verbatim as `docs/SPEC.md`. `docs/PLAN.md` and `CLAUDE.md` now use the real Phase 5 to 8
+definitions, the Definition of Done (section 17), the edge case checklist (section 18, tracked in
+`docs/EDGE_CASES.md`) and the mandatory report format (section 19). The inferred Phase 6 to 8
+split was wrong in detail: SSE moved to Phase 7, exports and the promo manager to Phase 6.
 
 ### A2. TypeScript is pinned to 6.0.3, not 7.x
 Reason: 7.x is the native port and has no JavaScript compiler API, which `next build` uses for
@@ -123,3 +124,19 @@ phase report.
 every `next dev`; the text contains em dashes (forbidden here) and would leave the working tree
 dirty. `CLAUDE.md` already instructs readers to use the docs bundled in `node_modules/next/dist/docs`.
 Change: remove the option to let Next manage `AGENTS.md`, and commit the generated file.
+
+### A24. The seed grows with the features
+`pnpm db:seed` must use the app's own services, so it cannot be written before them. It is
+extended phase by phase (schedule in `docs/PLAN.md`); the 60 day history with voids, returns and
+targets lands in Phase 5 because that phase's done criterion is an SQL check on seeded data.
+Change: none needed.
+
+### A25. Two reports per phase
+The owner's section 19 format (seven sections, nothing else) is the reply at the end of a phase.
+Longer working notes go to `docs/reports/phase-N.md`. The Phase 0 report was first written in a
+different structure and was reissued in the required format.
+
+### A26. The browser is not allowed to reach any other origin
+Every Playwright test fails on a request to an origin other than the app's own. This is the
+"works with outbound internet blocked" rule from the Definition of Done, enforced from Phase 0
+instead of checked once at the end. Web Push delivery is the documented exception in Phase 7.
