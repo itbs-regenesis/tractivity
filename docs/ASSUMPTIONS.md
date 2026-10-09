@@ -107,3 +107,19 @@ development only.
 ### A21. End to end tests run on 127.0.0.1:3100 against the standalone build
 Reason: parity with the Docker image and no `localhost` IPv4/IPv6 ambiguity. Run `pnpm build`
 first (`pnpm verify:e2e` does). Every test fails on a console error or CSP violation.
+
+### A22. JavaScript budget headroom is small **(owner: confirm direction before Phase 3)**
+Measured with `pnpm perf:bundle` (compressed JS a cold visitor downloads): `/` 158.5 KB, `/ba`
+175.7 KB, `/spv` 176.1 KB, against a 200 KB budget for the BA Sell route. The framework baseline
+(React and Next client runtime, about 117 KB) cannot shrink, and the Sell route has to fit its
+cart, pricing and promo engine into roughly 24 KB on top of the BA shell. Known ways to reclaim
+space, to apply when Sell is built and measured: replace `SerwistProvider` with a small custom
+registration (about 5.5 KB gzip saved), load the barcode decoder, charts and Dexie lazily, and
+avoid TanStack Query on the Sell route. The budget is checked by `pnpm perf:bundle` in every
+phase report.
+
+### A23. `next dev` agent file generation is disabled
+`agentRules: false` in `next.config.ts`. Reason: Next 16.3+ writes an `AGENTS.md` into the repo on
+every `next dev`; the text contains em dashes (forbidden here) and would leave the working tree
+dirty. `CLAUDE.md` already instructs readers to use the docs bundled in `node_modules/next/dist/docs`.
+Change: remove the option to let Next manage `AGENTS.md`, and commit the generated file.

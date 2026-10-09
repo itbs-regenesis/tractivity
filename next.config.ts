@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
+  // `next dev` would otherwise write AGENTS.md into the repo. CLAUDE.md already points at the
+  // bundled Next docs, and the generated text would re-dirty the tree on every dev run.
+  agentRules: false,
   // Native or Node-only packages stay out of the bundle.
   serverExternalPackages: ['pino', 'postgres'],
   env: {

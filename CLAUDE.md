@@ -201,6 +201,7 @@ a Next API. Do not rely on memory for any library API or version.
 | `pnpm verify:e2e` | Build, then Playwright (mobile and desktop) against the standalone server |
 | `pnpm test:unit` / `pnpm test:e2e` | Vitest unit project / Playwright only |
 | `pnpm check:rules` | Scan for the never do list (`scripts/check-rules.ts`) |
+| `pnpm perf:bundle` | Compressed JS per route vs the 200 KB BA budget (`--files` for a breakdown). Build first |
 | `pnpm lint` / `pnpm format` | Biome check / write |
 | `pnpm build` then `pnpm start` | Production build, run the standalone server |
 | `pnpm db:migrate`, `db:seed`, `db:reset`, `db:reconcile` | Added in Phase 1 |

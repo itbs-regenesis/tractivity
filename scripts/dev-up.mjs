@@ -2,6 +2,7 @@
 //   pnpm dev:up
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 const COMPOSE = ['compose', '-f', 'docker/compose.dev.yml'];
 
@@ -29,9 +30,10 @@ if (up.status !== 0)
   );
 
 process.stdout.write('dev:up: database ready, starting Next.js ...\n');
-const next = spawn('pnpm', ['exec', 'next', 'dev'], {
+// Run Next's own entry point with the current Node: no shell, so no quoting or pnpm.cmd issues.
+const nextBin = createRequire(import.meta.url).resolve('next/dist/bin/next');
+const next = spawn(process.execPath, [nextBin, 'dev'], {
   stdio: 'inherit',
-  shell: true,
   env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
 });
 next.on('exit', (code) => process.exit(code ?? 0));
