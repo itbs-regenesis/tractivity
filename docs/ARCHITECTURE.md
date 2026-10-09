@@ -1,6 +1,6 @@
 # Architecture
 
-Status after Phase 0. Sections for the database, ledger, auth, promo engine and realtime are
+Status after Phase 1. Sections for the database, ledger, auth, promo engine and realtime are
 filled in by the phases that build them; what exists today is described as it is.
 
 ## Shape
@@ -42,6 +42,21 @@ Present in Phase 0: `server/config.ts` (typed environment, fail fast), `server/l
 4. (Phase 2) A shared guard verifies the session and, for state changing calls, the `Origin` and
    `Host` headers and a required custom header, before any handler code runs.
 
+## Database and ledger (Phase 1)
+
+- Schema, constraints and privileges: `docs/DATA_MODEL.md`. Decisions: ADR 0004 (ledger) and
+  ADR 0005 (roles and migrations).
+- `src/domain` (pure): `money` (integer rupiah, half up rounding, basis points, largest
+  remainder), `dates` (Asia/Jakarta business date, month and week), `ledger` (movement rules,
+  lock order), `receipt` (number format), `errors` (typed codes), `enums`.
+- `src/server/db`: `schema/` (Drizzle tables), `client.ts` (pool, `Db` and `Tx` types),
+  `migrate.ts` and `migration-status.ts` (used by `db:migrate` and `/api/ready`), `ids.ts`.
+- `src/server/ledger`: `recordMovements` (the only way stock changes; needs a transaction)
+  and `reconcile` (the invariant check behind `pnpm db:reconcile`).
+- `src/server/sales/receipt.ts`: `nextReceiptNo`, called last in the sale transaction.
+- Rule of thumb for services (from Phase 2): open one `db.transaction`, do the work, record
+  movements near the end (their row locks last until commit), write the audit record, commit.
+
 ## Configuration
 
 `src/server/config.ts` validates the environment with Zod and throws one `ConfigError` listing
@@ -52,8 +67,8 @@ from Docker secrets using the `NAME_FILE` convention.
 ## Health
 
 - `GET /api/health`: liveness. Never touches the database.
-- `GET /api/ready`: readiness. 200 when the database answers within 2 s, otherwise 503. The
-  migrations check is added in Phase 1.
+- `GET /api/ready`: readiness. 200 only when the database answers within 2 s AND its migration
+  history matches this build (`current`). `pending`, `ahead` and `unknown` are 503.
 
 ## PWA
 
@@ -68,10 +83,13 @@ See ADR 0002 and ASSUMPTIONS A13.
 - End to end (Playwright, Pixel 7 and Desktop Chrome) against the production standalone
   server: shells, navigation, theme persistence, axe in both themes, CSP wiring, manifest,
   service worker scope, offline fallback, cache contents.
-- Integration tests against real PostgreSQL (Testcontainers) start in Phase 1.
+- Integration (Vitest, Testcontainers, real PostgreSQL 18 with the production role bootstrap):
+  migrations from empty and from a previous schema, every constraint, both append only layers,
+  the last unit race, deadlock avoidance, a model based property test of the ledger, receipt
+  numbering under concurrency, reconcile drift detection.
 
 ## Not built yet
 
-Database schema and ledger (Phase 1), authentication and authorization (Phase 2), selling and
+Authentication and authorization (Phase 2), selling and
 the promotion engine (Phase 3), requests and approvals (Phase 4), targets (Phase 5), analytics,
 realtime, push, offline outbox, exports and deployment (later phases).

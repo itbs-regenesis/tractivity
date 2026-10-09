@@ -9,7 +9,7 @@ Read `CLAUDE.md` for the product rules and conventions, and `docs/PLAN.md` for t
 ## Requirements
 
 - Node.js 24 and pnpm 12 (`npm install -g pnpm@12.10.1`, or `corepack enable` where allowed)
-- Docker (Docker Desktop on Windows) for the development database
+- Docker (Docker Desktop on Windows) for the development database and the integration tests
 
 ## Run it
 
@@ -21,16 +21,20 @@ pnpm dev:up        # starts PostgreSQL in Docker, waits until healthy, runs next
 Open `http://localhost:3000`. Phase 0 has no login yet; the entry page links to the Beauty
 Advisor view (`/ba`) and the supervisor view (`/spv`).
 
-`pnpm dev:down` stops the database. Its data lives in the `uriage-dev-pgdata` Docker volume.
+`pnpm dev:down` stops the database. Its data lives in the `uriage-dev_uriage-dev-pgdata` Docker volume.
 
 ## Check it
 
 ```bash
-pnpm verify        # rules guard, lint, typecheck, unit tests, production build
+pnpm verify        # rules guard, lint, typecheck, unit + integration tests (needs Docker), build
 pnpm verify:e2e    # build, then Playwright on mobile and desktop viewports
 ```
 
 First time only: `pnpm exec playwright install chromium`.
+
+Database: `pnpm db:migrate` applies migrations, `pnpm db:reset` rebuilds the local database from
+scratch, `pnpm db:reconcile` checks that every stock balance equals its ledger. Details in
+`docs/DATA_MODEL.md`.
 
 Run the production build locally: `pnpm build && pnpm start` (standalone server on port 3000).
 
@@ -50,4 +54,4 @@ docs            plan, assumptions, architecture, design, ADRs
 
 ## Status
 
-Phase 0 (foundation) is complete. See `docs/PLAN.md` for what comes next.
+Phase 1 (database and domain core) is complete. See `docs/PLAN.md` for what comes next.

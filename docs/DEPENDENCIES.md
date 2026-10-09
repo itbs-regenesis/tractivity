@@ -12,7 +12,9 @@ that adds a package; remove the row when the package goes.
 | react, react-dom | UI runtime required by Next | |
 | zod | One source of truth for API contracts and typed config validation | v4 |
 | pino | Structured JSON logs with redaction | Never log passwords, tokens, endpoints |
-| postgres | PostgreSQL driver (postgres.js). Chosen for built in `LISTEN/NOTIFY` with reconnect, used by realtime | Drizzle ORM is added in Phase 1 on top of it |
+| postgres | PostgreSQL driver (postgres.js). Chosen for built in `LISTEN/NOTIFY` with reconnect, used by realtime | Drizzle sits on top of it; see ADR 0005 for the serializer rule |
+| drizzle-orm | Typed schema, query builder and migrator over postgres.js. Pinned to 0.45.3: 0.45.4 was inside the release age window | Stable line; 1.0 is still a release candidate |
+| uuid | UUIDv7 primary keys (time ordered), generated in the app | |
 | radix-ui | Accessible unstyled primitives behind the shadcn/ui components (dialog, sheet, select, tabs, switch, label, slot) | Single package, tree shaken |
 | class-variance-authority | Variant API for component styles (buttons, badges, tabs) | Used by shadcn components |
 | clsx, tailwind-merge | `cn()` helper: conditional classes and conflict free Tailwind merging | `src/lib/utils.ts` |
@@ -34,19 +36,24 @@ that adds a package; remove the row when the package goes.
 | vitest, @vitest/coverage-v8 | Unit and integration tests, coverage |
 | @playwright/test, @axe-core/playwright | End to end tests on mobile and desktop viewports, accessibility checks |
 | simple-git-hooks | Pre commit hook (lint, typecheck, unit tests) |
+| drizzle-kit | Generates SQL migrations from the TypeScript schema (`pnpm db:generate`); never used at runtime |
+| tsx | Runs the TypeScript database scripts (`db:migrate`, `db:reset`, `db:reconcile`) with the `@/` path alias |
+| fast-check | Property based tests: money, dates, and the ledger model test |
+| @testcontainers/postgresql | Starts a real PostgreSQL 18 for the integration suite, bootstrapped with the production role scripts |
 
 ## Transitive packages worth knowing
 
 - `@swc/core` comes in through `@serwist/turbopack`. Its install script is denied; the native
   binary ships as an optional package.
+- `ssh2`, `cpu-features`, `protobufjs` come through Testcontainers (Docker client). Their install
+  scripts are denied; they work without the optional native speedups.
 - `react-remove-scroll`, `react-style-singleton` come through Radix and inject a `<style>` tag
   at runtime (the reason for `get-nonce`).
 
 ## Added in later phases (planned, not installed)
 
-drizzle-orm and drizzle-kit (schema, migrations), @node-rs/argon2 (password hashing),
-@tanstack/react-query, recharts, dexie (offline outbox), web-push, exceljs, motion, fast-check,
-@testcontainers/postgresql, a barcode decoder fallback (@zxing/browser).
+@node-rs/argon2 (password hashing), @tanstack/react-query, recharts, dexie (offline outbox),
+web-push, exceljs, motion, a barcode decoder fallback (@zxing/browser).
 
 ## Rejected
 

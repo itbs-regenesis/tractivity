@@ -179,6 +179,9 @@ Monday. Test month ends (23:59:59 and 00:00:01 Jakarta, and across the UTC date 
   `FORBIDDEN`, ...) and Indonesian messages mapped on the client.
 - All user visible text is Indonesian, from `src/lib/i18n/id.ts`. BA screens say "kamu",
   supervisor screens use the neutral form. Code, comments and commits are English.
+- The ledger changes only through `recordMovements` (`src/server/ledger`), inside a transaction,
+  and `nextReceiptNo` is called last in the sale transaction. Raw SQL on the shared postgres.js
+  client cannot take Date or object parameters (Drizzle replaces its serializers).
 - Strict CSP with a per request nonce (`src/proxy.ts`). Client components must not pass
   functions or components as props from server components (resolve icons by key).
 - UI: touch targets at least 48px, tabular numerals for money, light and dark theme from
@@ -199,14 +202,15 @@ a Next API. Do not rely on memory for any library API or version.
 |---|---|
 | `pnpm dev:up` | Start dev PostgreSQL (Docker), wait until healthy, run `next dev` |
 | `pnpm dev:down` | Stop the dev database |
-| `pnpm verify` | check:rules + Biome + `tsc --noEmit` + unit tests + production build |
+| `pnpm verify` | check:rules + Biome + `tsc --noEmit` + unit + integration tests (Docker) + production build |
 | `pnpm verify:e2e` | Build, then Playwright (mobile and desktop) against the standalone server |
-| `pnpm test:unit` / `pnpm test:e2e` | Vitest unit project / Playwright only |
+| `pnpm test:unit` / `pnpm test:integration` / `pnpm test:e2e` | Vitest unit / Vitest integration (Testcontainers PostgreSQL) / Playwright |
 | `pnpm check:rules` | Scan for the never do list (`scripts/check-rules.ts`) |
 | `pnpm perf:bundle` | Compressed JS per route vs the 200 KB BA budget (`--files` for a breakdown). Build first |
 | `pnpm lint` / `pnpm format` | Biome check / write |
 | `pnpm build` then `pnpm start` | Production build, run the standalone server |
-| `pnpm db:migrate`, `db:seed`, `db:reset`, `db:reconcile` | Added in Phase 1 |
+| `pnpm db:generate` | Generate the next migration from schema changes (hand written SQL: `--custom`) |
+| `pnpm db:migrate` / `db:reset` / `db:reconcile` | Apply migrations (migrator role) / rebuild the local database / check ledger vs balances. `db:seed` arrives in Phase 2 |
 
 A pre commit hook runs lint, typecheck and unit tests. Never skip it.
 On Windows, Git Bash rewrites arguments that start with `/`; use `MSYS_NO_PATHCONV=1`.
@@ -274,4 +278,4 @@ reconcile shows zero drift after seed, load seed and the full e2e suite; no em d
 coded UI strings, no geolocation, no external SaaS calls (every e2e test already fails on a
 request to a foreign origin); docs complete; final `docs/HANDOVER.md`.
 
-Current status: **Phase 0 complete, waiting for "lanjut".**
+Current status: **Phase 1 complete, waiting for "lanjut".**
