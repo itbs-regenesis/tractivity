@@ -17,10 +17,6 @@ export function rupiah(value: number): Rupiah {
   return value as Rupiah;
 }
 
-export function isRupiah(value: unknown): value is Rupiah {
-  return typeof value === 'number' && Number.isSafeInteger(value);
-}
-
 export function addRupiah(...values: number[]): Rupiah {
   let total = 0n;
   for (const value of values) total += BigInt(rupiah(value));

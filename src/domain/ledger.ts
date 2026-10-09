@@ -73,11 +73,12 @@ export function applyDelta(onHand: number, qtyDelta: number): number {
   return next;
 }
 
-/** Stable key for one stock position. Locks are always taken in this sorted order. */
+/** Stable key for one stock position. Ids are UUIDs, which never contain the ":" separator. */
 export function positionKey(outletId: string, productId: string): string {
   return `${outletId}:${productId}`;
 }
 
+/** Total order on positions. Every transaction locks balance rows in this order. */
 export function comparePositions(
   a: { outletId: string; productId: string },
   b: { outletId: string; productId: string },

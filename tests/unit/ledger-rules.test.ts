@@ -10,6 +10,7 @@ import {
   MOVEMENT_TYPES,
   type MovementInput,
   type MovementType,
+  positionKey,
 } from '@/domain/ledger';
 import { formatReceiptNo } from '@/domain/receipt';
 
@@ -114,6 +115,13 @@ describe('applyDelta', () => {
         },
       ),
     );
+  });
+});
+
+describe('positionKey', () => {
+  it('is stable and distinguishes outlet from product', () => {
+    expect(positionKey('o1', 'p1')).toBe(positionKey('o1', 'p1'));
+    expect(positionKey('o1', 'p2')).not.toBe(positionKey('o2', 'p1'));
   });
 });
 
