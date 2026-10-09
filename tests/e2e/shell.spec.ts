@@ -161,10 +161,22 @@ test.describe('security headers and plumbing', () => {
     expect(health.status()).toBe(200);
     expect(await health.json()).toMatchObject({ status: 'ok' });
 
+    // Ready means the database answers AND has exactly this build's migrations. Without a
+    // migrated database it must say so (503), never pretend.
     const ready = await request.get('/api/ready');
     const body = await ready.json();
     expect([200, 503]).toContain(ready.status());
-    expect(body.checks.database).toBe(ready.status() === 200 ? 'ok' : 'unreachable');
+    if (ready.status() === 200) {
+      expect(body).toMatchObject({
+        status: 'ready',
+        checks: { database: 'ok', migrations: 'current' },
+      });
+    } else {
+      expect(body.status).toBe('not_ready');
+      expect(body.checks.database === 'ok' ? body.checks.migrations : 'unknown').not.toBe(
+        'current',
+      );
+    }
   });
 
   test('manifest is valid and every icon resolves to a PNG', async ({ request }) => {
