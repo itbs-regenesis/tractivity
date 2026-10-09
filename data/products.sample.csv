@@ -1,0 +1,32 @@
+sku_code,name,category,variant_size,barcode,base_price,is_active,sort_order
+UR-01,Gel Pembersih Lembut,Pembersih,200 ml,8999990000010,145000,true,10
+UR-02,Busa Pembersih Wajah,Pembersih,150 ml,8999990000027,135000,true,20
+UR-03,Air Micellar Kulit Sensitif,Pembersih,250 ml,8999990000034,165000,true,30
+UR-04,Minyak Pembersih Tubuh,Pembersih,500 ml,8999990000041,215000,true,40
+UR-05,Krim Pelembap Harian,Pelembap,40 ml,8999990000058,195000,true,50
+UR-06,Krim Pelembap Kaya Nutrisi,Pelembap,40 ml,8999990000065,225000,true,60
+UR-07,Emulsi Pelembap Ringan,Pelembap,40 ml,8999990000072,185000,true,70
+UR-08,Balsam Penenang Kulit,Pelembap,75 ml,8999990000089,175000,true,80
+UR-09,Serum Hidrasi Intensif,Serum,30 ml,8999990000096,345000,true,90
+UR-10,Serum Pencerah,Serum,30 ml,8999990000102,395000,true,100
+UR-11,Serum Anti Kerut,Serum,30 ml,8999990000119,520000,true,110
+UR-12,Tabir Surya Wajah SPF50,Tabir Surya,50 ml,8999990000126,265000,true,120
+UR-13,Tabir Surya Tubuh SPF50,Tabir Surya,150 ml,8999990000133,285000,true,130
+UR-14,Tabir Surya Anak SPF50,Tabir Surya,100 ml,8999990000140,275000,true,140
+UR-15,Tabir Surya Tinted SPF50,Tabir Surya,50 ml,8999990000157,295000,true,150
+UR-16,Balsam Bibir Stik,Perawatan Bibir,4 g,8999990000164,85000,true,160
+UR-17,Balsam Bibir Perbaikan,Perawatan Bibir,15 ml,8999990000171,95000,true,170
+UR-18,Losion Tubuh Pelembut,Perawatan Tubuh,400 ml,8999990000188,235000,true,180
+UR-19,Krim Tangan Pelindung,Perawatan Tubuh,50 ml,8999990000195,105000,true,190
+UR-20,Krim Kaki Pelembut,Perawatan Tubuh,100 ml,8999990000201,125000,true,200
+UR-21,Spray Air Termal,Spray Air Termal,150 ml,8999990000218,135000,true,210
+UR-22,Spray Air Termal,Spray Air Termal,300 ml,8999990000225,195000,true,220
+UR-23,Spray Air Termal Travel,Spray Air Termal,50 ml,8999990000232,89000,true,230
+UR-24,Krim Kulit Sangat Kering,Kulit Sensitif,200 ml,8999990000249,255000,true,240
+UR-25,Krim Anti Kemerahan,Kulit Sensitif,40 ml,8999990000256,275000,true,250
+UR-26,Sabun Pembersih Lembut,Kulit Sensitif,100 g,8999990000263,95000,true,260
+UR-27,Gel Perawatan Jerawat,Anti Jerawat,40 ml,8999990000270,215000,true,270
+UR-28,Pembersih Anti Jerawat,Anti Jerawat,150 ml,8999990000287,165000,true,280
+UR-29,Krim Penyeimbang Minyak,Anti Jerawat,40 ml,8999990000294,205000,true,290
+UR-30,Gel Antiseptik Tangan,Higiene,100 ml,8999990000300,89000,true,300
+UR-31,Sabun Cair Higiene,Higiene,500 ml,8999990000317,145000,true,310
