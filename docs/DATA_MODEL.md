@@ -51,6 +51,10 @@ Beyond the list in the spec (ASSUMPTIONS A30): `stock_opening_counts`, `stock_re
 and a few indexes and checks described below. Every table has `created_at` except `audit_log`,
 whose `at` column is its creation time. `stock_balances` and `app_settings` also keep `updated_at`.
 
+### login_attempts (migration 0005)
+One row per failed or successful sign in try (username, address, time). Drives the throttle in
+A41. The app role may insert and select; old rows are removed by the application.
+
 ## Invariants the database enforces
 
 | Rule (spec) | How |

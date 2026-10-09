@@ -88,8 +88,23 @@ See ADR 0002 and ASSUMPTIONS A13.
   the last unit race, deadlock avoidance, a model based property test of the ledger, receipt
   numbering under concurrency, reconcile drift detection.
 
+## Authentication and the API layer (Phase 2)
+
+- `src/server/auth`: sessions, sign in with throttle, account changes, `getCurrentUser`.
+- `src/server/http`: every `/api/v1` handler is wrapped by `route()` (`api.ts`). It declares who
+  may call (`access`), validates body, query and params with Zod, applies the CSRF guard
+  (Origin, Host and `x-requested-with`) on writes, the rate limiter, and returns the standard
+  error body. Each wrapped handler registers its spec in `registry.ts`, which feeds both the
+  authorization matrix test (every route, anonymous, BA, supervisor, another BA's data) and
+  `docs/openapi.json` (`pnpm docs:openapi`, checked for drift by a unit test).
+- `src/server/services`: business logic (outlets, outlet sessions, products, importer, users,
+  prices, search) called by routes; routes hold no SQL.
+- Pages call the API through `src/lib/api-client.ts` and show Indonesian messages mapped from the
+  stable error codes (`src/lib/i18n/errors.ts`).
+- See ADR 0006 for the decisions.
+
 ## Not built yet
 
-Authentication and authorization (Phase 2), selling and
+Selling and
 the promotion engine (Phase 3), requests and approvals (Phase 4), targets (Phase 5), analytics,
 realtime, push, offline outbox, exports and deployment (later phases).

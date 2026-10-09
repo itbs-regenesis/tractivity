@@ -220,3 +220,32 @@ into integer basis points with no floating point, and `percentOf` rounds half up
 It now runs the integration suite, which starts a PostgreSQL 18 container through Testcontainers
 (about 30 seconds). If Docker is not running the integration step fails with a clear error; the
 unit suite and lint still run without it.
+
+### A40. Sessions: 30 days idle, 90 days absolute
+A session cookie (`uriage_session`, httpOnly, SameSite=Lax, Secure when `APP_URL` is https) is
+valid while used at least every 30 days and never beyond 90 days. Only the SHA-256 of the token is
+stored. Changing a password revokes the account's other sessions; a supervisor reset revokes all.
+
+### A41. Sign in throttle: 5 per username, 20 per address, 15 minutes
+Counted in the database (`login_attempts`, migration 0005) so it survives restarts. Every failure
+returns the same `INVALID_CREDENTIALS` message, and an unknown username still pays for one hash
+check so timing does not reveal which accounts exist.
+
+### A42. The rate limiter is in memory, for one app instance
+Per user for signed in calls, per address for anonymous ones (30 per minute). The address is the
+rightmost `x-forwarded-for` value, the one our own proxy appended. Running several app instances
+would need a shared store; the deployment is a single instance (spec section 14).
+
+### A43. CSV import is all or nothing
+Any invalid row blocks the whole import; the dry run lists every problem by row. SKU codes and
+outlet codes can never be edited after creation (receipts and reports refer to them).
+
+### A44. Responses are validated against their schema outside production
+`route()` checks each handler's output against its Zod schema in development and tests, so the
+OpenAPI document cannot drift from reality. Production skips it for speed.
+
+### A45. End to end accounts are split per project
+Playwright runs phone and desktop in parallel, so each uses its own demo accounts. Global setup
+reloads the seed, settles the forced password change of the shared accounts (finishing a change
+revokes that account's other sessions, which would break parallel tests) and clears throttle rows.
+The e2e run therefore needs the dev database (`pnpm dev:up`, `pnpm db:migrate`).

@@ -55,6 +55,8 @@ that adds a package; remove the row when the package goes.
 @node-rs/argon2 (password hashing), @tanstack/react-query, recharts, dexie (offline outbox),
 web-push, exceljs, motion, a barcode decoder fallback (@zxing/browser).
 
+| @node-rs/argon2 | argon2id password hashing with prebuilt binaries (no node-gyp in Docker); listed in `serverExternalPackages` |
+
 ## Rejected
 
 | Package | Reason |
