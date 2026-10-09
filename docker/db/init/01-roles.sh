@@ -3,8 +3,8 @@
 # Creates the application database and the two least-privilege roles:
 #   uriage_migrator  owns the schema and runs migrations
 #   uriage_app       used by the running app: DML only, no DDL
-# Grants on individual tables (including the append only restrictions) are applied by the
-# migrations in Phase 1, because the tables do not exist yet.
+# Schema level grants live in schema-bootstrap.psql (shared with scripts/db-reset.ts). Grants on
+# individual tables, including the append only restrictions, are applied by the migrations.
 set -eu
 
 : "${APP_DB_NAME:?APP_DB_NAME is required}"
@@ -23,17 +23,5 @@ REVOKE ALL ON DATABASE :"app_db" FROM PUBLIC;
 GRANT CONNECT ON DATABASE :"app_db" TO uriage_app;
 SQL
 
-# Schema level setup inside the application database.
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$APP_DB_NAME" <<'SQL'
--- Nobody but the owner may create objects in the public schema.
-REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-GRANT USAGE ON SCHEMA public TO uriage_app;
-GRANT ALL ON SCHEMA public TO uriage_migrator;
-
--- Tables created later by the migrator are readable and writable by the app role by default.
--- Append only tables are narrowed explicitly in the Phase 1 migration.
-ALTER DEFAULT PRIVILEGES FOR ROLE uriage_migrator IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO uriage_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE uriage_migrator IN SCHEMA public
-  GRANT USAGE, SELECT ON SEQUENCES TO uriage_app;
-SQL
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$APP_DB_NAME" \
+  -f /docker-entrypoint-initdb.d/schema-bootstrap.psql

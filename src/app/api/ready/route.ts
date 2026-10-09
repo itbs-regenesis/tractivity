@@ -1,19 +1,23 @@
-import { pingDb } from '@/server/db/client';
+import { getSql, pingDb } from '@/server/db/client';
+import { migrationStatus } from '@/server/db/migration-status';
 
-// Readiness: the app can serve traffic. The migrations-current check arrives in Phase 1,
-// when the migrations table exists; until then it is reported as "not_checked".
+// Readiness: the app can serve traffic, meaning the database answers AND it has exactly the
+// migrations this build ships. A deploy that forgot to migrate (or a rollback to older code on a
+// newer schema) therefore reports not ready instead of failing on the first query.
 export const dynamic = 'force-dynamic';
 
 export async function GET(): Promise<Response> {
   const database = await pingDb();
+  const migrations = database ? await migrationStatus(getSql()) : 'unknown';
+  const ready = database && migrations === 'current';
   return Response.json(
     {
-      status: database ? 'ready' : 'not_ready',
+      status: ready ? 'ready' : 'not_ready',
       checks: {
         database: database ? 'ok' : 'unreachable',
-        migrations: 'not_checked',
+        migrations,
       },
     },
-    { status: database ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },
+    { status: ready ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },
   );
 }

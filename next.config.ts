@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // Native or Node-only packages stay out of the bundle.
   serverExternalPackages: ['pino', 'postgres'],
+  // /api/ready compares the database with this journal at runtime, so the standalone image
+  // must contain it (file tracing only follows imports, not files read by path).
+  outputFileTracingIncludes: {
+    '/api/ready': ['./drizzle/meta/_journal.json'],
+  },
   env: {
     NEXT_PUBLIC_APP_VERSION: process.env.npm_package_version ?? 'dev',
   },
