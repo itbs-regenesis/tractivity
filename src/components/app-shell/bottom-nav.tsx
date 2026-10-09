@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/sheet';
 import { id } from '@/lib/i18n/id';
 import { cn } from '@/lib/utils';
-import { isActivePath, type NavItem } from './nav-config';
+import { isActivePath, NAV_VARIANTS, type NavItem, type NavVariant } from './nav-config';
 
 const ENTRY =
   'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-xs font-medium';
@@ -50,15 +50,13 @@ function BottomEntry({ item, homeHref }: { item: NavItem; homeHref: string }) {
 }
 
 type Props = {
-  label: string;
-  items: NavItem[];
-  homeHref: string;
-  /** Extra destinations shown in a sheet behind a "Lainnya" button. */
-  overflow?: NavItem[];
+  variant: NavVariant;
   className?: string;
 };
 
-export function BottomNav({ label, items, homeHref, overflow = [], className }: Props) {
+export function BottomNav({ variant, className }: Props) {
+  // Items hold icon components, so they are resolved here on the client by key.
+  const { label, homeHref, primary: items, overflow } = NAV_VARIANTS[variant];
   const pathname = usePathname();
   const overflowActive = overflow.some((item) => isActivePath(pathname, item, homeHref));
 

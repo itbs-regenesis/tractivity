@@ -49,6 +49,30 @@ export const SPV_NAV: NavItem[] = [
 /** Phone bottom bar shows the first four; the rest go behind "Lainnya". */
 export const SPV_BOTTOM_COUNT = 4;
 
+export type NavVariant = 'ba' | 'spv';
+
+/**
+ * Navigation is looked up by a plain string key from inside client components. Passing the
+ * items themselves from a server component would fail: they hold icon components, and
+ * functions cannot cross the server to client boundary.
+ */
+export const NAV_VARIANTS = {
+  ba: {
+    label: id.nav.ba.label,
+    homeHref: '/ba',
+    items: BA_NAV,
+    primary: BA_NAV,
+    overflow: [] as NavItem[],
+  },
+  spv: {
+    label: id.nav.spv.label,
+    homeHref: '/spv',
+    items: SPV_NAV,
+    primary: SPV_NAV.slice(0, SPV_BOTTOM_COUNT),
+    overflow: SPV_NAV.slice(SPV_BOTTOM_COUNT),
+  },
+} as const;
+
 /** The home entry matches exactly; every other entry also matches its sub routes. */
 export function isActivePath(pathname: string, item: NavItem, homeHref: string): boolean {
   if (!item.available) return false;

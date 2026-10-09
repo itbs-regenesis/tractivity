@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
 import { BottomNav } from './bottom-nav';
-import { SPV_BOTTOM_COUNT, SPV_NAV } from './nav-config';
 import { SideNav } from './side-nav';
 import { ThemeToggle } from './theme-toggle';
 import { TopBar } from './top-bar';
@@ -20,7 +19,7 @@ export function SpvShell({ theme, children }: { theme: Theme; children: ReactNod
 
       <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card lg:flex">
         <div className="px-6 py-5 text-lg font-bold tracking-tight text-primary">{id.app.name}</div>
-        <SideNav label={id.nav.spv.label} items={SPV_NAV} homeHref="/spv" />
+        <SideNav variant="spv" />
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -35,13 +34,7 @@ export function SpvShell({ theme, children }: { theme: Theme; children: ReactNod
         </main>
       </div>
 
-      <BottomNav
-        label={id.nav.spv.label}
-        items={SPV_NAV.slice(0, SPV_BOTTOM_COUNT)}
-        overflow={SPV_NAV.slice(SPV_BOTTOM_COUNT)}
-        homeHref="/spv"
-        className="lg:hidden"
-      />
+      <BottomNav variant="spv" className="lg:hidden" />
     </div>
   );
 }

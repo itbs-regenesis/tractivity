@@ -6,7 +6,11 @@ import { buildCsp, newNonce, resolveRequestId } from './server/security/csp';
 export function proxy(request: NextRequest): NextResponse {
   const requestId = resolveRequestId(request.headers.get('x-request-id'));
   const nonce = newNonce();
-  const csp = buildCsp({ nonce, isDev: process.env.NODE_ENV === 'development' });
+  const csp = buildCsp({
+    nonce,
+    isDev: process.env.NODE_ENV === 'development',
+    upgradeInsecure: (process.env.APP_URL ?? '').startsWith('https://'),
+  });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-request-id', requestId);

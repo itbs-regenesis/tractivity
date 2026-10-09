@@ -10,7 +10,12 @@ export function resolveRequestId(incoming: string | null): string {
   return incoming && REQUEST_ID_PATTERN.test(incoming) ? incoming : crypto.randomUUID();
 }
 
-type CspOptions = { nonce: string; isDev: boolean };
+type CspOptions = {
+  nonce: string;
+  isDev: boolean;
+  /** True when the app is served over HTTPS (APP_URL starts with https://). */
+  upgradeInsecure: boolean;
+};
 
 /**
  * Strict policy: scripts run only with the per request nonce (strict-dynamic carries trust to
@@ -18,7 +23,7 @@ type CspOptions = { nonce: string; isDev: boolean };
  * Radix and charts position elements with them and they cannot execute script.
  * worker-src is explicit because strict-dynamic makes browsers ignore 'self' for script-src.
  */
-export function buildCsp({ nonce, isDev }: CspOptions): string {
+export function buildCsp({ nonce, isDev, upgradeInsecure }: CspOptions): string {
   const directives = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
@@ -35,6 +40,8 @@ export function buildCsp({ nonce, isDev }: CspOptions): string {
     "form-action 'self'",
     "frame-ancestors 'none'",
   ];
-  if (!isDev) directives.push('upgrade-insecure-requests');
+  // Only behind TLS: on a plain http origin (local production check) it would rewrite the
+  // app's own asset URLs to https and break them.
+  if (upgradeInsecure) directives.push('upgrade-insecure-requests');
   return directives.join('; ');
 }

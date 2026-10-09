@@ -10,7 +10,7 @@ describe('buildCsp', () => {
   const nonce = 'bm9uY2UtdGVzdA==';
 
   it('allows scripts only through the nonce, never unsafe-inline', () => {
-    const csp = buildCsp({ nonce, isDev: false });
+    const csp = buildCsp({ nonce, isDev: false, upgradeInsecure: false });
     const script = directive(csp, 'script-src');
     expect(script).toContain(`'nonce-${nonce}'`);
     expect(script).toContain("'strict-dynamic'");
@@ -19,14 +19,16 @@ describe('buildCsp', () => {
   });
 
   it('permits unsafe-eval only in development', () => {
-    expect(directive(buildCsp({ nonce, isDev: true }), 'script-src')).toContain("'unsafe-eval'");
-    expect(directive(buildCsp({ nonce, isDev: false }), 'script-src')).not.toContain(
-      "'unsafe-eval'",
-    );
+    expect(
+      directive(buildCsp({ nonce, isDev: true, upgradeInsecure: false }), 'script-src'),
+    ).toContain("'unsafe-eval'");
+    expect(
+      directive(buildCsp({ nonce, isDev: false, upgradeInsecure: false }), 'script-src'),
+    ).not.toContain("'unsafe-eval'");
   });
 
   it('forbids framing, plugins and foreign form targets', () => {
-    const csp = buildCsp({ nonce, isDev: false });
+    const csp = buildCsp({ nonce, isDev: false, upgradeInsecure: false });
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("form-action 'self'");
@@ -34,19 +36,25 @@ describe('buildCsp', () => {
   });
 
   it('declares worker-src explicitly so the service worker still loads under strict-dynamic', () => {
-    expect(buildCsp({ nonce, isDev: false })).toContain("worker-src 'self'");
+    expect(buildCsp({ nonce, isDev: false, upgradeInsecure: false })).toContain(
+      "worker-src 'self'",
+    );
   });
 
   it('keeps every network and font source on the same origin', () => {
-    const csp = buildCsp({ nonce, isDev: false });
+    const csp = buildCsp({ nonce, isDev: false, upgradeInsecure: false });
     expect(directive(csp, 'connect-src')).toBe("connect-src 'self'");
     expect(directive(csp, 'font-src')).toBe("font-src 'self'");
     expect(csp).not.toMatch(/https?:\/\//);
   });
 
-  it('upgrades insecure requests only outside development', () => {
-    expect(buildCsp({ nonce, isDev: false })).toContain('upgrade-insecure-requests');
-    expect(buildCsp({ nonce, isDev: true })).not.toContain('upgrade-insecure-requests');
+  it('upgrades insecure requests only when served over https', () => {
+    expect(buildCsp({ nonce, isDev: false, upgradeInsecure: true })).toContain(
+      'upgrade-insecure-requests',
+    );
+    expect(buildCsp({ nonce, isDev: false, upgradeInsecure: false })).not.toContain(
+      'upgrade-insecure-requests',
+    );
   });
 });
 

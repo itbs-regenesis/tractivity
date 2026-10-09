@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
-import { Toaster } from '@/components/ui/sonner';
+import { NonceBridge } from '@/components/nonce-bridge';
 import { BRAND } from '@/lib/brand';
 import { id } from '@/lib/i18n/id';
 import { getTheme } from '@/server/theme';
@@ -26,12 +27,13 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const theme = await getTheme();
+  const nonce = (await headers()).get('x-nonce') ?? '';
 
   return (
     <html lang="id" data-theme={theme === 'system' ? undefined : theme}>
       <body>
+        <NonceBridge nonce={nonce} />
         {children}
-        <Toaster theme={theme} position="top-center" />
       </body>
     </html>
   );
