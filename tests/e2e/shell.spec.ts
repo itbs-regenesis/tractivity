@@ -3,6 +3,34 @@ import { expect, test } from './fixtures';
 
 const isMobile = (name: string) => name === 'mobile';
 
+// Edge case 15 (docs/EDGE_CASES.md): the smallest supported phone is 320 px wide.
+test.describe('320 px screens', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  for (const path of ['/', '/ba', '/spv']) {
+    test(`${path} has no horizontal page scroll`, async ({ page }) => {
+      await page.goto(path);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test('all five BA tabs stay visible and at least 48px tall', async ({ page }) => {
+    await page.goto('/ba');
+    const nav = page.getByRole('navigation', { name: 'Navigasi utama' });
+    for (const label of ['Beranda', 'Jual', 'Stok', 'Riwayat', 'Akun']) {
+      const item = nav.getByText(label, { exact: true });
+      await expect(item).toBeVisible();
+      const box = await item.boundingBox();
+      expect((box?.x ?? -1) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+    }
+    const first = await nav.getByRole('link').first().boundingBox();
+    expect(first?.height ?? 0).toBeGreaterThanOrEqual(48);
+  });
+});
+
 test.describe('entry page', () => {
   test('offers both views', async ({ page }) => {
     await page.goto('/');
