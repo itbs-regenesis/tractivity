@@ -47,3 +47,23 @@ export const sessions = pgTable(
     check('sessions_expiry_chk', sql`${t.expiresAt} > ${t.createdAt}`),
   ],
 );
+
+/**
+ * Sign in attempts, for throttling (per username and per IP) and lockout. Rows older than a day
+ * are pruned by the login service. Usernames are stored lowercased exactly as typed, even when
+ * no such user exists, so probing unknown names is throttled too.
+ */
+export const loginAttempts = pgTable(
+  'login_attempts',
+  {
+    id: pk(),
+    username: text().notNull(),
+    ip: text(),
+    succeeded: boolean().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('login_attempts_username_idx').on(t.username, t.createdAt),
+    index('login_attempts_ip_idx').on(t.ip, t.createdAt),
+  ],
+);
