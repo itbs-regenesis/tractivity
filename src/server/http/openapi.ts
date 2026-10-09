@@ -1,0 +1,99 @@
+import { z } from 'zod';
+import { errorBody } from '@/lib/api-schemas';
+import { ROUTES } from './registry';
+
+type JsonSchema = Record<string, unknown>;
+
+const toSchema = (schema: z.ZodType, io: 'input' | 'output'): JsonSchema => {
+  const { $schema: _ignored, ...rest } = z.toJSONSchema(schema, {
+    io,
+    unrepresentable: 'any',
+  }) as JsonSchema;
+  return rest;
+};
+
+function queryParameters(schema: z.ZodType) {
+  const json = toSchema(schema, 'input') as {
+    properties?: Record<string, JsonSchema>;
+    required?: string[];
+  };
+  return Object.entries(json.properties ?? {}).map(([name, s]) => ({
+    name,
+    in: 'query',
+    required: json.required?.includes(name) ?? false,
+    schema: s,
+  }));
+}
+
+function pathParameters(schema: z.ZodType) {
+  const json = toSchema(schema, 'input') as { properties?: Record<string, JsonSchema> };
+  return Object.entries(json.properties ?? {}).map(([name, s]) => ({
+    name,
+    in: 'path',
+    required: true,
+    schema: s,
+  }));
+}
+
+/** Builds the OpenAPI 3.1 document from the registered routes. Deterministic output. */
+export function buildOpenApi(): Record<string, unknown> {
+  const paths: Record<string, Record<string, unknown>> = {};
+  const sorted = [...ROUTES].sort((a, b) =>
+    a.spec.path === b.spec.path
+      ? a.spec.method.localeCompare(b.spec.method)
+      : a.spec.path.localeCompare(b.spec.path),
+  );
+
+  for (const { spec } of sorted) {
+    const parameters = [
+      ...(spec.params ? pathParameters(spec.params) : []),
+      ...(spec.query ? queryParameters(spec.query) : []),
+    ];
+    const success = String(spec.successStatus ?? 200);
+    const operation: Record<string, unknown> = {
+      tags: [spec.tag],
+      summary: spec.summary,
+      'x-access': spec.access,
+      ...(spec.allowPasswordChange ? { 'x-allowed-while-password-change-required': true } : {}),
+      ...(spec.access === 'public' ? { security: [] } : { security: [{ session: [] }] }),
+      ...(parameters.length > 0 ? { parameters } : {}),
+      ...(spec.body
+        ? {
+            requestBody: {
+              required: true,
+              content: { 'application/json': { schema: toSchema(spec.body, 'input') } },
+            },
+          }
+        : {}),
+      responses: {
+        [success]: {
+          description: 'Success',
+          content: { 'application/json': { schema: toSchema(spec.response, 'output') } },
+        },
+        default: {
+          description: 'Error: {code, message, details, requestId}',
+          content: { 'application/json': { schema: toSchema(errorBody, 'output') } },
+        },
+      },
+    };
+    const path = `/api/v1${spec.path}`;
+    paths[path] = { ...(paths[path] ?? {}), [spec.method.toLowerCase()]: operation };
+  }
+
+  return {
+    openapi: '3.1.0',
+    info: {
+      title: 'Uriage Sales API',
+      version: '1',
+      description:
+        'Generated from the Zod schemas in src/lib/api-schemas.ts. Mutations need the headers Origin (the app origin) and X-Requested-With: uriage-sales. Run `pnpm docs:openapi` after changing an endpoint.',
+    },
+    servers: [{ url: '/' }],
+    components: {
+      securitySchemes: {
+        session: { type: 'apiKey', in: 'cookie', name: 'uriage_session' },
+      },
+    },
+    paths,
+  };
+}
