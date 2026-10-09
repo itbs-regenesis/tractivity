@@ -23,8 +23,13 @@
     "verify:e2e": "pnpm build && playwright test",
     "perf:bundle": "node scripts/perf-bundle.mjs",
     "precommit": "pnpm lint && pnpm typecheck && pnpm test:unit",
-    "verify": "pnpm check:rules && pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build",
-    "prepare": "simple-git-hooks"
+    "verify": "pnpm check:rules && pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:integration && pnpm build",
+    "prepare": "simple-git-hooks",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env scripts/db-migrate.ts",
+    "db:reset": "tsx --env-file-if-exists=.env scripts/db-reset.ts",
+    "db:reconcile": "tsx --env-file-if-exists=.env scripts/db-reconcile.ts",
+    "test:integration": "vitest run --project integration"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm precommit"
