@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# test output
+playwright-report/
+test-results/
+blob-report/
+
+# environment and secrets (never commit)
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# generated service worker (built from src/app/sw.ts)
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+
+# local data
+backups/
+*.dump
+*.sql.gz
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
