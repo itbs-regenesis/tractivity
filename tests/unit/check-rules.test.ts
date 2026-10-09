@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { findViolations } from '../../scripts/check-rules.ts';
+
+const EM_DASH = String.fromCharCode(0x2014);
+
+function rules(file: string, text: string): string[] {
+  return findViolations(file, text).map((v) => v.rule);
+}
+
+describe('check-rules', () => {
+  it('flags an em dash anywhere, including docs', () => {
+    expect(rules('docs/x.md', `a ${EM_DASH} b`)).toEqual(['no-em-dash']);
+    expect(rules('src/a.ts', `// a ${EM_DASH} b`)).toEqual(['no-em-dash']);
+  });
+
+  it('allows plain hyphens and en style ranges', () => {
+    expect(rules('src/a.ts', 'const range = "1-5"; // well-known')).toEqual([]);
+  });
+
+  it('flags geolocation use in source but not in docs that forbid it', () => {
+    expect(rules('src/a.ts', 'navigator.geolocation.getCurrentPosition(f)')).toContain(
+      'no-geolocation',
+    );
+    expect(rules('CLAUDE.md', 'never use navigator.geolocation')).toEqual([]);
+  });
+
+  it('allows the Permissions-Policy value that denies geolocation', () => {
+    expect(rules('next.config.ts', "value: 'camera=(self), geolocation=()'")).toEqual([]);
+  });
+
+  it('flags float money helpers only inside the domain layer', () => {
+    expect(rules('src/domain/money.ts', 'return Math.round(x)')).toEqual(['no-float-money']);
+    expect(rules('src/domain/promo/a.ts', 'n.toFixed(2)')).toEqual(['no-float-money']);
+    expect(rules('src/app/chart.tsx', 'Math.round(x)')).toEqual([]);
+  });
+
+  it('flags mutation of the append only tables in SQL and in the ORM', () => {
+    expect(rules('src/server/a.ts', 'UPDATE stock_movements SET qty_delta = 1')).toEqual([
+      'no-ledger-mutation',
+    ]);
+    expect(rules('src/server/a.ts', 'delete from audit_log')).toEqual(['no-ledger-mutation']);
+    expect(rules('src/server/a.ts', 'db.update(stockMovements).set({})')).toEqual([
+      'no-ledger-mutation',
+    ]);
+    expect(rules('src/server/a.ts', 'INSERT INTO stock_movements (id) VALUES (1)')).toEqual([]);
+    expect(rules('src/server/a.ts', 'update stock_balances set qty_on_hand = 1')).toEqual([]);
+  });
+
+  it('flags third party hosts', () => {
+    expect(rules('src/a.css', "@import url('https://fonts.googleapis.com/css2');")).toEqual([
+      'no-external-saas',
+    ]);
+  });
+
+  it('flags dangerouslySetInnerHTML in source', () => {
+    expect(rules('src/a.tsx', '<div dangerouslySetInnerHTML={{ __html: x }} />')).toEqual([
+      'no-dangerous-html',
+    ]);
+  });
+
+  it('reports the line number', () => {
+    const [v] = findViolations('src/a.ts', 'ok\nok\nnavigator.geolocation');
+    expect(v?.line).toBe(3);
+  });
+});

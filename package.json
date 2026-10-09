@@ -16,7 +16,7 @@
     "lint": "biome check .",
     "format": "biome format --write .",
     "typecheck": "tsc --noEmit",
-    "check:rules": "node scripts/check-rules.mjs",
+    "check:rules": "node scripts/check-rules.ts",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:e2e": "playwright test",

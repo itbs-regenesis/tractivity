@@ -1,0 +1,134 @@
+/**
+ * Enforces the "never do" list from CLAUDE.md as a fast text scan. Runs in `pnpm verify`.
+ * Pure `findViolations` is unit tested; the runner below only gathers files and prints.
+ */
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+
+export type Violation = { file: string; line: number; rule: string; message: string };
+
+type Rule = {
+  id: string;
+  message: string;
+  pattern: RegExp;
+  /** Path prefixes the rule applies to. Omitted means every scanned file. */
+  scope?: string[];
+};
+
+// Built from a code point so this file does not contain the character it forbids.
+const EM_DASH = String.fromCharCode(0x2014);
+
+const EXTERNAL_HOSTS = [
+  'fonts.googleapis.com',
+  'fonts.gstatic.com',
+  'googletagmanager.com',
+  'google-analytics.com',
+  'firebaseio.com',
+  'supabase.co',
+  'sentry.io',
+  'segment.io',
+  'mixpanel.com',
+  'vitals.vercel-insights.com',
+];
+
+const RULES: Rule[] = [
+  {
+    id: 'no-em-dash',
+    message: 'Em dash character is not allowed. Use a comma, colon or parentheses.',
+    pattern: new RegExp(EM_DASH),
+  },
+  {
+    id: 'no-geolocation',
+    message: 'Geolocation must never be used (privacy rule).',
+    pattern: /navigator\s*\.\s*geolocation|getCurrentPosition|watchPosition/,
+    scope: ['src/', 'scripts/'],
+  },
+  {
+    id: 'no-dangerous-html',
+    message: 'dangerouslySetInnerHTML is not allowed without a reviewed sanitizer.',
+    pattern: /dangerouslySetInnerHTML/,
+    scope: ['src/'],
+  },
+  {
+    id: 'no-float-money',
+    message: 'Domain code must use integer rupiah helpers, not parseFloat/toFixed/Math.round.',
+    pattern: /\bparseFloat\s*\(|\.toFixed\s*\(|\bMath\.round\s*\(/,
+    scope: ['src/domain/'],
+  },
+  {
+    id: 'no-ledger-mutation',
+    message: 'stock_movements and audit_log are append only. Never UPDATE or DELETE them.',
+    pattern:
+      /\b(update|delete\s+from)\s+["']?(stock_movements|audit_log)\b|\.(update|delete)\(\s*(stockMovements|auditLog)\b/i,
+    scope: ['src/', 'scripts/'],
+  },
+  {
+    id: 'no-external-saas',
+    message: 'Data stays on the company server. No third party hosts, fonts or analytics.',
+    pattern: new RegExp(EXTERNAL_HOSTS.map((host) => host.replaceAll('.', '\\.')).join('|')),
+    scope: ['src/', 'scripts/'],
+  },
+];
+
+/** Files that legitimately mention the forbidden text (this file defines the rules). */
+const SELF = 'scripts/check-rules.ts';
+
+export function findViolations(file: string, text: string): Violation[] {
+  const path = file.replaceAll('\\', '/');
+  const found: Violation[] = [];
+  const lines = text.split('\n');
+
+  for (const rule of RULES) {
+    if (path === SELF && rule.id !== 'no-em-dash') continue;
+    if (rule.scope && !rule.scope.some((prefix) => path.startsWith(prefix))) continue;
+    lines.forEach((content, index) => {
+      if (rule.pattern.test(content)) {
+        found.push({ file: path, line: index + 1, rule: rule.id, message: rule.message });
+      }
+    });
+  }
+  return found;
+}
+
+const SKIP_EXTENSIONS = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|xlsx|pdf|dump|gz|zip|lock)$/i;
+const SKIP_FILES = new Set(['pnpm-lock.yaml']);
+
+function listFiles(): string[] {
+  const out = execFileSync(
+    'git',
+    ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+    {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
+  return out
+    .split('\0')
+    .filter(Boolean)
+    .filter((file) => !SKIP_EXTENSIONS.test(file) && !SKIP_FILES.has(file));
+}
+
+function main(): void {
+  const violations: Violation[] = [];
+  for (const file of listFiles()) {
+    let text: string;
+    try {
+      text = readFileSync(file, 'utf8');
+    } catch {
+      continue; // deleted in the working tree but still listed by git
+    }
+    violations.push(...findViolations(file, text));
+  }
+
+  if (violations.length === 0) {
+    process.stdout.write('check-rules: ok\n');
+    return;
+  }
+  for (const v of violations) {
+    process.stderr.write(`${v.file}:${v.line}: [${v.rule}] ${v.message}\n`);
+  }
+  process.stderr.write(`check-rules: ${violations.length} violation(s)\n`);
+  process.exit(1);
+}
+
+if (import.meta.main) main();
