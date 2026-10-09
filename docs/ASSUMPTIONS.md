@@ -1,0 +1,109 @@
+# Assumptions and decisions
+
+Format: **decision**, reason, how to change it. Newest phase last. Anything the owner should
+double check is marked **(owner: confirm)**.
+
+## Phase 0
+
+### A1. The master prompt was truncated **(owner: confirm)**
+The pasted prompt was cut at the 50,000 character limit, in the middle of Phase 5. Phases 0 to 4
+are fully specified; Phases 6 to 8 in `docs/PLAN.md` are inferred. Reason: the tool that carried
+the message has a size limit. Change: resend the missing text before Phase 5 starts and update
+`docs/PLAN.md` and `CLAUDE.md` section 8.
+
+### A2. TypeScript is pinned to 6.0.3, not 7.x
+Reason: 7.x is the native port and has no JavaScript compiler API, which `next build` uses for
+its type check; typescript-eslint also caps at below 6.1. Change: bump `typescript` when Next.js
+documents TS 7 support, then run `pnpm verify`.
+
+### A3. Biome replaces ESLint and Prettier
+Reason: one tool, fewer dependencies, fast pre commit. The prompt allows either. Rules beyond
+Biome's live in `scripts/check-rules.ts`. Change: add ESLint alongside if a needed rule is missing.
+
+### A4. pnpm is installed with `npm install -g`, not corepack
+Reason: `corepack enable` needs write access to `C:\Program Files\nodejs`, which needs admin
+rights on this machine. The version is still pinned in `packageManager`. Change: on the Linux
+server use `corepack enable`.
+
+### A5. `lucide-react` is pinned to 1.52.0
+Reason: 1.53.0 was published one day before and pnpm's release age gate held it back. pnpm
+silently added an exclusion for it; that was reverted so the gate stays intact. Change: bump once
+the version is old enough. Never add `minimumReleaseAgeExclude` entries.
+
+### A6. Install scripts are denied by default
+`pnpm-workspace.yaml` `allowBuilds` sets `simple-git-hooks`, `esbuild` and `@swc/core` to false.
+Reason: supply chain safety. `simple-git-hooks` is run by our own `prepare` script; esbuild and
+swc ship their binaries as separate optional packages, and esbuild was verified to run without
+its postinstall. Change: set a package to true only with a written reason.
+
+### A7. URL prefixes `/ba` and `/spv` instead of route groups
+Reason: route groups do not change the URL, so both roles would collide on `/`. `CLAUDE.md`
+section 4 reflects this. Change: not recommended.
+
+### A8. Phase 0 has no authentication
+Reason: auth is Phase 2 by the plan. `/` is a temporary entry page linking to both shells, and
+the shells render without a guard. Do not deploy Phase 0 anywhere reachable. Change: Phase 2
+replaces `/` with a login redirect and adds server side guards.
+
+### A9. Navigation entries for unbuilt screens are disabled, not hidden or dead
+They render as non links with a "Segera" label. Reason: shows the final information
+architecture without 404 links. Change: set `available: true` in
+`src/components/app-shell/nav-config.ts` in the phase that builds the screen.
+
+### A10. CSP: nonce for scripts and styles, `'unsafe-inline'` only for style attributes
+`style-src-attr 'unsafe-inline'`. Reason: Radix, charts and positioned popovers set `style=""`
+attributes. Style attributes cannot run script, so this does not weaken script protection.
+`worker-src 'self'` is explicit because `strict-dynamic` makes browsers ignore `'self'` under
+`script-src`. `upgrade-insecure-requests` is added only when `APP_URL` is https. Change: tighten
+once no library needs style attributes.
+
+### A11. The request nonce is passed to a client component
+`NonceBridge` hands the nonce to `react-style-singleton` (through `get-nonce`) so Radix scroll
+lock can inject its style tag. Reason: without it the strict CSP blocks the tag and dialogs do
+not lock scroll. Trade off: the nonce appears in the page payload; an attacker would already
+need script execution to read it. Change: remove if Radix stops injecting styles.
+
+### A12. `sonner` was removed; toasts will use Radix Toast
+Reason: sonner injects an un-nonced `<style>` tag at runtime, which the strict CSP blocks. A toast
+component is built in the phase that first needs one (Phase 2 or 3) so there is no untested code
+now. Change: none needed.
+
+### A13. Service worker does not use the library default cache
+`src/app/sw.ts` precaches build assets only; document requests are `NetworkOnly` with an offline
+fallback page; `skipWaiting` is false; `cacheOnNavigation` and `reloadOnOnline` are off. Reason:
+the default stores pages and API responses, which are authenticated data on a possibly shared
+phone; `reloadOnOnline` could discard an unsaved cart; an update must wait for the user's
+accept. Change: the offline phase adds scoped reference data caching (products, outlets) that is
+cleared on sign out, and the update prompt.
+
+### A14. Theme is a cookie plus a server action, no theme library
+`light-dark()` tokens follow the system by default; the cookie forces light or dark. Reason: no
+inline script (CSP), no extra dependency, no flash because the server sets `data-theme`.
+
+### A15. Money in JavaScript is a safe integer `number`
+Database `bigint` is read with Drizzle `mode: 'number'`; helpers assert `Number.isSafeInteger`.
+Reason: 1,000,000 lines at Rp 500,000 is 5e11, far below 2^53 (9e15). Change: switch to `bigint`
+in JS only if totals can approach 9e15 (they cannot for this business).
+
+### A16. PostgreSQL 18, volume mounted at `/var/lib/postgresql`
+Reason: 18 is the current stable major (19 is beta). 18 images store data in a versioned
+subdirectory, so the volume mounts one level above the old `.../data` path.
+
+### A17. Development database credentials are public by design
+`docker/compose.dev.yml` binds to 127.0.0.1 only and uses throwaway passwords. Production uses
+Docker secrets (`*_FILE`) and never these values. Change: n/a.
+
+### A18. Next.js telemetry is disabled
+Run `next telemetry disable` (done on this machine), `NEXT_TELEMETRY_DISABLED=1` in `dev:up`,
+`pnpm start`, and later in the Docker image. Reason: no external telemetry (prompt section 1).
+
+### A19. `/api/ready` reports migrations as `not_checked`
+The migrations table does not exist until Phase 1. The check is added then.
+
+### A20. Dev `.env` is created automatically
+`pnpm dev:up` copies `.env.example` to `.env` when missing. `.env` is gitignored. The values are
+development only.
+
+### A21. End to end tests run on 127.0.0.1:3100 against the standalone build
+Reason: parity with the Docker image and no `localhost` IPv4/IPv6 ambiguity. Run `pnpm build`
+first (`pnpm verify:e2e` does). Every test fails on a console error or CSP violation.
