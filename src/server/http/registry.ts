@@ -17,6 +17,13 @@ import * as outlets from '@/app/api/v1/outlets/route';
 import * as productById from '@/app/api/v1/products/[id]/route';
 import * as productImport from '@/app/api/v1/products/import/route';
 import * as products from '@/app/api/v1/products/route';
+import * as saleById from '@/app/api/v1/sales/[id]/route';
+import * as saleVoid from '@/app/api/v1/sales/[id]/void/route';
+import * as salesCatalog from '@/app/api/v1/sales/catalog/route';
+import * as sales from '@/app/api/v1/sales/route';
+import * as stockOpening from '@/app/api/v1/stock/opening/route';
+import * as stockOpeningSku from '@/app/api/v1/stock/opening/sku/route';
+import * as stock from '@/app/api/v1/stock/route';
 import * as userResetPassword from '@/app/api/v1/users/[id]/reset-password/route';
 import * as userById from '@/app/api/v1/users/[id]/route';
 import * as users from '@/app/api/v1/users/route';
@@ -47,6 +54,13 @@ const MODULES: Array<Record<string, unknown>> = [
   users,
   userById,
   userResetPassword,
+  stock,
+  stockOpening,
+  stockOpeningSku,
+  salesCatalog,
+  sales,
+  saleById,
+  saleVoid,
 ];
 
 const METHODS: Method[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
