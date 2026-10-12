@@ -1,6 +1,7 @@
 import { UserRound } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { NotificationBell } from '@/components/notifications/notification-bell';
 import { Button } from '@/components/ui/button';
 import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
@@ -27,10 +28,11 @@ export function SpvShell({ theme, children }: { theme: Theme; children: ReactNod
 
       <div className="flex min-w-0 flex-col">
         <div className="lg:hidden">
-          <TopBar theme={theme} accountHref="/spv/akun" />
+          <TopBar theme={theme} accountHref="/spv/akun" inboxHref="/spv/notifikasi" />
         </div>
         <div className="hidden justify-end border-b px-6 py-2 lg:flex">
           <div className="flex items-center">
+            <NotificationBell href="/spv/notifikasi" />
             <Button asChild variant="ghost" size="icon">
               <Link href="/spv/akun" aria-label={id.account.title}>
                 <UserRound className="size-5" aria-hidden="true" />

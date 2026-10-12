@@ -35,8 +35,8 @@ export const BA_NAV: NavItem[] = [
 
 export const SPV_NAV: NavItem[] = [
   { href: '/spv', label: id.nav.spv.dashboard, icon: Gauge, available: true },
-  { href: '/spv/persetujuan', label: id.nav.spv.approvals, icon: ClipboardCheck, available: false },
-  { href: '/spv/stok', label: id.nav.spv.stock, icon: Boxes, available: false },
+  { href: '/spv/persetujuan', label: id.nav.spv.approvals, icon: ClipboardCheck, available: true },
+  { href: '/spv/stok', label: id.nav.spv.stock, icon: Boxes, available: true },
   { href: '/spv/penjualan', label: id.nav.spv.sales, icon: Receipt, available: false },
   { href: '/spv/analitik', label: id.nav.spv.analytics, icon: BarChart3, available: false },
   { href: '/spv/promo', label: id.nav.spv.promo, icon: Megaphone, available: false },

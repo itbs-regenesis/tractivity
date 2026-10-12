@@ -22,7 +22,7 @@ export function BaShell({ theme, outlet, children }: Props) {
       >
         {id.common.skipToContent}
       </a>
-      <TopBar theme={theme} badge={<OutletChip current={outlet} />} />
+      <TopBar theme={theme} badge={<OutletChip current={outlet} />} inboxHref="/ba/notifikasi" />
       <main id="main" className="flex-1 px-4 pt-4 pb-28">
         {children}
       </main>

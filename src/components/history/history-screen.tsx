@@ -3,6 +3,7 @@
 import { ReceiptText } from 'lucide-react';
 import { useState } from 'react';
 import { ListShell } from '@/components/master/parts';
+import { ReturnRequestDialog, VoidRequestDialog } from '@/components/requests/sale-request-dialogs';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -160,6 +161,8 @@ function SaleBody({ saleId, onChanged }: { saleId: string; onChanged: () => void
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [asking, setAsking] = useState<'void' | 'return' | null>(null);
+  const [asked, setAsked] = useState<string | null>(null);
 
   if (state.status === 'loading') {
     return <p className="px-4 pb-6 text-muted-foreground">{t.common.loading}</p>;
@@ -261,9 +264,36 @@ function SaleBody({ saleId, onChanged }: { saleId: string; onChanged: () => void
           {t.history.void}
         </Button>
       )}
-      {sale.status === 'completed' && !sale.canVoid && (
-        <p className="text-sm text-muted-foreground">{t.history.cannotVoid}</p>
+      {asked && (
+        <p role="status" className="text-sm font-medium text-success">
+          {asked}
+        </p>
       )}
+      {sale.status === 'completed' && !sale.canVoid && (
+        <>
+          <p className="text-sm text-muted-foreground">{t.history.cannotVoid}</p>
+          <Button type="button" variant="outline" onClick={() => setAsking('void')}>
+            {t.requests.newVoid}
+          </Button>
+        </>
+      )}
+      {sale.status === 'completed' && (
+        <Button type="button" variant="outline" onClick={() => setAsking('return')}>
+          {t.requests.newReturn}
+        </Button>
+      )}
+      <VoidRequestDialog
+        sale={sale}
+        open={asking === 'void'}
+        onOpenChange={(open) => setAsking(open ? 'void' : null)}
+        onDone={setAsked}
+      />
+      <ReturnRequestDialog
+        sale={sale}
+        open={asking === 'return'}
+        onOpenChange={(open) => setAsking(open ? 'return' : null)}
+        onDone={setAsked}
+      />
 
       <Dialog open={voiding} onOpenChange={setVoiding}>
         <DialogContent>

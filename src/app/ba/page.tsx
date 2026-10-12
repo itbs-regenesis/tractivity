@@ -1,5 +1,6 @@
-import { House, Store } from 'lucide-react';
+import { Bell, ClipboardList, House, Store } from 'lucide-react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { EmptyState } from '@/components/states/empty-state';
 import { id } from '@/lib/i18n/id';
 import { requireActiveOutlet, requireUser } from '@/server/auth/current-user';
@@ -28,6 +29,22 @@ export default async function BaHomePage() {
           </p>
         </div>
       </section>
+      <nav aria-label={id.requests.title} className="grid grid-cols-2 gap-2">
+        <Link
+          href="/ba/permintaan"
+          className="flex min-h-14 items-center gap-2 rounded-xl border bg-card px-4 font-medium hover:bg-accent"
+        >
+          <ClipboardList className="size-5 text-primary" aria-hidden="true" />
+          {id.requests.mine}
+        </Link>
+        <Link
+          href="/ba/notifikasi"
+          className="flex min-h-14 items-center gap-2 rounded-xl border bg-card px-4 font-medium hover:bg-accent"
+        >
+          <Bell className="size-5 text-primary" aria-hidden="true" />
+          {id.inbox.title}
+        </Link>
+      </nav>
       <EmptyState icon={House} title={id.shell.ba.emptyTitle} body={id.shell.ba.emptyBody} />
     </div>
   );
