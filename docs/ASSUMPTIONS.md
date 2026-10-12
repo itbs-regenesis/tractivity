@@ -249,3 +249,74 @@ Playwright runs phone and desktop in parallel, so each uses its own demo account
 reloads the seed, settles the forced password change of the shared accounts (finishing a change
 revokes that account's other sessions, which would break parallel tests) and clears throttle rows.
 The e2e run therefore needs the dev database (`pnpm dev:up`, `pnpm db:migrate`).
+
+
+### A46. Promotion builder, simulator and conflict warnings come with the supervisor screens
+Phase 3 delivers the engine, the sale flow and the BA screens. Promotions are created by
+`src/server/seed/promotions.ts` (four demo promotions, kept active by `pnpm db:seed`) or by SQL
+until the supervisor builder, simulator and conflict warning are built (Phase 6). Parameters
+are validated when promotions are loaded; an invalid one is skipped and logged.
+Promotion params keep percentages as text ("12.50", A38) and may name `categories`.
+
+### A47. The engine returns structured explanations, not sentences
+`Explanation` items carry names and amounts; `src/lib/i18n/promo.ts` renders the Indonesian
+sentence. This keeps all UI text in the dictionary and the domain free of language.
+
+### A48. The pricing moment
+A BA sale is priced at the server time of the request (4.4: "at server time"). A supervisor
+backdated correction is priced at its `occurredAt`. How a sale saved offline is priced when it
+syncs is decided in Phase 7 (outbox); until then `occurredAt` from a BA only changes the
+recorded time and business date.
+
+### A49. Barcodes are typed or scanned by a keyboard device for now
+The search box adds a product when the text equals its barcode exactly. Camera scanning
+(BarcodeDetector with a ZXing fallback) is part of Phase 7 with the other device features.
+
+### A50. A promotion use is counted once per sale; a void gives it back
+`promotions.uses_count` goes up by one for each promotion that touched a sale and down by one
+when that sale is voided. Promotions with a cap are locked first, in id order, so concurrent
+sales cannot both take the last use (the loser gets `PRICE_CHANGED`, because without the
+promotion its total differs).
+
+### A51. Gift promotions ignore the stacking mode
+All running gift promotions apply in priority order when their conditions hold (measured on the
+subtotal after all discounts). A gift is given whole or skipped; stock is shared between gift
+promotions and net of what the cart itself sells.
+
+### A52. How buy X get Y picks units
+The eligible unclaimed units are sorted most expensive first. `sets` groups of X+Y units are
+claimed and the cheapest Y units of each group are free. With a reward SKU, X eligible units are
+claimed per set and Y units of the reward SKU are free. Documented with examples in
+`docs/PROMO_ENGINE.md`.
+
+### A53. Tiers count units across the eligible unclaimed units of the cart
+A tiered promotion looks at the total eligible units left after claims, picks the highest tier
+reached, and applies it to every eligible line.
+
+### A54. Basket thresholds use the subtotal after line discounts
+The minimum of a basket promotion and a gift is measured after the discounts before it. Stackable
+basket percentages apply to the running amount.
+
+### A55. The BA void window starts at the server created_at
+It is not measured from the device time. After the window (or on another business day) a BA gets
+`VOID_NOT_ALLOWED`; the void request to a supervisor arrives in Phase 4. Undoing right after saving
+needs a reason like any void (default text "Salah input", editable).
+
+### A56. A supervisor can only record backdated correction sales
+`POST /sales` as a supervisor requires `occurredAt` (in the past) and a reason, and flags the sale
+`is_backdated`. A normal sale is the BA's. The supervisor screen for this comes in Phase 6.
+
+### A57. Lock order in sale and void transactions
+Capped promotions (id order), then stock balances (sorted outlet and product), then the receipt
+counter last. A void takes locks in the same order. Both also write the audit record in the
+same transaction (ADR 0007).
+
+### A58. Limits per sale
+At most 100 lines and 9.999 units per line; a product repeated in the request is merged into one line.
+`PRICE_CHANGED` compares only the grand total, and carries the full new pricing in `details`.
+
+### A59. End to end tests make a new outlet every run
+Opening stock is one time and the ledger cannot be reset, so the sales specs create an outlet
+(`E2E...`) with the supervisor account, run the wizard on it and sell there. Global setup
+deactivates old `E2E` outlets and creates two extra BA accounts (`e2eba1`, `e2eba2`) that no other
+test touches, because the active outlet belongs to the account.

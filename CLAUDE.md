@@ -210,7 +210,8 @@ a Next API. Do not rely on memory for any library API or version.
 | `pnpm lint` / `pnpm format` | Biome check / write |
 | `pnpm build` then `pnpm start` | Production build, run the standalone server |
 | `pnpm db:generate` | Generate the next migration from schema changes (hand written SQL: `--custom`) |
-| `pnpm db:migrate` / `db:reset` / `db:reconcile` | Apply migrations (migrator role) / rebuild the local database / check ledger vs balances. `db:seed` arrives in Phase 2 |
+| `pnpm db:migrate` / `db:reset` / `db:reconcile` | Apply migrations (migrator role) / rebuild the local database / check ledger vs balances |
+| `pnpm db:seed` / `pnpm docs:openapi` | Load demo users, outlets, products and promotions (idempotent) / regenerate `docs/openapi.json` |
 
 A pre commit hook runs lint, typecheck and unit tests. Never skip it.
 On Windows, Git Bash rewrites arguments that start with `/`; use `MSYS_NO_PATHCONV=1`.
@@ -278,4 +279,4 @@ reconcile shows zero drift after seed, load seed and the full e2e suite; no em d
 coded UI strings, no geolocation, no external SaaS calls (every e2e test already fails on a
 request to a foreign origin); docs complete; final `docs/HANDOVER.md`.
 
-Current status: **Phase 2 complete, waiting for "lanjut".**
+Current status: **Phase 3 complete, waiting for "lanjut".**

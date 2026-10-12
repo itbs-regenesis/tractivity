@@ -33,7 +33,7 @@ pnpm verify:e2e    # build, then Playwright on mobile and desktop viewports
 First time only: `pnpm exec playwright install chromium`.
 
 Demo data: `pnpm db:seed` loads the 31 sample products, 8 outlets, 2 supervisors (`spv1`, `spv2`)
-and 10 BAs (`ba01` to `ba10`). Every demo account starts with the password `Uriage-Demo-2026` and
+and 10 BAs (`ba01` to `ba10`), plus four demo promotions (see `docs/PROMO_ENGINE.md`). Every demo account starts with the password `Uriage-Demo-2026` and
 is forced to change it at first sign in. `pnpm docs:openapi` regenerates `docs/openapi.json`.
 
 Database: `pnpm db:migrate` applies migrations, `pnpm db:reset` rebuilds the local database from

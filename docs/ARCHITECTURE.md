@@ -103,6 +103,18 @@ See ADR 0002 and ASSUMPTIONS A13.
   stable error codes (`src/lib/i18n/errors.ts`).
 - See ADR 0006 for the decisions.
 
+## Stock, selling and the promotion engine (Phase 3)
+
+- `src/domain/promo`: the pure engine (docs/PROMO_ENGINE.md); `src/domain/sale-rules.ts`: the
+  48 hour window and the void window.
+- `src/server/services/sales.ts`: `createSale` (idempotent, server authoritative pricing,
+  `PRICE_CHANGED`), `voidSale`, `listSales`, `getSale`. `stock.ts`: stock list, the one time opening
+  count, single SKU opening. `promotions.ts`: loads promotions into the engine's shape.
+  `catalog.ts`: what the sell screen needs in one call.
+- The transaction order and locks are in ADR 0007.
+- Screens: `/ba/jual`, `/ba/stok` (with the opening wizard), `/ba/riwayat`. The sell screen prices
+  the cart in the browser with the same engine and the server confirms on save.
+
 ## Not built yet
 
 Selling and
