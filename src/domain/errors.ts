@@ -33,6 +33,20 @@ export const ERROR_CODES = [
   'CSRF_REJECTED',
   /** The outlet is inactive or not the user's active outlet. */
   'OUTLET_NOT_ACTIVE',
+  /** The client's totals differ from the server's. details: { pricing } holds the new pricing. */
+  'PRICE_CHANGED',
+  /** The outlet has not had its opening stock counted yet. */
+  'OUTLET_NOT_INITIALIZED',
+  /** Opening stock for the outlet (or SKU) was already recorded. */
+  'ALREADY_INITIALIZED',
+  /** A product in the cart is inactive or unknown. details: { productIds } */
+  'PRODUCT_INACTIVE',
+  /** The sale time is outside the allowed window. */
+  'OCCURRED_AT_INVALID',
+  /** A BA tried to void after the window or on another day. */
+  'VOID_NOT_ALLOWED',
+  /** The sale is already voided. */
+  'ALREADY_VOIDED',
   /** Something unexpected failed on the server. Details stay in the log, never in the response. */
   'INTERNAL_ERROR',
 ] as const;
