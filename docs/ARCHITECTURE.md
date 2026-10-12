@@ -115,6 +115,17 @@ See ADR 0002 and ASSUMPTIONS A13.
 - Screens: `/ba/jual`, `/ba/stok` (with the opening wizard), `/ba/riwayat`. The sell screen prices
   the cart in the browser with the same engine and the server confirms on save.
 
+## Requests and notifications (Phase 4)
+
+- `src/server/services/requests.ts`: create, approve, reject, cancel and receive for the four
+  request types; every decision locks the request row first, so two decisions cannot both win.
+  `direct-entry.ts`: supervisor direct entry. `notifications.ts`: the inbox.
+- Approving posts through the same ledger as a sale: `adjustment`, `return_in`, `restock_in`
+  (at "Terima barang") or the void of the sale (`voidSaleTx`).
+- `src/domain/returns.ts`: refund arithmetic on cumulative units.
+- Screens: BA `/ba/permintaan`, `/ba/notifikasi`, request buttons in the history detail; supervisor
+  `/spv/persetujuan`, `/spv/stok`, `/spv/notifikasi`. The bell is in both top bars.
+
 ## Not built yet
 
 Selling and

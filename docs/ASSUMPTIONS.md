@@ -320,3 +320,45 @@ Opening stock is one time and the ledger cannot be reset, so the sales specs cre
 (`E2E...`) with the supervisor account, run the wizard on it and sell there. Global setup
 deactivates old `E2E` outlets and creates two extra BA accounts (`e2eba1`, `e2eba2`) that no other
 test touches, because the active outlet belongs to the account.
+
+
+### A60. A void request is one request with an item per sale line
+The reason goes in the request note and is copied into the void when a supervisor approves
+(`voidSaleTx`, the same code as a direct void). A BA may file it at any time; only one pending
+void request per sale is allowed. Approving fails with `ALREADY_VOIDED` if the sale was voided
+in the meantime; the supervisor then rejects it.
+
+### A61. Returns
+The refund of a return is computed on cumulative units (`src/domain/returns.ts`), so the refunds
+of one line always add up to exactly what it paid. Pending return requests reserve their units;
+only approved ones count as returned. Gift lines cannot be returned and a voided sale cannot take
+returns. A sale that has an approved return cannot be voided as a whole (`CONFLICT`, reason
+`has_returns`), because the void would put the returned units back a second time. A supervisor may
+approve fewer units than requested, never more. `damaged` units are refunded and posted nowhere.
+The refund counts in the month of the approval (`decided_at`), as the spec says.
+
+### A62. Adjustments store the count; the change is computed under lock at approval
+An adjustment request holds the counted quantity. When approved, the balance is read with a row
+lock and the movement is `counted - balance`; a difference of zero posts nothing. While pending,
+the screen shows the balance now and the change an approval would make.
+
+### A63. Restock rules
+The supervisor may edit approved quantities (also above the request), but all zero must be a
+rejection. "Terima barang" is one confirmation by the requesting BA, with a received quantity for
+every item, and posts `restock_in` for the received units. Differences against the approved
+quantity are stored per item and flagged in the notification to supervisors. A BA can withdraw a
+request only while it is pending.
+
+### A64. Notifications are in app only for now
+Written in the same transaction as the change. Every active supervisor gets new, withdrawn and
+received requests; the BA gets decisions. The bell checks the unread count every minute and when
+the tab becomes visible; live updates and Web Push come in Phase 7.
+
+### A65. Direct entry
+A supervisor can post a restock (with a reason) or an adjustment (a reason from the list and an
+optional note) at once, for an active outlet that has been counted. It is audited and appears in
+the ledger as `direct_entry`. It notifies nobody, because there is no other party.
+
+### A66. End to end accounts for requests
+The requests spec uses its own BA accounts (`e2eba3`, `e2eba4`): a BA's active outlet belongs to
+the account, so sharing one with the sales spec made the two tests change each other's outlet.
