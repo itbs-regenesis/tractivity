@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, or, sql } from 'drizzle-orm';
 import {
   applyDelta,
   assertValidMovement,
@@ -30,6 +30,34 @@ const matches = (p: Position) =>
   and(eq(stockBalances.outletId, p.outletId), eq(stockBalances.productId, p.productId));
 
 /**
+ * Creates missing balance rows and locks all the given rows with one statement each, returning
+ * the quantities. `positions` must already be sorted (comparePositions): the missing rows are
+ * inserted in that order, and SELECT ... ORDER BY ... FOR UPDATE locks in the same order (the
+ * lock node sits above the sort), so concurrent transactions always take locks the same way.
+ * Batching matters: a 31 SKU opening count used to need about a hundred round trips.
+ */
+async function lockPositions(tx: Tx, positions: readonly Position[]): Promise<Map<string, number>> {
+  const onHand = new Map<string, number>();
+  if (positions.length === 0) return onHand;
+  await tx
+    .insert(stockBalances)
+    .values(positions.map((p) => ({ outletId: p.outletId, productId: p.productId, qtyOnHand: 0 })))
+    .onConflictDoNothing();
+  const rows = await tx
+    .select({
+      outletId: stockBalances.outletId,
+      productId: stockBalances.productId,
+      qty: stockBalances.qtyOnHand,
+    })
+    .from(stockBalances)
+    .where(or(...positions.map(matches)))
+    .orderBy(asc(stockBalances.outletId), asc(stockBalances.productId))
+    .for('update');
+  for (const row of rows) onHand.set(positionKey(row.outletId, row.productId), row.qty);
+  return onHand;
+}
+
+/**
  * Appends movements to the ledger and updates the balance projection, atomically, inside the
  * caller's transaction (that is what the Tx parameter type enforces).
  *
@@ -52,19 +80,7 @@ export async function recordMovements(
   if (inputs.length === 0) return [];
 
   const positions = distinctPositions(inputs);
-  const onHand = new Map<string, number>();
-  for (const position of positions) {
-    await tx
-      .insert(stockBalances)
-      .values({ outletId: position.outletId, productId: position.productId, qtyOnHand: 0 })
-      .onConflictDoNothing();
-    const [row] = await tx
-      .select({ qty: stockBalances.qtyOnHand })
-      .from(stockBalances)
-      .where(matches(position))
-      .for('update');
-    onHand.set(positionKey(position.outletId, position.productId), row?.qty ?? 0);
-  }
+  const onHand = await lockPositions(tx, positions);
 
   const recorded: RecordedMovement[] = inputs.map((movement) => {
     const key = positionKey(movement.outletId, movement.productId);
@@ -87,15 +103,16 @@ export async function recordMovements(
     })),
   );
 
-  for (const position of positions) {
-    await tx
-      .update(stockBalances)
-      .set({
-        qtyOnHand: onHand.get(positionKey(position.outletId, position.productId)) ?? 0,
-        updatedAt: sql`now()`,
-      })
-      .where(matches(position));
-  }
+  const finalRows = positions.map(
+    (p) =>
+      sql`(${p.outletId}::uuid, ${p.productId}::uuid, ${onHand.get(positionKey(p.outletId, p.productId)) ?? 0}::integer)`,
+  );
+  await tx.execute(sql`
+    update stock_balances as b
+    set qty_on_hand = v.qty, updated_at = now()
+    from (values ${sql.join(finalRows, sql`, `)}) as v(outlet_id, product_id, qty)
+    where b.outlet_id = v.outlet_id and b.product_id = v.product_id
+  `);
 
   return recorded;
 }
@@ -104,4 +121,20 @@ export async function recordMovement(tx: Tx, input: MovementInput): Promise<Reco
   const [recorded] = await recordMovements(tx, [input]);
   if (!recorded) throw new Error('recordMovements returned nothing for one movement');
   return recorded;
+}
+
+/**
+ * Locks the given balance rows (in the global sorted order, creating missing ones at 0) and
+ * returns the quantities. Used when a decision depends on stock, such as whether a gift can be
+ * given, so the decision and the movements that follow see the same numbers.
+ */
+export async function lockBalances(
+  tx: Tx,
+  wanted: readonly Position[],
+): Promise<Map<string, number>> {
+  const unique = new Map<string, Position>();
+  for (const { outletId, productId } of wanted) {
+    unique.set(positionKey(outletId, productId), { outletId, productId });
+  }
+  return lockPositions(tx, [...unique.values()].sort(comparePositions));
 }
