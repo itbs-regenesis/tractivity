@@ -47,6 +47,10 @@ export const ERROR_CODES = [
   'VOID_NOT_ALLOWED',
   /** The sale is already voided. */
   'ALREADY_VOIDED',
+  /** The request is not in a state that allows this action. details: { status } */
+  'REQUEST_STATE',
+  /** A return asks for more units than were sold and not yet returned. details: { available } */
+  'RETURN_EXCEEDS_SOLD',
   /** Something unexpected failed on the server. Details stay in the log, never in the response. */
   'INTERNAL_ERROR',
 ] as const;
