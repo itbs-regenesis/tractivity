@@ -70,7 +70,7 @@ export default async function globalSetup() {
     await sql`update users set password_hash = ${settledHash}, must_change_password = false
       where username in ${sql(SETTLED_ACCOUNTS)}`;
     // Extra accounts for the sales flows, so they never share an outlet choice with other tests.
-    for (const username of ['e2eba1', 'e2eba2']) {
+    for (const username of ['e2eba1', 'e2eba2', 'e2eba3', 'e2eba4']) {
       await sql`insert into users (id, username, full_name, role, password_hash, must_change_password)
         values (${newId()}, ${username}, ${`Penjual Uji ${username}`}, 'sales', ${settledHash}, false)
         on conflict (username) do update

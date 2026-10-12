@@ -41,6 +41,7 @@ describe('docs/openapi.json', () => {
         if (
           ['post', 'put', 'patch'].includes(method) &&
           !path.endsWith('/logout') &&
+          !path.endsWith('/cancel') &&
           !path.endsWith('/reset-password')
         ) {
           expect(op.requestBody, where).toBeDefined();

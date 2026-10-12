@@ -23,6 +23,8 @@ export function accountsFor(projectName: string) {
     devicesBa: mobile ? 'ba07' : 'ba08',
     /** Created by global setup for the sales flows; nothing else touches its outlet choice. */
     shopBa: mobile ? 'e2eba1' : 'e2eba2',
+    /** The requests flows get their own, because the active outlet belongs to the account. */
+    requestBa: mobile ? 'e2eba3' : 'e2eba4',
   };
 }
 
