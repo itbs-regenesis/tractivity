@@ -20,6 +20,8 @@ import {
   promotions,
   salesOrderLines,
   salesOrders,
+  stockRequestItems,
+  stockRequests,
   users,
 } from '../db/schema';
 import { decodeCursor, encodeCursor } from '../http/cursor';
@@ -543,7 +545,19 @@ export async function voidSale(
   reason: string,
   now: Date,
 ): Promise<SaleDto> {
-  return db.transaction(async (tx) => {
+  return db.transaction((tx) => voidSaleTx(tx, context, user, id, reason, now));
+}
+
+/** The void itself, for callers that already hold a transaction (approving a void request). */
+export async function voidSaleTx(
+  tx: Tx,
+  context: RequestContext,
+  user: Actor & { id: string },
+  id: string,
+  reason: string,
+  now: Date,
+): Promise<SaleDto> {
+  return (async () => {
     const [order] = await tx.select().from(salesOrders).where(eq(salesOrders.id, id)).for('update');
     if (!order || (user.role === 'sales' && order.createdBy !== user.id))
       throw new AppError('NOT_FOUND');
@@ -552,6 +566,23 @@ export async function voidSale(
       const windowMinutes = await getIntSetting(tx, 'void_window_minutes', 30);
       if (!baCanVoid(order, now, windowMinutes)) throw new AppError('VOID_NOT_ALLOWED');
     }
+
+    // A sale that already had units returned and refunded cannot also be voided: the voided
+    // sale would put every unit back on top of the returned ones (edge case 8).
+    const [returned] = await tx
+      .select({ id: stockRequestItems.id })
+      .from(stockRequestItems)
+      .innerJoin(stockRequests, eq(stockRequests.id, stockRequestItems.requestId))
+      .where(
+        and(
+          eq(stockRequestItems.orderId, id),
+          eq(stockRequests.type, 'return'),
+          eq(stockRequests.status, 'approved'),
+          sql`${stockRequestItems.approvedQty} > 0`,
+        ),
+      )
+      .limit(1);
+    if (returned) throw new AppError('CONFLICT', { reason: 'has_returns' });
 
     // Same lock order as createSale: promotions first (in id order), then stock balances.
     const used = await tx
@@ -600,5 +631,5 @@ export async function voidSale(
     const [updated] = await tx.select().from(salesOrders).where(eq(salesOrders.id, id));
     if (!updated) throw new Error('sale vanished inside its own transaction');
     return toSaleDto(tx, updated, user, now);
-  });
+  })();
 }
