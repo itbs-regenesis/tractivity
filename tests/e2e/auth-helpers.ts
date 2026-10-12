@@ -21,6 +21,8 @@ export function accountsFor(projectName: string) {
     freshBa: mobile ? 'ba05' : 'ba06',
     /** Used by the several devices test, which revokes sessions of this account. */
     devicesBa: mobile ? 'ba07' : 'ba08',
+    /** Created by global setup for the sales flows; nothing else touches its outlet choice. */
+    shopBa: mobile ? 'e2eba1' : 'e2eba2',
   };
 }
 

@@ -40,9 +40,9 @@ test.describe('BA shell', () => {
       'page',
     );
     await expect(nav.getByRole('link', { name: 'Akun' })).toBeVisible();
-    // screens that arrive in later phases are shown disabled, not as dead links
-    await expect(nav.getByRole('link', { name: 'Jual' })).toHaveCount(0);
-    await expect(nav.getByText('Jual', { exact: true })).toBeVisible();
+    for (const label of ['Jual', 'Stok', 'Riwayat']) {
+      await expect(nav.getByRole('link', { name: label })).toBeVisible();
+    }
   });
 
   test('every bottom tab is at least 48px tall', async ({ page }) => {

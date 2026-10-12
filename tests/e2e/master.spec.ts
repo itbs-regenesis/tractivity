@@ -87,7 +87,8 @@ test.describe('master data (supervisor)', () => {
   test('shows the outlets with their stock status', async ({ page }) => {
     await page.getByRole('tab', { name: 'Outlet', exact: true }).click();
     await expect(page.getByText('GRD-PIK')).toBeVisible();
-    await expect(page.locator('tbody tr')).toHaveCount(8);
+    // the eight demo outlets, plus any outlets the sales flows created in earlier runs
+    await expect.poll(() => page.locator('tbody tr').count()).toBeGreaterThanOrEqual(8);
     await expect(page.getByText('Belum dihitung').first()).toBeVisible();
   });
 
@@ -95,7 +96,8 @@ test.describe('master data (supervisor)', () => {
     page,
   }) => {
     await page.getByRole('tab', { name: 'Pengguna' }).click();
-    await expect(page.locator('tbody tr')).toHaveCount(12);
+    // 12 demo staff, plus the extra accounts the sales flows use
+    await expect.poll(() => page.locator('tbody tr').count()).toBeGreaterThanOrEqual(12);
     await page.getByRole('button', { name: /Atur ulang kata sandi: ba10/ }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('keluar dari semua perangkat')).toBeVisible();

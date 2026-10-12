@@ -195,6 +195,15 @@ describe('the registry matches the route files', () => {
       'GET /outlet-prices': 'spv',
       'POST /outlet-prices': 'spv',
       'PATCH /outlet-prices/{id}': 'spv',
+      // stock and sales: a BA works at one outlet, a supervisor sees and corrects all of them
+      'GET /stock': 'user', // a BA: the active outlet; a supervisor: any outlet
+      'POST /stock/opening': 'user', // a BA if it is their outlet and not yet counted, or a supervisor
+      'POST /stock/opening/sku': 'user',
+      'GET /sales/catalog': 'sales', // the sell screen is the BA's
+      'GET /sales': 'user', // a BA only their own, enforced in the service
+      'POST /sales': 'user', // a BA at their outlet, or a supervisor backdated correction
+      'GET /sales/{id}': 'user',
+      'POST /sales/{id}/void': 'user', // a BA within the window, a supervisor any time
     };
     const actual = Object.fromEntries(
       ROUTES.map((r) => [`${r.spec.method} ${r.spec.path}`, r.spec.access]),
