@@ -104,7 +104,7 @@ export function OutletPicker({ currentId, onChosen }: Props) {
   };
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <Input
         type="search"
         value={search}
@@ -119,7 +119,12 @@ export function OutletPicker({ currentId, onChosen }: Props) {
         </p>
       )}
       {loaded.status === 'loading' ? (
-        <div className="grid gap-2" role="status" aria-busy="true" aria-label={t.common.loading}>
+        <div
+          className="grid grid-cols-1 gap-2"
+          role="status"
+          aria-busy="true"
+          aria-label={t.common.loading}
+        >
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-16 rounded-xl" />
           ))}
@@ -132,17 +137,17 @@ export function OutletPicker({ currentId, onChosen }: Props) {
       ) : (
         <>
           {recent.length > 0 && (
-            <section className="grid gap-2">
+            <section className="grid grid-cols-1 gap-2">
               <h2 className="text-sm font-semibold text-muted-foreground">{t.outlet.recent}</h2>
-              <ul className="grid gap-2">{recent.map(row)}</ul>
+              <ul className="grid grid-cols-1 gap-2">{recent.map(row)}</ul>
             </section>
           )}
           {others.length > 0 && (
-            <section className="grid gap-2">
+            <section className="grid grid-cols-1 gap-2">
               {recent.length > 0 && (
                 <h2 className="text-sm font-semibold text-muted-foreground">{t.outlet.others}</h2>
               )}
-              <ul className="grid gap-2">{others.map(row)}</ul>
+              <ul className="grid grid-cols-1 gap-2">{others.map(row)}</ul>
             </section>
           )}
         </>

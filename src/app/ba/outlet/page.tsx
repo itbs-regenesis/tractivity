@@ -13,8 +13,8 @@ export default async function ChooseOutletPage() {
   const active = await getActiveOutlet(getDb(), user.id, new Date());
 
   return (
-    <div className="grid gap-4">
-      <div className="grid gap-1">
+    <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-1">
         <h1 className="text-2xl font-bold tracking-tight">{id.outlet.chooseTitle}</h1>
         <p className="text-sm text-muted-foreground">
           {active ? id.outlet.chooseHint : id.outlet.mustChoose}

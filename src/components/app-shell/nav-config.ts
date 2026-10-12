@@ -27,9 +27,9 @@ export type NavItem = {
 
 export const BA_NAV: NavItem[] = [
   { href: '/ba', label: id.nav.ba.home, icon: House, available: true },
-  { href: '/ba/jual', label: id.nav.ba.sell, icon: ShoppingBag, available: false },
-  { href: '/ba/stok', label: id.nav.ba.stock, icon: Boxes, available: false },
-  { href: '/ba/riwayat', label: id.nav.ba.history, icon: History, available: false },
+  { href: '/ba/jual', label: id.nav.ba.sell, icon: ShoppingBag, available: true },
+  { href: '/ba/stok', label: id.nav.ba.stock, icon: Boxes, available: true },
+  { href: '/ba/riwayat', label: id.nav.ba.history, icon: History, available: true },
   { href: '/ba/akun', label: id.nav.ba.account, icon: UserRound, available: true },
 ];
 
