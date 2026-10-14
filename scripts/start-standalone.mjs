@@ -19,6 +19,9 @@ const server = spawn(process.execPath, [`${standalone}/server.js`], {
     ...process.env,
     NODE_ENV: 'production',
     NEXT_TELEMETRY_DISABLED: '1',
+    // Node closes idle keep-alive connections after 5 s by default, which a proxy or a client that
+    // reuses the socket sees as ECONNRESET. 65 s is longer than any proxy idle timeout we use.
+    KEEP_ALIVE_TIMEOUT: process.env.KEEP_ALIVE_TIMEOUT ?? '65000',
     PORT: process.env.PORT ?? '3000',
     HOSTNAME: process.env.HOSTNAME_BIND ?? '127.0.0.1',
   },

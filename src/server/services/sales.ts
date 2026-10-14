@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, lt, or, type SQL, sql } from 'drizzle-orm';
-import { type BusinessDate, businessDateOf } from '@/domain/dates';
+import { type BusinessDate, businessDateOf, yearMonthOf } from '@/domain/dates';
 import { AppError, type ErrorDetails } from '@/domain/errors';
 import type { MovementInput } from '@/domain/ledger';
 import { positionKey } from '@/domain/ledger';
@@ -31,6 +31,7 @@ import { getActiveOutlet } from './outlet-session';
 import { giftProductIdsOf, giftProductInfo, loadPromotions } from './promotions';
 import { likePattern } from './search';
 import { getIntSetting } from './settings';
+import { notifyMilestone } from './targets';
 
 type OrderRow = typeof salesOrders.$inferSelect;
 type LineRow = typeof salesOrderLines.$inferSelect;
@@ -355,6 +356,9 @@ export async function createSale(
           }),
         },
       });
+
+      // target milestones (50, 80, 100 percent) are announced in the same transaction
+      if (!isBackdated) await notifyMilestone(tx, user.id, yearMonthOf(occurredAt), now);
 
       const [created] = await tx.select().from(salesOrders).where(eq(salesOrders.id, orderId));
       if (!created) throw new Error('sale vanished inside its own transaction');

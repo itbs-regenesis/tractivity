@@ -8,6 +8,7 @@ import { createOutlet } from '../services/outlets';
 import { importProducts } from '../services/product-import';
 import { createUser } from '../services/users';
 import { seedPromotions } from './promotions';
+import { seedTargets } from './targets';
 
 /** Known development password for every demo account. Never used outside demo data. */
 export const DEMO_PASSWORD = 'Uriage-Demo-2026';
@@ -96,6 +97,7 @@ export async function seedBase(db: Db): Promise<SeedSummary> {
   }
 
   await seedPromotions(db);
+  await seedTargets(db);
   await db.update(appSettings).set({ value: true }).where(eq(appSettings.key, 'is_demo_data'));
 
   return {

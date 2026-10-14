@@ -9,6 +9,7 @@ import * as authLogout from '@/app/api/v1/auth/logout/route';
 import * as authMe from '@/app/api/v1/auth/me/route';
 import * as authSessionById from '@/app/api/v1/auth/sessions/[id]/route';
 import * as authSessions from '@/app/api/v1/auth/sessions/route';
+import * as home from '@/app/api/v1/home/route';
 import * as meOutlet from '@/app/api/v1/me/outlet/route';
 import * as notificationsRead from '@/app/api/v1/notifications/read/route';
 import * as notifications from '@/app/api/v1/notifications/route';
@@ -34,6 +35,9 @@ import * as stockDirect from '@/app/api/v1/stock/direct/route';
 import * as stockOpening from '@/app/api/v1/stock/opening/route';
 import * as stockOpeningSku from '@/app/api/v1/stock/opening/sku/route';
 import * as stock from '@/app/api/v1/stock/route';
+import * as targetsCopy from '@/app/api/v1/targets/copy/route';
+import * as targetsMe from '@/app/api/v1/targets/me/route';
+import * as targets from '@/app/api/v1/targets/route';
 import * as userResetPassword from '@/app/api/v1/users/[id]/reset-password/route';
 import * as userById from '@/app/api/v1/users/[id]/route';
 import * as users from '@/app/api/v1/users/route';
@@ -81,6 +85,10 @@ const MODULES: Array<Record<string, unknown>> = [
   notifications,
   notificationsRead,
   notificationsUnread,
+  home,
+  targets,
+  targetsMe,
+  targetsCopy,
 ];
 
 const METHODS: Method[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
