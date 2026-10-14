@@ -40,7 +40,7 @@ export const SPV_NAV: NavItem[] = [
   { href: '/spv/penjualan', label: id.nav.spv.sales, icon: Receipt, available: false },
   { href: '/spv/analitik', label: id.nav.spv.analytics, icon: BarChart3, available: false },
   { href: '/spv/promo', label: id.nav.spv.promo, icon: Megaphone, available: false },
-  { href: '/spv/target', label: id.nav.spv.targets, icon: Target, available: false },
+  { href: '/spv/target', label: id.nav.spv.targets, icon: Target, available: true },
   { href: '/spv/master', label: id.nav.spv.master, icon: Database, available: true },
   { href: '/spv/audit', label: id.nav.spv.audit, icon: ScrollText, available: false },
   { href: '/spv/pengaturan', label: id.nav.spv.settings, icon: Settings, available: false },
