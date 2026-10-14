@@ -362,3 +362,54 @@ the ledger as `direct_entry`. It notifies nobody, because there is no other part
 ### A66. End to end accounts for requests
 The requests spec uses its own BA accounts (`e2eba3`, `e2eba4`): a BA's active outlet belongs to
 the account, so sharing one with the sales spec made the two tests change each other's outlet.
+
+
+### A67. How achievement is counted
+Revenue achieved = `grand_total` of the BA's completed sales whose business date falls in the
+month, minus the refunds of approved returns **approved in that month** (the month of approval,
+`decided_at`, in Asia/Jakarta, even for a sale of an earlier month), credited to the BA who made
+the sale. Gross = `gross_subtotal` before discounts and returns. Units achieved = non gift lines
+minus resalable returned units, the 4.10 definition (a damaged return lowers revenue, not units).
+A voided sale counts for nothing. The value can go below zero in a month with many returns; the
+ring and the status treat it as zero.
+
+### A68. Pace
+Elapsed fraction counts today as elapsed (day 15 of 30 is 50 percent). The projection is linear
+(`achieved * days in month / days elapsed`). The daily amount still needed divides what is missing
+by the days after today, and by 1 on the last day (today is still open); it is rounded up so the
+target is really reached. A future month is "sesuai target" (nothing is behind yet); a past month
+is judged on its final number. Exactly 100 percent projected is on track, exactly 80 is watch.
+All of it is integer arithmetic in basis points (`src/domain/targets.ts`).
+
+### A69. Corrections entered by a supervisor are not credited to a BA's target
+A backdated correction sale has the supervisor as `created_by`, so it counts for no BA target.
+If the owner wants corrections credited to the BA whose sale it was, the sale needs an "on behalf
+of" field (a migration and a screen); recorded as a decision for Phase 6.
+
+### A70. Target milestones
+In app notification when net revenue first reaches 50, 80 and 100 percent of the month target,
+sent in the sale transaction. Only the highest milestone not yet announced is sent, so a sale that
+jumps two thresholds gives one message. Falling back (a void or a return) never repeats or
+withdraws one. Web Push of the same message is Phase 7.
+
+### A71. The target grid saves only the BAs that were edited
+Two supervisors can work in the grid at the same time. A save sends just the rows whose fields
+were changed (found by a real concurrency problem in the e2e run, where one supervisor's save
+overwrote the other's). Per SKU rows with a zero quantity and no revenue are not stored. Copying
+from the previous month skips BAs that already have a target unless "overwrite" is sent.
+
+### A72. WhatsApp summary
+A plain `https://wa.me/?text=...` link with the day's totals and the month against the target, in
+Indonesian. The app sends nothing; the BA chooses the chat inside WhatsApp.
+
+### A73. End to end: a fresh BA per run for the home, targets and requests flows
+Sales cannot be deleted, so a BA's month totals only grow. Global setup creates one new BA per
+project per run (`e2eh<run id>m` and `d` for home and targets, `e2er...` for requests) and
+deactivates the earlier ones. The assertion timeout is 10 s because both projects share one
+server and argon2 hashing is deliberately slow.
+
+### A74. Keep alive timeout of the Node server is 65 seconds
+Node closes an idle keep-alive connection after 5 seconds, and a client or reverse proxy that
+reuses it gets `ECONNRESET` (seen once in the e2e run). `scripts/start-standalone.mjs` sets
+`KEEP_ALIVE_TIMEOUT=65000`; the Docker image must set the same variable, and it must stay longer
+than the proxy's idle timeout toward the app (Phase 8).

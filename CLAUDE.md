@@ -279,4 +279,4 @@ reconcile shows zero drift after seed, load seed and the full e2e suite; no em d
 coded UI strings, no geolocation, no external SaaS calls (every e2e test already fails on a
 request to a foreign origin); docs complete; final `docs/HANDOVER.md`.
 
-Current status: **Phase 4 complete, waiting for "lanjut".**
+Current status: **Phase 5 complete, waiting for "lanjut".**

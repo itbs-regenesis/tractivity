@@ -126,6 +126,18 @@ See ADR 0002 and ASSUMPTIONS A13.
 - Screens: BA `/ba/permintaan`, `/ba/notifikasi`, request buttons in the history detail; supervisor
   `/spv/persetujuan`, `/spv/stok`, `/spv/notifikasi`. The bell is in both top bars.
 
+## Targets and the BA home (Phase 5)
+
+- `src/domain/targets.ts`: pace and milestones, integer only (basis points).
+- `src/server/services/targets.ts`: achievement from sales and approved returns (three
+  aggregate queries), the bulk save, copy from another month, milestone notifications.
+  `home.ts`: the BA home in one call.
+- Screens: the BA home (`/ba`: rings, pace text, SKUs to push, low stock, requests, WhatsApp)
+  and the supervisor grid (`/spv/target`).
+- The attainment numbers are checked against an independent SQL statement and a hand computed
+  model in `tests/integration/targets.test.ts`, including month boundaries at 23:59:59 and
+  00:00:01 Jakarta time and returns approved in another month.
+
 ## Not built yet
 
 Selling and
