@@ -10,6 +10,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  // Both projects run at once against one server and argon2 hashing is deliberately slow, so
+  // the default 5 s for an assertion is too tight under load; 10 s keeps real failures visible.
+  expect: { timeout: 10_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: ORIGIN,

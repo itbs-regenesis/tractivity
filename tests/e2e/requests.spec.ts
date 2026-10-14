@@ -105,8 +105,10 @@ test.describe('restock from request to shelf', () => {
     await sheet.getByRole('button', { name: 'Kirim permintaan' }).click();
 
     await expect(page.getByText('Permintaan terkirim ke supervisor.')).toBeVisible();
-    const row = page.getByRole('button', { name: /Restok/ }).first();
-    await expect(row).toContainText('Menunggu');
+    // the list reloads after saving; earlier runs of this account leave decided requests behind
+    await expect(
+      page.getByRole('button', { name: /Restok/ }).filter({ hasText: 'Menunggu' }),
+    ).toHaveCount(1);
   });
 
   test('the supervisor edits the quantity down and approves', async ({ page }, info) => {

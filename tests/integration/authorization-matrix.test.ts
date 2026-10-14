@@ -216,6 +216,12 @@ describe('the registry matches the route files', () => {
       'GET /notifications': 'user',
       'POST /notifications/read': 'user',
       'GET /notifications/unread-count': 'user',
+      // targets and the BA home: a BA sees only their own, a supervisor edits everyone's
+      'GET /home': 'sales',
+      'GET /targets/me': 'sales',
+      'GET /targets': 'spv',
+      'PUT /targets': 'spv',
+      'POST /targets/copy': 'spv',
     };
     const actual = Object.fromEntries(
       ROUTES.map((r) => [`${r.spec.method} ${r.spec.path}`, r.spec.access]),

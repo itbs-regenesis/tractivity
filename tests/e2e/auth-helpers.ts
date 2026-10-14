@@ -23,8 +23,16 @@ export function accountsFor(projectName: string) {
     devicesBa: mobile ? 'ba07' : 'ba08',
     /** Created by global setup for the sales flows; nothing else touches its outlet choice. */
     shopBa: mobile ? 'e2eba1' : 'e2eba2',
-    /** The requests flows get their own, because the active outlet belongs to the account. */
-    requestBa: mobile ? 'e2eba3' : 'e2eba4',
+    /**
+     * The requests flows get a fresh account per run: the active outlet belongs to the account,
+     * and requests left pending by an earlier run would show up in its list.
+     */
+    requestBa: `e2er${process.env.E2E_RUN_ID ?? 'local'}${mobile ? 'm' : 'd'}`,
+    /**
+     * The targets and home flows add up everything a BA sold this month, and sales cannot be
+     * deleted, so each run gets a fresh account (the run id is set by global setup).
+     */
+    homeBa: `e2eh${process.env.E2E_RUN_ID ?? 'local'}${mobile ? 'm' : 'd'}`,
   };
 }
 

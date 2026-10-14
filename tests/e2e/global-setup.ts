@@ -59,6 +59,9 @@ async function warmUp(): Promise<void> {
 }
 
 export default async function globalSetup() {
+  // workers start after this and inherit the run id (see accountsFor in auth-helpers)
+  const runId = Date.now().toString(36);
+  process.env.E2E_RUN_ID = runId;
   const url =
     process.env.E2E_DATABASE_URL ?? 'postgres://uriage_app:uriage_app_dev@127.0.0.1:5432/uriage';
   const sql = postgres(url, { max: 2, connect_timeout: 5, onnotice: () => {} });
@@ -70,13 +73,27 @@ export default async function globalSetup() {
     await sql`update users set password_hash = ${settledHash}, must_change_password = false
       where username in ${sql(SETTLED_ACCOUNTS)}`;
     // Extra accounts for the sales flows, so they never share an outlet choice with other tests.
-    for (const username of ['e2eba1', 'e2eba2', 'e2eba3', 'e2eba4']) {
+    for (const username of ['e2eba1', 'e2eba2']) {
       await sql`insert into users (id, username, full_name, role, password_hash, must_change_password)
         values (${newId()}, ${username}, ${`Penjual Uji ${username}`}, 'sales', ${settledHash}, false)
         on conflict (username) do update
           set password_hash = ${settledHash}, must_change_password = false, is_active = true`;
     }
+    // one fresh BA per run for the home and targets flows; earlier ones stop being listed
+    await sql`update users set is_active = false where username like 'e2eh%' or username like 'e2er%'`;
+    for (const [prefix, suffix] of [
+      ['e2eh', 'm'],
+      ['e2eh', 'd'],
+      ['e2er', 'm'],
+      ['e2er', 'd'],
+    ] as const) {
+      const username = `${prefix}${runId}${suffix}`;
+      await sql`insert into users (id, username, full_name, role, password_hash, must_change_password)
+        values (${newId()}, ${username}, ${`Penjual Uji ${username}`}, 'sales', ${settledHash}, false)`;
+    }
     await sql`update outlets set is_active = false where code like 'E2E%'`;
+    // a clean slate for the targets flow: no target for the extra accounts
+    await sql`delete from sales_targets where user_id in (select id from users where username like 'e2e%')`;
     await sql`delete from login_attempts`;
     await sql`update sessions set revoked_at = now() where revoked_at is null`;
     await sql`delete from outlet_sessions
