@@ -32,7 +32,13 @@ export type RouteSpec = {
   successStatus?: number;
 };
 
-export type ApiResult<T> = { data: T; status?: number; cookies?: string[] };
+export type ApiResult<T> = {
+  data: T;
+  status?: number;
+  cookies?: string[];
+  /** A ready made response (a file download). `data` is ignored when this is set. */
+  response?: Response;
+};
 
 type Ctx<A extends Access, B, Q, P> = {
   request: Request;
@@ -232,6 +238,23 @@ export function route<
         context,
         secure: config.APP_URL.startsWith('https://'),
       } as Ctx<A, Out<B>, Out<Q>, Out<P>>);
+
+      if (result.response) {
+        const download = new Response(result.response.body, result.response);
+        download.headers.set('cache-control', 'no-store');
+        download.headers.set('x-request-id', requestId);
+        getLogger().info(
+          {
+            requestId,
+            method: spec.method,
+            path: url.pathname,
+            status: download.status,
+            ms: Date.now() - started,
+          },
+          'request',
+        );
+        return download;
+      }
 
       const status = result.status ?? spec.successStatus ?? 200;
       const payload = JSON.stringify(result.data);

@@ -31,7 +31,9 @@
     "db:reconcile": "tsx --env-file-if-exists=.env scripts/db-reconcile.ts",
     "test:integration": "vitest run --project integration",
     "db:seed": "tsx --env-file-if-exists=.env scripts/db-seed.ts",
-    "docs:openapi": "tsx scripts/gen-openapi.ts"
+    "docs:openapi": "tsx scripts/gen-openapi.ts",
+    "db:seed:load": "tsx scripts/db-seed-load.ts",
+    "perf:report": "tsx scripts/perf-report.ts"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm precommit"
@@ -43,6 +45,7 @@
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "drizzle-orm": "0.45.3",
+    "exceljs": "4.4.0",
     "get-nonce": "1.0.1",
     "lucide-react": "1.52.0",
     "next": "16.4.0",

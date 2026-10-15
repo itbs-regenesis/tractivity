@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   // bundled Next docs, and the generated text would re-dirty the tree on every dev run.
   agentRules: false,
   // Native or Node-only packages stay out of the bundle.
-  serverExternalPackages: ['pino', 'postgres'],
+  serverExternalPackages: ['pino', 'postgres', 'exceljs'],
   // /api/ready compares the database with this journal at runtime, so the standalone image
   // must contain it (file tracing only follows imports, not files read by path).
   outputFileTracingIncludes: {
