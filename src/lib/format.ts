@@ -55,3 +55,11 @@ const dateFormat = new Intl.DateTimeFormat('id-ID', {
 export function formatDate(date: Date): string {
   return dateFormat.format(date).replace(/\u00a0/g, ' ');
 }
+
+/** Basis points as a percentage with one decimal, integer arithmetic only: 1250 -> "12,5%". */
+export function formatPercent(bps: number): string {
+  if (!Number.isSafeInteger(bps)) throw new RangeError(`Not whole basis points: ${bps}`);
+  const sign = bps < 0 ? '-' : '';
+  const abs = Math.abs(bps);
+  return `${sign}${Math.trunc(abs / 100)},${Math.trunc((abs % 100) / 10)}%`;
+}

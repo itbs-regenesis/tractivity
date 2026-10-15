@@ -43,7 +43,7 @@ export function SpvStockScreen() {
   const data = stock.data;
   return (
     <div className="grid grid-cols-1 gap-4">
-      <h1 className="text-2xl font-bold tracking-tight">{t.spvStock.title}</h1>
+      <h2 className="text-xl font-semibold tracking-tight">{t.spvStock.title}</h2>
       <div className="grid gap-2 sm:max-w-md">
         <Label htmlFor="spv-outlet">{t.spvStock.pickOutlet}</Label>
         <NativeSelect

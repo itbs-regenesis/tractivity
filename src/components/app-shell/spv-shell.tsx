@@ -21,16 +21,16 @@ export function SpvShell({ theme, children }: { theme: Theme; children: ReactNod
         {id.common.skipToContent}
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card lg:flex print:hidden">
         <div className="px-6 py-5 text-lg font-bold tracking-tight text-primary">{id.app.name}</div>
         <SideNav variant="spv" />
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <div className="lg:hidden">
+        <div className="lg:hidden print:hidden">
           <TopBar theme={theme} accountHref="/spv/akun" inboxHref="/spv/notifikasi" />
         </div>
-        <div className="hidden justify-end border-b px-6 py-2 lg:flex">
+        <div className="hidden justify-end border-b px-6 py-2 lg:flex print:hidden">
           <div className="flex items-center">
             <NotificationBell href="/spv/notifikasi" />
             <Button asChild variant="ghost" size="icon">
@@ -46,7 +46,7 @@ export function SpvShell({ theme, children }: { theme: Theme; children: ReactNod
         </main>
       </div>
 
-      <BottomNav variant="spv" className="lg:hidden" />
+      <BottomNav variant="spv" className="lg:hidden print:hidden" />
     </div>
   );
 }

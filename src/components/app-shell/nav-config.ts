@@ -37,13 +37,13 @@ export const SPV_NAV: NavItem[] = [
   { href: '/spv', label: id.nav.spv.dashboard, icon: Gauge, available: true },
   { href: '/spv/persetujuan', label: id.nav.spv.approvals, icon: ClipboardCheck, available: true },
   { href: '/spv/stok', label: id.nav.spv.stock, icon: Boxes, available: true },
-  { href: '/spv/penjualan', label: id.nav.spv.sales, icon: Receipt, available: false },
-  { href: '/spv/analitik', label: id.nav.spv.analytics, icon: BarChart3, available: false },
-  { href: '/spv/promo', label: id.nav.spv.promo, icon: Megaphone, available: false },
+  { href: '/spv/penjualan', label: id.nav.spv.sales, icon: Receipt, available: true },
+  { href: '/spv/analitik', label: id.nav.spv.analytics, icon: BarChart3, available: true },
+  { href: '/spv/promo', label: id.nav.spv.promo, icon: Megaphone, available: true },
   { href: '/spv/target', label: id.nav.spv.targets, icon: Target, available: true },
   { href: '/spv/master', label: id.nav.spv.master, icon: Database, available: true },
-  { href: '/spv/audit', label: id.nav.spv.audit, icon: ScrollText, available: false },
-  { href: '/spv/pengaturan', label: id.nav.spv.settings, icon: Settings, available: false },
+  { href: '/spv/audit', label: id.nav.spv.audit, icon: ScrollText, available: true },
+  { href: '/spv/pengaturan', label: id.nav.spv.settings, icon: Settings, available: true },
 ];
 
 /** Phone bottom bar shows the first four; the rest go behind "Lainnya". */

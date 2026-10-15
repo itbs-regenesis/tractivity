@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { ScrollRegion } from '@/components/ui/scroll-region';
 import {
   Sheet,
   SheetContent,
@@ -58,7 +59,7 @@ export function UsersPanel({ currentUserId }: { currentUserId: string }) {
         isEmpty={list.items.length === 0}
         searching={Boolean(search)}
       >
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <ScrollRegion className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[40rem] text-sm">
             <thead className="border-b bg-muted text-left text-muted-foreground">
               <tr>
@@ -106,7 +107,7 @@ export function UsersPanel({ currentUserId }: { currentUserId: string }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
       </ListShell>
 

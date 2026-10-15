@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { ScrollRegion } from '@/components/ui/scroll-region';
 import {
   Sheet,
   SheetContent,
@@ -95,7 +96,7 @@ export function PricesPanel() {
           isEmpty={list.items.length === 0}
           searching={false}
         >
-          <div className="overflow-x-auto rounded-xl border bg-card">
+          <ScrollRegion className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full min-w-[40rem] text-sm">
               <thead className="border-b bg-muted text-left text-muted-foreground">
                 <tr>
@@ -129,7 +130,7 @@ export function PricesPanel() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
           <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
         </ListShell>
       )}

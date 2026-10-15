@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { ScrollRegion } from '@/components/ui/scroll-region';
 import {
   Sheet,
   SheetContent,
@@ -70,7 +71,7 @@ export function ProductsPanel() {
         isEmpty={list.items.length === 0}
         searching={Boolean(search || active)}
       >
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <ScrollRegion className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[40rem] text-sm">
             <thead className="border-b bg-muted text-left text-muted-foreground">
               <tr>
@@ -106,7 +107,7 @@ export function ProductsPanel() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
       </ListShell>
 
@@ -408,7 +409,7 @@ function ImportResult({ result }: { result: ImportResultDto }) {
         </dl>
       )}
       {result.issues.length > 0 && (
-        <div className="overflow-x-auto">
+        <ScrollRegion className="overflow-x-auto">
           <p className="mb-2 text-sm font-medium">{t.master.import.issues}</p>
           <table className="w-full min-w-[22rem] text-sm">
             <thead className="text-left text-muted-foreground">
@@ -436,7 +437,7 @@ function ImportResult({ result }: { result: ImportResultDto }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
     </section>
   );

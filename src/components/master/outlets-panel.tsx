@@ -12,6 +12,7 @@ import {
 } from '@/components/master/parts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ScrollRegion } from '@/components/ui/scroll-region';
 import {
   Sheet,
   SheetContent,
@@ -50,7 +51,7 @@ export function OutletsPanel() {
         isEmpty={list.items.length === 0}
         searching={Boolean(search)}
       >
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <ScrollRegion className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[36rem] text-sm">
             <thead className="border-b bg-muted text-left text-muted-foreground">
               <tr>
@@ -86,7 +87,7 @@ export function OutletsPanel() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
       </ListShell>
 
