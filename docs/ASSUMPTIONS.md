@@ -413,3 +413,59 @@ Node closes an idle keep-alive connection after 5 seconds, and a client or rever
 reuses it gets `ECONNRESET` (seen once in the e2e run). `scripts/start-standalone.mjs` sets
 `KEEP_ALIVE_TIMEOUT=65000`; the Docker image must set the same variable, and it must stay longer
 than the proxy's idle timeout toward the app (Phase 8).
+
+
+### A75. Anomaly rules and their numbers
+Computed on read, tunable in `ANOMALY_RULES` (`src/server/services/analytics.ts`):
+a BA's discount ratio over 30 days is flagged at 10 percent or more and at least twice the team's
+(5 sales minimum); a sale is "very large" at 3 times the 60 day average basket and at least
+Rp 500.000; 3 or more voids in 7 days; no completed sale for 3 business days (or never);
+an adjustment of 5 pcs or more in 7 days; an active outlet never counted. Each flag names who or
+what, the value and what it was compared with.
+
+### A76. The dashboard reads daily fact tables kept by triggers
+`sales_daily_orders` and `sales_daily_lines` (migration 0006) hold completed sales per business
+date, outlet, BA and SKU. Triggers on `sales_orders` and `sales_order_lines` keep them in step in
+the same transaction (insert, and the void status change), so a direct insert or a future import
+cannot leave them behind; a test compares them with the sales tables after inserts and a void.
+Returns are not in the facts (few rows, counted by their approval date). This is what brought a
+30 day overview on 250.000 sales from about 900 ms to under 50 ms (`docs/PERFORMANCE.md`).
+
+### A77. Charts are drawn with SVG and the design tokens, no chart library
+The trend, bars and heatmap are small components in `src/components/charts`, each with a text
+alternative and a table or list next to it. Recharts (listed in the original stack) would have
+added about 100 KB for no feature we use. Change: swap the component, the data shape stays.
+
+### A78. The weekday and hour heatmap counts sales only
+Orders and net sales by the Jakarta weekday and hour of `occurred_at` (08.00 to 21.00 shown).
+Returns are not placed on it, because a return has no hour of sale. Note on the screen.
+
+### A79. Sell-through and days of cover use the stock at the end of the period
+On hand at the end is the balance now minus the movements created after that instant; days of
+cover divides it by the units sold in the 14 business days that end on the period's last day. A
+SKU with no sales in the window has infinite cover (shown as "tak terhingga"). The demo history
+stamps its ledger rows with the simulated time (movements accept an optional time), so these
+numbers are meaningful on the demo data too.
+
+### A80. Exports
+Streamed in batches of 2.000 rows (CSV and XLSX), so memory stays flat. CSV has a byte order mark so
+Excel reads accents, and a cell that starts with `=`, `+`, `-` or `@` gets a leading quote so it
+cannot run as a formula. Limited to 10 downloads per minute per user and every download is
+written to the audit log. Targets and promotion performance are small and built in memory.
+
+### A81. Promotion conflicts are warnings, never blocks
+Saving returns a warning for another active promotion that can apply to the same sale (periods,
+weekdays, outlets and SKUs overlap) when both are exclusive and either have the same priority, or
+the same type. The engine's tie rule (priority, then age) still decides the outcome; the warning
+tells the supervisor it depends on age. A draft tried in the simulator counts as the newest.
+
+### A82. Seed history and the load dataset
+`pnpm db:seed` now also builds 60 days of history through the real services with a simulated
+clock and a seeded generator (about 2 minutes; `--no-history` skips it, the end to end tests use
+the base seed only). The last two outlets stay uncounted and a few requests stay pending. The
+load dataset (`pnpm db:seed:load`) is a separate database, `uriage_load`, built with set based
+SQL: 250.000 sales and 1.000.000 lines, a consistent ledger, reconciled to zero drift.
+
+### A83. The sales browser corrects for any outlet, as the supervisor
+A backdated correction is created by the supervisor (4.4) and is not credited to a BA's target
+(A69). The business name setting is stored and audited; the screens still show "Uriage Sales".

@@ -57,6 +57,8 @@ web-push, exceljs, motion, a barcode decoder fallback (@zxing/browser).
 
 | @node-rs/argon2 | argon2id password hashing with prebuilt binaries (no node-gyp in Docker); listed in `serverExternalPackages` |
 
+| exceljs | Streaming XLSX writer for the exports (4.4.0). Kept out of the server bundle (`serverExternalPackages`) |
+
 ## Rejected
 
 | Package | Reason |

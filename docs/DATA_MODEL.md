@@ -55,6 +55,11 @@ whose `at` column is its creation time. `stock_balances` and `app_settings` also
 One row per failed or successful sign in try (username, address, time). Drives the throttle in
 A41. The app role may insert and select; old rows are removed by the application.
 
+### sales_daily_orders and sales_daily_lines (migration 0006)
+Derived, aggregated per business date, outlet and BA (and SKU for the lines), completed sales
+only. Maintained by triggers on `sales_orders` and `sales_order_lines`. They exist so the
+dashboard does not scan a million lines; never written by application code.
+
 ## Invariants the database enforces
 
 | Rule (spec) | How |

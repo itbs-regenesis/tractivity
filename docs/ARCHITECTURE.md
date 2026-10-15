@@ -138,6 +138,21 @@ See ADR 0002 and ASSUMPTIONS A13.
   model in `tests/integration/targets.test.ts`, including month boundaries at 23:59:59 and
   00:00:01 Jakarta time and returns approved in another month.
 
+## Dashboard, analytics and management (Phase 6)
+
+- `src/domain/analytics.ts`: the definitions of 4.10 as integer functions (average basket,
+  discount ratio, sell-through, days of cover, restock suggestion).
+- `src/server/services/analytics.ts`: everything the dashboard reads. Sales come from the daily
+  fact tables (migration 0006, ADR 0008), returns from the requests; one pass serves the KPIs,
+  the trend and every breakdown. Anomalies, positions and the live feed read the live tables.
+- `promotion-admin.ts`: promotion CRUD with parameter validation, overlap warnings and the
+  simulator (the real engine, nothing saved). `exports.ts`: streamed CSV and XLSX.
+  `admin.ts`: audit log viewer and settings.
+- Screens: `/spv` (dashboard), `/spv/analitik`, `/spv/stok` (matrix, suggestions, ledger,
+  per outlet), `/spv/penjualan`, `/spv/promo`, `/spv/audit`, `/spv/pengaturan`, `/spv/laporan`
+  (print).
+- Performance on 250.000 sales and 1.000.000 lines: `docs/PERFORMANCE.md`.
+
 ## Not built yet
 
 Selling and
