@@ -222,6 +222,25 @@ describe('the registry matches the route files', () => {
       'GET /targets': 'spv',
       'PUT /targets': 'spv',
       'POST /targets/copy': 'spv',
+      // analytics are the supervisor's: a BA sees their own summary on the home
+      'GET /analytics/overview': 'spv',
+      'GET /analytics/breakdown': 'spv',
+      'GET /analytics/heatmap': 'spv',
+      'GET /analytics/promotions': 'spv',
+      'GET /analytics/stock-matrix': 'spv',
+      'GET /analytics/restock': 'spv',
+      'GET /analytics/live': 'spv',
+      'GET /stock/ledger': 'spv',
+      // management screens of the supervisor
+      'GET /promotions': 'spv',
+      'POST /promotions': 'spv',
+      'PUT /promotions/{id}': 'spv',
+      'PATCH /promotions/{id}': 'spv',
+      'POST /promotions/simulate': 'spv',
+      'GET /audit': 'spv',
+      'GET /settings': 'spv',
+      'PATCH /settings': 'spv',
+      'GET /exports/{kind}': 'spv',
     };
     const actual = Object.fromEntries(
       ROUTES.map((r) => [`${r.spec.method} ${r.spec.path}`, r.spec.access]),

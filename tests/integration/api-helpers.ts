@@ -92,7 +92,11 @@ export async function call(
   );
   return {
     status: response.status,
-    body: text ? JSON.parse(text) : null,
+    body: text
+      ? response.headers.get('content-type')?.includes('json')
+        ? JSON.parse(text)
+        : text
+      : null,
     headers: response.headers,
     cookie: session ? (session.split(';')[0] ?? null) : null,
     setCookies,

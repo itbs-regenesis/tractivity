@@ -244,6 +244,7 @@ test.describe('supervisor direct entry', () => {
     void page;
     void info;
     await spvPage.goto('/spv/stok');
+    await spvPage.getByRole('tab', { name: 'Per outlet' }).click();
     await spvPage.getByLabel('Pilih outlet').selectOption({ value: outletId });
     await spvPage.getByRole('button', { name: 'Tambah stok (restok)' }).click();
     const dialog = spvPage.getByRole('dialog');

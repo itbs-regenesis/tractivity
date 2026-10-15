@@ -29,6 +29,8 @@ describe('migrations on an empty database', () => {
       'promotions',
       'push_subscriptions',
       'receipt_counters',
+      'sales_daily_lines',
+      'sales_daily_orders',
       'sales_order_lines',
       'sales_orders',
       'sales_target_items',

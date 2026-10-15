@@ -83,8 +83,8 @@ test.describe('supervisor shell', () => {
         'page',
       );
       await expect(nav.getByRole('link', { name: 'Data master' })).toBeVisible();
-      await expect(nav.getByRole('link', { name: 'Analitik' })).toHaveCount(0); // not built yet: disabled
-      await expect(nav.getByText('Analitik')).toBeVisible();
+      await expect(nav.getByRole('link', { name: 'Analitik' })).toBeVisible();
+      await expect(nav.getByRole('link', { name: 'Promo' })).toBeVisible();
     }
   });
 });
