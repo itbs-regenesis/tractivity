@@ -21,6 +21,7 @@ export async function directStockEntry(
   context: RequestContext,
   spvId: string,
   body: Body,
+  now?: Date,
 ): Promise<{ outletId: string; movements: number; units: number }> {
   return db.transaction(async (tx) => {
     const [outlet] = await tx.select().from(outlets).where(eq(outlets.id, body.outletId));
@@ -51,6 +52,7 @@ export async function directStockEntry(
           refId: batchId,
           reason: body.reason,
           createdBy: spvId,
+          ...(now && { at: now }),
         });
       }
     } else {
@@ -71,6 +73,7 @@ export async function directStockEntry(
           refId: batchId,
           reason,
           createdBy: spvId,
+          ...(now && { at: now }),
         });
       }
     }

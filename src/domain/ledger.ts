@@ -44,6 +44,8 @@ export type MovementInput = {
   refId?: string | null;
   reason?: string | null;
   createdBy: string;
+  /** When it happened. Only the seed and tests set it; normally the database clock is used. */
+  at?: Date;
 };
 
 export function assertValidMovement(movement: MovementInput): void {

@@ -308,6 +308,7 @@ export async function createSale(
           refType: 'sales_order' as const,
           refId: orderId,
           createdBy: user.id,
+          at: now,
         })),
         ...priced.gifts.map((gift) => ({
           outletId: outlet.id,
@@ -317,6 +318,7 @@ export async function createSale(
           refType: 'sales_order' as const,
           refId: orderId,
           createdBy: user.id,
+          at: now,
         })),
       ];
       await recordMovements(tx, movements);
@@ -328,6 +330,7 @@ export async function createSale(
         clientUuid: input.clientUuid,
         outletId: outlet.id,
         createdBy: user.id,
+        createdAt: now,
         occurredAt,
         businessDate,
         status: 'completed',
@@ -619,6 +622,7 @@ export async function voidSaleTx(
         refType: 'sales_order' as const,
         refId: order.id,
         createdBy: user.id,
+        at: now,
       })),
     );
     await tx

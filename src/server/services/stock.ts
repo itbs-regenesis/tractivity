@@ -114,6 +114,7 @@ export async function initializeOutlet(
   userId: string,
   outletId: string,
   counts: ReadonlyArray<{ productId: string; countedQty: number }>,
+  now?: Date,
 ): Promise<{ outletId: string; skusCounted: number; unitsRecorded: number }> {
   return db.transaction(async (tx) => {
     const [outlet] = await tx.select().from(outlets).where(eq(outlets.id, outletId)).for('update');
@@ -159,6 +160,7 @@ export async function initializeOutlet(
         refType: 'opening' as const,
         refId: outletId,
         createdBy: userId,
+        ...(now && { at: now }),
       }));
     await recordMovements(tx, movements);
     const unitsRecorded = movements.reduce((sum, m) => sum + m.qtyDelta, 0);

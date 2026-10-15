@@ -368,6 +368,7 @@ export async function createRequest(
       requestedBy: user.id,
       status: 'pending',
       note,
+      createdAt: now,
     });
     await tx.insert(stockRequestItems).values(items);
 
@@ -460,6 +461,7 @@ export async function approveRequest(
           refId: request.id,
           reason: [item.reasonCode, request.note].filter(Boolean).join(': '),
           createdBy: spv.id,
+          at: now,
         });
       }
       await recordMovements(tx, movements);
@@ -475,7 +477,7 @@ export async function approveRequest(
         now,
       );
     } else {
-      await approveReturn(tx, request, items, edits, spv);
+      await approveReturn(tx, request, items, edits, spv, now);
     }
 
     await tx
@@ -511,6 +513,7 @@ async function approveReturn(
   items: Array<typeof stockRequestItems.$inferSelect>,
   edits: Map<string, number>,
   spv: SessionUser,
+  now: Date,
 ): Promise<void> {
   const orderId = items.find((i) => i.orderId)?.orderId;
   if (!orderId) throw new Error('return request without an order');
@@ -554,6 +557,7 @@ async function approveReturn(
         refType: 'stock_request',
         refId: request.id,
         createdBy: spv.id,
+        at: now,
       });
     }
   }
@@ -676,6 +680,7 @@ export async function receiveRestock(
           refType: 'stock_request',
           refId: id,
           createdBy: user.id,
+          at: now,
         });
       }
     }

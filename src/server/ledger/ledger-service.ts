@@ -100,6 +100,7 @@ export async function recordMovements(
       refId: movement.refId ?? null,
       reason: movement.reason ?? null,
       createdBy: movement.createdBy,
+      ...(movement.at && { createdAt: movement.at }),
     })),
   );
 
