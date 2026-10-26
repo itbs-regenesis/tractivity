@@ -1,16 +1,20 @@
 /**
- * API contracts: the single source of truth for request and response shapes (section 7). The
- * server validates with these, the OpenAPI document is generated from them, and the browser
- * imports only the inferred types from here.
+ * API contracts for sign in, accounts, master data, settings and the audit log. The server
+ * validates with these, the OpenAPI document is generated from them, and the browser imports only
+ * the inferred types. Work, KPI, dashboard and Guardian contracts live in the sibling files.
  */
 import { z } from 'zod';
-import { USER_ROLES } from '@/domain/enums';
+import { PRODUCT_CHANNELS, USER_ROLES } from '@/domain/enums';
 
-const iso = () => z.iso.datetime();
-const id = () => z.uuid();
+export const iso = () => z.iso.datetime();
+export const uuid = () => z.uuid();
+/** 'YYYY-MM-DD' */
+export const dateText = () => z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+/** 'YYYY-MM' */
+export const monthText = () => z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 
 // ---- shared
-export const idParams = z.object({ id: id() });
+export const idParams = z.object({ id: uuid() });
 
 export const pageQuery = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(50),
@@ -28,10 +32,13 @@ export const errorBody = z.object({
   requestId: z.string(),
 });
 
+export const okDto = z.object({ ok: z.literal(true) });
+
 // ---- auth
 export const loginBody = z.object({
-  username: z.string().trim().min(1).max(64),
+  username: z.string().trim().min(1).max(254),
   password: z.string().min(1).max(128),
+  code: z.string().trim().max(32).optional(),
 });
 export const changePasswordBody = z.object({
   currentPassword: z.string().min(1).max(128),
@@ -39,16 +46,18 @@ export const changePasswordBody = z.object({
 });
 
 export const meDto = z.object({
-  id: id(),
+  id: uuid(),
   username: z.string(),
   fullName: z.string(),
   role: z.enum(USER_ROLES),
   mustChangePassword: z.boolean(),
+  totpEnabled: z.boolean(),
+  needsTotpSetup: z.boolean(),
 });
 export type MeDto = z.infer<typeof meDto>;
 
 export const sessionDto = z.object({
-  id: id(),
+  id: uuid(),
   userAgent: z.string().nullable(),
   ip: z.string().nullable(),
   createdAt: iso(),
@@ -57,185 +66,201 @@ export const sessionDto = z.object({
 });
 export type SessionDto = z.infer<typeof sessionDto>;
 
-export const okDto = z.object({ ok: z.literal(true) });
-
-// ---- outlets
-export const outletDto = z.object({
-  id: id(),
-  code: z.string(),
-  name: z.string(),
-  city: z.string(),
-  address: z.string().nullable(),
-  isActive: z.boolean(),
-  stockInitialized: z.boolean(),
-  /** Only for BA: when this user last chose the outlet, for "recent first" ordering. */
-  lastUsedAt: iso().nullable(),
+export const totpSetupDto = z.object({
+  secret: z.string(),
+  uri: z.string(),
+  modules: z.array(z.array(z.boolean())),
 });
-export type OutletDto = z.infer<typeof outletDto>;
-
-export const outletListQuery = pageQuery.extend({
-  includeInactive: z.enum(['true', 'false']).default('false'),
-});
-export const createOutletBody = z.object({
-  code: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9][A-Z0-9-]{1,19}$/),
-  name: z.string().trim().min(1).max(120),
-  city: z.string().trim().min(1).max(80),
-  address: z.string().trim().max(300).nullish(),
-});
-export const updateOutletBody = z
-  .object({
-    name: z.string().trim().min(1).max(120),
-    city: z.string().trim().min(1).max(80),
-    address: z.string().trim().max(300).nullable(),
-    isActive: z.boolean(),
-  })
-  .partial()
-  .refine((v) => Object.keys(v).length > 0, 'empty');
-
-export const selectOutletBody = z.object({ outletId: id() });
-export const activeOutletDto = z.object({
-  outlet: outletDto.nullable(),
-  since: iso().nullable(),
+export type TotpSetupDto = z.infer<typeof totpSetupDto>;
+export const totpCodeBody = z.object({ code: z.string().trim().min(6).max(12) });
+export const recoveryCodesDto = z.object({ recoveryCodes: z.array(z.string()) });
+export const totpStatusDto = z.object({
+  enabled: z.boolean(),
+  recoveryCodesLeft: z.number().int(),
 });
 
-// ---- products
-export const productDto = z.object({
-  id: id(),
-  skuCode: z.string(),
-  name: z.string(),
-  category: z.string(),
-  variantSize: z.string().nullable(),
-  barcode: z.string().nullable(),
-  basePrice: z.number().int(),
-  imageUrl: z.string().nullable(),
-  isActive: z.boolean(),
-  sortOrder: z.number().int(),
-});
-export type ProductDto = z.infer<typeof productDto>;
+// ---- users
+const username = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9._-]{3,32}$/);
+const email = z.string().trim().toLowerCase().email().max(254);
 
-export const productListQuery = pageQuery.extend({
-  active: z.enum(['true', 'false']).optional(),
-});
-const productFields = {
-  name: z.string().trim().min(1).max(120),
-  category: z.string().trim().min(1).max(60),
-  variantSize: z.string().trim().max(30).nullable(),
-  barcode: z
-    .string()
-    .trim()
-    .regex(/^\d{8,14}$/)
-    .nullable(),
-  basePrice: z.number().int().min(0).max(999_999_999),
-  imageUrl: z.string().trim().max(500).nullable(),
-  isActive: z.boolean(),
-  sortOrder: z.number().int().min(0).max(999_999),
-};
-export const createProductBody = z.object({
-  skuCode: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9][A-Z0-9._-]{1,39}$/),
-  name: productFields.name,
-  category: productFields.category,
-  basePrice: productFields.basePrice,
-  variantSize: productFields.variantSize.optional(),
-  barcode: productFields.barcode.optional(),
-  imageUrl: productFields.imageUrl.optional(),
-  isActive: productFields.isActive.optional(),
-  sortOrder: productFields.sortOrder.optional(),
-});
-export const updateProductBody = z
-  .object(productFields)
-  .partial()
-  .refine((v) => Object.keys(v).length > 0, 'empty');
-
-export const importBody = z.object({
-  csv: z.string().min(1).max(1_000_000),
-  dryRun: z.boolean(),
-});
-export const importResultDto = z.object({
-  dryRun: z.boolean(),
-  /** False when any row has an issue; then nothing was (or would be) written. */
-  ok: z.boolean(),
-  created: z.number().int(),
-  updated: z.number().int(),
-  unchanged: z.number().int(),
-  issues: z.array(
-    z.object({
-      line: z.number().int(),
-      field: z.string(),
-      code: z.string(),
-      value: z.string().optional(),
-    }),
-  ),
-});
-export type ImportResultDto = z.infer<typeof importResultDto>;
-
-// ---- users (spv)
 export const userDto = z.object({
-  id: id(),
+  id: uuid(),
   username: z.string(),
+  email: z.string().nullable(),
   fullName: z.string(),
   phone: z.string().nullable(),
   role: z.enum(USER_ROLES),
   isActive: z.boolean(),
   mustChangePassword: z.boolean(),
+  totpEnabled: z.boolean(),
+  regionId: uuid().nullable(),
+  regionName: z.string().nullable(),
   lastLoginAt: iso().nullable(),
   createdAt: iso(),
+  isDummy: z.boolean(),
 });
 export type UserDto = z.infer<typeof userDto>;
 
+export const userListQuery = pageQuery.extend({
+  role: z.enum(USER_ROLES).optional(),
+  regionId: uuid().optional(),
+});
+
 export const createUserBody = z.object({
-  username: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z0-9._-]{3,32}$/),
-  fullName: z.string().trim().min(1).max(120),
+  username,
+  fullName: z.string().trim().min(2).max(100),
+  email: email.nullish(),
   phone: z.string().trim().max(30).nullish(),
   role: z.enum(USER_ROLES),
+  /** Required for a BA: a BA belongs to exactly one region. */
+  regionId: uuid().nullish(),
 });
-export const updateUserBody = z
-  .object({
-    fullName: z.string().trim().min(1).max(120),
-    phone: z.string().trim().max(30).nullable(),
-    isActive: z.boolean(),
-    role: z.enum(USER_ROLES),
-  })
-  .partial()
-  .refine((v) => Object.keys(v).length > 0, 'empty');
-/** Returned once, when an account is created or its password is reset. */
-export const credentialDto = z.object({
-  user: userDto,
-  temporaryPassword: z.string(),
+export const updateUserBody = z.object({
+  fullName: z.string().trim().min(2).max(100).optional(),
+  email: email.nullable().optional(),
+  phone: z.string().trim().max(30).nullable().optional(),
+  isActive: z.boolean().optional(),
+  role: z.enum(USER_ROLES).optional(),
+  regionId: uuid().nullable().optional(),
 });
+export const credentialDto = z.object({ user: userDto, temporaryPassword: z.string() });
 export type CredentialDto = z.infer<typeof credentialDto>;
 
-// ---- outlet prices (spv)
-export const priceDto = z.object({
-  id: id(),
-  outletId: id(),
-  productId: id(),
-  price: z.number().int(),
-  validFrom: iso(),
-  validTo: iso().nullable(),
+// ---- regions and outlets
+export const regionDto = z.object({
+  id: uuid(),
+  name: z.string(),
+  isActive: z.boolean(),
+  outletCount: z.number().int(),
+  baCount: z.number().int(),
+  isDummy: z.boolean(),
 });
-export type PriceDto = z.infer<typeof priceDto>;
+export type RegionDto = z.infer<typeof regionDto>;
+export const regionBody = z.object({
+  name: z.string().trim().min(2).max(80),
+  isActive: z.boolean().optional(),
+});
 
-export const priceListQuery = pageQuery.extend({
-  outletId: id().optional(),
-  productId: id().optional(),
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+export const outletDto = z.object({
+  id: uuid(),
+  regionId: uuid(),
+  regionName: z.string(),
+  name: z.string(),
+  city: z.string(),
+  opensAt: z.string().nullable(),
+  closesAt: z.string().nullable(),
+  isActive: z.boolean(),
+  isDummy: z.boolean(),
 });
-export const createPriceBody = z.object({
-  outletId: id(),
-  productId: id(),
-  price: z.number().int().min(0).max(999_999_999),
-  validFrom: iso(),
-  validTo: iso().nullable().optional(),
+export type OutletDto = z.infer<typeof outletDto>;
+export const outletListQuery = pageQuery.extend({
+  regionId: uuid().optional(),
+  includeInactive: z.enum(['true', 'false']).default('false'),
 });
-export const updatePriceBody = z.object({ validTo: iso().nullable() });
+export const createOutletBody = z.object({
+  regionId: uuid(),
+  name: z.string().trim().min(2).max(120),
+  city: z.string().trim().min(2).max(80),
+  opensAt: clock.nullish(),
+  closesAt: clock.nullish(),
+});
+export const updateOutletBody = z.object({
+  regionId: uuid().optional(),
+  name: z.string().trim().min(2).max(120).optional(),
+  city: z.string().trim().min(2).max(80).optional(),
+  opensAt: clock.nullable().optional(),
+  closesAt: clock.nullable().optional(),
+  isActive: z.boolean().optional(),
+});
+
+// ---- products
+export const productDto = z.object({
+  id: uuid(),
+  range: z.string(),
+  name: z.string(),
+  channel: z.enum(PRODUCT_CHANNELS),
+  rrpIdr: z.number().int().nullable(),
+  barcodeEan: z.string().nullable(),
+  serialUnique: z.boolean(),
+  isActive: z.boolean(),
+  sortOrder: z.number().int(),
+});
+export type ProductDto = z.infer<typeof productDto>;
+export const productListQuery = pageQuery.extend({
+  includeInactive: z.enum(['true', 'false']).default('false'),
+  range: z.string().trim().max(60).optional(),
+});
+export const createProductBody = z.object({
+  range: z.string().trim().min(1).max(60),
+  name: z.string().trim().min(2).max(160),
+  channel: z.enum(PRODUCT_CHANNELS),
+  rrpIdr: z.number().int().min(0).nullish(),
+  barcodeEan: z
+    .string()
+    .trim()
+    .regex(/^\d{13}$/)
+    .nullish(),
+});
+export const updateProductBody = z.object({
+  range: z.string().trim().min(1).max(60).optional(),
+  name: z.string().trim().min(2).max(160).optional(),
+  channel: z.enum(PRODUCT_CHANNELS).optional(),
+  rrpIdr: z.number().int().min(0).nullable().optional(),
+  barcodeEan: z
+    .string()
+    .trim()
+    .regex(/^\d{13}$/)
+    .nullable()
+    .optional(),
+  isActive: z.boolean().optional(),
+  sortOrder: z.number().int().min(0).max(100000).optional(),
+});
+export const rangesDto = z.object({ ranges: z.array(z.string()) });
+
+// ---- CSV import of master data
+export const csvImportBody = z.object({
+  csv: z.string().min(1).max(1_000_000),
+  /** Validate and report only; change nothing. */
+  dryRun: z.boolean().default(false),
+});
+export const importIssueDto = z.object({
+  line: z.number().int(),
+  field: z.string(),
+  code: z.string(),
+});
+export const importResultDto = z.object({
+  created: z.number().int(),
+  updated: z.number().int(),
+  issues: z.array(importIssueDto),
+  /** Temporary passwords of accounts created by the import (BA import only), shown once. */
+  credentials: z.array(z.object({ username: z.string(), temporaryPassword: z.string() })),
+});
+export type ImportResultDto = z.infer<typeof importResultDto>;
+
+// ---- settings and audit
+export const settingsDto = z.record(z.string(), z.union([z.number(), z.string()]));
+export type SettingsDto = z.infer<typeof settingsDto>;
+export const updateSettingsBody = z.record(z.string(), z.union([z.number(), z.string()]));
+
+export const auditEntryDto = z.object({
+  id: uuid(),
+  at: iso(),
+  actorUserId: uuid().nullable(),
+  actorName: z.string().nullable(),
+  action: z.string(),
+  entityType: z.string(),
+  entityId: z.string().nullable(),
+  before: z.unknown(),
+  after: z.unknown(),
+  reason: z.string().nullable(),
+});
+export type AuditEntryDto = z.infer<typeof auditEntryDto>;
+export const auditQuery = pageQuery.extend({
+  action: z.string().trim().max(80).optional(),
+  entityType: z.string().trim().max(60).optional(),
+});

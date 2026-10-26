@@ -1,46 +1,92 @@
-import { and, asc, eq, gt, ilike, or, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, gt, ilike, or, type SQL } from 'drizzle-orm';
 import type { UserRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import type { CredentialDto, UserDto } from '@/lib/api-schemas';
 import { type RequestContext, writeAudit } from '../audit/audit';
 import { generateTemporaryPassword, hashPassword } from '../auth/passwords';
 import { revokeAllSessions } from '../auth/sessions';
-import type { Db } from '../db/client';
-import { PG_UNIQUE_VIOLATION, pgCode } from '../db/errors';
+import { resetTwoFactor } from '../auth/two-factor';
+import type { Db, Tx } from '../db/client';
+import { PG_UNIQUE_VIOLATION, pgCode, pgConstraint } from '../db/errors';
 import { newId } from '../db/ids';
-import { users } from '../db/schema';
+import { baRegions, regions, users } from '../db/schema';
 import { decodeCursor, encodeCursor } from '../http/cursor';
 import { likePattern } from './search';
 
-type UserRow = typeof users.$inferSelect;
+/** Who is acting. Passed explicitly so the role rules live in the service, not in the route. */
+export type Actor = { id: string; role: UserRole };
 
-export function toUserDto(row: UserRow): UserDto {
+type Row = {
+  user: typeof users.$inferSelect;
+  regionId: string | null;
+  regionName: string | null;
+};
+
+export function toUserDto({ user, regionId, regionName }: Row): UserDto {
   return {
-    id: row.id,
-    username: row.username,
-    fullName: row.fullName,
-    phone: row.phone,
-    role: row.role as UserRole,
-    isActive: row.isActive,
-    mustChangePassword: row.mustChangePassword,
-    lastLoginAt: row.lastLoginAt ? row.lastLoginAt.toISOString() : null,
-    createdAt: row.createdAt.toISOString(),
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    fullName: user.fullName,
+    phone: user.phone,
+    role: user.role as UserRole,
+    isActive: user.isActive,
+    mustChangePassword: user.mustChangePassword,
+    totpEnabled: user.totpEnabledAt !== null,
+    regionId,
+    regionName,
+    lastLoginAt: user.lastLoginAt ? user.lastLoginAt.toISOString() : null,
+    createdAt: user.createdAt.toISOString(),
+    isDummy: user.isDummy,
   };
 }
 
-/** What an audit record may say about a user: never the password hash. */
-const auditView = (row: UserRow) => ({
-  username: row.username,
-  fullName: row.fullName,
-  role: row.role,
-  isActive: row.isActive,
+const withRegion = (db: Db | Tx) =>
+  db
+    .select({ user: users, regionId: baRegions.regionId, regionName: regions.name })
+    .from(users)
+    .leftJoin(baRegions, eq(baRegions.baId, users.id))
+    .leftJoin(regions, eq(regions.id, baRegions.regionId));
+
+async function loadRow(db: Db | Tx, id: string): Promise<Row> {
+  const [row] = await withRegion(db).where(eq(users.id, id));
+  if (!row) throw new AppError('NOT_FOUND');
+  return row;
+}
+
+/** What an audit record may say about a user: never the password hash or the 2FA secret. */
+const auditView = (row: Row) => ({
+  username: row.user.username,
+  email: row.user.email,
+  fullName: row.user.fullName,
+  role: row.user.role,
+  isActive: row.user.isActive,
+  regionId: row.regionId,
 });
+
+/** A Manager manages every account; an SPV manages BA accounts and nothing else. */
+export function assertCanManage(actor: Actor, targetRole: UserRole): void {
+  if (actor.role === 'MANAGER') return;
+  if (actor.role === 'SPV' && targetRole === 'BA') return;
+  throw new AppError('ROLE_NOT_ALLOWED');
+}
 
 export async function listUsers(
   db: Db,
-  options: { q?: string | undefined; limit: number; cursor?: string | undefined },
+  actor: Actor,
+  options: {
+    q?: string | undefined;
+    role?: UserRole | undefined;
+    regionId?: string | undefined;
+    limit: number;
+    cursor?: string | undefined;
+  },
 ): Promise<{ items: UserDto[]; nextCursor: string | null }> {
   const conditions: SQL[] = [];
+  // An SPV only ever sees BA accounts.
+  if (actor.role === 'SPV') conditions.push(eq(users.role, 'BA'));
+  if (options.role) conditions.push(eq(users.role, options.role));
+  if (options.regionId) conditions.push(eq(baRegions.regionId, options.regionId));
   if (options.q) {
     const pattern = likePattern(options.q);
     const match = or(ilike(users.username, pattern), ilike(users.fullName, pattern));
@@ -54,9 +100,7 @@ export async function listUsers(
     );
     if (after) conditions.push(after);
   }
-  const rows = await db
-    .select()
-    .from(users)
+  const rows = await withRegion(db)
     .where(and(...conditions))
     .orderBy(asc(users.username), asc(users.id))
     .limit(options.limit + 1);
@@ -65,110 +109,222 @@ export async function listUsers(
   const last = pageRows[pageRows.length - 1];
   return {
     items: pageRows.map(toUserDto),
-    nextCursor: hasMore && last ? encodeCursor([last.username, last.id]) : null,
+    nextCursor: hasMore && last ? encodeCursor([last.user.username, last.user.id]) : null,
   };
+}
+
+export async function getUser(db: Db, actor: Actor, id: string): Promise<UserDto> {
+  const row = await loadRow(db, id);
+  if (actor.role === 'SPV' && row.user.role !== 'BA') throw new AppError('NOT_FOUND');
+  return toUserDto(row);
+}
+
+async function assertRegionExists(tx: Tx, regionId: string): Promise<void> {
+  const [region] = await tx
+    .select({ id: regions.id })
+    .from(regions)
+    .where(eq(regions.id, regionId));
+  if (!region)
+    throw new AppError('VALIDATION_FAILED', { fields: [{ path: 'regionId', message: 'unknown' }] });
+}
+
+async function setRegion(tx: Tx, baId: string, regionId: string): Promise<void> {
+  await assertRegionExists(tx, regionId);
+  await tx
+    .insert(baRegions)
+    .values({ baId, regionId })
+    .onConflictDoUpdate({ target: baRegions.baId, set: { regionId } });
+}
+
+function conflictFrom(error: unknown): never {
+  if (pgCode(error) === PG_UNIQUE_VIOLATION) {
+    const constraint = pgConstraint(error) ?? '';
+    throw new AppError('CONFLICT', { field: constraint.includes('email') ? 'email' : 'username' });
+  }
+  throw error;
 }
 
 /** Creates an account with a temporary password that must be changed at first sign in. */
 export async function createUser(
   db: Db,
   context: RequestContext,
-  input: { username: string; fullName: string; phone?: string | null | undefined; role: UserRole },
+  actor: Actor,
+  input: {
+    username: string;
+    fullName: string;
+    email?: string | null | undefined;
+    phone?: string | null | undefined;
+    role: UserRole;
+    regionId?: string | null | undefined;
+  },
+  extra: { isDummy?: boolean; password?: string } = {},
 ): Promise<CredentialDto> {
-  const temporaryPassword = generateTemporaryPassword(input.username);
+  assertCanManage(actor, input.role);
+  if (input.role === 'BA' && !input.regionId) {
+    throw new AppError('VALIDATION_FAILED', {
+      fields: [{ path: 'regionId', message: 'required' }],
+    });
+  }
+  const temporaryPassword = extra.password ?? generateTemporaryPassword(input.username);
   const passwordHash = await hashPassword(temporaryPassword);
   try {
-    return await db.transaction(async (tx) => {
-      const [row] = await tx
-        .insert(users)
-        .values({
-          id: newId(),
-          username: input.username,
-          fullName: input.fullName,
-          phone: input.phone ?? null,
-          role: input.role,
-          passwordHash,
-          mustChangePassword: true,
-        })
-        .returning();
-      if (!row) throw new Error('insert returned no row');
+    const row = await db.transaction(async (tx) => {
+      const id = newId();
+      await tx.insert(users).values({
+        id,
+        username: input.username,
+        email: input.email ?? null,
+        fullName: input.fullName,
+        phone: input.phone ?? null,
+        role: input.role,
+        passwordHash,
+        mustChangePassword: true,
+        isDummy: extra.isDummy ?? false,
+      });
+      if (input.role === 'BA' && input.regionId) await setRegion(tx, id, input.regionId);
+      const created = await loadRow(tx, id);
       await writeAudit(tx, context, {
         action: 'user.created',
         entityType: 'user',
-        entityId: row.id,
-        after: auditView(row),
+        entityId: id,
+        after: auditView(created),
       });
-      return { user: toUserDto(row), temporaryPassword };
+      return created;
     });
+    return { user: toUserDto(row), temporaryPassword };
   } catch (error) {
-    if (pgCode(error) === PG_UNIQUE_VIOLATION)
-      throw new AppError('CONFLICT', { field: 'username' });
-    throw error;
+    return conflictFrom(error);
   }
 }
 
+/** True when this user is the only active Manager left. */
+async function isLastActiveManager(tx: Tx, userId: string): Promise<boolean> {
+  const [{ n } = { n: 0 }] = await tx
+    .select({ n: count() })
+    .from(users)
+    .where(and(eq(users.role, 'MANAGER'), eq(users.isActive, true)));
+  const [me] = await tx
+    .select({ role: users.role, isActive: users.isActive })
+    .from(users)
+    .where(eq(users.id, userId));
+  return me?.role === 'MANAGER' && me.isActive && n <= 1;
+}
+
 /**
- * Edits an account. Deactivating it or changing its role signs it out everywhere (sessions are
- * rotated on privilege change). A supervisor cannot lock themselves out by deactivating or
- * demoting their own account.
+ * Edits an account. Deactivating it or changing its role signs it out everywhere. Nobody can
+ * deactivate or demote their own account, and the last active Manager is protected.
  */
 export async function updateUser(
   db: Db,
   context: RequestContext,
+  actor: Actor,
   id: string,
-  patch: { fullName?: string; phone?: string | null; isActive?: boolean; role?: UserRole },
+  patch: {
+    fullName?: string | undefined;
+    email?: string | null | undefined;
+    phone?: string | null | undefined;
+    isActive?: boolean | undefined;
+    role?: UserRole | undefined;
+    regionId?: string | null | undefined;
+  },
   now: Date,
 ): Promise<UserDto> {
-  const self = context.actorUserId === id;
-  if (self && (patch.isActive === false || (patch.role !== undefined && patch.role !== 'spv'))) {
-    throw new AppError('FORBIDDEN');
-  }
-  return db.transaction(async (tx) => {
-    const [before] = await tx.select().from(users).where(eq(users.id, id)).for('update');
-    if (!before) throw new AppError('NOT_FOUND');
-    const [after] = await tx.update(users).set(patch).where(eq(users.id, id)).returning();
-    if (!after) throw new AppError('NOT_FOUND');
+  try {
+    return await db.transaction(async (tx) => {
+      const before = await loadRow(tx, id);
+      const currentRole = before.user.role as UserRole;
+      assertCanManage(actor, currentRole);
+      const newRole = patch.role ?? currentRole;
+      assertCanManage(actor, newRole); // an SPV can never hand out a higher role
 
-    const privilegeChanged =
-      (patch.isActive === false && before.isActive) ||
-      (patch.role !== undefined && patch.role !== before.role);
-    if (privilegeChanged) await revokeAllSessions(tx, id, now);
+      const self = actor.id === id;
+      if (self && (patch.isActive === false || newRole !== currentRole)) {
+        throw new AppError('FORBIDDEN');
+      }
+      const losingManager =
+        (patch.isActive === false || newRole !== 'MANAGER') && currentRole === 'MANAGER';
+      if (losingManager && (await isLastActiveManager(tx, id))) {
+        throw new AppError('CONFLICT', { field: 'last_manager' });
+      }
 
-    await writeAudit(tx, context, {
-      action: 'user.updated',
-      entityType: 'user',
-      entityId: id,
-      before: auditView(before),
-      after: { ...auditView(after), sessionsRevoked: privilegeChanged },
+      const nextRegion = patch.regionId === undefined ? before.regionId : patch.regionId;
+      if (newRole === 'BA' && !nextRegion) {
+        throw new AppError('VALIDATION_FAILED', {
+          fields: [{ path: 'regionId', message: 'required' }],
+        });
+      }
+
+      const set: Partial<typeof users.$inferInsert> = { updatedAt: now };
+      if (patch.fullName !== undefined) set.fullName = patch.fullName;
+      if (patch.email !== undefined) set.email = patch.email;
+      if (patch.phone !== undefined) set.phone = patch.phone;
+      if (patch.isActive !== undefined) set.isActive = patch.isActive;
+      if (patch.role !== undefined) set.role = patch.role;
+      await tx.update(users).set(set).where(eq(users.id, id));
+
+      if (newRole === 'BA' && nextRegion) await setRegion(tx, id, nextRegion);
+      if (newRole !== 'BA' && currentRole === 'BA') {
+        await tx.delete(baRegions).where(eq(baRegions.baId, id));
+      }
+
+      const privilegeChanged =
+        (patch.isActive === false && before.user.isActive) || newRole !== currentRole;
+      if (privilegeChanged) await revokeAllSessions(tx, id, now);
+
+      const after = await loadRow(tx, id);
+      await writeAudit(tx, context, {
+        action: 'user.updated',
+        entityType: 'user',
+        entityId: id,
+        before: auditView(before),
+        after: { ...auditView(after), sessionsRevoked: privilegeChanged },
+      });
+      return toUserDto(after);
     });
-    return toUserDto(after);
-  });
+  } catch (error) {
+    return conflictFrom(error);
+  }
 }
 
 /** Sets a new temporary password, forces a change at next sign in, signs the user out everywhere. */
 export async function resetPassword(
   db: Db,
   context: RequestContext,
+  actor: Actor,
   id: string,
   now: Date,
 ): Promise<CredentialDto> {
-  const [target] = await db.select().from(users).where(eq(users.id, id));
-  if (!target) throw new AppError('NOT_FOUND');
-  const temporaryPassword = generateTemporaryPassword(target.username);
+  const target = await loadRow(db, id);
+  assertCanManage(actor, target.user.role as UserRole);
+  const temporaryPassword = generateTemporaryPassword(target.user.username);
   const passwordHash = await hashPassword(temporaryPassword);
   return db.transaction(async (tx) => {
-    const [after] = await tx
+    await tx
       .update(users)
-      .set({ passwordHash, mustChangePassword: true })
-      .where(eq(users.id, id))
-      .returning();
-    if (!after) throw new AppError('NOT_FOUND');
+      .set({ passwordHash, mustChangePassword: true, updatedAt: now })
+      .where(eq(users.id, id));
     await revokeAllSessions(tx, id, now);
     await writeAudit(tx, context, {
       action: 'user.password_reset',
       entityType: 'user',
       entityId: id,
     });
-    return { user: toUserDto(after), temporaryPassword };
+    return { user: toUserDto(await loadRow(tx, id)), temporaryPassword };
+  });
+}
+
+/** Switches two factor off for a Manager or SPV who lost the phone and the recovery codes. */
+export async function resetUserTwoFactor(
+  db: Db,
+  context: RequestContext,
+  actor: Actor,
+  id: string,
+  now: Date,
+): Promise<UserDto> {
+  if (actor.role !== 'MANAGER') throw new AppError('ROLE_NOT_ALLOWED');
+  return db.transaction(async (tx) => {
+    await loadRow(tx, id);
+    await resetTwoFactor(tx, context, id, now);
+    return toUserDto(await loadRow(tx, id));
   });
 }

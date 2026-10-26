@@ -1,12 +1,73 @@
 import { eq } from 'drizzle-orm';
+import { AppError } from '@/domain/errors';
+import {
+  type EffectiveSettings,
+  effectiveSettings,
+  SETTING_KEYS,
+  type SettingKey,
+  settingProblem,
+  thresholdsProblem,
+} from '@/domain/settings';
+import { type RequestContext, writeAudit } from '../audit/audit';
 import type { Db, Tx } from '../db/client';
 import { appSettings } from '../db/schema';
 
-/** An integer operator setting (migration 0004 inserts the defaults); falls back if missing or odd. */
-export async function getIntSetting(db: Db | Tx, key: string, fallback: number): Promise<number> {
+/** The effective operator settings: stored values over the documented defaults. */
+export async function getSettings(db: Db | Tx): Promise<EffectiveSettings> {
+  const rows = await db
+    .select({ key: appSettings.key, value: appSettings.value })
+    .from(appSettings);
+  return effectiveSettings(Object.fromEntries(rows.map((r) => [r.key, r.value])));
+}
+
+/** Changes settings (Manager only, enforced at the route). Every changed key is audited. */
+export async function updateSettings(
+  db: Db,
+  context: RequestContext,
+  patch: Partial<Record<SettingKey, number | string>>,
+): Promise<EffectiveSettings> {
+  const entries = Object.entries(patch).filter((e): e is [SettingKey, number | string] =>
+    (SETTING_KEYS as string[]).includes(e[0]),
+  );
+  for (const [key, value] of entries) {
+    const problem = settingProblem(key, value);
+    if (problem)
+      throw new AppError('VALIDATION_FAILED', { fields: [{ path: key, message: problem }] });
+  }
+  return db.transaction(async (tx) => {
+    const before = await getSettings(tx);
+    const after = { ...before, ...Object.fromEntries(entries) } as EffectiveSettings;
+    const crossed = thresholdsProblem(after);
+    if (crossed) {
+      throw new AppError('VALIDATION_FAILED', {
+        fields: [{ path: 'status_red_below', message: crossed }],
+      });
+    }
+    for (const [key, value] of entries) {
+      if (before[key] === value) continue;
+      await tx
+        .insert(appSettings)
+        .values({ key, value, updatedBy: context.actorUserId })
+        .onConflictDoUpdate({
+          target: appSettings.key,
+          set: { value, updatedBy: context.actorUserId, updatedAt: new Date() },
+        });
+      await writeAudit(tx, context, {
+        action: 'settings.changed',
+        entityType: 'setting',
+        entityId: key,
+        before: { value: before[key] },
+        after: { value },
+      });
+    }
+    return after;
+  });
+}
+
+export async function readSetting(db: Db | Tx, key: SettingKey): Promise<unknown> {
   const [row] = await db
     .select({ value: appSettings.value })
     .from(appSettings)
     .where(eq(appSettings.key, key));
-  return typeof row?.value === 'number' && Number.isSafeInteger(row.value) ? row.value : fallback;
+  return row?.value;
 }
