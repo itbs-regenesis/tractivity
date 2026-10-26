@@ -1,40 +1,18 @@
-import { businessDateOf, type YearMonth, yearMonthOf } from '@/domain/dates';
-import {
-  monthQuery,
-  saveTargetsBody,
-  saveTargetsResultDto,
-  targetsListDto,
-} from '@/lib/api-schemas-targets';
+import { targetBulkBody, targetBulkResultDto } from '@/lib/api-schemas-kpi';
 import { route } from '@/server/http/api';
-import { listTargets, saveTargets } from '@/server/services/targets';
+import { MANAGER_ONLY } from '@/server/http/roles';
+import { createTargets } from '@/server/services/kpi';
 
-export const GET = route(
+export const POST = route(
   {
-    method: 'GET',
+    method: 'POST',
     path: '/targets',
-    access: 'spv',
-    tag: 'Targets',
-    summary: 'Targets and achievement of every active BA for a month',
-    query: monthQuery,
-    response: targetsListDto,
+    access: MANAGER_ONLY,
+    tag: 'KPI',
+    summary: 'Create the same target for many BAs and/or outlets at once (bulk action)',
+    body: targetBulkBody,
+    response: targetBulkResultDto,
+    successStatus: 201,
   },
-  async ({ db, now, query }) => {
-    const month = (query.month ?? yearMonthOf(now)) as YearMonth;
-    return {
-      data: { month, today: businessDateOf(now), rows: await listTargets(db, month, now) },
-    };
-  },
-);
-
-export const PUT = route(
-  {
-    method: 'PUT',
-    path: '/targets',
-    access: 'spv',
-    tag: 'Targets',
-    summary: 'Set the targets of several BAs for a month at once (the bulk grid)',
-    body: saveTargetsBody,
-    response: saveTargetsResultDto,
-  },
-  async ({ db, body, context }) => ({ data: await saveTargets(db, context, body) }),
+  async ({ db, body, context, now }) => ({ data: await createTargets(db, context, body, now) }),
 );

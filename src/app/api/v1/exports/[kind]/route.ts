@@ -1,50 +1,60 @@
 import { z } from 'zod';
 import { AppError } from '@/domain/errors';
-import { exportParams, exportQuery } from '@/lib/api-schemas-admin';
+import { analyticsQuery } from '@/lib/api-schemas-dash';
 import { writeAudit } from '@/server/audit/audit';
 import { route } from '@/server/http/api';
-import { RateLimiter } from '@/server/http/rate-limit';
-import { buildExport } from '@/server/services/exports';
+import { STAFF } from '@/server/http/roles';
+import {
+  buildTable,
+  EXPORT_KINDS,
+  type ExportKind,
+  toCsv,
+  toXlsx,
+} from '@/server/services/exports';
 
-/** Downloads are heavy: 10 per minute per user. */
-const limiter = new RateLimiter(10, 60_000);
+const params = z.object({ kind: z.enum(EXPORT_KINDS) });
+const query = analyticsQuery.extend({ format: z.enum(['csv', 'xlsx']).default('csv') });
 
 export const GET = route(
   {
     method: 'GET',
     path: '/exports/{kind}',
-    access: 'spv',
+    access: STAFF,
     tag: 'Exports',
-    summary: 'Download sales, ledger, target attainment or promotion performance as CSV or XLSX',
-    params: exportParams,
-    query: exportQuery,
-    response: z.string(),
+    summary: 'Download a ranking table or the sales log as CSV or Excel',
+    params,
+    query,
+    response: z.unknown(),
   },
-  async ({ db, user, now, params, query, context }) => {
-    const verdict = limiter.hit(user.id, now.getTime());
-    if (!verdict.ok) {
-      throw new AppError('RATE_LIMITED', { retryAfterSeconds: verdict.retryAfterSeconds });
-    }
-    const file = await buildExport(db, { kind: params.kind, ...query }, now);
+  async ({ db, user, params: p, query: q, context }) => {
+    const kind: ExportKind = p.kind;
+    const table = await buildTable(db, user, kind, q);
     await writeAudit(db, context, {
-      action: 'export.download',
+      action: 'export.downloaded',
       entityType: 'export',
-      entityId: params.kind,
-      after: {
-        format: query.format,
-        from: query.from ?? null,
-        to: query.to ?? null,
-        month: query.month ?? null,
-        outletId: query.outletId ?? null,
-      },
+      entityId: kind,
+      after: { format: q.format, rows: table.rows.length, from: q.from, to: q.to },
     });
+    const stamp = `${q.from}_${q.to}`;
+    if (q.format === 'xlsx') {
+      const bytes = await toXlsx(table);
+      return {
+        data: null,
+        response: new Response(bytes as BodyInit, {
+          headers: {
+            'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'content-disposition': `attachment; filename="${kind}_${stamp}.xlsx"`,
+          },
+        }),
+      };
+    }
+    if (q.format !== 'csv') throw new AppError('VALIDATION_FAILED');
     return {
       data: null,
-      response: new Response(file.stream, {
-        status: 200,
+      response: new Response(toCsv(table), {
         headers: {
-          'content-type': file.contentType,
-          'content-disposition': `attachment; filename="${file.filename}"`,
+          'content-type': 'text/csv; charset=utf-8',
+          'content-disposition': `attachment; filename="${kind}_${stamp}.csv"`,
         },
       }),
     };

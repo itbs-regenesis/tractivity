@@ -9,7 +9,7 @@ export const POST = route(
     path: '/auth/login',
     access: 'public',
     tag: 'Auth',
-    summary: 'Sign in with username and password',
+    summary: 'Sign in with username or email and password (plus a code for Manager and SPV)',
     body: loginBody,
     response: meDto,
   },
@@ -19,21 +19,13 @@ export const POST = route(
       {
         username: body.username,
         password: body.password,
+        code: body.code,
         ip: context.ip,
         userAgent: request.headers.get('user-agent'),
         now,
       },
       { requestId: context.requestId, ip: context.ip },
     );
-    return {
-      data: {
-        id: result.user.id,
-        username: result.user.username,
-        fullName: result.user.fullName,
-        role: result.user.role,
-        mustChangePassword: result.user.mustChangePassword,
-      },
-      cookies: [sessionCookie(result.token, secure)],
-    };
+    return { data: result.user, cookies: [sessionCookie(result.token, secure)] };
   },
 );

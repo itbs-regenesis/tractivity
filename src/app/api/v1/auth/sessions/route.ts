@@ -6,7 +6,7 @@ export const GET = route(
   {
     method: 'GET',
     path: '/auth/sessions',
-    access: 'user',
+    access: 'any',
     tag: 'Auth',
     summary: 'Own signed in devices',
     response: page(sessionDto),

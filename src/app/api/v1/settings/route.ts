@@ -1,30 +1,29 @@
-import { settingsBody, settingsDto } from '@/lib/api-schemas-admin';
+import { settingsDto, updateSettingsBody } from '@/lib/api-schemas';
 import { route } from '@/server/http/api';
-import { readSettings, updateSettings } from '@/server/services/admin';
+import { MANAGER_ONLY, STAFF } from '@/server/http/roles';
+import { getSettings, updateSettings } from '@/server/services/settings';
 
 export const GET = route(
   {
     method: 'GET',
     path: '/settings',
-    access: 'spv',
+    access: STAFF,
     tag: 'Settings',
-    summary: 'Operator settings: void window, thresholds, business name',
+    summary: 'Effective system settings',
     response: settingsDto,
   },
-  async ({ db }) => ({ data: await readSettings(db) }),
+  async ({ db }) => ({ data: await getSettings(db) }),
 );
 
 export const PATCH = route(
   {
     method: 'PATCH',
     path: '/settings',
-    access: 'spv',
+    access: MANAGER_ONLY,
     tag: 'Settings',
-    summary: 'Change some operator settings (audited)',
-    body: settingsBody,
+    summary: 'Change system settings (status colour thresholds, limits, anomaly thresholds)',
+    body: updateSettingsBody,
     response: settingsDto,
   },
-  async ({ db, user, body, context }) => ({
-    data: await updateSettings(db, context, user.id, body),
-  }),
+  async ({ db, body, context }) => ({ data: await updateSettings(db, context, body) }),
 );

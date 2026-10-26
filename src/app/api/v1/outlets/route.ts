@@ -1,39 +1,35 @@
-import { AppError } from '@/domain/errors';
 import { createOutletBody, outletDto, outletListQuery, page } from '@/lib/api-schemas';
 import { route } from '@/server/http/api';
-import { createOutlet, listOutlets } from '@/server/services/outlets';
+import { MANAGER_ONLY, STAFF } from '@/server/http/roles';
+import { createOutlet, listOutlets } from '@/server/services/org';
 
 export const GET = route(
   {
     method: 'GET',
     path: '/outlets',
-    access: 'user',
-    tag: 'Outlets',
-    summary: 'List outlets (a BA sees active outlets only)',
+    access: STAFF,
+    tag: 'Master data',
+    summary: 'List outlets',
     query: outletListQuery,
     response: page(outletDto),
   },
-  async ({ db, user, query }) => {
-    const includeInactive = query.includeInactive === 'true';
-    if (includeInactive && user.role !== 'spv') throw new AppError('FORBIDDEN');
-    return {
-      data: await listOutlets(db, {
-        includeInactive,
-        q: query.q,
-        limit: query.limit,
-        cursor: query.cursor,
-        forUserId: user.role === 'sales' ? user.id : undefined,
-      }),
-    };
-  },
+  async ({ db, query }) => ({
+    data: await listOutlets(db, {
+      q: query.q,
+      regionId: query.regionId,
+      includeInactive: query.includeInactive === 'true',
+      limit: query.limit,
+      cursor: query.cursor,
+    }),
+  }),
 );
 
 export const POST = route(
   {
     method: 'POST',
     path: '/outlets',
-    access: 'spv',
-    tag: 'Outlets',
+    access: MANAGER_ONLY,
+    tag: 'Master data',
     summary: 'Create an outlet',
     body: createOutletBody,
     response: outletDto,

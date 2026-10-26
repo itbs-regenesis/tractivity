@@ -6,8 +6,8 @@ export const POST = route(
   {
     method: 'POST',
     path: '/auth/change-password',
-    access: 'user',
-    allowPasswordChange: true,
+    access: 'any',
+    allowSetup: true,
     tag: 'Auth',
     summary: 'Change own password (other devices are signed out)',
     body: changePasswordBody,

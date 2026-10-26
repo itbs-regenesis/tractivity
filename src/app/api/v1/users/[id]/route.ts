@@ -1,30 +1,33 @@
 import { idParams, updateUserBody, userDto } from '@/lib/api-schemas';
 import { route } from '@/server/http/api';
-import { updateUser } from '@/server/services/users';
+import { STAFF } from '@/server/http/roles';
+import { getUser, updateUser } from '@/server/services/users';
+
+export const GET = route(
+  {
+    method: 'GET',
+    path: '/users/{id}',
+    access: STAFF,
+    tag: 'Users',
+    summary: 'One account',
+    params: idParams,
+    response: userDto,
+  },
+  async ({ db, user, params }) => ({ data: await getUser(db, user, params.id) }),
+);
 
 export const PATCH = route(
   {
     method: 'PATCH',
     path: '/users/{id}',
-    access: 'spv',
+    access: STAFF,
     tag: 'Users',
-    summary: 'Edit, deactivate or change the role of an account (signs the user out everywhere)',
+    summary: 'Edit an account (an SPV can edit BA accounts only and never change a role)',
     params: idParams,
     body: updateUserBody,
     response: userDto,
   },
-  async ({ db, now, params, body, context }) => ({
-    data: await updateUser(
-      db,
-      context,
-      params.id,
-      {
-        ...(body.fullName !== undefined && { fullName: body.fullName }),
-        ...(body.phone !== undefined && { phone: body.phone }),
-        ...(body.isActive !== undefined && { isActive: body.isActive }),
-        ...(body.role !== undefined && { role: body.role }),
-      },
-      now,
-    ),
+  async ({ db, user, params, body, context, now }) => ({
+    data: await updateUser(db, context, user, params.id, body, now),
   }),
 );

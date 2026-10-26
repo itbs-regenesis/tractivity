@@ -1,32 +1,32 @@
-import { createUserBody, credentialDto, page, pageQuery, userDto } from '@/lib/api-schemas';
+import { createUserBody, credentialDto, page, userDto, userListQuery } from '@/lib/api-schemas';
 import { route } from '@/server/http/api';
+import { STAFF } from '@/server/http/roles';
 import { createUser, listUsers } from '@/server/services/users';
 
 export const GET = route(
   {
     method: 'GET',
     path: '/users',
-    access: 'spv',
+    access: STAFF,
     tag: 'Users',
-    summary: 'List staff accounts',
-    query: pageQuery,
+    summary: 'List accounts (an SPV sees BA accounts only)',
+    query: userListQuery,
     response: page(userDto),
   },
-  async ({ db, query }) => ({
-    data: await listUsers(db, { q: query.q, limit: query.limit, cursor: query.cursor }),
-  }),
+  async ({ db, user, query }) => ({ data: await listUsers(db, user, query) }),
 );
 
 export const POST = route(
   {
     method: 'POST',
     path: '/users',
-    access: 'spv',
+    access: STAFF,
     tag: 'Users',
-    summary: 'Create an account. The temporary password is returned once',
+    summary:
+      'Create an account (an SPV can create BA accounts only). The temporary password is returned once',
     body: createUserBody,
     response: credentialDto,
     successStatus: 201,
   },
-  async ({ db, body, context }) => ({ data: await createUser(db, context, body) }),
+  async ({ db, user, body, context }) => ({ data: await createUser(db, context, user, body) }),
 );

@@ -7,8 +7,8 @@ export const POST = route(
   {
     method: 'POST',
     path: '/auth/logout',
-    access: 'user',
-    allowPasswordChange: true,
+    access: 'any',
+    allowSetup: true,
     tag: 'Auth',
     summary: 'Sign out this device',
     response: okDto,

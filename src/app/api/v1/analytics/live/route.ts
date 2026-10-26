@@ -1,22 +1,17 @@
-import { liveDto } from '@/lib/api-schemas-analytics';
+import { liveDto } from '@/lib/api-schemas-dash';
 import { route } from '@/server/http/api';
-import { anomalies, feed, positions } from '@/server/services/analytics';
+import { STAFF } from '@/server/http/roles';
+import { live } from '@/server/services/analytics';
 
 export const GET = route(
   {
     method: 'GET',
     path: '/analytics/live',
-    access: 'spv',
+    access: STAFF,
     tag: 'Analytics',
-    summary: 'Where each BA is, the activity feed and the anomaly flags',
+    summary:
+      'Today live: open work days, totals and the latest sales (the screen polls every 15 seconds)',
     response: liveDto,
   },
-  async ({ db, now }) => {
-    const [where, flags, events] = await Promise.all([
-      positions(db, now),
-      anomalies(db, now),
-      feed(db, 20),
-    ]);
-    return { data: { positions: where, anomalies: flags, feed: events } };
-  },
+  async ({ db, now }) => ({ data: await live(db, now) }),
 );

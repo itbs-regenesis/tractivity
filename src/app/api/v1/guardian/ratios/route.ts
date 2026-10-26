@@ -1,0 +1,16 @@
+import { ratioHistoryDto } from '@/lib/api-schemas-guardian';
+import { route } from '@/server/http/api';
+import { STAFF } from '@/server/http/roles';
+import { ratioHistory } from '@/server/services/guardian';
+
+export const GET = route(
+  {
+    method: 'GET',
+    path: '/guardian/ratios',
+    access: STAFF,
+    tag: 'Guardian',
+    summary: 'Verified share of claims per BA and month over all final reports',
+    response: ratioHistoryDto,
+  },
+  async ({ db }) => ({ data: await ratioHistory(db) }),
+);

@@ -1,17 +1,24 @@
-import { page } from '@/lib/api-schemas';
-import { auditQuery, auditRowDto } from '@/lib/api-schemas-admin';
+import { auditEntryDto, auditQuery, page } from '@/lib/api-schemas';
 import { route } from '@/server/http/api';
-import { listAudit } from '@/server/services/admin';
+import { MANAGER_ONLY } from '@/server/http/roles';
+import { listAudit } from '@/server/services/audit-log';
 
 export const GET = route(
   {
     method: 'GET',
     path: '/audit',
-    access: 'spv',
+    access: MANAGER_ONLY,
     tag: 'Audit',
-    summary: 'The audit log, newest first, with filters (read only)',
+    summary: 'The audit log, newest first (read only)',
     query: auditQuery,
-    response: page(auditRowDto),
+    response: page(auditEntryDto),
   },
-  async ({ db, query }) => ({ data: await listAudit(db, query) }),
+  async ({ db, query }) => ({
+    data: await listAudit(db, {
+      action: query.action,
+      entityType: query.entityType,
+      limit: query.limit,
+      cursor: query.cursor,
+    }),
+  }),
 );

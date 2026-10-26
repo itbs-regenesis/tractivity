@@ -5,8 +5,8 @@ export const GET = route(
   {
     method: 'GET',
     path: '/auth/me',
-    access: 'user',
-    allowPasswordChange: true,
+    access: 'any',
+    allowSetup: true,
     tag: 'Auth',
     summary: 'The signed in user',
     response: meDto,

@@ -8,7 +8,7 @@ export const DELETE = route(
   {
     method: 'DELETE',
     path: '/auth/sessions/{id}',
-    access: 'user',
+    access: 'any',
     tag: 'Auth',
     summary: 'Sign out one of own devices',
     params: idParams,
