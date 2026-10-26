@@ -15,10 +15,18 @@ export function describeError(error: unknown): string {
     return id.auth.weak[reason] ?? error.message;
   }
   if (error.code === 'CONFLICT') {
-    const key = String(
-      error.details.field ?? error.details.reason ?? '',
-    ) as keyof typeof id.master.conflict;
-    return id.master.conflict[key] ?? error.message;
+    const key = String(error.details.field ?? '') as keyof typeof id.dash.conflict;
+    return id.dash.conflict[key] ?? error.message;
+  }
+  if (error.code === 'VALIDATION_FAILED') {
+    const fields = error.details.fields;
+    const first = Array.isArray(fields)
+      ? (fields[0] as { message?: string } | undefined)
+      : undefined;
+    const text = first?.message
+      ? id.dash.validation[first.message as keyof typeof id.dash.validation]
+      : undefined;
+    if (text) return text;
   }
   return error.message || id.states.errorBody;
 }

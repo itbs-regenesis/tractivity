@@ -28,22 +28,27 @@ describe('check-rules', () => {
     expect(rules('next.config.ts', "value: 'camera=(self), geolocation=()'")).toEqual([]);
   });
 
-  it('flags float money helpers only inside the domain layer', () => {
-    expect(rules('src/domain/money.ts', 'return Math.round(x)')).toEqual(['no-float-money']);
-    expect(rules('src/domain/promo/a.ts', 'n.toFixed(2)')).toEqual(['no-float-money']);
-    expect(rules('src/app/chart.tsx', 'Math.round(x)')).toEqual([]);
+  it('flags mutation of audit_log, sale_items and sales in SQL and in the ORM', () => {
+    expect(rules('src/server/a.ts', 'UPDATE audit_log SET action = 1')).toEqual([
+      'no-history-mutation',
+    ]);
+    expect(rules('src/server/a.ts', 'delete from sale_items')).toEqual(['no-history-mutation']);
+    expect(rules('src/server/a.ts', 'delete from sales where id = 1')).toEqual([
+      'no-history-mutation',
+    ]);
+    expect(rules('src/server/a.ts', 'db.update(auditLog).set({})')).toEqual([
+      'no-history-mutation',
+    ]);
+    expect(rules('src/server/a.ts', 'db.delete(saleItems)')).toEqual(['no-history-mutation']);
+    expect(rules('src/server/a.ts', 'INSERT INTO audit_log (id) VALUES (1)')).toEqual([]);
+    expect(rules('src/server/a.ts', 'update sales set voided_at = now()')).toEqual([]);
+    expect(rules('scripts/purge-dummy.ts', 'delete from sales')).toEqual([]);
   });
 
-  it('flags mutation of the append only tables in SQL and in the ORM', () => {
-    expect(rules('src/server/a.ts', 'UPDATE stock_movements SET qty_delta = 1')).toEqual([
-      'no-ledger-mutation',
-    ]);
-    expect(rules('src/server/a.ts', 'delete from audit_log')).toEqual(['no-ledger-mutation']);
-    expect(rules('src/server/a.ts', 'db.update(stockMovements).set({})')).toEqual([
-      'no-ledger-mutation',
-    ]);
-    expect(rules('src/server/a.ts', 'INSERT INTO stock_movements (id) VALUES (1)')).toEqual([]);
-    expect(rules('src/server/a.ts', 'update stock_balances set qty_on_hand = 1')).toEqual([]);
+  it('keeps the removed order, price and promotion features out of src', () => {
+    expect(rules('src/server/a.ts', 'const unitPrice = 1')).toEqual(['no-order-features']);
+    expect(rules('src/server/a.ts', 'applyPromotion(cart)')).toEqual(['no-order-features']);
+    expect(rules('docs/SPEC.md', 'jangan membangun fitur promo, diskon, harga')).toEqual([]);
   });
 
   it('flags third party hosts', () => {

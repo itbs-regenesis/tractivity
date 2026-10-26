@@ -1,34 +1,11 @@
-import { Store } from 'lucide-react';
 import type { Metadata } from 'next';
-import { HomeScreen } from '@/components/home/home-screen';
-import { id } from '@/lib/i18n/id';
-import { requireActiveOutlet, requireUser } from '@/server/auth/current-user';
+import { TodayScreen } from '@/components/ba/today-screen';
+import { id as t } from '@/lib/i18n/id';
+import { requireUser } from '@/server/auth/current-user';
 
-export const metadata: Metadata = { title: id.shell.ba.homeTitle };
+export const metadata: Metadata = { title: t.ba.today.title };
 
 export default async function BaHomePage() {
-  const user = await requireUser('sales');
-  const { outlet } = await requireActiveOutlet(user);
-  const firstName = user.fullName.split(' ')[0] ?? user.fullName;
-
-  return (
-    <div className="grid grid-cols-1 gap-4">
-      <h1 className="text-2xl font-bold tracking-tight">
-        {id.shell.ba.greeting.replace('{name}', firstName)}
-      </h1>
-      <section className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-          <Store className="size-5" aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">{id.outlet.selected}</p>
-          <p className="truncate font-semibold">{outlet.name}</p>
-          <p className="truncate text-sm text-muted-foreground">
-            {outlet.city} · {outlet.code}
-          </p>
-        </div>
-      </section>
-      <HomeScreen key={outlet.id} />
-    </div>
-  );
+  const user = await requireUser(['BA']);
+  return <TodayScreen fullName={user.fullName} />;
 }

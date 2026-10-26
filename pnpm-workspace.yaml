@@ -10,3 +10,8 @@ allowBuilds:
 
 # Do not add entries to minimumReleaseAgeExclude. The release age gate is a supply chain safeguard:
 # if a pinned version is too new, pin the previous release instead.
+
+# One Zod everywhere: serwist's build tooling brings its own copy, and 4.6.5 has a memory
+# exhaustion advisory fixed in 4.6.6 (pnpm audit).
+overrides:
+  zod: 4.6.6

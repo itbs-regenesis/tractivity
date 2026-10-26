@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { id } from '@/lib/i18n/id';
 import { cn } from '@/lib/utils';
 import { isActivePath, NAV_VARIANTS, type NavVariant } from './nav-config';
 
-const ENTRY = 'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium';
+const ENTRY =
+  'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150';
 
 export function SideNav({ variant }: { variant: NavVariant }) {
   const { label, homeHref, items } = NAV_VARIANTS[variant];
@@ -20,29 +20,19 @@ export function SideNav({ variant }: { variant: NavVariant }) {
           const active = isActivePath(pathname, item, homeHref);
           return (
             <li key={item.href}>
-              {item.available ? (
-                <Link
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    ENTRY,
-                    active
-                      ? 'bg-secondary text-secondary-foreground'
-                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                  )}
-                >
-                  <Icon className="size-5" aria-hidden="true" />
-                  {item.label}
-                </Link>
-              ) : (
-                <span aria-disabled="true" className={cn(ENTRY, 'text-muted-foreground')}>
-                  <Icon className="size-5 opacity-50" aria-hidden="true" />
-                  {item.label}
-                  <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-xs">
-                    {id.common.soon}
-                  </span>
-                </span>
-              )}
+              <Link
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  ENTRY,
+                  active
+                    ? 'bg-secondary text-secondary-foreground'
+                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                )}
+              >
+                <Icon className="size-5" aria-hidden="true" />
+                {item.label}
+              </Link>
             </li>
           );
         })}

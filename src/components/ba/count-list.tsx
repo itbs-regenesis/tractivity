@@ -1,0 +1,89 @@
+'use client';
+
+import type { ProductDto } from '@/lib/api-schemas';
+import { fill } from '@/lib/i18n/fill';
+import { id as t } from '@/lib/i18n/id';
+import { QtyStepper } from './qty-stepper';
+
+export type Counts = Record<string, number | null>;
+
+export function groupByRange(
+  products: readonly ProductDto[],
+): Array<{ range: string; items: ProductDto[] }> {
+  const groups = new Map<string, ProductDto[]>();
+  for (const product of products) {
+    const list = groups.get(product.range) ?? [];
+    list.push(product);
+    groups.set(product.range, list);
+  }
+  return [...groups].map(([range, items]) => ({ range, items }));
+}
+
+/** The 31 products grouped by range, each with a stepper. Used for the opening and closing count. */
+export function CountList({
+  products,
+  counts,
+  onChange,
+  max,
+}: {
+  products: readonly ProductDto[];
+  counts: Counts;
+  onChange: (productId: string, qty: number) => void;
+  max: number;
+}) {
+  return (
+    <div className="grid gap-6">
+      {groupByRange(products).map((group) => {
+        const done = group.items.filter(
+          (p) => counts[p.id] !== null && counts[p.id] !== undefined,
+        ).length;
+        return (
+          <section
+            key={group.range}
+            aria-labelledby={`range-${group.range}`}
+            className="grid gap-2"
+          >
+            <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between bg-background/95 px-4 py-2 backdrop-blur">
+              <h2
+                id={`range-${group.range}`}
+                className="text-sm font-bold tracking-wide text-primary"
+              >
+                {group.range}
+              </h2>
+              <span className="num text-xs text-muted-foreground">
+                {fill(t.ba.count.rangeCount, { done, total: group.items.length })}
+              </span>
+            </div>
+            <ul className="grid gap-2">
+              {group.items.map((product) => (
+                <li
+                  key={product.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border bg-card px-3 py-2"
+                >
+                  <span className="min-w-0 flex-1 text-sm font-medium leading-snug">
+                    {product.name}
+                  </span>
+                  <QtyStepper
+                    value={counts[product.id] ?? null}
+                    onChange={(qty) => onChange(product.id, qty)}
+                    max={max}
+                    label={fill(t.ba.count.qty, { name: product.name })}
+                    increaseLabel={fill(t.ba.count.increase, { name: product.name })}
+                    decreaseLabel={fill(t.ba.count.decrease, { name: product.name })}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+export const countedCount = (products: readonly ProductDto[], counts: Counts): number =>
+  products.filter((p) => counts[p.id] !== null && counts[p.id] !== undefined).length;
+
+export function toCountLines(products: readonly ProductDto[], counts: Counts) {
+  return products.map((p) => ({ productId: p.id, qty: counts[p.id] ?? 0 }));
+}

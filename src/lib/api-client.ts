@@ -34,7 +34,7 @@ export async function api<T>(
       method,
       credentials: 'same-origin',
       headers: {
-        'x-requested-with': 'uriage-sales',
+        'x-requested-with': 'uriage-ba',
         ...(options.body !== undefined && { 'content-type': 'application/json' }),
       },
       ...(options.body !== undefined && { body: JSON.stringify(options.body) }),
@@ -74,4 +74,43 @@ export async function apiAll<T>(path: string, query: Query = {}): Promise<T[]> {
     cursor = page.nextCursor;
   }
   return items;
+}
+
+/** Uploads a file as the raw request body (the Guardian report). The file name travels in a header. */
+export async function apiUpload<T>(path: string, file: File, query: Query = {}): Promise<T> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== '') params.set(key, String(value));
+  }
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1${path}?${params.toString()}`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'x-requested-with': 'uriage-ba',
+        'content-type': 'application/octet-stream',
+        'x-file-name': encodeURIComponent(file.name),
+      },
+      body: file,
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK', '', {});
+  }
+  const text = await response.text();
+  const data: unknown = text ? JSON.parse(text) : null;
+  if (!response.ok) {
+    const e = (data ?? {}) as {
+      code?: string;
+      message?: string;
+      details?: Record<string, unknown>;
+    };
+    throw new ApiError(
+      response.status,
+      e.code ?? 'INTERNAL_ERROR',
+      e.message ?? '',
+      e.details ?? {},
+    );
+  }
+  return data as T;
 }

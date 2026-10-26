@@ -48,13 +48,29 @@
       },
       "security": {
         "noDangerouslySetInnerHtml": "error"
+      },
+      "a11y": {
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": {
+            "inputComponents": ["Input", "NativeSelect", "Textarea"],
+            "labelComponents": [],
+            "labelAttributes": []
+          }
+        }
       }
     }
   },
   "overrides": [
     {
       "includes": ["src/styles/globals.css"],
-      "linter": { "rules": { "complexity": { "noImportantStyles": "off" } } }
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noImportantStyles": "off"
+          }
+        }
+      }
     }
   ],
   "assist": {

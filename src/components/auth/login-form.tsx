@@ -6,16 +6,20 @@ import { PasswordField } from '@/components/auth/password-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { api } from '@/lib/api-client';
+import { ApiError, api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import { id as t } from '@/lib/i18n/id';
 
+/** Password first; Manager and SPV are then asked for the code from their authenticator app. */
 export function LoginForm() {
   const router = useRouter();
   const usernameId = useId();
+  const codeId = useId();
   const errorId = useId();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
+  const [needCode, setNeedCode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -25,42 +29,76 @@ export function LoginForm() {
     setBusy(true);
     setError(null);
     try {
-      await api('POST', '/auth/login', { body: { username, password } });
-      // "/" sends each role to its home, or to the forced password change
+      await api('POST', '/auth/login', {
+        body: { username, password, ...(needCode && code.trim() !== '' && { code: code.trim() }) },
+      });
+      // "/" sends each role to its home, or to the account setup steps
       router.replace('/');
       router.refresh();
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'TOTP_REQUIRED') {
+        setNeedCode(true);
+        setBusy(false);
+        return;
+      }
       setError(describeError(e));
-      setPassword('');
+      if (e instanceof ApiError && e.code === 'TOTP_INVALID') setCode('');
+      else {
+        setPassword('');
+        setNeedCode(false);
+        setCode('');
+      }
       setBusy(false);
     }
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-5" noValidate={false}>
-      <div className="grid gap-2">
-        <Label htmlFor={usernameId}>{t.auth.username}</Label>
-        <Input
-          id={usernameId}
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-          autoComplete="username"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          inputMode="text"
-          required
-          autoFocus
-          aria-describedby={error ? errorId : undefined}
-        />
-      </div>
-      <PasswordField
-        label={t.auth.password}
-        value={password}
-        onChange={setPassword}
-        autoComplete="current-password"
-        {...(error && { describedBy: errorId })}
-      />
+    <form onSubmit={submit} className="grid gap-5">
+      {needCode ? (
+        <div className="grid gap-2">
+          <p className="text-sm text-muted-foreground">{t.auth.codeHint}</p>
+          <Label htmlFor={codeId}>{t.auth.code}</Label>
+          <Input
+            id={codeId}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            autoComplete="one-time-code"
+            inputMode="text"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            required
+            autoFocus
+            aria-describedby={error ? errorId : undefined}
+          />
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-2">
+            <Label htmlFor={usernameId}>{t.auth.username}</Label>
+            <Input
+              id={usernameId}
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              inputMode="text"
+              required
+              autoFocus
+              aria-describedby={error ? errorId : undefined}
+            />
+          </div>
+          <PasswordField
+            label={t.auth.password}
+            value={password}
+            onChange={setPassword}
+            autoComplete="current-password"
+            {...(error && { describedBy: errorId })}
+          />
+        </>
+      )}
       {error && (
         <p
           id={errorId}
@@ -70,8 +108,12 @@ export function LoginForm() {
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" disabled={busy || !username || !password}>
-        {busy ? t.auth.submitting : t.auth.submit}
+      <Button
+        type="submit"
+        size="lg"
+        disabled={busy || !username || !password || (needCode && !code.trim())}
+      >
+        {busy ? t.auth.submitting : needCode ? t.auth.codeSubmit : t.auth.submit}
       </Button>
     </form>
   );

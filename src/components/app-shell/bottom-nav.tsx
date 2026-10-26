@@ -16,25 +16,12 @@ import { cn } from '@/lib/utils';
 import { isActivePath, NAV_VARIANTS, type NavItem, type NavVariant } from './nav-config';
 
 const ENTRY =
-  'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-xs font-medium';
+  'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-xs font-medium transition-colors duration-150';
 
 function BottomEntry({ item, homeHref }: { item: NavItem; homeHref: string }) {
   const pathname = usePathname();
   const Icon = item.icon;
   const active = isActivePath(pathname, item, homeHref);
-
-  if (!item.available) {
-    return (
-      <li className="flex flex-1">
-        <span aria-disabled="true" className={cn(ENTRY, 'text-muted-foreground')}>
-          <Icon className="size-6 opacity-50" aria-hidden="true" />
-          <span>{item.label}</span>
-          <span className="sr-only">{id.common.soon}</span>
-        </span>
-      </li>
-    );
-  }
-
   return (
     <li className="flex flex-1">
       <Link
@@ -82,11 +69,11 @@ export function BottomNav({ variant, className }: Props) {
                 )}
               >
                 <Ellipsis className="size-6" aria-hidden="true" />
-                <span>{id.nav.spv.more}</span>
+                <span>{id.nav.dash.more}</span>
               </SheetTrigger>
               <SheetContent side="bottom">
                 <SheetHeader>
-                  <SheetTitle>{id.nav.spv.more}</SheetTitle>
+                  <SheetTitle>{id.nav.dash.more}</SheetTitle>
                   <SheetDescription className="sr-only">{label}</SheetDescription>
                 </SheetHeader>
                 <ul className="grid gap-1 px-2 pb-4">
@@ -94,24 +81,13 @@ export function BottomNav({ variant, className }: Props) {
                     const Icon = item.icon;
                     return (
                       <li key={item.href}>
-                        {item.available ? (
-                          <Link
-                            href={item.href}
-                            className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-base hover:bg-accent"
-                          >
-                            <Icon className="size-5" aria-hidden="true" />
-                            {item.label}
-                          </Link>
-                        ) : (
-                          <span
-                            aria-disabled="true"
-                            className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-base text-muted-foreground"
-                          >
-                            <Icon className="size-5 opacity-50" aria-hidden="true" />
-                            {item.label}
-                            <span className="ml-auto text-xs">{id.common.soon}</span>
-                          </span>
-                        )}
+                        <Link
+                          href={item.href}
+                          className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-base hover:bg-accent"
+                        >
+                          <Icon className="size-5" aria-hidden="true" />
+                          {item.label}
+                        </Link>
                       </li>
                     );
                   })}

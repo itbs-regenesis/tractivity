@@ -1,5 +1,5 @@
 {
-  "name": "uriage-sales",
+  "name": "uriage-ba",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -21,19 +21,19 @@
     "test:unit": "vitest run --project unit",
     "test:e2e": "playwright test",
     "verify:e2e": "pnpm build && playwright test",
-    "perf:bundle": "node scripts/perf-bundle.mjs",
     "precommit": "pnpm lint && pnpm typecheck && pnpm test:unit",
     "verify": "pnpm check:rules && pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:integration && pnpm build",
     "prepare": "simple-git-hooks",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/db-migrate.ts",
     "db:reset": "tsx --env-file-if-exists=.env scripts/db-reset.ts",
-    "db:reconcile": "tsx --env-file-if-exists=.env scripts/db-reconcile.ts",
     "test:integration": "vitest run --project integration",
     "db:seed": "tsx --env-file-if-exists=.env scripts/db-seed.ts",
     "docs:openapi": "tsx scripts/gen-openapi.ts",
-    "db:seed:load": "tsx scripts/db-seed-load.ts",
-    "perf:report": "tsx scripts/perf-report.ts"
+    "manager:create": "tsx --env-file-if-exists=.env scripts/create-manager.ts",
+    "user:reset-2fa": "tsx --env-file-if-exists=.env scripts/reset-2fa.ts",
+    "anomalies:run": "tsx --env-file-if-exists=.env scripts/anomalies-run.ts",
+    "registry:generate": "tsx scripts/gen-registry.ts"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm precommit"
@@ -48,16 +48,18 @@
     "exceljs": "4.4.0",
     "get-nonce": "1.0.1",
     "lucide-react": "1.52.0",
-    "next": "16.4.0",
+    "next": "16.4.2",
     "pino": "10.4.0",
     "postgres": "3.4.9",
+    "qrcode": "1.5.4",
     "radix-ui": "1.7.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "recharts": "3.10.1",
     "serwist": "9.5.13",
     "tailwind-merge": "3.7.0",
     "uuid": "14.0.2",
-    "zod": "4.6.5"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
@@ -66,6 +68,7 @@
     "@tailwindcss/postcss": "4.3.3",
     "@testcontainers/postgresql": "12.2.0",
     "@types/node": "24.19.1",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.0.3",

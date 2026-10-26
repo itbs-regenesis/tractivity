@@ -1,0 +1,195 @@
+'use client';
+
+import { ChevronRight, ClipboardCheck, MapPinOff, ShoppingBasket, Sunrise } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { KpiItemCard, ScoreHeader } from '@/components/kpi/kpi-progress';
+import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { api } from '@/lib/api-client';
+import type { PerformanceDto } from '@/lib/api-schemas-kpi';
+import { formatBusinessDate, formatNumber, formatTime } from '@/lib/format';
+import { fill } from '@/lib/i18n/fill';
+import { id as t } from '@/lib/i18n/id';
+import { isLocalShift } from '@/lib/offline/pending';
+import { useToday } from './use-today';
+
+function Loading() {
+  return (
+    <div className="grid gap-4" role="status" aria-busy="true" aria-label={t.common.loading}>
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-40 w-full rounded-xl" />
+      <Skeleton className="h-24 w-full rounded-xl" />
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-xl bg-secondary px-4 py-3">
+      <p className="text-xs font-medium text-secondary-foreground">{label}</p>
+      <p className="num text-3xl font-bold tracking-tight text-secondary-foreground">
+        {formatNumber(value)}
+      </p>
+    </div>
+  );
+}
+
+export function TodayScreen({ fullName }: { fullName: string }) {
+  const { status, today, offline, reload } = useToday();
+  const [performance, setPerformance] = useState<PerformanceDto | null>(null);
+
+  const shiftOpen = today?.shift?.status === 'OPEN';
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reload the figures after every sale
+  useEffect(() => {
+    if (!today?.shift) return;
+    api<PerformanceDto>('GET', '/performance')
+      .then(setPerformance)
+      .catch(() => setPerformance(null));
+  }, [today?.shift?.id, today?.units, today?.shift]);
+
+  if (status === 'loading') return <Loading />;
+  if (status === 'error' || !today) {
+    return <ErrorState title={t.ba.today.loadFailed} onRetry={reload} />;
+  }
+
+  const firstName = fullName.split(' ')[0] ?? fullName;
+  const greeting = (
+    <header className="grid gap-1">
+      <h1 className="text-2xl font-bold tracking-tight">
+        {fill(t.ba.today.greeting, { name: firstName })}
+      </h1>
+      <p className="text-sm text-muted-foreground">{formatBusinessDate(today.businessDate)}</p>
+    </header>
+  );
+
+  if (!today.region) {
+    return (
+      <div className="grid gap-6">
+        {greeting}
+        <EmptyState
+          icon={MapPinOff}
+          title={t.ba.today.noRegionTitle}
+          body={t.ba.today.noRegionBody}
+        />
+      </div>
+    );
+  }
+
+  const shift = today.shift;
+  const todayCards = performance?.daily.items ?? [];
+
+  return (
+    <div className="grid gap-5">
+      {greeting}
+      {offline ? (
+        <p role="status" className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">
+          {t.ba.today.offlineNote}
+        </p>
+      ) : null}
+
+      {today.staleShift ? (
+        <Card className="gap-2 border-warning py-4">
+          <CardContent className="grid gap-2 px-4">
+            <p className="font-semibold">
+              {fill(t.ba.today.staleTitle, {
+                date: formatBusinessDate(today.staleShift.businessDate, 'short'),
+              })}
+            </p>
+            <p className="text-sm text-muted-foreground">{t.ba.today.staleBody}</p>
+            <Button asChild variant="outline">
+              <Link href={`/ba/selesai?shift=${today.staleShift.id}`}>
+                {t.ba.today.staleAction}
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {!shift ? (
+        <EmptyState
+          icon={Sunrise}
+          title={t.ba.today.startTitle}
+          body={t.ba.today.startBody}
+          action={
+            <Button asChild size="lg">
+              <Link href="/ba/mulai">{t.ba.today.start}</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <section className="grid gap-3" aria-label={t.ba.today.title}>
+            <p className="text-sm text-muted-foreground">
+              {isLocalShift(shift)
+                ? fill(t.ba.today.openedLocal, { outlet: shift.outletName })
+                : fill(t.ba.today.openedAt, {
+                    time: formatTime(new Date(shift.openedAt)),
+                    outlet: shift.outletName,
+                  })}
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <Stat label={t.ba.today.units} value={today.units} />
+              <Stat label={t.ba.today.transactions} value={today.transactions} />
+            </div>
+          </section>
+
+          {shiftOpen ? (
+            <div className="grid gap-3">
+              <Button asChild size="lg" className="h-16 text-lg">
+                <Link href="/ba/jual">
+                  <ShoppingBasket className="size-6" aria-hidden="true" />
+                  {t.ba.today.sell}
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/ba/selesai">
+                  <ClipboardCheck className="size-5" aria-hidden="true" />
+                  {t.ba.today.finish}
+                </Link>
+              </Button>
+            </div>
+          ) : (
+            <EmptyState
+              icon={ClipboardCheck}
+              title={t.ba.today.closedTitle}
+              body={t.ba.today.closedBody}
+            />
+          )}
+
+          <section className="grid gap-3" aria-labelledby="perf-heading">
+            <div className="flex items-center justify-between">
+              <h2 id="perf-heading" className="text-lg font-semibold">
+                {t.ba.today.performance}
+              </h2>
+              <Link
+                href="/ba/performa"
+                className="inline-flex min-h-12 items-center gap-1 text-sm font-medium text-primary"
+              >
+                {t.ba.today.seeAll}
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+            {performance ? (
+              todayCards.length > 0 ? (
+                <>
+                  <ScoreHeader group={performance.daily} title={t.ba.today.scoreToday} />
+                  <div className="grid gap-3">
+                    {todayCards.map((item) => (
+                      <KpiItemCard key={item.seriesId + (item.outletId ?? '')} item={item} />
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">{t.ba.today.noTargets}</p>
+              )
+            ) : null}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

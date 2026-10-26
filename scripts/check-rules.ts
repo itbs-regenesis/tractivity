@@ -52,17 +52,21 @@ const RULES: Rule[] = [
     scope: ['src/'],
   },
   {
-    id: 'no-float-money',
-    message: 'Domain code must use integer rupiah helpers, not parseFloat/toFixed/Math.round.',
-    pattern: /\bparseFloat\s*\(|\.toFixed\s*\(|\bMath\.round\s*\(/,
-    scope: ['src/domain/'],
+    id: 'no-history-mutation',
+    message:
+      'audit_log and sale_items are append only and sales are never deleted (void instead). Never UPDATE or DELETE them.',
+    pattern:
+      /(update|delete\s+from)\s+["']?(audit_log|sale_items)|delete\s+from\s+["']?sales|\.(update|delete)\(\s*(auditLog|saleItems)|\.delete\(\s*sales/i,
+    scope: ['src/', 'scripts/'],
+    // the purge of demo data is the one place allowed to delete (it runs as the schema owner)
+    exclude: ['scripts/purge-dummy.ts'],
   },
   {
-    id: 'no-ledger-mutation',
-    message: 'stock_movements and audit_log are append only. Never UPDATE or DELETE them.',
-    pattern:
-      /\b(update|delete\s+from)\s+["']?(stock_movements|audit_log)\b|\.(update|delete)\(\s*(stockMovements|auditLog)\b/i,
-    scope: ['src/', 'scripts/'],
+    id: 'no-order-features',
+    message:
+      'Orders, prices, promotions, restock, returns and approvals are deliberately not part of this product (spec section 1).',
+    pattern: /(promotion|discount|stock_movements|sales_orders|unitPrice)/i,
+    scope: ['src/'],
   },
   {
     id: 'no-adhoc-locale-format',
