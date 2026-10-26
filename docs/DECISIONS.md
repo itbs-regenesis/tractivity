@@ -1,0 +1,146 @@
+# Keputusan dan asumsi
+
+Setiap entri: keputusan, alasan, cara mengubahnya. Nomor tidak dipakai ulang. Spesifikasi ada di
+`docs/SPEC.md`; bila entri ini bertentangan dengan spesifikasi, entri ini hanya berlaku di bagian
+yang spesifikasinya diam atau ambigu.
+
+## Tumpukan dan struktur
+
+**D1. Tumpukan lama dipertahankan.** Next.js 16, PostgreSQL 18, Drizzle, Zod, Tailwind, Serwist.
+Alasan: sehat, sudah teruji, cocok dengan kebutuhan (web app penuh dengan PostgreSQL). Mengganti
+hanya menambah risiko. Ubah: tidak perlu.
+
+**D2. Satu set migrasi baru menggantikan tujuh migrasi lama.** Alasan: belum ada data produksi dan
+skema berubah total; riwayat lama hanya membingungkan. Cara: `drizzle/` dibuat ulang dari skema
+baru ditambah SQL tulisan tangan untuk batasan, pemicu dan hak akses.
+
+**D3. Nama kolom dan kode dalam bahasa Inggris, teks antarmuka dalam bahasa Indonesia.** Nilai
+enumerasi yang disebut spesifikasi dipakai persis: `MANAGER|SPV|BA`, `BUKA|TUTUP`,
+`BARU|DILIHAT|ABAIKAN`, `SESUAI|MELEBIHI|TIDAK_ADA_DI_LAPORAN`. Alasan: aturan CLAUDE.md
+(kode dan komentar Inggris) dan konsistensi dengan kode yang ada.
+
+**D4. Awalan URL: `/ba` untuk BA, `/dasbor` untuk Manager dan SPV.** Satu antarmuka manajemen,
+tombol aksi tertentu hanya tampil untuk Manager, dan server menegakkan haknya sendiri.
+
+**D5. Grafik memakai Recharts, dimuat malas hanya di dasbor.** Halaman BA tidak memuatnya.
+Alasan: spesifikasi meminta pustaka grafik ringan. Ubah: ganti komponen di `src/components/charts`.
+
+**D6. `light-dark()` diganti `prefers-color-scheme` biasa.** Alasan: tablet BA memakai Chrome
+dengan versi tidak diketahui; `light-dark()` baru ada di Chrome 123. Tailwind 4 sudah menuntut
+Chrome 111, jadi itu batas bawah yang diterima. Ubah: `src/styles/tokens.css`.
+
+## Domain
+
+**D10. Tidak ada kolom `code` pada outlet; nama outlet unik (tanpa membedakan huruf besar).**
+Alasan: spesifikasi tidak memintanya, dan nama dipakai pencocokan laporan Guardian. Ubah: tambah
+kolom lewat migrasi baru.
+
+**D11. Tanggal hari kerja (`business_date`) ditentukan dari waktu kejadian, bukan waktu server.**
+Waktu kejadian = waktu klien bila berada dalam `[sekarang - 24 jam, sekarang + 10 menit]`, jika
+tidak waktu server. Alasan: transaksi offline yang tersinkron keesokan harinya harus tetap masuk
+hari kerjanya (spesifikasi: tidak boleh mundur lebih dari satu hari). `waktu_server` tetap dicatat
+dan tetap menjadi cap waktu resmi; selisih lebih dari 30 menit memunculkan anomali "sinkron
+tertunda". Kolom `occurred_at` menyimpan waktu kejadian yang dipakai.
+
+**D12. Penjualan masuk ke hari kerja (shift) dengan `business_date` yang sama dengan waktu
+kejadian dan statusnya masih `OPEN`.** Setelah hari kerja ditutup, hanya Manager yang boleh
+menambah atau mengoreksi penjualan.
+
+**D13. Koreksi penjualan oleh Manager = void penjualan lama ditambah penjualan pengganti dalam
+satu transaksi basis data (`corrected_from`).** Alasan: `sale_items` tidak pernah diubah atau
+dihapus ("hanya void"); riwayat tetap utuh. Koreksi stok: nilai lama dan baru masuk audit log
+beserta alasan.
+
+**D14. Batal oleh BA dalam 5 menit tidak butuh alasan; void BA setelahnya (hari yang sama)
+wajib beralasan.** Batas 5 menit dan batas hari ada di pengaturan (`cancel_window_minutes`).
+BA boleh void hari yang sama bahkan setelah hari kerja ditutup (sesuai kata spesifikasi "di hari
+yang sama"); anomali stok akan menangkap ketidakcocokannya.
+
+**D15. KPI dan target sama-sama berversi lewat `valid_from`/`valid_to` dan kunci seri
+(`series_id` untuk KPI, `target_key` untuk target).** Versi yang berlaku untuk suatu periode
+dipilih pada **tanggal acuan = min(akhir periode, hari ini)**. Akibatnya perubahan yang berlaku
+mulai tanggal X tidak mengubah periode yang seluruhnya berakhir sebelum X, sedangkan periode
+berjalan memakai versi terbaru. Menonaktifkan KPI menutup versi dan targetnya (`valid_to` = hari
+sebelum tanggal berlaku). Mengaktifkan kembali = membuat KPI baru.
+
+**D16. Resolusi cakupan target untuk satu BA: tingkat paling spesifik yang punya target menang
+sebagai satu kesatuan.** Urutan: BA+outlet, BA, outlet, semua. Untuk tingkat BA+outlet dan outlet
+bisa ada beberapa target (satu per outlet); tiap target menjadi satu butir penilaian dengan bobot
+sendiri, dan aktualnya hanya penjualan BA itu di outlet tersebut (target outlet dinilai atas
+kontribusi BA, bukan seluruh penjualan outlet).
+
+**D17. Periode `RANGE` memakai `range_start`/`range_end` pada target.** Kartu BA menampilkannya
+selama hari ini berada di dalam rentang.
+
+**D18. Opsi proporsional memotong target sebesar hari tidak bekerja BA itu dalam periode
+(`target x (hari periode - hari libur) / hari periode`).** Tidak berlaku untuk metrik rasio
+(`unit_per_transaksi`). Bila seluruh hari periode libur, butir itu tidak dinilai.
+
+**D19. Nilai target `numeric(12,2)`; aktual dan capaian dihitung dengan angka JS biasa.** Ini
+bukan uang, jadi aturan "tanpa float" CLAUDE.md untuk rupiah tidak berlaku. Capaian ditampilkan
+dalam persen bulat; skor gabungan satu desimal.
+
+**D20. Skor gabungan dihitung per kelompok periode (harian, mingguan, bulanan, rentang).**
+Spesifikasi menyebut skor "untuk suatu periode"; mencampur KPI harian dan bulanan tidak bermakna.
+
+**D21. Rekonsiliasi dihitung per outlet x SKU x BA x bulan.** Qty laporan Guardian per outlet x
+SKU dibagi ke BA yang mengklaim di outlet itu secara proporsional (sisa terbesar, dibatasi
+klaim). Kasus normal (satu BA per outlet per bulan) sama dengan `min(klaim, guardian)`.
+
+**D22. Status rekonsiliasi: `TIDAK_ADA_DI_LAPORAN` bila outlet x SKU tidak punya baris sama sekali
+di laporan; `MELEBIHI` bila klaim di atas qty laporan; selain itu `SESUAI`.** Bulan "Final" bila
+ada laporan berstatus `FINAL` untuk bulan itu, selain itu "Sementara".
+
+**D23. Pencocokan nama: persis (setelah normalisasi) atau alias tersimpan = otomatis; skor
+kemiripan >= 0,90 = otomatis; 0,55 sampai 0,90 = perlu konfirmasi dengan tiga saran; di bawahnya
+= belum cocok.** Baris yang tetap tidak cocok saat finalisasi diabaikan dan dihitung di ringkasan.
+
+**D24. Anomali dihitung saat input (penjualan, tutup hari) dan oleh pekerjaan berkala setiap 15
+menit di dalam proses server; juga bisa dijalankan manual (`pnpm anomalies:run`).** Kunci
+deduplikasi mencegah bendera ganda dan status DILIHAT/ABAIKAN tidak tertimpa.
+
+**D25. "Sinkron tertunda" = `waktu_server - waktu_klien > 30 menit`; "di luar jam" memakai waktu
+kejadian dan jam buka/tutup outlet bila diisi, selain itu 08.00 sampai 22.00.**
+
+## Keamanan
+
+**D30. Login boleh dengan username atau email.** Username huruf kecil `a-z0-9._-`, email opsional
+dan unik.
+
+**D31. TOTP: rahasia disimpan terenkripsi AES-256-GCM dengan `APP_SECRET`; 8 kode pemulihan sekali
+pakai disimpan ter-hash (SHA-256).** Manager dan SPV yang belum mengaktifkan TOTP diarahkan ke
+`/aktifkan-2fa` setelah ganti sandi dan tidak bisa memakai fitur lain sebelum selesai. Kode salah
+dihitung sebagai percobaan login gagal (penguncian yang sama). Reset 2FA seorang Manager dilakukan
+Manager lain (SPV hanya untuk BA, tetapi BA tanpa 2FA). Bila satu-satunya Manager kehilangan
+perangkat dan kode pemulihan: perintah CLI `pnpm user:reset-2fa` di server (ada di DEPLOY.md).
+
+**D32. `APP_SECRET` wajib di produksi; di pengembangan ada nilai contoh di `.env.example`.**
+
+**D33. Unggahan laporan Guardian: maksimal 5 MB, hanya `.csv` dan `.xlsx` (tanda tangan berkas
+diperiksa), dibaca di memori, tidak disimpan sebagai berkas.** Isi sel disimpan sebagai JSON di
+tabel laporan sampai difinalisasi.
+
+**D34. `Permissions-Policy` menolak kamera, mikrofon dan lokasi.** Pemindai barcode tidak
+dibangun.
+
+## Operasional
+
+**D40. Pembaruan dasbor memakai polling 15 detik, bukan SSE.** Alasan: lebih sederhana dan stabil
+di belakang Cloudflare Tunnel dan proksi; cukup untuk puluhan pengguna. Polling berhenti saat tab
+tidak terlihat.
+
+**D41. Antrean offline memakai IndexedDB lewat pembungkus kecil sendiri (tanpa Dexie).** Antrean
+berurutan (buka hari, penjualan, tutup hari), tiap item punya `client_uuid`. Kegagalan permanen
+(4xx) ditandai dan ditampilkan ke BA; kegagalan sementara dicoba lagi. Batal atas penjualan yang
+masih di antrean cukup menghapusnya dari antrean.
+
+**D42. Data dummy memakai kolom `is_dummy` pada tabel induk; `purge:dummy` menghapus semuanya dengan
+peran migrator (pemicu "tanpa hapus" dilewati lewat pengaturan sesi khusus yang hanya bisa dipakai
+peran itu).** Data asli tidak disentuh karena penghapusan selalu lewat `is_dummy = true`.
+
+**D43. Akun Manager pertama dibuat lewat perintah CLI (`pnpm manager:create`) atau variabel
+`INITIAL_MANAGER_USERNAME`/`INITIAL_MANAGER_PASSWORD` yang dibaca skrip bootstrap saat
+`docker compose up`; sandinya wajib diganti saat login pertama.**
+
+**D44. Cloudflare Tunnel dipasang sebagai profil Compose `tunnel`, Caddy sebagai profil `caddy`.**
+Aplikasi hanya terpasang ke jaringan Docker internal dan `127.0.0.1`.
