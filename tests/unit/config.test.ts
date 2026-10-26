@@ -5,6 +5,7 @@ const valid = {
   NODE_ENV: 'production',
   APP_URL: 'https://sales.example.test',
   DATABASE_URL: 'postgres://app:secret@db:5432/uriage',
+  APP_SECRET: 'a-test-secret-that-is-at-least-32-characters-long',
 };
 
 describe('loadConfig', () => {
@@ -24,6 +25,16 @@ describe('loadConfig', () => {
       const problems = (error as ConfigError).problems.join('\n');
       expect(problems).toContain('APP_URL');
       expect(problems).toContain('DATABASE_URL');
+    }
+  });
+
+  it('requires a long APP_SECRET and never echoes it', () => {
+    expect(() => loadConfig({ ...valid, APP_SECRET: 'short' })).toThrow(ConfigError);
+    expect(() => loadConfig({ ...valid, APP_SECRET: undefined })).toThrow(ConfigError);
+    try {
+      loadConfig({ ...valid, APP_SECRET: 'too-short-secret' });
+    } catch (error) {
+      expect((error as Error).message).not.toContain('too-short-secret');
     }
   });
 

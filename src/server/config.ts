@@ -13,6 +13,10 @@ const schema = z.object({
   APP_URL: z.url(),
   DATABASE_URL: postgresUrl,
   MIGRATOR_DATABASE_URL: postgresUrl.optional(),
+  /** Seals TOTP secrets at rest. At least 32 characters; losing it means re-enrolling 2FA. */
+  APP_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  /** Set to "off" to stop the in-process anomaly job (tests, one off scripts). */
+  ANOMALY_JOB: z.enum(['on', 'off']).default('on'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

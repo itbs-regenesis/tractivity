@@ -53,10 +53,21 @@ export function buildOpenApi(): Record<string, unknown> {
     const operation: Record<string, unknown> = {
       tags: [spec.tag],
       summary: spec.summary,
-      'x-access': spec.access,
-      ...(spec.allowPasswordChange ? { 'x-allowed-while-password-change-required': true } : {}),
+      'x-access': Array.isArray(spec.access) ? spec.access.join(',') : spec.access,
+      ...(spec.allowSetup ? { 'x-allowed-during-account-setup': true } : {}),
       ...(spec.access === 'public' ? { security: [] } : { security: [{ session: [] }] }),
       ...(parameters.length > 0 ? { parameters } : {}),
+      ...(spec.raw
+        ? {
+            requestBody: {
+              required: true,
+              description: `A CSV or XLSX file as the raw body, at most ${spec.raw.maxBytes} bytes. Send the file name in the x-file-name header.`,
+              content: {
+                'application/octet-stream': { schema: { type: 'string', format: 'binary' } },
+              },
+            },
+          }
+        : {}),
       ...(spec.body
         ? {
             requestBody: {
@@ -83,10 +94,10 @@ export function buildOpenApi(): Record<string, unknown> {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Uriage Sales API',
+      title: 'Uriage BA Productivity API',
       version: '1',
       description:
-        'Generated from the Zod schemas in src/lib/api-schemas.ts. Mutations need the headers Origin (the app origin) and X-Requested-With: uriage-sales. Run `pnpm docs:openapi` after changing an endpoint.',
+        'Generated from the Zod schemas in src/lib/api-schemas.ts. Mutations need the headers Origin (the app origin) and X-Requested-With: uriage-ba. Run `pnpm docs:openapi` after changing an endpoint.',
     },
     servers: [{ url: '/' }],
     components: {

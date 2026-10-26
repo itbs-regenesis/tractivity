@@ -2,7 +2,6 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { UserRole } from '@/domain/enums';
 import { getDb } from '../db/client';
-import { getActiveOutlet } from '../services/outlet-session';
 import { resolveSession, SESSION_COOKIE, type SessionUser } from './sessions';
 
 /** The signed in user for this page request, or null. Server components only. */
@@ -13,24 +12,26 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   return resolved?.user ?? null;
 }
 
-export const homeFor = (role: UserRole) => (role === 'spv' ? '/spv' : '/ba');
+/** BAs have their own app; Manager and SPV share the dashboard. */
+export const homeFor = (role: UserRole): string => (role === 'BA' ? '/ba' : '/dasbor');
+
+/** Where a user who has not finished account setup must go first, or null. */
+export function setupStepFor(user: SessionUser): string | null {
+  if (user.mustChangePassword) return '/ganti-sandi';
+  if (user.needsTotpSetup) return '/aktifkan-2fa';
+  return null;
+}
 
 /**
  * Page level guard. Call it in every protected layout AND page: layouts are not re-rendered on
  * client navigation, so a layout alone is not a guarantee. (The API enforces access on its own;
  * this only decides what the person sees.)
  */
-export async function requireUser(role?: UserRole): Promise<SessionUser> {
+export async function requireUser(roles?: readonly UserRole[]): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) redirect('/login');
-  if (user.mustChangePassword) redirect('/ganti-sandi');
-  if (role && user.role !== role) redirect(homeFor(user.role));
+  const setup = setupStepFor(user);
+  if (setup) redirect(setup);
+  if (roles && !roles.includes(user.role)) redirect(homeFor(user.role));
   return user;
-}
-
-/** A BA must have chosen an outlet today before using the screens that need one. */
-export async function requireActiveOutlet(user: SessionUser) {
-  const active = await getActiveOutlet(getDb(), user.id, new Date());
-  if (!active) redirect('/ba/outlet');
-  return active;
 }

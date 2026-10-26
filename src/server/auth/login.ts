@@ -1,11 +1,14 @@
-import { and, desc, eq, gt, lt } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, or } from 'drizzle-orm';
+import { isStaffRole, type UserRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import { type RequestContext, writeAudit } from '../audit/audit';
 import type { Db } from '../db/client';
 import { newId } from '../db/ids';
-import { loginAttempts, users } from '../db/schema';
+import { loginAttempts, recoveryCodes, users } from '../db/schema';
 import { dummyHash, verifyPassword } from './passwords';
+import { open } from './secrets';
 import { createSession, type SessionUser } from './sessions';
+import { hashRecoveryCode, verifyTotp } from './totp';
 
 /** A failure counts for this long. */
 export const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
@@ -59,8 +62,11 @@ async function lockedForSeconds(
 }
 
 export type LoginInput = {
+  /** Username or email, as typed. */
   username: string;
   password: string;
+  /** One time code from the authenticator app, or a recovery code. Needed for Manager and SPV. */
+  code?: string | undefined;
   ip: string | null;
   userAgent: string | null;
   now: Date;
@@ -68,43 +74,49 @@ export type LoginInput = {
 
 export type LoginResult = { user: SessionUser; token: string; sessionId: string };
 
+/** A six digit code is a TOTP code; anything else is tried as a recovery code. */
+const looksLikeTotp = (code: string): boolean => /^\d{6}$/.test(code.replace(/\s/g, ''));
+
 /**
  * Signs a user in. Wrong username, wrong password and an inactive account all give the same
  * INVALID_CREDENTIALS, and cost the same time (a dummy hash is verified when there is no user).
  * Attempts are recorded outside any transaction so a failure is kept even though it throws.
+ *
+ * Manager and SPV accounts with two factor on must also give a code: without one the call fails
+ * with TOTP_REQUIRED after the password was right (no failure is counted), a wrong code counts as
+ * a failed attempt like a wrong password.
  */
 export async function login(
   db: Db,
   input: LoginInput,
   context: Omit<RequestContext, 'actorUserId'>,
 ): Promise<LoginResult> {
-  const username = input.username.trim().toLowerCase();
+  const identifier = input.username.trim().toLowerCase();
   const now = input.now;
 
-  const waits = [await lockedForSeconds(db, 'username', username, USER_FAILURE_LIMIT, now)];
+  const waits = [await lockedForSeconds(db, 'username', identifier, USER_FAILURE_LIMIT, now)];
   if (input.ip) waits.push(await lockedForSeconds(db, 'ip', input.ip, IP_FAILURE_LIMIT, now));
   const wait = Math.max(...waits);
   if (wait > 0) {
     await writeAudit(
       db,
       { ...context, actorUserId: null },
-      {
-        action: 'auth.login_locked',
-        entityType: 'user',
-        after: { username },
-      },
+      { action: 'auth.login_locked', entityType: 'user', after: { username: identifier } },
     );
     throw new AppError('ACCOUNT_LOCKED', { retryAfterSeconds: wait });
   }
 
-  const [user] = await db.select().from(users).where(eq(users.username, username));
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(or(eq(users.username, identifier), eq(users.email, identifier)));
   const usable = user?.isActive === true;
   const ok = await verifyPassword(usable ? user.passwordHash : await dummyHash(), input.password);
 
   const record = (succeeded: boolean) =>
     db.insert(loginAttempts).values({
       id: newId(),
-      username,
+      username: identifier,
       ip: input.ip,
       succeeded,
       createdAt: now,
@@ -119,10 +131,59 @@ export async function login(
         action: 'auth.login_failed',
         entityType: 'user',
         entityId: user?.id ?? null,
-        after: { username },
+        after: { username: identifier },
       },
     );
     throw new AppError('INVALID_CREDENTIALS');
+  }
+
+  const role = user.role as UserRole;
+  if (isStaffRole(role) && user.totpEnabledAt !== null && user.totpSecretEnc !== null) {
+    const code = input.code?.trim() ?? '';
+    if (code === '') throw new AppError('TOTP_REQUIRED');
+
+    let accepted = false;
+    if (looksLikeTotp(code)) {
+      const verdict = verifyTotp(open(user.totpSecretEnc), code, now.getTime(), user.totpLastStep);
+      if (verdict.ok) {
+        accepted = true;
+        await db.update(users).set({ totpLastStep: verdict.step }).where(eq(users.id, user.id));
+      }
+    } else {
+      const used = await db
+        .update(recoveryCodes)
+        .set({ usedAt: now })
+        .where(
+          and(
+            eq(recoveryCodes.userId, user.id),
+            eq(recoveryCodes.codeHash, hashRecoveryCode(code)),
+            isNull(recoveryCodes.usedAt),
+          ),
+        )
+        .returning({ id: recoveryCodes.id });
+      if (used.length > 0) {
+        accepted = true;
+        await writeAudit(
+          db,
+          { ...context, actorUserId: user.id },
+          { action: 'auth.recovery_code_used', entityType: 'user', entityId: user.id },
+        );
+      }
+    }
+    if (!accepted) {
+      await record(false);
+      await writeAudit(
+        db,
+        { ...context, actorUserId: null },
+        {
+          action: 'auth.totp_failed',
+          entityType: 'user',
+          entityId: user.id,
+          after: { username: identifier },
+        },
+      );
+      throw new AppError('TOTP_INVALID');
+    }
   }
 
   await record(true);
@@ -136,11 +197,7 @@ export async function login(
   await writeAudit(
     db,
     { ...context, actorUserId: user.id },
-    {
-      action: 'auth.login',
-      entityType: 'session',
-      entityId: session.sessionId,
-    },
+    { action: 'auth.login', entityType: 'session', entityId: session.sessionId },
   );
   // keep the attempts table small
   await db
@@ -154,8 +211,10 @@ export async function login(
       id: user.id,
       username: user.username,
       fullName: user.fullName,
-      role: user.role as SessionUser['role'],
+      role,
       mustChangePassword: user.mustChangePassword,
+      totpEnabled: user.totpEnabledAt !== null,
+      needsTotpSetup: isStaffRole(role) && user.totpEnabledAt === null,
     },
   };
 }

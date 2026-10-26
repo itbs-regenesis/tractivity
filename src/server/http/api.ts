@@ -11,7 +11,11 @@ import { resolveRequestId } from '../security/csp';
 import { csrfOk, isStateChanging } from './csrf';
 import { RateLimiter } from './rate-limit';
 
-export type Access = 'public' | 'user' | 'sales' | 'spv';
+/**
+ * Who may call an endpoint: anyone ('public'), any signed in user ('any'), or a list of roles.
+ * The list is checked here, once, before any handler runs.
+ */
+export type Access = 'public' | 'any' | readonly UserRole[];
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /** Everything the registry, the OpenAPI document and the authorization tests need to know. */
@@ -20,8 +24,10 @@ export type RouteSpec = {
   /** OpenAPI style path below /api/v1, e.g. /products/{id} */
   path: string;
   access: Access;
-  /** Allowed while the account still has to change its temporary password. */
-  allowPasswordChange?: boolean;
+  /** Allowed while the account still has to change its password or switch on two factor. */
+  allowSetup?: boolean;
+  /** The body is a file, read raw up to this many bytes. Replaces `body`. */
+  raw?: { maxBytes: number };
   tag: string;
   summary: string;
   body?: z.ZodType;
@@ -48,6 +54,8 @@ type Ctx<A extends Access, B, Q, P> = {
   user: A extends 'public' ? SessionUser | null : SessionUser;
   sessionId: A extends 'public' ? string | null : string;
   body: B;
+  /** The raw upload when the route declares `raw`, else null. */
+  file: { bytes: Uint8Array; name: string } | null;
   query: Q;
   params: P;
   context: RequestContext;
@@ -56,30 +64,36 @@ type Ctx<A extends Access, B, Q, P> = {
 };
 
 export const STATUS: Record<ErrorCode, number> = {
-  STOCK_INSUFFICIENT: 409,
-  INVALID_MOVEMENT: 400,
-  INVALID_AMOUNT: 400,
   UNAUTHENTICATED: 401,
   FORBIDDEN: 403,
   INVALID_CREDENTIALS: 401,
   ACCOUNT_LOCKED: 429,
   PASSWORD_CHANGE_REQUIRED: 403,
+  TOTP_SETUP_REQUIRED: 403,
+  TOTP_REQUIRED: 401,
+  TOTP_INVALID: 401,
   WEAK_PASSWORD: 400,
   VALIDATION_FAILED: 400,
   NOT_FOUND: 404,
   CONFLICT: 409,
   RATE_LIMITED: 429,
   CSRF_REJECTED: 403,
-  OUTLET_NOT_ACTIVE: 409,
-  PRICE_CHANGED: 409,
-  OUTLET_NOT_INITIALIZED: 409,
-  ALREADY_INITIALIZED: 409,
-  PRODUCT_INACTIVE: 409,
+  NO_REGION: 409,
+  OUTLET_NOT_ALLOWED: 403,
+  OUTLET_TAKEN: 409,
+  SHIFT_EXISTS: 409,
+  SHIFT_NOT_OPEN: 409,
+  SHIFT_CLOSED: 409,
+  COUNT_INCOMPLETE: 400,
   OCCURRED_AT_INVALID: 400,
+  PRODUCT_INACTIVE: 409,
   VOID_NOT_ALLOWED: 403,
   ALREADY_VOIDED: 409,
-  REQUEST_STATE: 409,
-  RETURN_EXCEEDS_SOLD: 409,
+  ROLE_NOT_ALLOWED: 403,
+  FILE_TOO_LARGE: 413,
+  FILE_TYPE_UNSUPPORTED: 415,
+  FILE_UNREADABLE: 422,
+  IMPORT_STATE: 409,
   INTERNAL_ERROR: 500,
 };
 
@@ -177,11 +191,13 @@ export function route<
         user = resolved.user;
         sessionId = resolved.sessionId;
 
-        if (user.mustChangePassword && !spec.allowPasswordChange) {
+        if (user.mustChangePassword && !spec.allowSetup) {
           throw new AppError('PASSWORD_CHANGE_REQUIRED');
         }
-        const required: UserRole | null = spec.access === 'user' ? null : spec.access;
-        if (required && user.role !== required) throw new AppError('FORBIDDEN');
+        if (user.needsTotpSetup && !spec.allowSetup) throw new AppError('TOTP_SETUP_REQUIRED');
+        if (Array.isArray(spec.access) && !spec.access.includes(user.role)) {
+          throw new AppError('FORBIDDEN');
+        }
       }
 
       if (isStateChanging(spec.method)) {
@@ -193,7 +209,28 @@ export function route<
 
       const url = new URL(request.url);
       let body: unknown;
-      if (spec.body) {
+      let file: { bytes: Uint8Array; name: string } | null = null;
+      if (spec.raw) {
+        const declared = Number(request.headers.get('content-length') ?? 0);
+        if (declared > spec.raw.maxBytes) {
+          throw new AppError('FILE_TOO_LARGE', {
+            maxMb: Math.floor(spec.raw.maxBytes / 1_000_000),
+          });
+        }
+        const bytes = new Uint8Array(await request.arrayBuffer());
+        if (bytes.length > spec.raw.maxBytes) {
+          throw new AppError('FILE_TOO_LARGE', {
+            maxMb: Math.floor(spec.raw.maxBytes / 1_000_000),
+          });
+        }
+        let name = 'unggahan';
+        try {
+          name = decodeURIComponent(request.headers.get('x-file-name') ?? name).slice(0, 200);
+        } catch {
+          // keep the default name for a malformed header
+        }
+        file = { bytes, name };
+      } else if (spec.body) {
         const text = await request.text();
         if (text.length > MAX_BODY_CHARS) {
           throw new AppError('VALIDATION_FAILED', {
@@ -233,6 +270,7 @@ export function route<
         user,
         sessionId,
         body,
+        file,
         query,
         params,
         context,

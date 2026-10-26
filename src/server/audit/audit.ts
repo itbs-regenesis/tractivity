@@ -15,6 +15,8 @@ export type AuditEntry = {
   entityId?: string | null;
   before?: unknown;
   after?: unknown;
+  /** Why, for actions that need a reason (corrections, voids, retroactive changes). */
+  reason?: string | null;
 };
 
 /**
@@ -34,6 +36,7 @@ export async function writeAudit(
     entityId: entry.entityId ?? null,
     before: entry.before ?? null,
     after: entry.after ?? null,
+    reason: entry.reason ?? null,
     ip: context.ip,
     requestId: context.requestId,
   });

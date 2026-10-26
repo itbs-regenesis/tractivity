@@ -35,14 +35,25 @@ describe('docs/openapi.json', () => {
         const where = `${method} ${path}`;
         expect(op.tags.length, where).toBe(1);
         expect(op.summary.length, where).toBeGreaterThan(5);
-        expect(['public', 'user', 'sales', 'spv'], where).toContain(op['x-access']);
+        const access = op['x-access'];
+        expect(
+          access === 'public' ||
+            access === 'any' ||
+            access.split(',').every((r) => ['MANAGER', 'SPV', 'BA'].includes(r)),
+          where,
+        ).toBe(true);
         expect(op.responses.default, where).toBeDefined();
         expect(op.security.length > 0, where).toBe(op['x-access'] !== 'public');
         if (
           ['post', 'put', 'patch'].includes(method) &&
           !path.endsWith('/logout') &&
           !path.endsWith('/cancel') &&
-          !path.endsWith('/reset-password')
+          !path.endsWith('/reset-password') &&
+          !path.endsWith('/reset-2fa') &&
+          !path.endsWith('/setup') &&
+          !path.endsWith('/finalize') &&
+          !path.endsWith('/reopen') &&
+          !path.endsWith('/recompute')
         ) {
           expect(op.requestBody, where).toBeDefined();
         }

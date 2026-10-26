@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm';
-import type { UserRole } from '@/domain/enums';
+import { isStaffRole, type UserRole } from '@/domain/enums';
 import type { Db, Tx } from '../db/client';
 import { newId } from '../db/ids';
 import { sessions, users } from '../db/schema';
@@ -20,6 +20,10 @@ export type SessionUser = {
   fullName: string;
   role: UserRole;
   mustChangePassword: boolean;
+  /** Two factor sign in is switched on for this account. */
+  totpEnabled: boolean;
+  /** A Manager or SPV who has not switched on two factor yet: nothing else is allowed until then. */
+  needsTotpSetup: boolean;
 };
 export type ResolvedSession = { sessionId: string; user: SessionUser };
 
@@ -74,6 +78,7 @@ export async function resolveSession(
       role: users.role,
       mustChangePassword: users.mustChangePassword,
       isActive: users.isActive,
+      totpEnabledAt: users.totpEnabledAt,
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
@@ -100,6 +105,8 @@ export async function resolveSession(
       fullName: row.fullName,
       role: row.role as UserRole,
       mustChangePassword: row.mustChangePassword,
+      totpEnabled: row.totpEnabledAt !== null,
+      needsTotpSetup: isStaffRole(row.role as UserRole) && row.totpEnabledAt === null,
     },
   };
 }
