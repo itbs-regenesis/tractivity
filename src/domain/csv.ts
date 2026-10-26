@@ -1,8 +1,11 @@
+export type CsvDelimiter = ',' | ';' | '\t';
+
 /**
- * Minimal RFC 4180 CSV parser: quoted fields, doubled quotes, commas and line breaks inside
+ * Minimal RFC 4180 CSV parser: quoted fields, doubled quotes, delimiters and line breaks inside
  * quotes, CRLF or LF, optional BOM. Blank lines are skipped. Throws on an unterminated quote.
+ * The delimiter is a comma unless told otherwise (Indonesian spreadsheets often export semicolons).
  */
-export function parseCsv(input: string): string[][] {
+export function parseCsv(input: string, delimiter: CsvDelimiter = ','): string[][] {
   const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
   const rows: string[][] = [];
   let row: string[] = [];
@@ -39,7 +42,7 @@ export function parseCsv(input: string): string[][] {
     if (ch === '"' && field === '') {
       quoted = true;
       sawAny = true;
-    } else if (ch === ',') {
+    } else if (ch === delimiter) {
       endField();
       sawAny = true;
     } else if (ch === '\n' || ch === '\r') {
@@ -53,4 +56,19 @@ export function parseCsv(input: string): string[][] {
   if (quoted) throw new RangeError('CSV has an unterminated quoted field');
   if (sawAny || field !== '' || row.length > 0) endRow();
   return rows;
+}
+
+/** Guesses the delimiter from the first line: whichever of comma, semicolon and tab is most common. */
+export function detectDelimiter(input: string): CsvDelimiter {
+  const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
+  const first = text.split(/\r?\n/, 1)[0] ?? '';
+  const counts: Record<CsvDelimiter, number> = { ',': 0, ';': 0, '\t': 0 };
+  let quoted = false;
+  for (const ch of first) {
+    if (ch === '"') quoted = !quoted;
+    else if (!quoted && (ch === ',' || ch === ';' || ch === '\t')) counts[ch]++;
+  }
+  if (counts[';'] > counts[','] && counts[';'] >= counts['\t']) return ';';
+  if (counts['\t'] > counts[',']) return '\t';
+  return ',';
 }

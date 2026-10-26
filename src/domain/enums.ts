@@ -1,64 +1,61 @@
 /**
  * Closed sets of values shared by the database CHECK constraints, Zod schemas and the UI. The
  * database stores them as text with a CHECK (not a Postgres enum) so adding a value is a plain
- * migration instead of an ALTER TYPE.
+ * migration instead of an ALTER TYPE. Values named in the spec are kept exactly as written.
  */
 
-export const USER_ROLES = ['sales', 'spv'] as const;
+export const USER_ROLES = ['MANAGER', 'SPV', 'BA'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
-export const ORDER_STATUSES = ['completed', 'voided'] as const;
-export type OrderStatus = (typeof ORDER_STATUSES)[number];
+/** Roles that must use TOTP two factor authentication. */
+export const TWO_FACTOR_ROLES: readonly UserRole[] = ['MANAGER', 'SPV'];
+export const isStaffRole = (role: UserRole): boolean => role === 'MANAGER' || role === 'SPV';
 
-export const PROMOTION_TYPES = [
-  'PERCENT_OFF',
-  'AMOUNT_OFF_PER_UNIT',
-  'FIXED_UNIT_PRICE',
-  'TIERED_QTY',
-  'BUY_X_GET_Y',
-  'BUNDLE_PRICE',
-  'BASKET_PERCENT',
-  'BASKET_AMOUNT',
-  'GIFT_WITH_PURCHASE',
+export const SHIFT_STATUSES = ['OPEN', 'CLOSED'] as const;
+export type ShiftStatus = (typeof SHIFT_STATUSES)[number];
+
+/** BUKA = opening stock at the start of the work day, TUTUP = closing stock at the end. */
+export const STOCK_COUNT_KINDS = ['BUKA', 'TUTUP'] as const;
+export type StockCountKind = (typeof STOCK_COUNT_KINDS)[number];
+
+export const PRODUCT_CHANNELS = ['RETAIL', 'MEDICAL & RETAIL'] as const;
+export type ProductChannel = (typeof PRODUCT_CHANNELS)[number];
+
+export const KPI_METRICS = [
+  'unit_terjual',
+  'unit_terjual_per_sku',
+  'jumlah_transaksi',
+  'unit_per_transaksi',
+  'hari_aktif',
 ] as const;
-export type PromotionType = (typeof PROMOTION_TYPES)[number];
+export type KpiMetric = (typeof KPI_METRICS)[number];
 
-export const PROMOTION_STATUSES = ['draft', 'active', 'paused', 'expired'] as const;
-export type PromotionStatus = (typeof PROMOTION_STATUSES)[number];
+export const KPI_PERIODS = ['DAILY', 'WEEKLY', 'MONTHLY', 'RANGE'] as const;
+export type KpiPeriod = (typeof KPI_PERIODS)[number];
 
-export const STACKING_MODES = ['EXCLUSIVE', 'STACKABLE'] as const;
-export type StackingMode = (typeof STACKING_MODES)[number];
+/** Most specific first: BA_OUTLET beats BA beats OUTLET beats ALL. */
+export const TARGET_SCOPES = ['ALL', 'OUTLET', 'BA', 'BA_OUTLET'] as const;
+export type TargetScope = (typeof TARGET_SCOPES)[number];
 
-export const PROMOTION_SCOPES = ['line', 'basket', 'gift'] as const;
-export type PromotionScope = (typeof PROMOTION_SCOPES)[number];
-
-export const PROMOTION_PRODUCT_ROLES = ['eligible', 'reward', 'bundle_item'] as const;
-export type PromotionProductRole = (typeof PROMOTION_PRODUCT_ROLES)[number];
-
-export const REQUEST_TYPES = ['restock', 'adjustment', 'void', 'return'] as const;
-export type RequestType = (typeof REQUEST_TYPES)[number];
-
-export const REQUEST_STATUSES = [
-  'pending',
-  'approved',
-  'rejected',
-  'received',
-  'cancelled',
+export const ANOMALY_KINDS = [
+  'STOK_BERTAMBAH',
+  'KLAIM_MELEBIHI_SELISIH',
+  'TRANSAKSI_BERUNTUN',
+  'DI_LUAR_JAM',
+  'SINKRON_TERTUNDA',
+  'BA_OUTLIER',
+  'HARI_TIDAK_DITUTUP',
 ] as const;
-export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+export type AnomalyKind = (typeof ANOMALY_KINDS)[number];
 
-/** Adjustment reasons (4.7). Display labels live in the i18n dictionary. */
-export const ADJUSTMENT_REASONS = [
-  'rusak',
-  'kedaluwarsa',
-  'hilang',
-  'salah hitung',
-  'lainnya',
-] as const;
-export type AdjustmentReason = (typeof ADJUSTMENT_REASONS)[number];
+export const ANOMALY_STATUSES = ['BARU', 'DILIHAT', 'ABAIKAN'] as const;
+export type AnomalyStatus = (typeof ANOMALY_STATUSES)[number];
 
-export const RETURN_CONDITIONS = ['resalable', 'damaged'] as const;
-export type ReturnCondition = (typeof RETURN_CONDITIONS)[number];
+export const REPORT_STATUSES = ['UPLOADED', 'MAPPED', 'FINAL', 'REPLACED'] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
-/** ISO weekday numbers used by promotions.days_of_week: 1 = Monday ... 7 = Sunday. */
-export const ISO_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
+export const RECONCILIATION_STATUSES = ['SESUAI', 'MELEBIHI', 'TIDAK_ADA_DI_LAPORAN'] as const;
+export type ReconciliationStatus = (typeof RECONCILIATION_STATUSES)[number];
+
+export const ALIAS_KINDS = ['OUTLET', 'PRODUCT'] as const;
+export type AliasKind = (typeof ALIAS_KINDS)[number];

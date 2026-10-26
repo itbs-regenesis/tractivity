@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   businessDateOf,
-  compactDate,
   daysInMonth,
   firstDayOf,
   isoWeekday,
@@ -164,12 +163,5 @@ describe('days and weeks (week starts Monday)', () => {
     expect(startOfBusinessDate(date).toISOString()).toBe('2026-10-08T17:00:00.000Z');
     expect(businessDateOf(startOfBusinessDate(date))).toBe(date);
     expect(businessDateOf(new Date(startOfBusinessDate(date).getTime() - 1))).toBe('2026-10-08');
-  });
-});
-
-describe('compactDate', () => {
-  it('formats YYMMDD for receipt numbers', () => {
-    expect(compactDate(parseBusinessDate('2026-10-09'))).toBe('261009');
-    expect(compactDate(parseBusinessDate('2027-01-02'))).toBe('270102');
   });
 });

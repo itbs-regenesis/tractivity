@@ -1,15 +1,8 @@
 /**
  * Typed error model. Codes are stable machine identifiers shared by services, the API and the
  * client; Indonesian messages are looked up from the dictionary (src/lib/i18n/errors.ts).
- * New codes are added in the phase that first throws them.
  */
 export const ERROR_CODES = [
-  /** A movement would take stock below zero. details: { available, requested } */
-  'STOCK_INSUFFICIENT',
-  /** A movement breaks a ledger rule (zero delta, wrong sign for its type, missing reason). */
-  'INVALID_MOVEMENT',
-  /** An amount or percentage is not a valid integer rupiah or basis point value. */
-  'INVALID_AMOUNT',
   /** No valid session. */
   'UNAUTHENTICATED',
   /** Signed in, but the role (or ownership) does not allow this. */
@@ -20,37 +13,55 @@ export const ERROR_CODES = [
   'ACCOUNT_LOCKED',
   /** The account must set a new password before doing anything else. */
   'PASSWORD_CHANGE_REQUIRED',
+  /** Manager or SPV account must switch on two factor authentication first. */
+  'TOTP_SETUP_REQUIRED',
+  /** Password was right but the account needs a one time code. The client asks for it. */
+  'TOTP_REQUIRED',
+  /** The one time code or recovery code is wrong. */
+  'TOTP_INVALID',
   /** The new password breaks the policy. details: { reason } */
   'WEAK_PASSWORD',
   /** Request body, query or path failed validation. details: { fields } */
   'VALIDATION_FAILED',
   'NOT_FOUND',
-  /** The change conflicts with existing data (duplicate, overlapping price range, ...). */
+  /** The change conflicts with existing data (duplicate, overlap, ...). details: { field? } */
   'CONFLICT',
   /** Too many requests. details: { retryAfterSeconds } */
   'RATE_LIMITED',
   /** The origin check or required header of a state changing request failed. */
   'CSRF_REJECTED',
-  /** The outlet is inactive or not the user's active outlet. */
-  'OUTLET_NOT_ACTIVE',
-  /** The client's totals differ from the server's. details: { pricing } holds the new pricing. */
-  'PRICE_CHANGED',
-  /** The outlet has not had its opening stock counted yet. */
-  'OUTLET_NOT_INITIALIZED',
-  /** Opening stock for the outlet (or SKU) was already recorded. */
-  'ALREADY_INITIALIZED',
-  /** A product in the cart is inactive or unknown. details: { productIds } */
-  'PRODUCT_INACTIVE',
-  /** The sale time is outside the allowed window. */
+  /** The BA has no region yet, so there are no outlets to choose from. */
+  'NO_REGION',
+  /** The outlet is not in the BA's region, or is inactive. */
+  'OUTLET_NOT_ALLOWED',
+  /** Another BA already works at this outlet on this day. */
+  'OUTLET_TAKEN',
+  /** The BA already opened a work day for this date (at another outlet). */
+  'SHIFT_EXISTS',
+  /** Sales need an open work day with opening stock. */
+  'SHIFT_NOT_OPEN',
+  /** The work day is closed; only a Manager may change it. */
+  'SHIFT_CLOSED',
+  /** The stock count misses some active products. details: { missing } */
+  'COUNT_INCOMPLETE',
+  /** The event time is outside the allowed window. */
   'OCCURRED_AT_INVALID',
-  /** A BA tried to void after the window or on another day. */
+  /** A product in the basket is inactive or unknown. details: { productIds } */
+  'PRODUCT_INACTIVE',
+  /** A BA tried to void after the allowed day, or a sale that is not theirs. */
   'VOID_NOT_ALLOWED',
   /** The sale is already voided. */
   'ALREADY_VOIDED',
-  /** The request is not in a state that allows this action. details: { status } */
-  'REQUEST_STATE',
-  /** A return asks for more units than were sold and not yet returned. details: { available } */
-  'RETURN_EXCEEDS_SOLD',
+  /** SPV tried to touch a Manager or SPV account, or to grant a higher role. */
+  'ROLE_NOT_ALLOWED',
+  /** Upload is larger than the limit. details: { maxMb } */
+  'FILE_TOO_LARGE',
+  /** Upload is not a CSV or XLSX file. */
+  'FILE_TYPE_UNSUPPORTED',
+  /** The file could not be read or has no usable rows. details: { reason } */
+  'FILE_UNREADABLE',
+  /** The import is not in a state that allows this step. details: { status } */
+  'IMPORT_STATE',
   /** Something unexpected failed on the server. Details stay in the log, never in the response. */
   'INTERNAL_ERROR',
 ] as const;

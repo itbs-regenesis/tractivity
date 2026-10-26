@@ -110,8 +110,45 @@ export function previousMonth(month: YearMonth): YearMonth {
   return yearMonthOf(new Date(monthBounds(month).start.getTime() - 1));
 }
 
-/** Compact YYMMDD used in receipt numbers. */
-export function compactDate(date: BusinessDate): string {
-  const text = parseBusinessDate(date);
-  return `${text.slice(2, 4)}${text.slice(5, 7)}${text.slice(8, 10)}`;
+export function nextMonth(month: YearMonth): YearMonth {
+  return yearMonthOf(monthBounds(month).end);
+}
+
+/** The last calendar day of a month. */
+export function lastDayOf(month: YearMonth): BusinessDate {
+  return addDays(firstDayOf(month), daysInMonth(month) - 1);
+}
+
+/** The month a business date falls in. */
+export function monthOfDate(date: BusinessDate): YearMonth {
+  return parseYearMonth(parseBusinessDate(date).slice(0, 7));
+}
+
+/** The Sunday that ends the week containing the date. */
+export function weekEndOf(date: BusinessDate): BusinessDate {
+  return addDays(weekStartOf(date), 6);
+}
+
+/** Whole days from a to b (b minus a). Negative when b is earlier. */
+export function daysBetween(a: BusinessDate, b: BusinessDate): number {
+  return Math.round((startOfBusinessDate(b).getTime() - startOfBusinessDate(a).getTime()) / DAY_MS);
+}
+
+/** Every business date from `from` to `to`, both included. Empty when `to` is before `from`. */
+export function eachDay(from: BusinessDate, to: BusinessDate): BusinessDate[] {
+  const count = daysBetween(from, to) + 1;
+  return Array.from({ length: Math.max(0, count) }, (_, i) => addDays(from, i));
+}
+
+/** Minutes since midnight Jakarta, 0 to 1439. */
+export function minutesOfDay(instant: Date): number {
+  const shifted = new Date(instant.getTime() + JAKARTA_OFFSET_MS);
+  return shifted.getUTCHours() * 60 + shifted.getUTCMinutes();
+}
+
+/** 'HH:MM' to minutes since midnight. Throws on anything else. */
+export function parseClock(text: string): number {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(text);
+  if (!match) throw new RangeError(`Not a clock time: ${text}`);
+  return Number(match[1]) * 60 + Number(match[2]);
 }
