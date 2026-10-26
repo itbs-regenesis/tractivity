@@ -56,12 +56,13 @@ wajib beralasan.** Batas 5 menit dan batas hari ada di pengaturan (`cancel_windo
 BA boleh void hari yang sama bahkan setelah hari kerja ditutup (sesuai kata spesifikasi "di hari
 yang sama"); anomali stok akan menangkap ketidakcocokannya.
 
-**D15. KPI dan target sama-sama berversi lewat `valid_from`/`valid_to` dan kunci seri
-(`series_id` untuk KPI, `target_key` untuk target).** Versi yang berlaku untuk suatu periode
+**D15. KPI dan target sama-sama berversi lewat `valid_from`/`valid_to` (setengah terbuka:
+`valid_to` tidak ikut) dan kunci seri `series_id`.** Versi yang berlaku untuk suatu periode
 dipilih pada **tanggal acuan = min(akhir periode, hari ini)**. Akibatnya perubahan yang berlaku
 mulai tanggal X tidak mengubah periode yang seluruhnya berakhir sebelum X, sedangkan periode
-berjalan memakai versi terbaru. Menonaktifkan KPI menutup versi dan targetnya (`valid_to` = hari
-sebelum tanggal berlaku). Mengaktifkan kembali = membuat KPI baru.
+berjalan memakai versi terbaru. Menonaktifkan KPI menutup versi dan targetnya (`valid_to` = tanggal
+berlaku penonaktifan). Koreksi surut (tanggal berlaku di masa lalu) hanya dengan opsi eksplisit dan
+alasan, dan tidak boleh lebih awal dari awal versi yang sedang berjalan. Mengaktifkan kembali = membuat KPI baru.
 
 **D16. Resolusi cakupan target untuk satu BA: tingkat paling spesifik yang punya target menang
 sebagai satu kesatuan.** Urutan: BA+outlet, BA, outlet, semua. Untuk tingkat BA+outlet dan outlet
@@ -144,3 +145,38 @@ peran itu).** Data asli tidak disentuh karena penghapusan selalu lewat `is_dummy
 
 **D44. Cloudflare Tunnel dipasang sebagai profil Compose `tunnel`, Caddy sebagai profil `caddy`.**
 Aplikasi hanya terpasang ke jaringan Docker internal dan `127.0.0.1`.
+
+## Tambahan saat pembangunan
+
+**D50. Next.js dinaikkan ke 16.4.2 dan Zod ke 4.6.6 (patch), Zod disatukan lewat `overrides`.**
+Alasan: `pnpm audit --prod` menemukan advisory pada Next.js 16.0.0 sampai 16.4.0 (dua kritis, satu
+tinggi) dan Zod di bawah 4.6.6. Keduanya rilis patch dalam batas usia rilis pnpm. Sisa temuan:
+`uuid` (sedang) lewat `exceljs`; celahnya ada di uuid v3/v5/v6 dengan buffer dari pemanggil,
+sedangkan exceljs hanya memakai v4, jadi diterima dan dicatat. Ubah: naikkan `exceljs` bila
+rilis baru membawa uuid terbaru.
+
+**D51. Stok akhir dimulai kosong, tidak diisi dari penjualan.** Alasan: hitungan akhir yang sudah
+berisi "stok awal dikurangi klaim" selalu cocok dengan klaim, sehingga pemeriksaan anomali
+"klaim melebihi selisih stok" tidak pernah bisa menangkap apa pun. Tombol "Isi sisanya 0" ada
+agar tidak melelahkan. Stok awal justru diisi dari stok akhir terakhir (sesuai spesifikasi).
+
+**D52. Antrean offline dimiliki satu pengguna.** Tiap item membawa `userId`; satu tablet yang
+dipakai dua BA tidak pernah mengirim data BA lain sebagai miliknya. Cache `today` juga per pengguna.
+
+**D53. Dari layar Riwayat, void oleh BA selalu meminta alasan.** Pembatalan tanpa alasan hanya
+lewat tombol "Batalkan" tepat setelah menyimpan (jendela 5 menit). Server tetap memutuskan:
+sebelum batas tanpa alasan, sesudahnya wajib.
+
+**D54. Kode TOTP tidak bisa dipakai dua kali.** Langkah 30 detik terakhir yang diterima disimpan
+(`users.totp_last_step`); kode dengan langkah yang sama atau lebih lama ditolak. Toleransi satu
+langkah ke kiri dan kanan untuk selisih jam.
+
+**D55. Penjelasan D42:** pemicu penghapusan dilewati lewat `set_config('app.allow_purge', 'on', true)`
+dalam transaksi. Setelan itu bisa dibuat siapa saja, tetapi hanya peran pemilik skema (migrator)
+yang punya hak DELETE pada tabel itu, sehingga peran aplikasi tidak bisa memanfaatkannya.
+
+**D56. Pemeriksaan jam "di luar jam" memakai menit dalam hari di Asia/Jakarta dari waktu
+kejadian, batas dihitung termasuk.** 08:00 dan 22:00 tepat masih dianggap di dalam jam.
+
+**D57. Daftar penjualan Manager menampilkan satu baris per transaksi; ekspor log penjualan satu
+baris per item** (lebih mudah dianalisis di Excel).
