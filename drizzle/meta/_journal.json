@@ -5,50 +5,22 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1791519048316,
+      "when": 1793007256560,
       "tag": "0000_schema",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1791519064331,
+      "when": 1793007258801,
       "tag": "0001_constraints_and_triggers",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "7",
-      "when": 1791519066053,
+      "when": 1793007260729,
       "tag": "0002_privileges",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1791519067655,
-      "tag": "0003_comments",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1791519069414,
-      "tag": "0004_default_settings",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1791532859658,
-      "tag": "0005_login_attempts",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1792041960912,
-      "tag": "0006_daily_sales_facts",
       "breakpoints": true
     }
   ]

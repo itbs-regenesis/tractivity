@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, index, pgTable, text, unique } from 'drizzle-orm/pg-core';
+import { bigint, boolean, check, index, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
 import { USER_ROLES } from '@/domain/enums';
 import { createdAt, fk, inList, pk, ts } from './columns';
 
@@ -8,20 +8,48 @@ export const users = pgTable(
   {
     id: pk(),
     username: text().notNull(),
+    /** Optional second way to sign in. Stored lowercased. */
+    email: text(),
     fullName: text().notNull(),
     phone: text(),
     role: text().notNull(),
     passwordHash: text().notNull(),
     mustChangePassword: boolean().notNull().default(true),
     isActive: boolean().notNull().default(true),
+    /** AES-256-GCM sealed TOTP secret (see src/server/auth/secrets.ts). Null until enrolment starts. */
+    totpSecretEnc: text(),
+    /** Set when the first code was confirmed. Enrolment is pending while the secret exists but this is null. */
+    totpEnabledAt: ts(),
+    /** The 30 second step of the last accepted code, so one code cannot be used twice. */
+    totpLastStep: bigint({ mode: 'number' }),
     lastLoginAt: ts(),
+    isDummy: boolean().notNull().default(false),
     createdAt: createdAt(),
+    updatedAt: ts().notNull().defaultNow(),
   },
   (t) => [
-    unique('users_username_key').on(t.username),
+    uniqueIndex('users_username_key').on(t.username),
+    uniqueIndex('users_email_key').on(t.email).where(sql`${t.email} is not null`),
     check('users_username_format_chk', sql`${t.username} ~ '^[a-z0-9._-]{3,32}$'`),
+    check('users_email_lower_chk', sql`${t.email} is null or ${t.email} = lower(${t.email})`),
     check('users_role_chk', inList(t.role, USER_ROLES)),
+    index('users_role_idx').on(t.role),
   ],
+);
+
+/** One time recovery codes for two factor sign in. Only the SHA-256 of each code is stored. */
+export const recoveryCodes = pgTable(
+  'recovery_codes',
+  {
+    id: pk(),
+    userId: fk()
+      .notNull()
+      .references(() => users.id),
+    codeHash: text().notNull(),
+    usedAt: ts(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('recovery_codes_user_idx').on(t.userId)],
 );
 
 export const sessions = pgTable(
@@ -41,7 +69,7 @@ export const sessions = pgTable(
     createdAt: createdAt(),
   },
   (t) => [
-    unique('sessions_token_hash_key').on(t.tokenHash),
+    uniqueIndex('sessions_token_hash_key').on(t.tokenHash),
     index('sessions_user_idx').on(t.userId),
     index('sessions_expires_idx').on(t.expiresAt),
     check('sessions_expiry_chk', sql`${t.expiresAt} > ${t.createdAt}`),

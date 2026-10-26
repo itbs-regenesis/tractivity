@@ -1,54 +1,11 @@
-import { sql } from 'drizzle-orm';
-import { check, index, jsonb, pgTable, text, unique } from 'drizzle-orm/pg-core';
+import { index, jsonb, pgTable, text } from 'drizzle-orm/pg-core';
 import { createdAt, fk, pk, ts } from './columns';
 import { users } from './identity';
 
-export const notifications = pgTable(
-  'notifications',
-  {
-    id: pk(),
-    userId: fk()
-      .notNull()
-      .references(() => users.id),
-    type: text().notNull(),
-    title: text().notNull(),
-    body: text().notNull(),
-    data: jsonb().notNull().default(sql`'{}'::jsonb`),
-    readAt: ts(),
-    createdAt: createdAt(),
-  },
-  (t) => [
-    index('notifications_user_created_idx').on(t.userId, t.createdAt.desc()),
-    index('notifications_unread_idx')
-      .on(t.userId, t.createdAt.desc())
-      .where(sql`${t.readAt} is null`),
-    check('notifications_data_chk', sql`jsonb_typeof(${t.data}) = 'object'`),
-  ],
-);
-
-export const pushSubscriptions = pgTable(
-  'push_subscriptions',
-  {
-    id: pk(),
-    userId: fk()
-      .notNull()
-      .references(() => users.id),
-    endpoint: text().notNull(),
-    p256dh: text().notNull(),
-    auth: text().notNull(),
-    userAgent: text(),
-    createdAt: createdAt(),
-  },
-  (t) => [
-    unique('push_subscriptions_endpoint_key').on(t.endpoint),
-    index('push_subscriptions_user_idx').on(t.userId),
-  ],
-);
-
 /**
- * Who did what, when. APPEND ONLY like the stock ledger. `at` is the creation time, so this
- * table has no separate created_at. entity_id is text because it also identifies non UUID
- * entities such as a settings key.
+ * Who did what, when. APPEND ONLY: the app role has no UPDATE or DELETE and a trigger refuses
+ * both. `at` is the creation time, so this table has no separate created_at. entity_id is text
+ * because it also identifies non UUID entities such as a settings key.
  */
 export const auditLog = pgTable(
   'audit_log',
@@ -62,6 +19,8 @@ export const auditLog = pgTable(
     entityId: text(),
     before: jsonb(),
     after: jsonb(),
+    /** Why, when the action needs one (corrections, voids, retroactive changes). */
+    reason: text(),
     ip: text(),
     requestId: text(),
   },
@@ -72,7 +31,7 @@ export const auditLog = pgTable(
   ],
 );
 
-/** Operator settings (void window, thresholds, business name). Defaults are set by migration 0004. */
+/** Operator settings (thresholds, windows). Defaults live in src/domain/settings.ts. */
 export const appSettings = pgTable('app_settings', {
   key: text().primaryKey(),
   value: jsonb().notNull(),
