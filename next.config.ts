@@ -29,10 +29,11 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-          // Camera is needed for barcode scanning. Location and microphone are never used.
+          // No device feature is used: camera, microphone and location stay off (the barcode
+          // screen is a later step and will open the camera for its own page only).
           {
             key: 'Permissions-Policy',
-            value: 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
+            value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
           },
           ...(isProd
             ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
