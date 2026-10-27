@@ -66,6 +66,19 @@
     min-height: 100dvh;
   }
 
+  /* A fieldset sizes itself to its content by default, so a row of chips inside one would make the
+     whole page wider than the screen. */
+  fieldset {
+    min-width: 0;
+  }
+
+  /* A grid item will not shrink below its content by default, so one wide select, table or long
+     word stretches the whole column past the screen. Letting items shrink keeps pages inside the
+     width on a 320 px phone; wide tables scroll inside their own wrapper. */
+  .grid > * {
+    min-width: 0;
+  }
+
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;

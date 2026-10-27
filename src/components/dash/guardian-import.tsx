@@ -411,7 +411,7 @@ export function GuardianImport({
                 maxLength={60}
               />
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => setStage({ name: 'idle' })}>
                 {t.common.cancel}
               </Button>
@@ -500,7 +500,7 @@ export function GuardianImport({
                 {fill(t.dash.verify.unmatchedRows, { n: stage.summary.unmatchedRows })}
               </p>
             ) : null}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => setStage({ name: 'idle' })}>
                 {t.common.cancel}
               </Button>

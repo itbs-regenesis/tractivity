@@ -105,7 +105,7 @@ function RegionsTab() {
           />
           {t.dash.master.showInactive}
         </label>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <CsvImportButton
             endpoint="/regions/import"
             columns="name"
@@ -266,7 +266,7 @@ function OutletsTab() {
             {t.dash.master.showInactive}
           </label>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <CsvImportButton
             endpoint="/outlets/import"
             columns="region, name, city, opens_at, closes_at, is_active"
@@ -482,7 +482,7 @@ function ProductsTab() {
             {t.dash.master.showInactive}
           </label>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <CsvImportButton
             endpoint="/products/import"
             columns="range, name, channel, rrp_idr, barcode_ean, is_active"

@@ -89,7 +89,7 @@ export function SyncBadge() {
                   </span>
                 </div>
                 {item.error ? <p className="text-sm text-danger">{item.error}</p> : null}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {item.status === 'failed' ? (
                     <Button variant="outline" onClick={() => void retry(item.id)}>
                       {t.ba.sync.retry}

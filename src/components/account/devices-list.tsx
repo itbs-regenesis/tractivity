@@ -94,7 +94,7 @@ export function DevicesList() {
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                className="min-h-12 min-w-12"
                 disabled={busy === device.id}
                 onClick={() => revoke(device)}
               >

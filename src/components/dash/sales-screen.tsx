@@ -369,7 +369,7 @@ export function SalesScreen({ today, isManager }: { today: BusinessDate; isManag
                   rowKey={(s) => s.id}
                   initialSort={{ key: 'time', direction: 'desc' }}
                   empty={<EmptyLine title={t.dash.sales.empty} hint={t.dash.sales.emptyHint} />}
-                  rowClassName={(s) => (s.voidedAt ? 'opacity-60' : undefined)}
+                  rowClassName={(s) => (s.voidedAt ? 'text-muted-foreground' : undefined)}
                   columns={[
                     {
                       key: 'time',

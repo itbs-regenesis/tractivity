@@ -105,7 +105,7 @@ function Form({ initial, onSaved }: { initial: SettingsDto; onSaved: (s: Setting
           {t.dash.settings.saved}
         </p>
       ) : null}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={busy}>
           {t.dash.settings.save}
         </Button>

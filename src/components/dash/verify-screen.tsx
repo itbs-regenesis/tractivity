@@ -87,7 +87,7 @@ export function VerifyScreen({ today, isManager }: { today: BusinessDate; isMana
           {recon.status === 'ready' ? (
             <Badge
               variant={recon.data.status === 'FINAL' ? 'default' : 'outline'}
-              className="h-9 px-3 text-sm"
+              className="min-h-9 max-w-full shrink whitespace-normal px-3 text-left text-sm"
             >
               {formatMonth(month)}:{' '}
               {recon.data.status === 'FINAL'
