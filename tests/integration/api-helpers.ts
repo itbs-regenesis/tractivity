@@ -1,6 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { inject } from 'vitest';
+import { isStaffRole, type UserRole } from '../../src/domain/enums';
 import { hashPassword } from '../../src/server/auth/passwords';
+import { sealWith } from '../../src/server/auth/secrets';
+import { createSession } from '../../src/server/auth/sessions';
+import { generateSecret, totpAt } from '../../src/server/auth/totp';
 import type { Db } from '../../src/server/db/client';
 import { newId } from '../../src/server/db/ids';
 import { users } from '../../src/server/db/schema';
@@ -8,12 +12,14 @@ import { ROUTES } from '../../src/server/http/registry';
 
 export const APP_URL = 'http://app.test';
 export const PASSWORD = 'Kopi-Susu-2026';
+export const TEST_APP_SECRET = 'a-test-secret-that-is-at-least-32-characters-long';
 
 /** Points the app config at the test database. Call in beforeAll, before the first request. */
 export function configureApi(): void {
   process.env.APP_URL = APP_URL;
   process.env.DATABASE_URL = inject('dbUrls').app;
   process.env.LOG_LEVEL = 'silent';
+  process.env.APP_SECRET = TEST_APP_SECRET;
 }
 
 export type ApiResponse = {
@@ -68,7 +74,7 @@ export async function call(
   if (options.csrf !== false) {
     headers.set('origin', APP_URL);
     headers.set('host', 'app.test');
-    headers.set('x-requested-with', 'uriage-sales');
+    headers.set('x-requested-with', 'uriage-ba');
   }
   // caller supplied headers win, so a test can forge an Origin or Host
   for (const [name, value] of Object.entries(options.headers ?? {})) headers.set(name, value);
@@ -103,36 +109,76 @@ export async function call(
   };
 }
 
-export type TestUser = { id: string; username: string; password: string };
+export type TestUser = {
+  id: string;
+  username: string;
+  password: string;
+  role: UserRole;
+  /** The base32 TOTP secret, for staff accounts that have two factor switched on. */
+  totpSecret: string | null;
+};
 
 export async function makeUser(
   db: Db,
   options: {
-    role?: 'sales' | 'spv';
+    role?: UserRole;
     mustChangePassword?: boolean;
     isActive?: boolean;
     password?: string;
+    /** 'on' (default for Manager and SPV) is a fully set up account; 'off' has not enrolled yet. */
+    totp?: 'on' | 'off';
+    username?: string;
+    email?: string;
+    isDummy?: boolean;
   } = {},
 ): Promise<TestUser> {
   const id = newId();
-  const username = `t${randomBytes(5).toString('hex')}`;
+  const username = options.username ?? `t${randomBytes(5).toString('hex')}`;
   const password = options.password ?? PASSWORD;
+  const role = options.role ?? 'BA';
+  const totp = options.totp ?? (isStaffRole(role) ? 'on' : 'off');
+  const totpSecret = totp === 'on' && isStaffRole(role) ? generateSecret() : null;
+  process.env.APP_SECRET ??= TEST_APP_SECRET;
   await db.insert(users).values({
     id,
     username,
+    email: options.email ?? null,
     fullName: `Uji ${username}`,
-    role: options.role ?? 'sales',
+    role,
     passwordHash: await hashPassword(password),
     mustChangePassword: options.mustChangePassword ?? false,
     isActive: options.isActive ?? true,
+    totpSecretEnc: totpSecret ? sealWith(TEST_APP_SECRET, totpSecret) : null,
+    totpEnabledAt: totpSecret ? new Date() : null,
+    isDummy: options.isDummy ?? false,
   });
-  return { id, username, password };
+  return { id, username, password, role, totpSecret };
 }
 
-/** Signs in through the real login route and returns the cookie to send afterwards. */
-export async function signIn(user: TestUser, ip?: string): Promise<string> {
+/** A valid session cookie created directly: fast, and independent of the sign in rules. */
+export async function sessionCookie(db: Db, user: Pick<TestUser, 'id'>): Promise<string> {
+  const { token } = await createSession(db, {
+    userId: user.id,
+    userAgent: 'vitest',
+    ip: null,
+    now: new Date(),
+  });
+  return `uriage_session=${token}`;
+}
+
+/**
+ * Signs in through the real login route and returns the cookie to send afterwards. A Manager or
+ * SPV with two factor needs a code: pass one, or let it compute the current one.
+ */
+export async function signIn(user: TestUser, ip?: string, code?: string): Promise<string> {
   const response = await call('POST', '/auth/login', {
-    body: { username: user.username, password: user.password },
+    body: {
+      username: user.username,
+      password: user.password,
+      ...((code ?? user.totpSecret) && {
+        code: code ?? totpAt(user.totpSecret as string, Date.now()),
+      }),
+    },
     ...(ip && { ip }),
   });
   if (response.status !== 200 || !response.cookie) {

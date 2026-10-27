@@ -91,8 +91,9 @@ export type ProductRow = {
   channel: ProductChannel;
   rrpIdr: number | null;
   barcodeEan: string | null;
-  serialUnique: boolean;
-  isActive: boolean;
+  /** Null when the cell is blank: a new product gets the default, an existing one is left alone. */
+  serialUnique: boolean | null;
+  isActive: boolean | null;
   sortOrder: number | null;
 };
 
@@ -117,14 +118,23 @@ export function parseProductCsv(text: string) {
     }
     const ean = get('barcode_ean');
     if (ean !== '' && !isValidEan13(ean)) report('barcode_ean', 'bad_ean13');
-    const serialUnique = parseBool(get('serial_unique'), false);
-    if (serialUnique === null) report('serial_unique', 'bad_boolean');
-    const isActive = parseBool(get('is_active'), true);
-    if (isActive === null) report('is_active', 'bad_boolean');
+    const rawSerial = get('serial_unique');
+    const serialUnique = rawSerial === '' ? null : parseBool(rawSerial, false);
+    if (rawSerial !== '' && serialUnique === null) report('serial_unique', 'bad_boolean');
+    const rawActive = get('is_active');
+    const isActive = rawActive === '' ? null : parseBool(rawActive, true);
+    if (rawActive !== '' && isActive === null) report('is_active', 'bad_boolean');
     const order = get('sort_order');
     if (order !== '' && !/^\d+$/.test(order)) report('sort_order', 'bad_number');
 
-    if (!range || !name || !channel || serialUnique === null || isActive === null) return null;
+    if (
+      !range ||
+      !name ||
+      !channel ||
+      (rawSerial !== '' && serialUnique === null) ||
+      (rawActive !== '' && isActive === null)
+    )
+      return null;
     return {
       range,
       name,

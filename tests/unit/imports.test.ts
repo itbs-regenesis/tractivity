@@ -5,6 +5,7 @@ import { detectDelimiter, parseCsv } from '@/domain/csv';
 import { ean13CheckDigit, isValidEan13 } from '@/domain/ean13';
 import { parseBaCsv, parseOutletCsv, parseProductCsv, parseRegionCsv } from '@/domain/imports';
 import { checkPassword } from '@/domain/password';
+import { toCsv } from '@/server/services/exports';
 
 describe('password policy', () => {
   it('requires at least 10 characters', () => {
@@ -122,8 +123,8 @@ describe('parseProductCsv', () => {
       name: 'Aqua Fluid',
       channel: 'RETAIL',
       rrpIdr: 240000,
-      isActive: true,
-      serialUnique: false,
+      isActive: null,
+      serialUnique: null,
     });
     expect(rows[1]).toMatchObject({ channel: 'MEDICAL & RETAIL', rrpIdr: null });
   });
@@ -235,5 +236,20 @@ describe('parseBaCsv', () => {
       '5:username:duplicate_username',
       '6:email:duplicate_email',
     ]);
+  });
+});
+
+describe('toCsv', () => {
+  it('starts with a BOM so Excel reads UTF-8, quotes what needs it, and ends lines with CRLF', () => {
+    const text = toCsv({
+      name: 'x',
+      headers: ['A', 'B'],
+      rows: [
+        ['satu, dua', 'say "hi"'],
+        [1, null],
+      ],
+    });
+    expect(text.charCodeAt(0)).toBe(0xfeff);
+    expect(text.slice(1)).toBe('A,B\r\n"satu, dua","say ""hi"""\r\n1,\r\n');
   });
 });

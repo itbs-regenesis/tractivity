@@ -180,3 +180,8 @@ kejadian, batas dihitung termasuk.** 08:00 dan 22:00 tepat masih dianggap di dal
 
 **D57. Daftar penjualan Manager menampilkan satu baris per transaksi; ekspor log penjualan satu
 baris per item** (lebih mudah dianalisis di Excel).
+
+**D58. KPI periode rentang tanggal berlaku untuk tanggal mana pun secara bawaan; target rentang
+yang sudah dimulai berlaku sejak awal rentangnya.** Alasan: kampanye sering ditetapkan setelah
+mulai, dan tanpa ini versi KPI atau target (yang berlaku sejak hari pembuatan) tidak ikut dalam
+penilaian rentang itu. Ubah: isi tanggal berlaku secara eksplisit saat membuat.

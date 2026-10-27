@@ -205,20 +205,29 @@ export async function importProducts(
         .select({ id: products.id })
         .from(products)
         .where(sql`lower(${products.name}) = ${row.name.toLowerCase()}`);
-      const values = {
+      // A blank cell never erases what is already stored: only filled cells change an existing product.
+      const changes = {
         range: row.range,
         channel: row.channel,
+        ...(row.rrpIdr !== null && { rrpIdr: row.rrpIdr }),
+        ...(row.barcodeEan !== null && { barcodeEan: row.barcodeEan }),
+        ...(row.serialUnique !== null && { serialUnique: row.serialUnique }),
+        ...(row.isActive !== null && { isActive: row.isActive }),
+        ...(row.sortOrder !== null && { sortOrder: row.sortOrder }),
+      };
+      const fresh = {
+        ...changes,
         rrpIdr: row.rrpIdr,
         barcodeEan: row.barcodeEan,
-        serialUnique: row.serialUnique,
-        isActive: row.isActive,
+        serialUnique: row.serialUnique ?? false,
+        isActive: row.isActive ?? true,
         sortOrder: row.sortOrder ?? order,
       };
       try {
         // a savepoint, so one duplicate barcode does not poison the rest of the import
         await tx.transaction(async (inner) => {
-          if (exists) await inner.update(products).set(values).where(eq(products.id, exists.id));
-          else await inner.insert(products).values({ id: newId(), name: row.name, ...values });
+          if (exists) await inner.update(products).set(changes).where(eq(products.id, exists.id));
+          else await inner.insert(products).values({ id: newId(), name: row.name, ...fresh });
         });
         if (exists) updated++;
         else created++;

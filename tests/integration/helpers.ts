@@ -1,9 +1,6 @@
-import { randomBytes } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, inject } from 'vitest';
 import { createDb, type Db } from '../../src/server/db/client';
-import { newId } from '../../src/server/db/ids';
-import { outlets, products, users } from '../../src/server/db/schema';
 
 export type Connections = {
   /** The application role: least privilege, exactly what the running app uses. Raw SQL. */
@@ -42,39 +39,6 @@ export function openConnections(): Connections {
     migratorSql,
     migratorDb: createDb(migratorDrizzle),
   };
-}
-
-const suffix = () => randomBytes(4).toString('hex');
-
-export async function createUser(db: Db, role: 'sales' | 'spv' = 'sales'): Promise<string> {
-  const id = newId();
-  await db.insert(users).values({
-    id,
-    username: `u${suffix()}${suffix()}`,
-    fullName: 'Pengguna Uji',
-    role,
-    passwordHash: 'not-a-real-hash',
-  });
-  return id;
-}
-
-export async function createOutlet(db: Db): Promise<{ id: string; code: string }> {
-  const id = newId();
-  const code = `T${suffix().toUpperCase()}`;
-  await db.insert(outlets).values({ id, code, name: `Outlet ${code}`, city: 'Jakarta' });
-  return { id, code };
-}
-
-export async function createProduct(db: Db, basePrice = 100_000): Promise<string> {
-  const id = newId();
-  await db.insert(products).values({
-    id,
-    skuCode: `SKU-${suffix().toUpperCase()}`,
-    name: 'Produk Uji',
-    category: 'uji',
-    basePrice,
-  });
-  return id;
 }
 
 /** Postgres error fields live on the cause when the query ran through Drizzle. */

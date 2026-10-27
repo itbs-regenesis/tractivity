@@ -434,7 +434,13 @@ export async function createKpi(
   const productRange =
     input.metric === 'unit_terjual_per_sku' ? (input.productRange ?? null) : null;
   checkFilter(input.metric, productId, productRange);
-  const validFrom = input.validFrom ? parseBusinessDate(input.validFrom) : businessDateOf(now);
+  // A date range KPI describes a campaign that may be set up after it started, so by default it
+  // is valid for any date; the range of its targets is what limits it.
+  const validFrom = input.validFrom
+    ? parseBusinessDate(input.validFrom)
+    : input.period === 'RANGE'
+      ? ('2000-01-01' as BusinessDate)
+      : businessDateOf(now);
   const seriesId = newId();
   await db.transaction(async (tx) => {
     await assertProduct(tx, productId);
@@ -767,7 +773,13 @@ export async function createTargets(
   now: Date,
   extra: { isDummy?: boolean } = {},
 ) {
-  const validFrom = input.validFrom ? parseBusinessDate(input.validFrom) : businessDateOf(now);
+  const today = businessDateOf(now);
+  // A target for a date range that has already begun applies from the start of that range.
+  const validFrom = input.validFrom
+    ? parseBusinessDate(input.validFrom)
+    : input.rangeStart && input.rangeStart < today
+      ? parseBusinessDate(input.rangeStart)
+      : today;
   const destinations: Array<{ baId: string | null; outletId: string | null }> = [];
   switch (input.scope) {
     case 'ALL':

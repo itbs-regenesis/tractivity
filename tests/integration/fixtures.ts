@@ -1,179 +1,196 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
+import { eq } from 'drizzle-orm';
+import type { RequestContext } from '../../src/server/audit/audit';
 import type { Db } from '../../src/server/db/client';
 import { newId } from '../../src/server/db/ids';
 import {
-  orderPromotions,
-  salesOrderLines,
-  salesOrders,
-  stockBalances,
-  stockMovements,
-  stockRequestItems,
-  stockRequests,
+  baRegions,
+  outlets,
+  products,
+  regions,
+  saleItems,
+  sales,
+  shifts,
+  stockCounts,
 } from '../../src/server/db/schema';
+import { type OpenShiftInput, openShift } from '../../src/server/services/shifts';
+import type { Actor } from '../../src/server/services/users';
+import { makeUser, type TestUser } from './api-helpers';
 
-/** Jakarta is UTC+7: the business date of an instant, for fixtures written by hand. */
-export function jakartaDate(at: string): string {
-  return new Date(new Date(at).getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
-}
+const suffix = () => randomBytes(4).toString('hex');
 
-export type SaleFixture = {
-  userId: string;
-  outletId: string;
-  /** Instant of the sale; the business date is derived from it in Jakarta time. */
-  at: string;
-  productId: string;
-  qty: number;
-  unitPrice: number;
-  discount?: number;
-  status?: 'completed' | 'voided';
-  voidedAt?: string;
-  giftProductId?: string;
-  giftQty?: number;
-  promotionId?: string;
-};
+export const context = (actorUserId: string | null = null): RequestContext => ({
+  requestId: 'test',
+  ip: null,
+  actorUserId,
+});
 
-let counter = 0;
+export const actorOf = (user: Pick<TestUser, 'id' | 'role'>): Actor => ({
+  id: user.id,
+  role: user.role,
+});
 
-/** Inserts a finished sale straight into the tables so date, status and amounts are exact. */
-export async function insertSale(db: Db, f: SaleFixture) {
-  const orderId = newId();
-  counter += 1;
-  const discount = f.discount ?? 0;
-  const subtotal = f.qty * f.unitPrice;
-  const voided = f.status === 'voided';
-  await db.insert(salesOrders).values({
-    id: orderId,
-    receiptNo: `FX-${counter}-${orderId.slice(-8)}`,
-    clientUuid: randomUUID(),
-    outletId: f.outletId,
-    createdBy: f.userId,
-    createdAt: new Date(f.at),
-    occurredAt: new Date(f.at),
-    businessDate: jakartaDate(f.at),
-    status: voided ? 'voided' : 'completed',
-    grossSubtotal: subtotal,
-    discountTotal: discount,
-    grandTotal: subtotal - discount,
-    voidedAt: voided ? new Date(f.voidedAt ?? f.at) : null,
-    voidedBy: voided ? f.userId : null,
-    voidReason: voided ? 'fixture' : null,
-  });
-  const lineId = newId();
-  await db.insert(salesOrderLines).values({
-    id: lineId,
-    orderId,
-    productId: f.productId,
-    skuCodeSnapshot: 'FX',
-    productNameSnapshot: 'Fixture',
-    qty: f.qty,
-    unitPrice: f.unitPrice,
-    lineSubtotal: subtotal,
-    lineDiscount: discount,
-    lineTotal: subtotal - discount,
-    appliedPromotions: f.promotionId
-      ? [{ promotionId: f.promotionId, name: 'Fixture', type: 'PERCENT_OFF', amount: discount }]
-      : [],
-  });
-  if (f.giftProductId && f.giftQty) {
-    await db.insert(salesOrderLines).values({
-      id: newId(),
-      orderId,
-      productId: f.giftProductId,
-      skuCodeSnapshot: 'GIFT',
-      productNameSnapshot: 'Hadiah',
-      qty: f.giftQty,
-      unitPrice: 0,
-      lineSubtotal: 0,
-      lineDiscount: 0,
-      lineTotal: 0,
-      isGift: true,
-    });
-  }
-  if (f.promotionId) {
-    await db.insert(orderPromotions).values({
-      orderId,
-      promotionId: f.promotionId,
-      scope: 'line',
-      amount: discount,
-    });
-  }
-  return { orderId, lineId };
-}
-
-export type ReturnFixture = {
-  userId: string;
-  outletId: string;
-  orderId: string;
-  lineId: string;
-  productId: string;
-  qty: number;
-  condition: 'resalable' | 'damaged';
-  refund: number;
-  status: 'approved' | 'pending' | 'rejected';
-  decidedAt: string;
-};
-
-export async function insertReturn(db: Db, f: ReturnFixture) {
+export async function createRegion(db: Db, name = `Wilayah ${suffix()}`) {
   const id = newId();
-  const decided = f.status !== 'pending';
-  await db.insert(stockRequests).values({
-    id,
-    type: 'return',
-    outletId: f.outletId,
-    requestedBy: f.userId,
-    status: f.status,
-    decidedBy: decided ? f.userId : null,
-    decidedAt: decided ? new Date(f.decidedAt) : null,
-    decisionNote: f.status === 'rejected' ? 'fixture' : null,
-  });
-  await db.insert(stockRequestItems).values({
-    id: newId(),
-    requestId: id,
-    productId: f.productId,
-    requestedQty: f.qty,
-    approvedQty: f.status === 'approved' ? f.qty : null,
-    orderId: f.orderId,
-    orderLineId: f.lineId,
-    condition: f.condition,
-    refundAmount: f.status === 'approved' ? f.refund : null,
-  });
+  await db.insert(regions).values({ id, name });
+  return { id, name };
 }
 
-/** Ledger rows at exact instants, and the balance that equals their sum. */
-export async function insertMovements(
+export async function createOutlet(
+  db: Db,
+  regionId: string,
+  extra: {
+    name?: string;
+    opensAt?: string | null;
+    closesAt?: string | null;
+    isActive?: boolean;
+  } = {},
+) {
+  const id = newId();
+  const name = extra.name ?? `Outlet ${suffix()}`;
+  await db.insert(outlets).values({
+    id,
+    regionId,
+    name,
+    city: 'Jakarta',
+    opensAt: extra.opensAt ?? null,
+    closesAt: extra.closesAt ?? null,
+    isActive: extra.isActive ?? true,
+  });
+  return { id, name };
+}
+
+/** A BA account that belongs to a region. */
+export async function createBa(
+  db: Db,
+  regionId: string,
+  options: Parameters<typeof makeUser>[1] = {},
+) {
+  const user = await makeUser(db, { ...options, role: 'BA' });
+  await db.insert(baRegions).values({ baId: user.id, regionId });
+  return { ...user, regionId };
+}
+
+/** New active products with unique names. */
+export async function createProducts(
+  db: Db,
+  count: number,
+  range = `R${suffix()}`,
+): Promise<string[]> {
+  const ids = Array.from({ length: count }, () => newId());
+  await db.insert(products).values(
+    ids.map((id, i) => ({
+      id,
+      range,
+      name: `Produk ${suffix()}`,
+      channel: 'RETAIL',
+      sortOrder: (i + 1) * 10,
+    })),
+  );
+  return ids;
+}
+
+export async function activeProductIds(db: Db): Promise<string[]> {
+  const rows = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(eq(products.isActive, true));
+  return rows.map((r) => r.id);
+}
+
+/** A complete stock count: every active product, same quantity (or a function of its position). */
+export async function allCounts(db: Db, qty: number | ((index: number) => number) = 6) {
+  const ids = await activeProductIds(db);
+  return ids.map((productId, i) => ({ productId, qty: typeof qty === 'number' ? qty : qty(i) }));
+}
+
+export async function open(
+  db: Db,
+  ba: TestUser,
+  outletId: string,
+  options: { now?: Date; qty?: number; clientTime?: Date; clientUuid?: string } = {},
+) {
+  const input: OpenShiftInput = {
+    clientUuid: options.clientUuid ?? crypto.randomUUID(),
+    outletId,
+    clientTime: options.clientTime,
+    counts: await allCounts(db, options.qty ?? 6),
+  };
+  return openShift(db, context(ba.id), actorOf(ba), input, options.now ?? new Date());
+}
+
+/** Inserts a shift straight into the table, for history that the services would refuse. */
+export async function rawShift(
   db: Db,
   input: {
+    baId: string;
     outletId: string;
-    productId: string;
-    userId: string;
-    rows: Array<{
-      at: string;
-      type: 'opening' | 'sale' | 'restock_in' | 'adjustment';
-      delta: number;
-    }>;
+    date: string;
+    status?: 'OPEN' | 'CLOSED';
+    opening?: Array<[string, number]>;
+    closing?: Array<[string, number]>;
   },
 ) {
-  let total = 0;
-  for (const row of input.rows) {
-    total += row.delta;
-    await db.insert(stockMovements).values({
-      id: newId(),
-      outletId: input.outletId,
-      productId: input.productId,
-      type: row.type,
-      qtyDelta: row.delta,
-      refType: row.type === 'opening' ? 'opening' : 'direct_entry',
-      reason: row.type === 'adjustment' ? 'fixture' : null,
-      createdBy: input.userId,
-      createdAt: new Date(row.at),
-    });
-  }
+  const id = newId();
+  const opened = new Date(`${input.date}T03:00:00Z`);
+  const status = input.status ?? 'CLOSED';
+  await db.insert(shifts).values({
+    id,
+    baId: input.baId,
+    outletId: input.outletId,
+    businessDate: input.date,
+    openedAt: opened,
+    status,
+    closedAt: status === 'CLOSED' ? new Date(`${input.date}T14:00:00Z`) : null,
+  });
+  const counts = [
+    ...(input.opening ?? []).map(([productId, qty]) => ({
+      shiftId: id,
+      kind: 'BUKA',
+      productId,
+      qty,
+    })),
+    ...(input.closing ?? []).map(([productId, qty]) => ({
+      shiftId: id,
+      kind: 'TUTUP',
+      productId,
+      qty,
+    })),
+  ];
+  if (counts.length > 0) await db.insert(stockCounts).values(counts);
+  return id;
+}
+
+/** Inserts a sale straight into the table with a chosen time. */
+export async function rawSale(
+  db: Db,
+  input: {
+    shiftId: string;
+    baId: string;
+    outletId: string;
+    date: string;
+    at: Date;
+    items: Array<[string, number]>;
+    voided?: boolean;
+    clientTime?: Date | null;
+  },
+) {
+  const id = newId();
+  await db.insert(sales).values({
+    id,
+    clientUuid: crypto.randomUUID(),
+    shiftId: input.shiftId,
+    baId: input.baId,
+    outletId: input.outletId,
+    businessDate: input.date,
+    serverTime: input.at,
+    clientTime: input.clientTime ?? null,
+    occurredAt: input.at,
+    createdBy: input.baId,
+    ...(input.voided && { voidedAt: input.at, voidReason: 'uji', voidedBy: input.baId }),
+  });
   await db
-    .insert(stockBalances)
-    .values({ outletId: input.outletId, productId: input.productId, qtyOnHand: total })
-    .onConflictDoUpdate({
-      target: [stockBalances.outletId, stockBalances.productId],
-      set: { qtyOnHand: total },
-    });
-  return total;
+    .insert(saleItems)
+    .values(input.items.map(([productId, qty]) => ({ id: newId(), saleId: id, productId, qty })));
+  return id;
 }
