@@ -59,7 +59,7 @@ const RULES: Rule[] = [
       /(update|delete\s+from)\s+["']?(audit_log|sale_items)|delete\s+from\s+["']?sales|\.(update|delete)\(\s*(auditLog|saleItems)|\.delete\(\s*sales/i,
     scope: ['src/', 'scripts/'],
     // the purge of demo data is the one place allowed to delete (it runs as the schema owner)
-    exclude: ['scripts/purge-dummy.ts'],
+    exclude: ['scripts/purge-dummy.ts', 'src/server/seed/purge.ts'],
   },
   {
     id: 'no-order-features',

@@ -74,7 +74,7 @@ export function addDays(date: BusinessDate, days: number): BusinessDate {
   return businessDateOf(new Date(startOfBusinessDate(date).getTime() + days * DAY_MS));
 }
 
-/** 1 = Monday ... 7 = Sunday (ISO 8601). Matches promotions.days_of_week. */
+/** 1 = Monday ... 7 = Sunday (ISO 8601). */
 export function isoWeekday(date: BusinessDate): number {
   const shifted = new Date(startOfBusinessDate(date).getTime() + JAKARTA_OFFSET_MS);
   const day = shifted.getUTCDay(); // 0 = Sunday
