@@ -1,9 +1,11 @@
 import { eq, sql } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { addDays, businessDateOf } from '../../src/domain/dates';
 import { anomalyFlags, nonWorkingDays, sales, users } from '../../src/server/db/schema';
 import { seedProducts } from '../../src/server/seed/base';
 import { seedDummy } from '../../src/server/seed/dummy';
 import { purgeDummy } from '../../src/server/seed/purge';
+import { recomputeRange } from '../../src/server/services/anomalies';
 import { configureApi, makeUser } from './api-helpers';
 import {
   createBa,
@@ -61,6 +63,10 @@ describe('demo data', () => {
       at: new Date('2026-01-05T05:00:00Z'),
       items: [[product as string, 3]],
     });
+    // Seeding recomputes anomaly flags for every work day in its window, and that includes real
+    // work days other test files left behind. Do that now, so the snapshot already has them.
+    const now = new Date();
+    await recomputeRange(db, addDays(businessDateOf(now), -40), businessDateOf(now), now);
     const before = await counts();
 
     const summary = await seedDummy(db, { days: 40, fastPasswords: true });

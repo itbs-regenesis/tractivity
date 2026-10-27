@@ -530,10 +530,11 @@ export async function seedDummy(db: Db, options: DummyOptions = {}): Promise<Dum
     longAgo,
     { isDummy: true },
   );
-  // the shared monthly target was raised 30 days ago: older months keep the old figure
-  const raiseAt = at(addDays(today, -30), 9, 0);
+  // the shared monthly target was raised 30 days ago (or halfway into a shorter history): older
+  // months keep the old figure
+  const raiseAt = at(addDays(today, -Math.min(30, Math.floor(days / 2))), 9, 0);
   const target = first.created[0];
-  if (target) await patchTarget(db, ctx, target.id, { value: 160 }, raiseAt);
+  if (target && days >= 2) await patchTarget(db, ctx, target.id, { value: 160 }, raiseAt);
 
   // ---- anomaly flags for the history -------------------------------------------------------------
   await recomputeRange(db, addDays(today, -days), today, now);
