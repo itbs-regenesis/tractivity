@@ -1,8 +1,9 @@
 /*
  * Design tokens. A rebrand is a change to this file only.
  *
- * Every color is declared once as light-dark(<light>, <dark>). The active scheme follows the
- * system by default and is forced by data-theme="light" or data-theme="dark" on <html>.
+ * Every color has a light value (in :root) and a dark value (the dark blocks below). The scheme
+ * follows the system by default and is forced by data-theme="light" or data-theme="dark" on <html>.
+ * Plain custom properties, not light-dark(): the company tablets run a Chrome of unknown age.
  * Names follow the shadcn/ui convention so the component kit works unchanged.
  * Contrast is enforced by tests/unit/tokens-contrast.test.ts (WCAG AA).
  */
@@ -11,45 +12,45 @@
   color-scheme: light dark;
 
   /* Surfaces and text: warm white, deep blue gray ink */
-  --background: light-dark(#fbf9f5, #0e181d);
-  --foreground: light-dark(#14262e, #e8eef0);
-  --card: light-dark(#ffffff, #15232a);
-  --card-foreground: light-dark(#14262e, #e8eef0);
-  --popover: light-dark(#ffffff, #15232a);
-  --popover-foreground: light-dark(#14262e, #e8eef0);
-  --muted: light-dark(#f1eee8, #1a2a31);
-  --muted-foreground: light-dark(#566871, #9db0b8);
+  --background: #fbf9f5;
+  --foreground: #14262e;
+  --card: #ffffff;
+  --card-foreground: #14262e;
+  --popover: #ffffff;
+  --popover-foreground: #14262e;
+  --muted: #f1eee8;
+  --muted-foreground: #566871;
 
   /* Brand: thermal water blue (primary) and teal (accent) */
-  --primary: light-dark(#0a6a87, #5bc0dc);
-  --primary-foreground: light-dark(#ffffff, #06222b);
-  --secondary: light-dark(#e6f2f5, #1c323b);
-  --secondary-foreground: light-dark(#0a4a5f, #cde7ee);
-  --accent: light-dark(#d9f0ec, #17403d);
-  --accent-foreground: light-dark(#0b5c54, #bfede6);
+  --primary: #0a6a87;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f2f5;
+  --secondary-foreground: #0a4a5f;
+  --accent: #d9f0ec;
+  --accent-foreground: #0b5c54;
 
   /* Warm highlight, used sparingly for emphasis and gentle alerts */
-  --warm: light-dark(#a8480c, #f0a269);
-  --warm-soft: light-dark(#fce9da, #3a2414);
+  --warm: #a8480c;
+  --warm-soft: #fce9da;
 
   /* Semantic colors, each with a soft background and an AA text color for it */
-  --success: light-dark(#1b6f42, #6fd19a);
-  --success-soft: light-dark(#e2f4e9, #153423);
-  --warning: light-dark(#8f5200, #f2c26b);
-  --warning-soft: light-dark(#fdf0d9, #39290d);
-  --danger: light-dark(#b3261e, #f0746b);
-  --danger-soft: light-dark(#fce8e6, #3b1714);
-  --info: light-dark(#1d5ca6, #86b8f0);
-  --info-soft: light-dark(#e3eefa, #15283f);
+  --success: #1b6f42;
+  --success-soft: #e2f4e9;
+  --warning: #8f5200;
+  --warning-soft: #fdf0d9;
+  --danger: #b3261e;
+  --danger-soft: #fce8e6;
+  --info: #1d5ca6;
+  --info-soft: #e3eefa;
 
   /* Destructive actions use the danger color */
   --destructive: var(--danger);
-  --destructive-foreground: light-dark(#ffffff, #2a0705);
+  --destructive-foreground: #ffffff;
 
   /* Lines. --input and --ring must reach 3:1 against the background (non text contrast) */
-  --border: light-dark(#e2ddd3, #26373f);
-  --input: light-dark(#7c8a92, #6f838d);
-  --ring: light-dark(#0a6a87, #5bc0dc);
+  --border: #e2ddd3;
+  --input: #7c8a92;
+  --ring: #0a6a87;
 
   /* Shape */
   --radius: 0.75rem;
@@ -63,7 +64,7 @@
     "Helvetica Neue", Arial, sans-serif;
 
   /* Elevation */
-  --shadow-color: light-dark(rgb(20 38 46 / 0.1), rgb(0 0 0 / 0.5));
+  --shadow-color: rgb(20 38 46 / 0.1);
   --shadow-sm: 0 1px 2px var(--shadow-color);
   --shadow-md: 0 4px 12px var(--shadow-color);
   --shadow-lg: 0 12px 32px var(--shadow-color);
@@ -74,10 +75,75 @@
   --duration-base: 200ms;
 }
 
+/* Dark values: the system asks for dark and the user did not force light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #0e181d;
+    --foreground: #e8eef0;
+    --card: #15232a;
+    --card-foreground: #e8eef0;
+    --popover: #15232a;
+    --popover-foreground: #e8eef0;
+    --muted: #1a2a31;
+    --muted-foreground: #9db0b8;
+    --primary: #5bc0dc;
+    --primary-foreground: #06222b;
+    --secondary: #1c323b;
+    --secondary-foreground: #cde7ee;
+    --accent: #17403d;
+    --accent-foreground: #bfede6;
+    --warm: #f0a269;
+    --warm-soft: #3a2414;
+    --success: #6fd19a;
+    --success-soft: #153423;
+    --warning: #f2c26b;
+    --warning-soft: #39290d;
+    --danger: #f0746b;
+    --danger-soft: #3b1714;
+    --info: #86b8f0;
+    --info-soft: #15283f;
+    --destructive-foreground: #2a0705;
+    --border: #26373f;
+    --input: #6f838d;
+    --ring: #5bc0dc;
+    --shadow-color: rgb(0 0 0 / 0.5);
+  }
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --background: #0e181d;
+  --foreground: #e8eef0;
+  --card: #15232a;
+  --card-foreground: #e8eef0;
+  --popover: #15232a;
+  --popover-foreground: #e8eef0;
+  --muted: #1a2a31;
+  --muted-foreground: #9db0b8;
+  --primary: #5bc0dc;
+  --primary-foreground: #06222b;
+  --secondary: #1c323b;
+  --secondary-foreground: #cde7ee;
+  --accent: #17403d;
+  --accent-foreground: #bfede6;
+  --warm: #f0a269;
+  --warm-soft: #3a2414;
+  --success: #6fd19a;
+  --success-soft: #153423;
+  --warning: #f2c26b;
+  --warning-soft: #39290d;
+  --danger: #f0746b;
+  --danger-soft: #3b1714;
+  --info: #86b8f0;
+  --info-soft: #15283f;
+  --destructive-foreground: #2a0705;
+  --border: #26373f;
+  --input: #6f838d;
+  --ring: #5bc0dc;
+  --shadow-color: rgb(0 0 0 / 0.5);
 }

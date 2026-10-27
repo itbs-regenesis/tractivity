@@ -2,15 +2,41 @@ import { readFileSync } from 'node:fs';
 
 export type TokenPair = { light: string; dark: string };
 
-/** Reads every `--name: light-dark(#rrggbb, #rrggbb)` declaration from src/styles/tokens.css. */
+const COLOR = /--([a-z-]+):\s*(#[0-9a-f]{6})\s*;/gi;
+
+function colorsIn(block: string): Map<string, string> {
+  const colors = new Map<string, string>();
+  for (const match of block.matchAll(COLOR)) {
+    const [, name, value] = match;
+    if (name && value) colors.set(name, value);
+  }
+  return colors;
+}
+
+function blockAfter(source: string, opener: string): string {
+  const start = source.indexOf(opener);
+  if (start < 0) throw new Error(`tokens.css has no block ${opener}`);
+  return source.slice(start, source.indexOf('\n}', start));
+}
+
+/**
+ * Reads every `--name: #rrggbb` color from src/styles/tokens.css: the light value from the
+ * `:root` block and the dark value from the forced `:root[data-theme="dark"]` block. The
+ * `prefers-color-scheme` block must carry the same dark values, which is checked as well.
+ */
 export function loadTokens(): Map<string, TokenPair> {
   const source = readFileSync(new URL('../../src/styles/tokens.css', import.meta.url), 'utf8');
-  const tokens = new Map<string, TokenPair>();
-  const re = /--([a-z-]+):\s*light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)/gi;
-  for (const match of source.matchAll(re)) {
-    const [, name, light, dark] = match;
-    if (name && light && dark) tokens.set(name, { light, dark });
+  const light = colorsIn(blockAfter(source, ':root {'));
+  const dark = colorsIn(blockAfter(source, ':root[data-theme="dark"] {'));
+  const system = colorsIn(blockAfter(source, ':root:not([data-theme="light"]) {'));
+  for (const [name, value] of dark) {
+    if (system.get(name) !== value) {
+      throw new Error(`--${name} differs between the forced and the system dark theme`);
+    }
   }
+  const tokens = new Map<string, TokenPair>();
+  for (const [name, value] of light)
+    tokens.set(name, { light: value, dark: dark.get(name) ?? value });
   return tokens;
 }
 
