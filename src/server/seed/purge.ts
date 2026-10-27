@@ -1,0 +1,71 @@
+import type postgres from 'postgres';
+
+export type PurgeSummary = Record<string, number>;
+
+/**
+ * Deletes every row marked is_dummy, and what only exists because of those rows (their sessions,
+ * audit entries, work days and sales). Real data is never touched: every statement is restricted
+ * to dummy ids. It must run as the schema owner (the app role has no DELETE on these tables), and
+ * it announces itself to the append only triggers with app.allow_purge for its own transaction.
+ */
+export async function purgeDummy(
+  sql: postgres.Sql,
+  options: { dryRun?: boolean } = {},
+): Promise<PurgeSummary> {
+  const summary: PurgeSummary = {};
+  class Rollback extends Error {}
+  const count = async (name: string, run: Promise<{ count: number }>) => {
+    summary[name] = (await run).count;
+  };
+
+  try {
+    await sql.begin(async (tx) => {
+      await tx`select set_config('app.allow_purge', 'on', true)`;
+
+      await tx`create temporary table dummy_users on commit drop as select id, username from users where is_dummy`;
+      await tx`create temporary table dummy_audit_ids on commit drop as
+        select id::text as id from users where is_dummy
+        union select id::text from regions where is_dummy
+        union select id::text from outlets where is_dummy
+        union select id::text from kpi_definitions where is_dummy
+        union select id::text from targets where is_dummy
+        union select id::text from sales where is_dummy
+        union select id::text from shifts where is_dummy
+        union select id::text from anomaly_flags where is_dummy
+        union select id::text from guardian_reports where is_dummy`;
+
+      await count('anomaly_flags', tx`delete from anomaly_flags where is_dummy`);
+      await tx`delete from reconciliation_results where report_id in (select id from guardian_reports where is_dummy)`;
+      await tx`delete from guardian_report_rows where report_id in (select id from guardian_reports where is_dummy)`;
+      await count('guardian_reports', tx`delete from guardian_reports where is_dummy`);
+      await tx`delete from name_aliases where created_by in (select id from dummy_users)`;
+      await tx`delete from import_templates where created_by in (select id from dummy_users)`;
+
+      await tx`delete from sale_items where sale_id in (select id from sales where is_dummy)`;
+      // a corrected sale points at its original, so the replacements go first
+      await tx`delete from sales where is_dummy and corrected_from is not null`;
+      await count('sales', tx`delete from sales where is_dummy`);
+      await tx`delete from stock_counts where shift_id in (select id from shifts where is_dummy)`;
+      await count('shifts', tx`delete from shifts where is_dummy`);
+      await count('non_working_days', tx`delete from non_working_days where is_dummy`);
+      await count('targets', tx`delete from targets where is_dummy`);
+      await count('kpi_definitions', tx`delete from kpi_definitions where is_dummy`);
+
+      await tx`update app_settings set updated_by = null where updated_by in (select id from dummy_users)`;
+      await tx`delete from audit_log where actor_user_id in (select id from dummy_users)
+        or entity_id in (select id from dummy_audit_ids)`;
+      await tx`delete from login_attempts where username in (select username from dummy_users)`;
+      await tx`delete from recovery_codes where user_id in (select id from dummy_users)`;
+      await tx`delete from sessions where user_id in (select id from dummy_users)`;
+      await tx`delete from ba_regions where ba_id in (select id from dummy_users)`;
+      await count('users', tx`delete from users where is_dummy`);
+      await count('outlets', tx`delete from outlets where is_dummy`);
+      await count('regions', tx`delete from regions where is_dummy`);
+
+      if (options.dryRun) throw new Rollback();
+    });
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error;
+  }
+  return summary;
+}

@@ -58,7 +58,7 @@ export const idBa = {
     empty: 'Belum diisi',
     progress: '{done} dari {total} produk sudah dihitung',
     fillRest: 'Isi sisanya 0',
-    fillRestConfirm: 'Semua produk yang belum diisi akan dihitung 0. Lanjutkan?',
+    fillRestHint: 'Produk yang belum diisi dihitung 0.',
     allRequired: 'Hitung semua produk dulu. Produk yang kosong tidak ada isinya? Isi 0.',
     rangeCount: '{done} dari {total}',
   },

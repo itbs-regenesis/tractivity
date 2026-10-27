@@ -196,6 +196,15 @@ export function OpenScreen() {
         <Button type="button" variant="outline" onClick={() => apply(suggestion)}>
           {t.ba.open.sameAsYesterday}
         </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() =>
+            setCounts((c) => Object.fromEntries(products.map((p) => [p.id, c[p.id] ?? 0])))
+          }
+        >
+          {t.ba.count.fillRest}
+        </Button>
         <Button type="button" variant="ghost" onClick={() => setStep('outlet')}>
           {t.ba.open.changeOutlet}
         </Button>

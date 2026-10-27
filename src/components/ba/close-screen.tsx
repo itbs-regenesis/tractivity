@@ -59,7 +59,6 @@ export function CloseScreen({ shiftId }: { shiftId?: string | undefined }) {
   const done = countedCount(products, counts);
 
   function fillRest() {
-    if (!window.confirm(t.ba.count.fillRestConfirm)) return;
     setCounts((c) => Object.fromEntries(products.map((p) => [p.id, c[p.id] ?? 0])));
   }
 

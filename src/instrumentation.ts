@@ -11,4 +11,8 @@ export async function register(): Promise<void> {
     { env: config.NODE_ENV, version: process.env.NEXT_PUBLIC_APP_VERSION ?? 'dev' },
     'server started',
   );
+  if (config.ANOMALY_JOB === 'on') {
+    const { startJobs } = await import('./server/jobs');
+    startJobs();
+  }
 }
