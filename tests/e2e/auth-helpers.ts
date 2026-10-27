@@ -1,120 +1,77 @@
-import type { APIRequestContext, Page, TestInfo } from '@playwright/test';
-import { expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import type { APIRequestContext, BrowserContext, Page, TestInfo } from '@playwright/test';
+import { totpAt } from '../../src/server/auth/totp';
+import { DUMMY_TOTP_SECRET } from '../../src/server/seed/dummy';
+import { type AccountKey, accountsFor, projectOf } from './accounts';
+import { ORIGIN } from './env';
 
-export const ORIGIN = 'http://127.0.0.1:3100';
-export const DEMO_PASSWORD = 'Uriage-Demo-2026';
-/** What a demo account's password becomes after its forced change in this run. */
-export const NEW_PASSWORD = 'Sandi-Baru-E2E-26';
+/** The account name for this Playwright project (phone or desktop). */
+export function accountFor(testInfo: TestInfo, key: AccountKey): string {
+  return accountsFor(projectOf(testInfo.project.name))[key];
+}
+
+/** A signed in session made by global setup, put in the browser as the app's own cookie. */
+export async function signInAs(context: BrowserContext, username: string): Promise<void> {
+  const sessions = JSON.parse(process.env.E2E_SESSIONS ?? '{}') as Record<string, string>;
+  const token = sessions[username];
+  if (!token) throw new Error(`no ready made session for ${username}`);
+  await context.addCookies([{ name: 'uriage_session', value: token, url: ORIGIN }]);
+}
+
+/** Starts a test already signed in as one of this project's accounts. */
+export async function startAs(page: Page, testInfo: TestInfo, key: AccountKey): Promise<string> {
+  const username = accountFor(testInfo, key);
+  await signInAs(page.context(), username);
+  return username;
+}
+
+/** The six digit code the authenticator app would show right now for the demo staff accounts. */
+export const currentCode = (): string => totpAt(DUMMY_TOTP_SECRET, Date.now());
+
+const writeHeaders = { origin: ORIGIN, 'x-requested-with': 'uriage-ba' };
 
 /**
- * Each Playwright project (phone, desktop) uses its own accounts, so the two can run at the same
- * time without one changing the other's password.
+ * Starts the BA's work day through the API (the UI path has its own test): counts every product
+ * as `qty` at the BA's first outlet. Returns what the day was opened with.
  */
-export function accountsFor(projectName: string) {
-  const mobile = projectName === 'mobile';
+export async function openDayViaApi(
+  request: APIRequestContext,
+  qty = 6,
+): Promise<{ shiftId: string; outletName: string; productIds: string[] }> {
+  const today = (await (await request.get('/api/v1/today')).json()) as {
+    outlets: Array<{ id: string; name: string }>;
+    catalogue: Array<{ id: string }>;
+  };
+  const outlet = today.outlets[0];
+  if (!outlet) throw new Error('the BA has no outlet');
+  const response = await request.post('/api/v1/shifts/open', {
+    headers: writeHeaders,
+    data: {
+      clientUuid: randomUUID(),
+      outletId: outlet.id,
+      counts: today.catalogue.map((p) => ({ productId: p.id, qty })),
+    },
+  });
+  if (!response.ok())
+    throw new Error(`open day failed: ${response.status()} ${await response.text()}`);
+  const shift = (await response.json()) as { id: string };
   return {
-    ba: mobile ? 'ba01' : 'ba02',
-    spv: mobile ? 'spv1' : 'spv2',
-    /** Used by the UI sign in flow tests, which change its password. */
-    flowBa: mobile ? 'ba03' : 'ba04',
-    /** Used by the forced password change flow, which starts from the demo password. */
-    freshBa: mobile ? 'ba05' : 'ba06',
-    /** Used by the several devices test, which revokes sessions of this account. */
-    devicesBa: mobile ? 'ba07' : 'ba08',
-    /** Created by global setup for the sales flows; nothing else touches its outlet choice. */
-    shopBa: mobile ? 'e2eba1' : 'e2eba2',
-    /**
-     * The requests flows get a fresh account per run: the active outlet belongs to the account,
-     * and requests left pending by an earlier run would show up in its list.
-     */
-    requestBa: `e2er${process.env.E2E_RUN_ID ?? 'local'}${mobile ? 'm' : 'd'}`,
-    /**
-     * The targets and home flows add up everything a BA sold this month, and sales cannot be
-     * deleted, so each run gets a fresh account (the run id is set by global setup).
-     */
-    homeBa: `e2eh${process.env.E2E_RUN_ID ?? 'local'}${mobile ? 'm' : 'd'}`,
+    shiftId: shift.id,
+    outletName: outlet.name,
+    productIds: today.catalogue.map((p) => p.id),
   };
 }
 
-/** A different phone each time: sign in is throttled per address, and real devices differ. */
-const headers = () => ({
-  origin: ORIGIN,
-  'x-requested-with': 'uriage-sales',
-  'x-forwarded-for': `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
-});
-
-/**
- * Which password worked last for each account in this worker. A wrong guess is a failed sign in
- * and counts toward the throttle (5 per username), so the helpers remember instead of probing.
- */
-const knownPassword = new Map<string, string>();
-
-/**
- * Accounts whose forced password change global-setup already finished, so tests can share them
- * across parallel workers (finishing the change revokes the account's other sessions). The fresh
- * accounts are left on the demo password for the forced change flow itself.
- */
-export const SETTLED_ACCOUNTS = ['mobile', 'desktop'].flatMap((project) => {
-  const { freshBa, ...rest } = accountsFor(project);
-  void freshBa;
-  return Object.values(rest);
-});
-
-/**
- * Signs in through the API (fast) and finishes the forced password change if it is pending, so a
- * test starts from a normal signed in session. The cookie lands in the page's browser context.
- */
-export async function signInViaApi(request: APIRequestContext, username: string): Promise<void> {
-  const post = (password: string) =>
-    request.post('/api/v1/auth/login', { headers: headers(), data: { username, password } });
-  const first =
-    knownPassword.get(username) ??
-    (SETTLED_ACCOUNTS.includes(username) ? NEW_PASSWORD : DEMO_PASSWORD);
-  const second = first === DEMO_PASSWORD ? NEW_PASSWORD : DEMO_PASSWORD;
-  let used = first;
-  let response = await post(first);
-  if (response.status() === 401) {
-    used = second;
-    response = await post(second);
+/** Opens the day unless it is open already; tolerates another test opening it at the same moment. */
+export async function ensureDayOpen(request: APIRequestContext): Promise<void> {
+  const isOpen = async () => {
+    const today = (await (await request.get('/api/v1/today')).json()) as { shift: unknown };
+    return today.shift !== null;
+  };
+  if (await isOpen()) return;
+  try {
+    await openDayViaApi(request);
+  } catch (error) {
+    if (!(await isOpen())) throw error;
   }
-  expect(response.status(), `sign in as ${username}`).toBe(200);
-  knownPassword.set(username, used);
-  const me = (await response.json()) as { mustChangePassword: boolean };
-  if (me.mustChangePassword) {
-    const changed = await request.post('/api/v1/auth/change-password', {
-      headers: headers(),
-      data: { currentPassword: DEMO_PASSWORD, newPassword: NEW_PASSWORD },
-    });
-    expect(changed.status()).toBe(200);
-    knownPassword.set(username, NEW_PASSWORD);
-  }
-}
-
-/** Chooses an outlet through the API, as a BA would on the picker. */
-export async function chooseOutletViaApi(
-  request: APIRequestContext,
-  code = 'GRD-PIK',
-): Promise<void> {
-  const list = await request.get('/api/v1/outlets', { params: { q: code } });
-  const { items } = (await list.json()) as { items: Array<{ id: string; code: string }> };
-  const outlet = items.find((o) => o.code === code);
-  expect(outlet, `outlet ${code} exists`).toBeDefined();
-  const chosen = await request.put('/api/v1/me/outlet', {
-    headers: headers(),
-    data: { outletId: outlet?.id },
-  });
-  expect(chosen.status()).toBe(200);
-}
-
-/** Signs in for tests that start from a normal session (the real form is covered in auth.spec). */
-export async function signInViaUi(page: Page, username: string): Promise<void> {
-  await signInViaApi(page.request, username);
-}
-
-/** Starts a test already signed in as this project's BA (with an outlet chosen) or supervisor. */
-export async function startAs(page: Page, testInfo: TestInfo, role: 'ba' | 'spv'): Promise<string> {
-  const username = accountsFor(testInfo.project.name)[role];
-  await signInViaApi(page.request, username);
-  if (role === 'ba') await chooseOutletViaApi(page.request);
-  return username;
 }

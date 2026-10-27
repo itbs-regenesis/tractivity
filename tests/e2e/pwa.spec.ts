@@ -28,7 +28,7 @@ test.describe('PWA', () => {
     page,
     context,
   }, info) => {
-    await startAs(page, info, 'ba');
+    await startAs(page, info, 'baView');
     await page.goto('/ba');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Halo,');
     await page.evaluate(() => navigator.serviceWorker.ready);
@@ -43,9 +43,8 @@ test.describe('PWA', () => {
     });
     await expect(page.getByRole('heading', { name: 'Kamu sedang offline' })).toBeVisible();
 
-    // the signed-in view was never stored, so none of it can appear from cache
+    // the signed in view was never stored, so none of it can appear from cache
     await expect(page.getByText('Halo,')).toHaveCount(0);
-    await expect(page.getByText('Guardian Mal Pantai Indah')).toHaveCount(0);
 
     await context.setOffline(false);
   });

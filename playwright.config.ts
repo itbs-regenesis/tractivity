@@ -1,15 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
-
-const PORT = 3100;
-const ORIGIN = `http://127.0.0.1:${PORT}`;
+import { APP_DB_URL, E2E_APP_SECRET, E2E_PORT, ORIGIN } from './tests/e2e/env';
 
 // Tests run against the production standalone build. Run `pnpm build` first (pnpm verify:e2e does).
+// The database is a separate one ("uriage_e2e") rebuilt by tests/e2e/global-setup.ts.
 export default defineConfig({
   testDir: 'tests/e2e',
   globalSetup: './tests/e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 2 : 4,
   // Both projects run at once against one server and argon2 hashing is deliberately slow, so
   // the default 5 s for an assertion is too tight under load; 10 s keeps real failures visible.
   expect: { timeout: 10_000 },
@@ -27,12 +27,16 @@ export default defineConfig({
   webServer: {
     command: 'node scripts/start-standalone.mjs',
     url: `${ORIGIN}/api/health`,
-    reuseExistingServer: !process.env.CI,
+    // The database is rebuilt for every run, so a server left over from an earlier run (with its
+    // open connections) must not be reused.
+    reuseExistingServer: false,
     timeout: 120_000,
     env: {
-      PORT: String(PORT),
+      PORT: String(E2E_PORT),
       APP_URL: ORIGIN,
-      DATABASE_URL: 'postgres://uriage_app:uriage_app_dev@127.0.0.1:5432/uriage',
+      DATABASE_URL: APP_DB_URL,
+      APP_SECRET: E2E_APP_SECRET,
+      ANOMALY_JOB: 'off',
       LOG_LEVEL: 'warn',
     },
   },

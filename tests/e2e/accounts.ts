@@ -1,0 +1,38 @@
+export type Project = 'mobile' | 'desktop';
+
+export const projectOf = (name: string): Project => (name === 'mobile' ? 'mobile' : 'desktop');
+
+export const E2E_PASSWORD = 'Kopi-Susu-E2E-2026';
+export const E2E_NEW_PASSWORD = 'Teh-Tarik-E2E-2027';
+
+/**
+ * Every Playwright project (phone, desktop) has its own accounts, regions and outlets, so the two
+ * run at the same time on one database without touching each other. A BA works one outlet per day
+ * and an outlet has one BA per day, so each BA below also has an outlet pair of their own.
+ */
+export function accountsFor(project: Project) {
+  return {
+    /** Runs the whole work day: open, sell, cancel, close. Tests using it run one after another. */
+    baFlow: `e2e-ba-flow-${project}`,
+    /** Sells while offline and sends the same sale twice. */
+    baOffline: `e2e-ba-offline-${project}`,
+    /** Has not started a day: read only screens, layouts, accessibility and role checks. */
+    baView: `e2e-ba-view-${project}`,
+    /** Starts with a temporary password that must be changed. */
+    baForced: `e2e-ba-forced-${project}`,
+    /** Used to type wrong passwords until the account locks. */
+    baLock: `e2e-ba-lock-${project}`,
+    /** Records sales that the dashboard must show live. */
+    baLive: `e2e-ba-live-${project}`,
+    /** Stays on the opening count screens, which only exist before the day starts. */
+    baCount: `e2e-ba-count-${project}`,
+    /** Dashboards, injected session. */
+    manager: `e2e-mgr-${project}`,
+    spv: `e2e-spv-${project}`,
+    /** Sign in with a code from the authenticator, typed into the real form. */
+    managerLogin: `e2e-mgr-login-${project}`,
+    /** A supervisor who has not switched on two factor yet. */
+    spvNew: `e2e-spv-new-${project}`,
+  };
+}
+export type AccountKey = keyof ReturnType<typeof accountsFor>;
