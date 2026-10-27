@@ -1,0 +1,422 @@
+# Panduan pemasangan (DEPLOY)
+
+Panduan ini membawa Anda dari server Ubuntu kosong sampai aplikasi bisa dibuka lewat HTTPS dari
+tablet BA. Semua langkah bisa diikuti tanpa membuka berkas lain. Waktu yang dibutuhkan: sekitar
+satu sampai dua jam, belum termasuk menunggu domain aktif.
+
+Yang Anda pasang:
+
+| Bagian | Fungsi |
+|---|---|
+| `db` | PostgreSQL 18, satu-satunya tempat data |
+| `migrate` | Menerapkan perubahan skema basis data, lalu berhenti |
+| `app` | Aplikasi web (Next.js) |
+| `backup` | Mencadangkan basis data tiap hari, simpan 14 hari |
+| `cloudflared` | Pintu masuk lewat Cloudflare Tunnel (utama), atau |
+| `caddy` | Pintu masuk HTTPS di mesin sendiri (alternatif) |
+
+Semua rahasia (kata sandi, kunci) hanya ada di berkas `.env` di server. Berkas itu tidak pernah
+masuk repositori.
+
+## 0. Cek dulu: apakah koneksi internet kantor memakai CGNAT?
+
+Ini menentukan pintu masuk mana yang bisa dipakai.
+
+1. Buka halaman admin router (biasanya `192.168.1.1`) dan catat **alamat IP WAN** (kadang disebut
+   IP internet).
+2. Dari komputer di jaringan yang sama, buka <https://ifconfig.me> dan catat alamat yang tampil.
+3. Bandingkan:
+   - **Sama**, dan bukan dari rentang `10.x.x.x`, `100.64.x.x` sampai `100.127.x.x`,
+     `172.16.x.x` sampai `172.31.x.x`, `192.168.x.x`: Anda punya IP publik. Cloudflare Tunnel dan
+     Caddy sama-sama bisa dipakai.
+   - **Berbeda**, atau IP WAN ada di rentang di atas: penyedia internet memakai **CGNAT**. Port
+     tidak bisa dibuka dari luar, dan Caddy tidak akan berfungsi. Pakai **Cloudflare Tunnel**.
+4. Bila IP publik berubah-ubah (IP dinamis), Cloudflare Tunnel tetap bekerja tanpa pengaturan
+   tambahan. Caddy butuh layanan DNS dinamis, jadi Tunnel lebih mudah.
+
+Rekomendasi: pakai **Cloudflare Tunnel** (bagian 5). Alasan: tidak ada port yang dibuka di router,
+tidak peduli CGNAT atau IP dinamis, sertifikat HTTPS diurus Cloudflare, dan gratis.
+
+## 1. Siapkan server
+
+Kebutuhan minimum: Ubuntu 22.04 atau 24.04 LTS, 2 vCPU, 4 GB RAM, disk 30 GB, koneksi internet
+stabil. Server bisa berupa PC kantor yang menyala terus atau VPS.
+
+Masuk lewat SSH, lalu:
+
+```bash
+sudo apt-get update && sudo apt-get -y upgrade
+sudo timedatectl set-timezone Asia/Jakarta        # agar log mudah dibaca (data tetap disimpan UTC)
+sudo apt-get install -y ufw unattended-upgrades git openssl
+sudo dpkg-reconfigure -plow unattended-upgrades   # pilih Yes: pembaruan keamanan otomatis
+```
+
+Firewall: izinkan hanya SSH. Dengan Cloudflare Tunnel tidak ada port lain yang perlu dibuka.
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow OpenSSH
+sudo ufw enable
+```
+
+Hanya bila memakai Caddy (bagian 6): `sudo ufw allow 80,443/tcp`.
+
+## 2. Pasang Docker
+
+```bash
+sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo usermod -aG docker "$USER"
+```
+
+Keluar dari SSH dan masuk lagi (agar grup `docker` berlaku), lalu uji:
+
+```bash
+docker run --rm hello-world
+docker compose version
+```
+
+## 3. Ambil kodenya
+
+Pilih salah satu.
+
+**Dari git** (bila kode ada di GitHub atau server git lain):
+
+```bash
+git clone <ALAMAT-REPOSITORI> uriage-ba
+cd uriage-ba
+```
+
+**Dari komputer Anda** (tanpa git), ke server:
+
+```bash
+# di komputer Anda, di folder proyek: buat arsip tanpa folder besar
+tar --exclude=node_modules --exclude=.next --exclude=.git -czf uriage-ba.tgz .
+scp uriage-ba.tgz USER@SERVER:~/
+# di server:
+mkdir uriage-ba && tar -xzf uriage-ba.tgz -C uriage-ba && cd uriage-ba
+```
+
+Semua perintah berikutnya dijalankan **dari folder `uriage-ba`** (akar repositori).
+
+Supaya perintah lebih pendek, tambahkan alias sekali saja:
+
+```bash
+echo "alias dc='docker compose --env-file .env -f docker/compose.yml'" >> ~/.bashrc
+source ~/.bashrc
+```
+
+Di panduan ini `dc` berarti `docker compose --env-file .env -f docker/compose.yml`.
+
+## 4. Buat berkas `.env`
+
+```bash
+cp .env.production.example .env
+chmod 600 .env          # hanya pemilik berkas yang boleh membaca
+nano .env
+```
+
+Isi setiap nilai `CHANGE_ME`. Buat kata sandi acak dengan perintah ini (jalankan satu kali per nilai):
+
+```bash
+openssl rand -base64 36 | tr -d '/+=' | cut -c1-40
+```
+
+| Variabel | Isi |
+|---|---|
+| `COMPOSE_PROFILES` | `tunnel` (Cloudflare Tunnel) atau `caddy` |
+| `APP_URL` | Alamat yang akan diketik orang, misalnya `https://uriage.contohdomain.com` (tanpa garis miring di akhir) |
+| `DOMAIN` | Nama host yang sama tanpa `https://` (dipakai Caddy saja) |
+| `APP_SECRET` | 40 karakter acak. **Jangan pernah diubah setelah dipakai**: kunci ini menyegel rahasia 2FA |
+| `APP_DB_PASSWORD`, `MIGRATOR_DB_PASSWORD`, `POSTGRES_PASSWORD` | Tiga kata sandi acak yang berbeda, hanya huruf dan angka |
+| `TUNNEL_TOKEN` | Diisi di bagian 5 |
+| `INITIAL_MANAGER_*` | Akun Manager pertama (bagian 8) |
+
+**Simpan salinan `.env` di tempat aman di luar server** (pengelola kata sandi atau brankas
+kantor). Tanpa `APP_SECRET` yang sama, semua Manager dan SPV harus mendaftarkan ulang 2FA, dan
+cadangan basis data tidak bisa dipakai di mesin baru bersama aplikasi yang membaca 2FA.
+
+## 5. Pintu masuk utama: Cloudflare Tunnel
+
+Cloudflare Tunnel membuat sambungan **keluar** dari server ke Cloudflare. Tidak ada port yang
+dibuka di router. Nama menu di dasbor Cloudflare kadang berubah; cari nama yang mirip bila tidak
+persis sama.
+
+### 5.1 Akun dan domain
+
+1. Daftar akun gratis di <https://dash.cloudflare.com/sign-up>.
+2. **Punya domain?** Lewati ke langkah 5.1.4. **Belum punya?** Beli satu:
+   - **Cara A, beli langsung di Cloudflare:** menu *Domain Registration* lalu *Register Domains*,
+     cari nama, bayar. Nameserver otomatis sudah Cloudflare, lompat ke 5.2.
+   - **Cara B, beli di registrar lain** (misalnya penyedia domain Indonesia atau Namecheap). Domain
+     `.com` paling mudah. Domain `.id` butuh dokumen identitas dan verifikasi, jadi lebih lama.
+3. Untuk Cara B: di dasbor Cloudflare pilih *Add a domain*, masukkan nama domain, pilih paket
+   **Free**. Cloudflare menampilkan **dua nameserver** (bentuknya seperti `xxx.ns.cloudflare.com`).
+4. Masuk ke panel registrar, cari pengaturan *Nameserver* domain Anda, pilih *custom nameserver*,
+   ganti ke dua nameserver dari Cloudflare, simpan.
+5. Kembali ke Cloudflare dan klik *Check nameservers*. Status berubah menjadi **Active** dalam
+   beberapa menit sampai 24 jam. Anda bisa lanjut ke 5.2 sambil menunggu.
+
+### 5.2 Buat tunnel
+
+1. Dasbor Cloudflare, menu **Zero Trust** (bisa juga ada di *Networking* lalu *Tunnels*). Bila
+   diminta nama tim, isi bebas. Paket gratis cukup; Cloudflare kadang meminta metode pembayaran
+   hanya untuk verifikasi.
+2. *Networks*, *Tunnels*, **Create a tunnel**, pilih **Cloudflared**, beri nama `uriage-ba`, simpan.
+3. Di layar *Install and run connectors* pilih tab **Docker**. Anda akan melihat perintah yang
+   berisi `--token eyJ...`. **Salin hanya teks token** (mulai dari `eyJ` sampai akhir), jangan
+   jalankan perintah itu.
+4. Di server, buka `.env` dan isi `TUNNEL_TOKEN=` dengan token tadi.
+5. Di Cloudflare klik *Next* sampai tab **Public Hostname**, lalu isi:
+   - Subdomain: `uriage` (atau yang Anda mau)
+   - Domain: pilih domain Anda
+   - Path: kosongkan
+   - Service type: **HTTP**, URL: **`app:3000`** (persis, nama layanan Docker, bukan localhost)
+6. Simpan. Cloudflare membuat catatan DNS sendiri.
+7. Alamat lengkapnya (misalnya `https://uriage.contohdomain.com`) harus sama dengan `APP_URL` di
+   `.env`. Perbaiki bila belum.
+
+### 5.3 Pengaturan Cloudflare yang disarankan
+
+Di dasbor domain, menu *SSL/TLS*: mode **Full**, dan di *Edge Certificates* nyalakan **Always Use
+HTTPS**. Opsional tetapi berguna: di *Security*, *WAF*, buat aturan pembatasan laju untuk alamat
+`/api/v1/auth/login` (misalnya 20 permintaan per menit per alamat IP). Aplikasi sudah membatasi
+percobaan masuk sendiri, aturan ini hanya lapisan tambahan.
+
+Lanjut ke bagian 7.
+
+## 6. Alternatif: Caddy dan Let's Encrypt (tanpa Cloudflare)
+
+Hanya bila bagian 0 menunjukkan IP publik. Caddy meminta dan memperbarui sertifikat HTTPS sendiri.
+
+1. Beli domain di registrar mana pun. Di pengaturan DNS-nya buat catatan **A**: nama
+   `uriage` mengarah ke IP publik kantor. Bila IP berubah-ubah, pakai layanan DNS dinamis dari
+   registrar.
+2. Di router, teruskan (port forward) port **80** dan **443** TCP ke alamat IP server di jaringan
+   kantor. Beri server alamat IP tetap di router.
+3. Di server: `sudo ufw allow 80,443/tcp`.
+4. Di `.env`: `COMPOSE_PROFILES=caddy`, `DOMAIN=uriage.contohdomain.com`,
+   `APP_URL=https://uriage.contohdomain.com`.
+5. Lanjut ke bagian 7. Caddy meminta sertifikat saat pertama kali ada yang membuka alamat itu.
+   Cek `dc logs caddy` bila gagal (biasanya DNS belum menyebar atau port belum terbuka).
+
+## 7. Jalankan pertama kali
+
+```bash
+dc up -d --build
+```
+
+Pertama kali ini memakan beberapa menit (mengunduh dan membangun). Setelah selesai:
+
+```bash
+dc ps                          # semua layanan 'running'; app 'healthy'; migrate 'exited (0)'
+curl -s http://localhost:3000/api/ready
+```
+
+Jawaban yang benar: `{"status":"ready","checks":{"database":"ok","migrations":"current"}}`.
+Bila tidak:
+
+- `dc logs migrate` bila migrasi gagal (kata sandi basis data salah di `.env`?),
+- `dc logs app` bila aplikasi tidak mau naik.
+
+Bila Anda mengubah kata sandi basis data di `.env` **setelah** volume basis data pertama kali
+dibuat, kata sandi di dalam PostgreSQL tidak ikut berubah. Lihat bagian 13.
+
+Buka alamat `APP_URL` di peramban. Halaman *Masuk* harus tampil dengan gembok HTTPS.
+
+## 8. Buat akun Manager pertama
+
+Isi di `.env`: `INITIAL_MANAGER_USERNAME` (misalnya `budi`), `INITIAL_MANAGER_NAME`, dan bila
+mau `INITIAL_MANAGER_PASSWORD` (kosong berarti dibuatkan). Lalu:
+
+```bash
+dc run --rm tools node_modules/.bin/tsx scripts/create-manager.ts
+```
+
+Perintah mencetak kata sandi sementara **satu kali**. Salin. Kosongkan lagi
+`INITIAL_MANAGER_PASSWORD` di `.env` setelah akun jadi.
+
+Masuk dengan akun itu di peramban:
+
+1. Aplikasi meminta **ganti kata sandi** (minimal 10 karakter).
+2. Lalu **aktifkan 2FA**: pindai kode QR dengan aplikasi autentikator (Google Authenticator,
+   Microsoft Authenticator, atau yang lain), ketik 6 angkanya.
+3. Aplikasi menampilkan **8 kode pemulihan**. Simpan di tempat aman (dicetak atau di pengelola
+   kata sandi). Satu kode bisa dipakai sekali bila ponsel hilang.
+
+Buat Manager kedua dengan perintah yang sama (username lain) atau dari halaman *Pengguna*, supaya
+tidak ada satu orang yang menjadi satu-satunya pemegang akses.
+
+Lupa kata sandi Manager? Manager lain membuka *Pengguna*, memilih akun itu, lalu *Reset kata sandi*.
+Bila hanya ada satu Manager, buat Manager baru dengan perintah di atas lalu pakai akun itu.
+Ponsel dan kode pemulihan hilang? `dc run --rm tools node_modules/.bin/tsx scripts/reset-2fa.ts --username budi`,
+lalu akun itu mendaftar 2FA lagi saat masuk.
+
+## 9. Isi data nyata
+
+Semua data di aplikasi yang baru dipasang kosong. **Jangan** menjalankan `seed:dummy` di server ini
+(skrip menolak berjalan bila basis datanya bukan di mesin lokal).
+
+Masuk sebagai Manager, lalu berurutan:
+
+1. **Pengaturan**: periksa ambang warna, batas input dan jam wajar. Nilai bawaan sudah masuk akal.
+2. **Data master, Produk**: muat 31 SKU Uriage. Pilih salah satu:
+   - lewat layar: *Impor CSV*, pilih berkas `data/uriage_products_seed.csv` dari kode,
+   - atau lewat perintah: `dc run --rm tools node_modules/.bin/tsx scripts/db-seed.ts`.
+
+   Kolom CSV: `range,name,channel,rrp_idr` (wajib), `barcode_ean,serial_unique,is_active,sort_order`
+   (opsional). Impor berulang aman: sel kosong tidak menghapus data.
+3. **Data master, Wilayah**: tambah satu per satu, atau impor CSV dengan kolom `name`.
+4. **Data master, Outlet**: impor CSV dengan kolom `region,name,city` (wajib) dan
+   `opens_at,closes_at,is_active` (opsional, jam `HH:MM`). Nama wilayah harus sudah ada.
+5. **Pengguna**: impor BA dari CSV dengan kolom `username,full_name,region` (wajib) dan
+   `email,phone`. Aplikasi menampilkan **kata sandi sementara tiap BA satu kali**. Catat atau cetak
+   dan bagikan langsung ke tiap BA. Setiap BA wajib mengganti kata sandi saat masuk pertama kali.
+   Tambahkan SPV dan Manager dari tombol *Akun baru* (hanya Manager yang boleh).
+6. **KPI dan target**: buat KPI, lalu target (bisa untuk semua BA, satu wilayah, satu outlet, atau
+   satu BA). Lihat `docs/PANDUAN_PENGGUNA.md`.
+7. **Hari libur**: tandai libur nasional dan cuti BA agar target proporsional adil.
+
+Setiap tahap bisa diperiksa dulu ("Periksa") sebelum disimpan, dan semua perubahan masuk *Log audit*.
+
+## 10. Cadangan dan pemulihan
+
+### Cadangan otomatis
+
+Layanan `backup` membuat satu berkas `uriage_TAHUNBULANTANGGAL_JAMMENITDETIK.dump` setiap hari
+pukul 02.00 WIB (ubah dengan `BACKUP_HOUR`) di folder `backups/` pada server, dan menghapus berkas
+yang lebih tua dari 14 hari (`BACKUP_KEEP_DAYS`). Berkas hanya disimpan bila bisa dibaca kembali,
+dan berkas lama hanya dihapus setelah cadangan baru berhasil.
+
+Cadangan manual kapan saja:
+
+```bash
+dc exec backup /ops/backup.sh
+ls -lh backups/
+```
+
+**Salin cadangan keluar dari server.** Cadangan di mesin yang sama tidak menolong bila disk atau
+mesinnya rusak. Contoh sederhana, dari komputer lain tiap hari:
+
+```bash
+rsync -av USER@SERVER:~/uriage-ba/backups/ ~/cadangan-uriage/
+```
+
+Atau sinkronkan ke penyimpanan awan dengan `rclone`. Berkas cadangan berisi data penjualan: simpan
+di tempat yang aman.
+
+### Uji pemulihan (wajib dilakukan sekali sekarang, lalu tiap beberapa bulan)
+
+Cadangan yang belum pernah diuji belum bisa dipercaya. Uji ini **tidak menyentuh data asli**:
+cadangan dipulihkan ke basis data percobaan, jumlah baris dihitung, lalu basis data percobaan
+dihapus.
+
+```bash
+dc exec backup /ops/backup.sh                     # pastikan ada cadangan
+bash docker/ops/restore-test.sh backups/uriage_20261027_020000.dump   # ganti nama berkasnya
+```
+
+Hasil yang benar: tabel jumlah baris (`users`, `shifts`, `sales`, `sale_items`, `audit_log`) lalu
+`Restore test passed`. Bandingkan angkanya dengan yang Anda harapkan. Catat tanggal ujinya.
+
+### Memulihkan data asli (darurat)
+
+Hanya bila data rusak atau mesin diganti. **Perintah ini mengganti seluruh basis data.**
+
+```bash
+bash docker/ops/restore.sh backups/uriage_20261027_020000.dump
+```
+
+Skrip meminta Anda mengetik `RESTORE`, menghentikan aplikasi, membuat basis data baru, memulihkan
+isinya, menerapkan migrasi yang lebih baru bila ada, dan menyalakan aplikasi lagi. Data sesudah
+waktu cadangan tidak ikut: BA dapat mengirim ulang catatan yang masih ada di tablet mereka
+(antrean offline), dan Manager menambah yang terlewat dari layar *Penjualan*.
+
+Pindah ke mesin baru: ulangi bagian 1 sampai 5 (pakai `.env` yang sama persis), jalankan
+`dc up -d db`, salin berkas cadangan ke folder `backups/`, lalu `restore.sh`.
+
+## 11. Memperbarui aplikasi
+
+```bash
+bash docker/ops/update.sh --pull        # tanpa --pull bila kode sudah Anda salin sendiri
+```
+
+Skrip melakukan, berurutan: cadangan, membangun gambar baru, **migrasi**, mulai ulang, lalu menunggu
+aplikasi *ready*. Bila migrasi gagal, aplikasi lama tetap berjalan dan cadangan dari langkah 1 siap
+dipakai. Lakukan di luar jam kerja BA (biasanya cukup beberapa menit).
+
+## 12. Pemantauan dan log
+
+```bash
+dc ps                              # status semua layanan
+dc logs -f app                     # log aplikasi (JSON terstruktur), Ctrl+C untuk keluar
+dc logs --since 1h app | grep '"level":50'    # hanya error satu jam terakhir
+df -h /                            # sisa disk (cadangan dan basis data tumbuh)
+```
+
+- `http://localhost:3000/api/health`: aplikasi hidup. `/api/ready`: aplikasi dan basis data siap
+  dan skemanya sesuai versi kode. Docker memeriksa `/api/ready` otomatis (kolom `healthy`).
+- Log tiap kontainer dibatasi 5 berkas kali 10 MB, jadi tidak memenuhi disk.
+- Layanan dengan `restart: unless-stopped` menyala sendiri setelah server restart.
+- Periksa `dc ps` dan sisa disk sekali seminggu. Periksa halaman *Perlu dilihat* di aplikasi sebagai
+  bagian dari rutinitas Manager.
+
+## 13. Keamanan: ringkasan dan perawatan
+
+- Hanya SSH yang terbuka (dengan Tunnel). Gunakan kunci SSH, matikan login kata sandi bila bisa.
+- `.env` hanya bisa dibaca pemiliknya (`chmod 600`). Jangan kirim lewat obrolan atau surel.
+- Aplikasi memakai dua peran basis data: `uriage_app` (tanpa hak mengubah skema, tanpa hak
+  mengubah atau menghapus riwayat) dan `uriage_migrator` (hanya untuk migrasi dan cadangan).
+- Manager dan SPV wajib 2FA. Kata sandi minimal 10 karakter, akun terkunci sementara setelah lima
+  kali salah.
+- **Mengganti kata sandi basis data**: ubah di `.env`, lalu di dalam PostgreSQL:
+
+  ```bash
+  dc exec db psql -U postgres -c "ALTER ROLE uriage_app PASSWORD 'KATA-SANDI-BARU'"
+  dc exec db psql -U postgres -c "ALTER ROLE uriage_migrator PASSWORD 'KATA-SANDI-BARU'"
+  dc up -d
+  ```
+
+  (Gunakan kata sandi baru yang sama dengan yang Anda tulis di `.env`.)
+- **Jangan ubah `APP_SECRET`.** Bila terpaksa, semua Manager dan SPV harus didaftarkan ulang 2FA-nya
+  dengan `reset-2fa.ts`.
+- Perbarui sistem: `sudo apt-get update && sudo apt-get upgrade` tiap bulan, dan `bash docker/ops/update.sh`
+  bila ada versi aplikasi baru (gambar PostgreSQL juga ikut diperbarui saat `docker compose pull`).
+
+## 14. Masalah yang sering terjadi
+
+| Gejala | Penyebab dan jalan keluar |
+|---|---|
+| Alamat domain menampilkan galat 502 atau 1033 | Tunnel belum terhubung. `dc logs cloudflared`. Cek token di `.env` dan bahwa layanan `app` berjalan. Di Cloudflare, *Public Hostname* harus `http://app:3000` |
+| Tunnel *Healthy* tetapi halaman 502 | Aplikasi belum siap: `dc ps`, `curl localhost:3000/api/ready`, `dc logs app` |
+| `/api/ready` menjawab `not_ready` dengan `migrations: pending` | Migrasi belum jalan: `dc run --rm migrate` lalu `dc up -d` |
+| Masuk berhasil tetapi permintaan ditolak (`CSRF_REJECTED`) | `APP_URL` di `.env` tidak sama persis dengan alamat yang diketik di peramban (cek `https`, huruf, tanpa garis miring di akhir). Ubah, lalu `dc up -d` |
+| BA tidak bisa masuk, "Terlalu banyak percobaan" | Tunggu 15 menit, atau Manager *Reset kata sandi* di halaman *Pengguna* |
+| Layar putih setelah pembaruan | Peramban memakai berkas lama. Tutup aplikasi sepenuhnya dan buka lagi, atau hapus data situs |
+| Aplikasi lambat atau error setelah beberapa minggu | `df -h /` (disk penuh?), `dc logs --tail 100 app`, `docker stats` |
+| `dc` tidak dikenal | Jalankan `source ~/.bashrc`, atau tulis perintah lengkapnya |
+| Caddy tidak mendapat sertifikat | DNS belum mengarah ke IP kantor, port 80 atau 443 belum diteruskan, atau CGNAT (kembali ke bagian 0) |
+
+## 15. Perintah ringkas
+
+```bash
+dc up -d --build                               # nyalakan atau terapkan perubahan
+dc down                                        # matikan (data aman di volume)
+dc ps                                          # status
+dc logs -f app                                 # log aplikasi
+dc exec backup /ops/backup.sh                  # cadangan sekarang
+bash docker/ops/restore-test.sh backups/FILE   # uji pemulihan (aman)
+bash docker/ops/restore.sh backups/FILE        # pulihkan (mengganti data!)
+bash docker/ops/update.sh --pull               # perbarui aplikasi dengan aman
+dc run --rm tools node_modules/.bin/tsx scripts/create-manager.ts       # Manager baru
+dc run --rm tools node_modules/.bin/tsx scripts/reset-2fa.ts --username NAMA   # reset 2FA
+```
+
+`dc down -v` **menghapus volume basis data**. Jangan pernah dijalankan di server yang sudah berisi
+data nyata.

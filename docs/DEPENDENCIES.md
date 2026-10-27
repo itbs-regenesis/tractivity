@@ -8,38 +8,45 @@ that adds a package; remove the row when the package goes.
 
 | Package | Why it is needed | Notes |
 |---|---|---|
-| next | App framework: routing, server rendering, route handlers, `proxy.ts`, standalone output | Telemetry disabled |
+| next | App framework: routing, server rendering, route handlers, `proxy.ts`, standalone output | 16.4.2 (security patch, see D50). Telemetry disabled |
 | react, react-dom | UI runtime required by Next | |
-| zod | One source of truth for API contracts and typed config validation | v4 |
-| pino | Structured JSON logs with redaction | Never log passwords, tokens, endpoints |
-| postgres | PostgreSQL driver (postgres.js). Chosen for built in `LISTEN/NOTIFY` with reconnect, used by realtime | Drizzle sits on top of it; see ADR 0005 for the serializer rule |
-| drizzle-orm | Typed schema, query builder and migrator over postgres.js. Pinned to 0.45.3: 0.45.4 was inside the release age window | Stable line; 1.0 is still a release candidate |
+| zod | One source of truth for API contracts and typed config validation | 4.6.6, one copy through `overrides` |
+| pino | Structured JSON logs with redaction | Never log passwords, tokens or secrets |
+| postgres | PostgreSQL driver (postgres.js) | Drizzle sits on top of it; raw SQL on the shared client cannot take Date or object parameters |
+| drizzle-orm | Typed schema, query builder and migrator over postgres.js | Pinned to 0.45.3 |
 | uuid | UUIDv7 primary keys (time ordered), generated in the app | |
+| @node-rs/argon2 | argon2id password hashing with prebuilt binaries (no node-gyp in Docker) | Next keeps it out of the bundle on its own |
+| qrcode | QR code for the two factor enrolment. Only the module matrix is used; it is drawn as SVG, never inserted as HTML | |
+| exceljs | XLSX reading (Guardian reports) and writing (exports) | In `serverExternalPackages`. One moderate advisory (uuid v3/v5/v6 with caller buffers) is accepted, exceljs only uses v4 (D50) |
+| recharts | Charts on the dashboard only, loaded lazily with `next/dynamic` so BA screens never carry it | |
 | radix-ui | Accessible unstyled primitives behind the shadcn/ui components (dialog, sheet, select, tabs, switch, label, slot) | Single package, tree shaken |
-| class-variance-authority | Variant API for component styles (buttons, badges, tabs) | Used by shadcn components |
+| class-variance-authority | Variant API for component styles | Used by shadcn components |
 | clsx, tailwind-merge | `cn()` helper: conditional classes and conflict free Tailwind merging | `src/lib/utils.ts` |
 | lucide-react | Icon set. Pinned to 1.52.0 because 1.53.0 was too new for the release age gate | Icons are resolved on the client by key |
-| @fontsource-variable/plus-jakarta-sans | Self hosted font. No Google Fonts CDN (on premise, devices may be offline) | Latin subset is loaded |
-| get-nonce | Lets the request CSP nonce reach `react-style-singleton`, which Radix uses to lock scroll | 15 lines; already a transitive dependency |
-| serwist, @serwist/turbopack | Service worker: precache and offline fallback. The webpack plugin `@serwist/next` does not register under Turbopack | See ADR 0002 |
+| @fontsource-variable/plus-jakarta-sans | Self hosted font, no CDN (devices may be offline) | Latin subset |
+| get-nonce | Lets the request CSP nonce reach `react-style-singleton`, which Radix uses to lock scroll | Already a transitive dependency |
+| serwist, @serwist/turbopack | Service worker: precache of build assets and the offline page. The webpack plugin does not register under Turbopack | Only build assets are cached, never pages or API answers |
+
+The offline queue uses the browser's own IndexedDB through a small wrapper in `src/lib/offline`
+(no Dexie), so there is nothing to add for it.
 
 ## Build and test (`devDependencies`)
 
 | Package | Why |
 |---|---|
-| typescript | Type checking. Held at 6.0.3, see ASSUMPTIONS A2 |
-| @types/node, @types/react, @types/react-dom | Type definitions |
+| typescript | Type checking. Held at 6.0.3 |
+| @types/node, @types/react, @types/react-dom, @types/qrcode | Type definitions |
 | tailwindcss, @tailwindcss/postcss | Styling engine and its PostCSS plugin |
 | tw-animate-css | Enter and exit animation utilities used by sheet and dialog |
 | esbuild | Bundles the service worker at build time (not used at runtime) |
 | @biomejs/biome | Lint and format in one tool |
 | vitest, @vitest/coverage-v8 | Unit and integration tests, coverage |
-| @playwright/test, @axe-core/playwright | End to end tests on mobile and desktop viewports, accessibility checks |
-| simple-git-hooks | Pre commit hook (lint, typecheck, unit tests) |
-| drizzle-kit | Generates SQL migrations from the TypeScript schema (`pnpm db:generate`); never used at runtime |
-| tsx | Runs the TypeScript database scripts (`db:migrate`, `db:reset`, `db:reconcile`) with the `@/` path alias |
-| fast-check | Property based tests: money, dates, and the ledger model test |
 | @testcontainers/postgresql | Starts a real PostgreSQL 18 for the integration suite, bootstrapped with the production role scripts |
+| @playwright/test, @axe-core/playwright | End to end tests on phone and desktop viewports, WCAG checks in both themes |
+| fast-check | Property based tests for the KPI engine and date logic |
+| drizzle-kit | Generates SQL migrations from the TypeScript schema (`pnpm db:generate`); never used at runtime |
+| tsx | Runs the TypeScript scripts (migration, seeds, first Manager, 2FA reset). Also in the Docker `tools` image |
+| simple-git-hooks | Pre commit hook (lint, typecheck, unit tests) |
 
 ## Transitive packages worth knowing
 
@@ -50,20 +57,19 @@ that adds a package; remove the row when the package goes.
 - `react-remove-scroll`, `react-style-singleton` come through Radix and inject a `<style>` tag
   at runtime (the reason for `get-nonce`).
 
-## Added in later phases (planned, not installed)
-
-@node-rs/argon2 (password hashing), @tanstack/react-query, recharts, dexie (offline outbox),
-web-push, exceljs, motion, a barcode decoder fallback (@zxing/browser).
-
-| @node-rs/argon2 | argon2id password hashing with prebuilt binaries (no node-gyp in Docker); listed in `serverExternalPackages` |
-
-| exceljs | Streaming XLSX writer for the exports (4.4.0). Kept out of the server bundle (`serverExternalPackages`) |
-
 ## Rejected
 
 | Package | Reason |
 |---|---|
-| sonner | Injects an un-nonced `<style>` tag at runtime; incompatible with the strict CSP. Toasts use Radix Toast |
-| next-themes | Needs an inline script for no flash; theme is a cookie plus a server action |
-| cn (npm) | Duplicates our own `cn()` helper |
+| sonner | Injects an un-nonced `<style>` tag at runtime; incompatible with the strict CSP |
+| next-themes | Needs an inline script for no flash; the theme is a cookie plus a server action |
+| dexie | The offline queue is small (open, sale, close); plain IndexedDB is enough |
+| @tanstack/react-query | Screens use small hooks (`useAsync`, `usePoll`); a cache layer would add weight for no gain |
 | @serwist/next | Webpack based; does not register under Turbopack builds |
+| web-push, any barcode decoder | Push notifications and barcode scanning are later steps, not in this release |
+
+## Infrastructure images (Docker)
+
+`postgres:18` (database and backup jobs), `node:24-bookworm-slim` (build and run),
+`cloudflare/cloudflared` (tunnel, tag `latest` because the connector must stay current),
+`caddy:2` (optional HTTPS in front). See `docker/compose.yml`.

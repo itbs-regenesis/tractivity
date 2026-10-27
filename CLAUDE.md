@@ -94,7 +94,7 @@ memory for any library API or version.
 |---|---|
 | `pnpm dev:up` / `pnpm dev:down` | Start dev PostgreSQL (Docker) and `next dev` / stop the dev database |
 | `pnpm verify` | check:rules + Biome + `tsc --noEmit` + unit + integration tests (Docker) + production build |
-| `pnpm verify:e2e` | Build, then Playwright (phone and desktop) against the standalone server |
+| `pnpm verify:e2e` | Build, then Playwright (phone and desktop) against the standalone server and its own database `uriage_e2e` (rebuilt each run on the dev PostgreSQL, which must be up) |
 | `pnpm test:unit` / `pnpm test:integration` / `pnpm test:e2e` | The three test layers |
 | `pnpm check:rules` | Scan for the never do list (`scripts/check-rules.ts`) |
 | `pnpm db:generate` | Generate the next migration from schema changes (hand written SQL: `--custom`) |
@@ -104,6 +104,7 @@ memory for any library API or version.
 | `pnpm manager:create` / `pnpm user:reset-2fa` | First Manager account / clear a user's 2FA (server CLI) |
 | `pnpm anomalies:run` | Recompute anomaly flags now |
 | `pnpm docs:openapi` | Regenerate `docs/openapi.json` |
+| `docker compose --env-file .env -f docker/compose.yml up -d --build` | The production stack (see `docs/DEPLOY.md`); ops scripts in `docker/ops` (backup, restore, restore test, update) |
 
 A pre commit hook runs lint, typecheck and unit tests. Never skip it.
 On Windows, Git Bash rewrites arguments that start with `/`; use `MSYS_NO_PATHCONV=1`.
@@ -134,4 +135,8 @@ paragraph in `docs/PROGRESS.md`, conventional commits (one logical change each).
 not blocking: pick the most conservative and simplest option and record it in `docs/DECISIONS.md`
 (decision, reason, how to change).
 
-Current status: see `docs/PROGRESS.md`.
+Current status: stages 0 to 6 are done and the MVP is waiting for the owner's review. What is
+finished, decided, limited and left to do is in `docs/REPORT_MVP.md`; per stage notes in
+`docs/PROGRESS.md`. Lessons worth remembering: layout and accessibility bugs only showed up in the
+end to end layer (`tests/e2e/layout.spec.ts`, `a11y.spec.ts`), and the restore script's step order
+matters for the append only privileges (D62), so test any change to `docker/ops` on a real stack.

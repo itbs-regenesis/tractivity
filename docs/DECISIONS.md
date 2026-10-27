@@ -185,3 +185,53 @@ baris per item** (lebih mudah dianalisis di Excel).
 yang sudah dimulai berlaku sejak awal rentangnya.** Alasan: kampanye sering ditetapkan setelah
 mulai, dan tanpa ini versi KPI atau target (yang berlaku sejak hari pembuatan) tidak ikut dalam
 penilaian rentang itu. Ubah: isi tanggal berlaku secara eksplisit saat membuat.
+
+## Tahap akhir: uji ujung ke ujung, kemasan, pemasangan
+
+**D60. Uji ujung ke ujung memakai basis data sendiri (`uriage_e2e`) di PostgreSQL pengembangan,
+dibangun ulang dari migrasi setiap kali dijalankan.** Alasan: data contoh pengembangan tidak boleh
+tersentuh, dan tiap proses mulai dari keadaan yang sama. Sesi untuk uji dibuat langsung di basis
+data (kode TOTP hanya boleh dipakai sekali per akun, jadi sepuluh uji paralel yang masuk lewat
+formulir akan saling menabrak); alur masuk, 2FA dan ganti kata sandi diuji lewat formulir asli
+dengan akun sendiri-sendiri. Tiap proyek Playwright (ponsel, desktop) punya akun, wilayah dan outlet
+sendiri. Ubah: `tests/e2e/env.ts` (alamat basis data) dan `global-setup.ts`.
+
+**D61. Gambar Docker: `runner` (aplikasi, 420 MB) dan `tools` (kode lengkap untuk migrasi dan
+perintah satu kali, 1,4 GB).** Migrasi berjalan sebagai layanan sekali jalan sebelum aplikasi naik,
+memakai peran `uriage_migrator`; aplikasi hanya memegang `uriage_app`. Pintu masuk dipilih dengan
+profil Compose (`tunnel` atau `caddy`) lewat `COMPOSE_PROFILES` di `.env`. Gambar dibangun di server,
+bukan diunduh dari registri: tidak ada layanan pihak ketiga yang perlu dipercaya. Ubah:
+`Dockerfile`, `docker/compose.yml`.
+
+**D62. Pemulihan cadangan memulihkan data dulu, baru menerapkan hak akses skema, ke basis data baru
+yang kemudian ditukar namanya.** Ditemukan saat menguji skrip: bila `schema-bootstrap.psql` (yang
+memberi peran aplikasi hak penuh atas tabel yang dibuat sesudahnya) dijalankan sebelum `pg_restore`,
+hasil pemulihan memberi aplikasi hak UPDATE dan DELETE atas `audit_log` dan `sale_items`, karena
+berkas cadangan hanya menambah hak, tidak pernah mencabutnya. Urutan yang benar ditegakkan skrip,
+yang juga memeriksa hasilnya dan berhenti bila hak itu terbuka. Basis data lama tidak dihapus
+melainkan diganti nama (`uriage_before_restore_...`), sehingga pemulihan yang gagal atau salah
+berkas bisa dibatalkan. Ubah: `docker/ops/restore.sh`, `restore-test.sh`.
+
+**D63. Aturan tata letak yang mencegah halaman melebar dari layar.** Uji tata letak pada lebar 320,
+768, 1024 dan 1366 menemukan tiga penyebab: `fieldset` melebar sebesar isinya, item grid tidak mau
+menyusut di bawah isinya, dan `ScrollRegion` tidak benar-benar bisa digulir. Perbaikannya ada di
+`globals.css` (`fieldset { min-width: 0 }`, `.grid > * { min-width: 0 }`) dan `scroll-region.tsx`
+(`overflow-x-auto`). Barisan tombol memakai `flex-wrap`. Uji `layout.spec.ts` menjaganya.
+
+**D64. Kebijakan izin peramban menolak kamera.** Pemindai barcode bukan bagian rilis ini; saat
+nanti dibuat, izin kamera dibuka untuk halamannya saja. Ubah: `next.config.ts`.
+
+**D65. Cloudflare Tunnel menjadi pintu masuk utama; Caddy dengan Let's Encrypt jadi alternatif bila
+ada IP publik.** Alasan: tablet BA dan kantor tidak bisa diandalkan punya IP publik tetap atau
+bebas CGNAT, dan tunnel tidak membuka port di router. Pemeriksaan CGNAT ada di `docs/DEPLOY.md`
+bagian 0. Citra `cloudflared` memakai tag `latest` karena konektornya harus mengikuti Cloudflare.
+
+**D66. `docs/contoh_laporan_guardian.csv` dibuat oleh `scripts/gen-guardian-sample.ts` dari data
+contoh**: nama ditulis dengan huruf besar, awalan "GUARDIAN" dan singkatan seperti laporan sungguhan,
+sebagian produk tidak ada di laporan, sebagian jumlahnya di bawah atau di atas klaim, dan satu
+produk asing. Ubah: jalankan ulang skrip setelah `seed:dummy` untuk bulan lain.
+
+**D67. Semua elemen yang diketuk BA berukuran paling kecil 48 px, dan diuji.** Pengecualian satu-
+satunya adalah tautan "Lewati ke konten utama" yang hanya tampil saat mendapat fokus papan ketik.
+Tombol "Keluarkan" pada daftar perangkat dan baris yang dibatalkan di log penjualan diperbaiki
+(kontras warna, bukan transparansi).

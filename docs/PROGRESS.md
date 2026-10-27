@@ -8,3 +8,57 @@ Repo lama (aplikasi penjualan dan stok) diaudit; hasilnya di `docs/AUDIT_REPO.md
 (Next.js, Drizzle, auth, pembungkus API, PWA, UI dasar, perkakas tes) dipertahankan; seluruh domain
 penjualan, stok, promo, permintaan dan target omzet dibuang. Spesifikasi baru disimpan apa adanya
 di `docs/SPEC.md`, keputusan awal di `docs/DECISIONS.md`.
+
+## Tahap 1, fondasi
+
+Skema baru (23 tabel) dengan satu set migrasi: batasan waktu tumpang tindih lewat `btree_gist`, pemicu
+yang membuat `audit_log` dan `sale_items` hanya bisa ditambah, penjualan hanya bisa di-void, hak akses
+peran aplikasi tanpa DELETE pada data kerja. Auth lengkap (argon2id, sesi cookie, penguncian, ganti
+kata sandi wajib, TOTP 2FA untuk Manager dan SPV dengan kode pemulihan), pembungkus `route()` yang
+menegakkan peran, CSRF, batas laju dan validasi Zod, matriks otorisasi yang menguji setiap rute dengan
+setiap peran, pengelolaan wilayah, outlet, produk (31 SKU dari CSV) dan akun termasuk impor CSV,
+pengaturan sistem dan log audit. Diverifikasi dengan tes integrasi pada PostgreSQL 18 sungguhan.
+
+## Tahap 2, sisi BA
+
+Layar Hari Ini, mulai hari kerja (pilih outlet, hitung stok awal dari stok akhir terakhir), pencatatan
+transaksi per pelanggan dengan batal 5 menit, void beralasan dari Riwayat, selesai hari kerja (stok
+akhir mulai kosong), PWA yang bisa dipasang dan antrean offline di IndexedDB dengan `client_uuid`
+sebagai kunci idempotensi dan indikator "Menyinkronkan" dan "Semua tersimpan". Waktu kejadian
+dipercaya hanya dalam rentang aman. Diuji dengan tes integrasi alur kerja dan tes ujung ke ujung
+satu hari penuh, penjualan offline, dan jawaban yang hilang.
+
+## Tahap 3, KPI dan target
+
+Mesin KPI murni (metrik tetap, periode, cakupan BA dan outlet, bobot, batas atas, proporsional
+terhadap hari tidak bekerja, skor gabungan, warna status dari pengaturan) dengan versi `valid_from`
+dan `valid_to`, aksi massal, salin target dan koreksi surut yang eksplisit dan tercatat. Layar KPI dan
+hari libur untuk Manager, kartu Performa untuk BA. Capaian diuji terhadap SQL independen, termasuk
+batas bulan, minggu dan hari libur.
+
+## Tahap 4, dasbor
+
+Ringkasan, capaian, penjualan, dan ekspor CSV dan Excel untuk Manager dan SPV: enam analisis wajib
+(peringkat BA, outlet, wilayah, produk terlaris per outlet, rata-rata bulanan, tren), panel live
+(polling 15 detik), saringan periode, wilayah, outlet dan BA, tabel yang bisa diurutkan, grafik
+Recharts yang dimuat malas dengan tampilan tabel, dan label "Sementara (belum diverifikasi)" atau
+"Final". Semua angka diuji terhadap SQL.
+
+## Tahap 5, verifikasi dan anomali
+
+Impor laporan Guardian (CSV atau XLSX, pemetaan kolom dengan templat tersimpan, pencocokan nama
+dengan konfirmasi dan alias), rekonsiliasi per outlet, produk dan bulan (`terverifikasi = min(klaim,
+Guardian)`, rasio per BA dan bulan), tujuh aturan anomali dengan ambang di pengaturan, pekerjaan
+berkala tiap 15 menit, dan panel "Perlu dilihat" yang hanya menampilkan. Setiap aturan punya tes.
+
+## Tahap 6, data contoh, pemasangan, penutup
+
+`seed:dummy` (13 akun, 10 wilayah, 25 outlet, 90 hari riwayat dengan pola akhir pekan, hari libur dan
+anomali yang sengaja ditanam) dan `purge:dummy` satu perintah. Lapisan ujung ke ujung Playwright pada
+build produksi dengan basis data sendiri: masuk dan 2FA, satu hari BA penuh, offline dan jawaban hilang,
+dasbor menurut peran, tampilan live, PWA, WCAG 2.1 AA di tema terang dan gelap, tata letak pada empat
+lebar dan target sentuh 48 px; lapisan ini menemukan dan memperbaiki halaman yang melebar dari layar
+(D63). Docker Compose (db, migrate, app, backup, Cloudflare Tunnel atau Caddy), skrip cadangan harian
+14 hari, pemulihan yang aman, uji pemulihan dan pembaruan dengan cadangan lebih dulu, semuanya dicoba
+pada tumpukan sungguhan (uji itu menemukan urutan pemulihan yang akan membuka hak ubah riwayat, D62).
+Dokumen: `DEPLOY.md`, `PANDUAN_PENGGUNA.md`, `REPORT_MVP.md`, `DECISIONS.md`, arsitektur, model data.
