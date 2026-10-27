@@ -14,6 +14,13 @@ if (!url) {
   process.stderr.write('seed:dummy: DATABASE_URL is not set (see .env.example)\n');
   process.exit(1);
 }
+if (process.env.NODE_ENV === 'production' && !process.argv.includes('--force-remote')) {
+  // the Docker images run with NODE_ENV=production, and there the database host is just "db"
+  process.stderr.write(
+    'seed:dummy: refusing to load demo accounts with NODE_ENV=production. Pass --force-remote if you mean it.\n',
+  );
+  process.exit(1);
+}
 const host = new URL(url).hostname;
 const local = ['localhost', '127.0.0.1', '::1', '[::1]', 'db'].includes(host);
 if (!local && !process.argv.includes('--force-remote')) {

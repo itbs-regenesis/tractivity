@@ -261,7 +261,7 @@ lalu akun itu mendaftar 2FA lagi saat masuk.
 ## 9. Isi data nyata
 
 Semua data di aplikasi yang baru dipasang kosong. **Jangan** menjalankan `seed:dummy` di server ini
-(skrip menolak berjalan bila basis datanya bukan di mesin lokal).
+(skrip menolak berjalan di lingkungan produksi, termasuk di dalam Docker).
 
 Masuk sebagai Manager, lalu berurutan:
 
