@@ -1,6 +1,7 @@
 import { loginBody, meDto } from '@/lib/api-schemas';
 import { login } from '@/server/auth/login';
 import { sessionCookie } from '@/server/auth/sessions';
+import { deviceCookie, readDeviceToken } from '@/server/auth/trusted-devices';
 import { route } from '@/server/http/api';
 
 export const POST = route(
@@ -20,12 +21,18 @@ export const POST = route(
         username: body.username,
         password: body.password,
         code: body.code,
+        rememberDevice: body.rememberDevice,
+        deviceToken: readDeviceToken(request.headers.get('cookie')),
         ip: context.ip,
         userAgent: request.headers.get('user-agent'),
         now,
       },
       { requestId: context.requestId, ip: context.ip },
     );
-    return { data: result.user, cookies: [sessionCookie(result.token, secure)] };
+    const cookies = [sessionCookie(result.token, secure)];
+    if (result.trustedDevice) {
+      cookies.push(deviceCookie(result.trustedDevice.token, result.trustedDevice.days, secure));
+    }
+    return { data: result.user, cookies };
   },
 );

@@ -277,3 +277,25 @@
     padding-inline: 0.875rem;
   }
 }
+
+/* Printing the recovery codes: only the codes are printed, on white paper. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    color: #000;
+  }
+  .print-area ul {
+    box-shadow: none;
+    background: #fff;
+    border: 1px solid #000;
+  }
+}

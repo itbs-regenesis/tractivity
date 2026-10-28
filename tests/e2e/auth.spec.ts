@@ -81,17 +81,45 @@ test.describe('sign in', () => {
     await expect(page).toHaveURL(/\/aktifkan-2fa$/);
 
     // the secret is shown for typing into an authenticator; compute the code the way it would
+    // four steps: install, scan, enter the first code, keep the recovery codes
+    await expect(page.getByText('Langkah 1 dari 4')).toBeVisible();
+    await page.getByRole('button', { name: 'Aplikasi sudah terpasang' }).click();
+
+    await expect(page.getByText('Langkah 2 dari 4')).toBeVisible();
     const secret = (await page.locator('p.select-all').textContent())?.trim();
     expect(secret).toMatch(/^[A-Z2-7]{16,}$/);
+    await page.getByRole('button', { name: 'Sudah terpindai' }).click();
+
+    // back and forth does not make a second secret
+    await expect(page.getByText('Langkah 3 dari 4')).toBeVisible();
+    await page.getByRole('button', { name: 'Kembali' }).click();
+    await expect(page.locator('p.select-all')).toHaveText(secret as string);
+    await page.getByRole('button', { name: 'Sudah terpindai' }).click();
+
     const { totpAt } = await import('../../src/server/auth/totp');
     await page
       .getByLabel('Masukkan 6 angka yang tampil di aplikasi')
       .fill(totpAt(secret as string, Date.now()));
     await page.getByRole('button', { name: 'Aktifkan' }).click();
 
+    await expect(page.getByText('Langkah 4 dari 4')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Simpan kode pemulihan' })).toBeVisible();
     await expect(page.locator('ul.font-mono li')).toHaveCount(8);
-    await page.getByRole('button', { name: 'Sudah saya simpan' }).click();
+
+    // the codes can be saved as a file; the way out stays shut until it is confirmed
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Unduh' }).click();
+    const file = await (await download).path();
+    const { readFileSync } = await import('node:fs');
+    const text = readFileSync(file, 'utf8');
+    const shown = await page.locator('ul.font-mono li').allTextContents();
+    for (const code of shown) expect(text).toContain(code);
+
+    const finish = page.getByRole('button', { name: 'Selesai' });
+    await expect(finish).toBeDisabled();
+    await page.getByLabel('Saya sudah menyimpan kode pemulihan di tempat aman').check();
+    await expect(finish).toBeEnabled();
+    await finish.click();
     await expect(page).toHaveURL(/\/dasbor$/);
   });
 });

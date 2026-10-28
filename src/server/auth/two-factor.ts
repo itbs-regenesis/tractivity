@@ -16,6 +16,7 @@ import {
   RECOVERY_CODE_COUNT,
   verifyTotp,
 } from './totp';
+import { revokeAllTrustedDevices } from './trusted-devices';
 
 const ISSUER = 'Retail Tracker';
 
@@ -164,6 +165,7 @@ export async function resetTwoFactor(
     .where(eq(users.id, userId));
   await tx.delete(recoveryCodes).where(eq(recoveryCodes.userId, userId));
   await revokeAllSessions(tx, userId, now);
+  await revokeAllTrustedDevices(tx, context, { userId, reason: 'two_factor_reset', now });
   await writeAudit(tx, context, {
     action: 'auth.totp_reset',
     entityType: 'user',

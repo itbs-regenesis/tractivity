@@ -359,3 +359,36 @@ ganjil terakhir selebar baris di ponsel). Filter berpasangan berbagi baris. Tabe
 yang digulir di dalam wilayahnya (agar tes dan pembaca layar tetap berfungsi) dengan kolom pertama
 menempel di ponsel; mengubahnya menjadi daftar kartu per tabel adalah opsi bila nanti terasa kurang.
 Kartu di dalam panel memakai bayangan datar.
+
+**D79. Pendaftaran 2FA dalam empat langkah.** `/aktifkan-2fa` kini berjalan bertahap: pasang aplikasi,
+pindai kode (atau salin kunci), masukkan kode pertama, simpan kode pemulihan, dengan penanda "Langkah n
+dari 4" (angka dan kata, tanda centang untuk langkah selesai). Rahasia dibuat sekali per kunjungan
+halaman (kembali ke langkah sebelumnya tidak membuat rahasia baru, diuji). Kode pemulihan bisa disalin,
+diunduh sebagai `.txt` atau dicetak (CSS cetak hanya mencetak kode), dan tombol "Selesai" baru aktif
+setelah kotak "Saya sudah menyimpan" dicentang, karena kode tidak pernah ditampilkan lagi. Kartu 2FA di
+halaman akun memakai komponen kode pemulihan yang sama. Daftar pengguna menampilkan status 2FA sebagai
+ikon, warna dan kata ("Aktif" / "Belum aktif"). Passkey tidak dibangun; dicatat sebagai opsi
+berikutnya di laporan.
+
+**D80. Perangkat tepercaya (lewati kode 2FA).** Manager dan SPV bisa mencentang "Ingat perangkat ini
+selama N hari" di langkah kode. Server menyimpan baris di `trusted_devices` (hanya SHA-256 token; token
+asli hanya ada di cookie `uriage_device`, HttpOnly, SameSite=Lax, Secure di HTTPS, umur N hari) dan
+mengaudit `auth.device_trusted`. Aturan: (1) kata sandi tetap selalu diperiksa; (2) hanya kode TOTP
+asli yang boleh mendaftarkan perangkat, kode pemulihan tidak (ponsel mungkin hilang); (3) token milik
+satu akun tidak berlaku untuk akun lain; (4) masa berlaku tetap sejak dibuat (tidak diperpanjang saat
+dipakai, supaya paparan ada batasnya), hanya `last_used_at` yang bergerak; (5) semua perangkat sebuah
+akun dicabut otomatis saat kata sandi diganti atau direset, 2FA direset, peran berubah atau akun
+dinonaktifkan (audit `auth.devices_revoked` dengan alasan); (6) pemilik melihat dan mencabut
+perangkatnya sendiri di halaman akun (`GET /auth/trusted-devices`, `DELETE /auth/trusted-devices/{id}`,
+id akun lain terlihat seperti "tidak ada"); (7) baris tidak pernah dihapus, hanya `revoked_at` (hak
+DELETE dan TRUNCATE dicabut dari `uriage_app`). Pengaturan Manager `trusted_device_days`: bawaan 14, 0
+mematikan fitur (tidak ada perangkat baru dan yang lama tidak berlaku), maksimum 90. Cara mengubah:
+Pengaturan > Keamanan. Risiko yang diterima: tablet atau laptop bersama; teks login memberi petunjuk
+"jangan dicentang di perangkat bersama".
+
+**D81. Serah terima akun.** Dialog kata sandi sementara punya tombol "Salin petunjuk login": teks siap
+tempel berisi alamat, nama pengguna dan kata sandi sementara (bentuk "kamu" untuk BA, netral plus
+langkah 2FA untuk Manager dan SPV). Hasil impor BA bisa diunduh sebagai CSV (`akun-baru.csv`, BOM UTF-8,
+sel yang diawali `=`, `+`, `-`, `@`, tab atau CR diberi apostrof agar Excel tidak menjalankannya).
+Kata sandi sementara hanya hidup di memori halaman dan file yang diunduh pengguna; tidak ada yang
+disimpan atau dikirim ke mana pun. Berkas CSV itu berisi rahasia: hapus setelah dibagikan.

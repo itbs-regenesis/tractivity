@@ -23,7 +23,7 @@ export default async function EnableTwoFactorPage() {
         <h1 className="text-xl font-semibold">{t.twoFactor.title}</h1>
         <p className="text-sm text-muted-foreground">{t.twoFactor.intro}</p>
       </div>
-      <TwoFactorSetup />
+      <TwoFactorSetup username={user.username} />
     </main>
   );
 }

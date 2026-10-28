@@ -194,6 +194,8 @@ export const id = {
     codeHint: 'Masukkan 6 angka dari aplikasi autentikator, atau satu kode pemulihan.',
     code: 'Kode',
     codeSubmit: 'Verifikasi',
+    rememberDevice: 'Ingat perangkat ini selama {n} hari',
+    rememberDeviceHint: 'Jangan dicentang di perangkat yang dipakai bersama.',
     changeTitle: 'Ganti kata sandi',
     changeIntro: 'Demi keamanan, buat kata sandi baru sebelum melanjutkan.',
     changeIntroVoluntary: 'Perangkat lain akan otomatis keluar setelah kata sandi diganti.',
@@ -233,6 +235,72 @@ export const id = {
     regenerate: 'Buat kode pemulihan baru',
     regenerateHint: 'Kode lama tidak berlaku lagi. Masukkan kode dari aplikasi untuk melanjutkan.',
     qrLabel: 'Kode QR untuk aplikasi autentikator',
+    stepOf: 'Langkah {n} dari {total}',
+    stepsLabel: 'Langkah pendaftaran',
+    steps: {
+      install: 'Pasang aplikasi',
+      scan: 'Pindai kode',
+      verify: 'Masukkan kode',
+      save: 'Simpan kode pemulihan',
+    },
+    installTitle: 'Pasang aplikasi autentikator',
+    installBody:
+      'Buka toko aplikasi di ponsel, lalu pasang salah satu aplikasi autentikator. Aplikasinya gratis dan bekerja tanpa sinyal.',
+    installApps: 'Contoh: Google Authenticator, Microsoft Authenticator, Authy.',
+    installDone: 'Aplikasi sudah terpasang',
+    scanTitle: 'Pindai kode QR',
+    scanBody:
+      'Di aplikasi, pilih tambah akun lalu pindai kode ini. Bila tidak bisa memindai, ketik kunci di bawahnya.',
+    copyKey: 'Salin kunci',
+    keyCopied: 'Kunci tersalin',
+    scanDone: 'Sudah terpindai',
+    verifyTitle: 'Masukkan kode dari aplikasi',
+    verifyBody:
+      'Aplikasi menampilkan 6 angka yang berganti tiap 30 detik. Ketik angka yang tampil sekarang.',
+    back: 'Kembali',
+    saveTitle: 'Simpan kode pemulihan',
+    saveBody:
+      'Kode ini dipakai bila ponsel hilang atau rusak. Tiap kode hanya berlaku sekali dan tidak akan ditampilkan lagi. Simpan di tempat aman, bukan di ponsel yang sama.',
+    copyCodes: 'Salin',
+    downloadCodes: 'Unduh',
+    printCodes: 'Cetak',
+    codesCopied: 'Kode pemulihan tersalin',
+    savedCheck: 'Saya sudah menyimpan kode pemulihan di tempat aman',
+    finish: 'Selesai',
+    fileTitle: 'Kode pemulihan {app}',
+    fileAccount: 'Akun: {username}',
+    fileNote: 'Tiap kode hanya berlaku sekali. Simpan di tempat aman.',
+    fileName: 'kode-pemulihan-{username}.txt',
+  },
+
+  trusted: {
+    title: 'Perangkat tepercaya',
+    hint: 'Di perangkat ini kode 2FA tidak diminta saat masuk, sampai waktunya habis. Kata sandi tetap diminta.',
+    empty: 'Belum ada perangkat tepercaya.',
+    until: 'Berlaku sampai',
+    lastUsed: 'Terakhir dipakai',
+    revoke: 'Cabut',
+    revoked: 'Perangkat tidak lagi dipercaya.',
+    loadFailed: 'Perangkat tepercaya belum bisa dimuat.',
+    off: 'Fitur ini sedang dimatikan oleh Manager.',
+  },
+
+  // Text handed to a new account owner (copied from the account dialogs), and the list file.
+  handover: {
+    greetingBa: 'Halo {name},',
+    greetingStaff: 'Selamat datang, {name}.',
+    intro: 'Akun {app} sudah siap.',
+    address: 'Alamat: {url}',
+    username: 'Nama pengguna: {username}',
+    password: 'Kata sandi sementara: {password}',
+    changeBa:
+      'Saat pertama masuk, kamu diminta membuat kata sandi baru. Jangan bagikan kata sandi ini ke siapa pun.',
+    changeStaff:
+      'Saat pertama masuk, Anda diminta membuat kata sandi baru. Jangan bagikan kata sandi ini ke siapa pun.',
+    twoFactor:
+      'Setelah itu Anda diminta memasang aplikasi autentikator (misalnya Google Authenticator) di ponsel dan memindai kode QR. Siapkan ponsel Anda.',
+    csvHeaders: ['Nama pengguna', 'Kata sandi sementara'],
+    csvName: 'akun-baru.csv',
   },
 
   account: {

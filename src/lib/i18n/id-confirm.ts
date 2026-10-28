@@ -36,6 +36,12 @@ export const idConfirm = {
     confirm: 'Ya, keluarkan',
   },
 
+  trusted: {
+    title: 'Cabut kepercayaan perangkat ini?',
+    body: 'Di perangkat itu kode 2FA diminta lagi saat masuk berikutnya.',
+    confirm: 'Ya, cabut',
+  },
+
   recovery: {
     title: 'Buat kode pemulihan baru?',
     body: 'Kode pemulihan yang lama tidak berlaku lagi. Simpan yang baru di tempat aman.',

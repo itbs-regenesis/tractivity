@@ -5,6 +5,7 @@ import type { CredentialDto, UserDto } from '@/lib/api-schemas';
 import { type RequestContext, writeAudit } from '../audit/audit';
 import { generateTemporaryPassword, hashPassword } from '../auth/passwords';
 import { revokeAllSessions } from '../auth/sessions';
+import { revokeAllTrustedDevices } from '../auth/trusted-devices';
 import { resetTwoFactor } from '../auth/two-factor';
 import type { Db, Tx } from '../db/client';
 import { PG_UNIQUE_VIOLATION, pgCode, pgConstraint } from '../db/errors';
@@ -269,7 +270,10 @@ export async function updateUser(
 
       const privilegeChanged =
         (patch.isActive === false && before.user.isActive) || newRole !== currentRole;
-      if (privilegeChanged) await revokeAllSessions(tx, id, now);
+      if (privilegeChanged) {
+        await revokeAllSessions(tx, id, now);
+        await revokeAllTrustedDevices(tx, context, { userId: id, reason: 'account_changed', now });
+      }
 
       const after = await loadRow(tx, id);
       await writeAudit(tx, context, {
@@ -304,6 +308,7 @@ export async function resetPassword(
       .set({ passwordHash, mustChangePassword: true, updatedAt: now })
       .where(eq(users.id, id));
     await revokeAllSessions(tx, id, now);
+    await revokeAllTrustedDevices(tx, context, { userId: id, reason: 'password_reset', now });
     await writeAudit(tx, context, {
       action: 'user.password_reset',
       entityType: 'user',

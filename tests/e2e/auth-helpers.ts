@@ -26,7 +26,8 @@ export async function startAs(page: Page, testInfo: TestInfo, key: AccountKey): 
 }
 
 /** The six digit code the authenticator app would show right now for the demo staff accounts. */
-export const currentCode = (): string => totpAt(DUMMY_TOTP_SECRET, Date.now());
+export const currentCode = (stepsAhead = 0): string =>
+  totpAt(DUMMY_TOTP_SECRET, Date.now() + stepsAhead * 30_000);
 
 const writeHeaders = { origin: ORIGIN, 'x-requested-with': 'uriage-ba' };
 

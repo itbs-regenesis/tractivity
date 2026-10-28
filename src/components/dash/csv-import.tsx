@@ -1,6 +1,6 @@
 'use client';
 
-import { Upload } from 'lucide-react';
+import { Download, Upload } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useConfirm } from '@/components/feedback/feedback-provider';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { ImportResultDto } from '@/lib/api-schemas';
+import { downloadText } from '@/lib/browser-files';
+import { credentialsCsv } from '@/lib/handover';
 import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
 
@@ -163,6 +165,16 @@ export function CsvImportButton({
                   </li>
                 ))}
               </ul>
+              <Button
+                variant="outline"
+                className="mt-2 justify-self-start"
+                onClick={() =>
+                  downloadText(t.handover.csvName, credentialsCsv(result.credentials), 'text/csv')
+                }
+              >
+                <Download className="size-4" aria-hidden="true" />
+                {t.dash.users.downloadCsv}
+              </Button>
             </div>
           ) : null}
           <DialogFooter>

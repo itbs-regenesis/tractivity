@@ -1,5 +1,6 @@
 import { DevicesList } from '@/components/account/devices-list';
 import { SignOutButton } from '@/components/account/sign-out-button';
+import { TrustedDevicesList } from '@/components/account/trusted-devices-list';
 import { TwoFactorCard } from '@/components/account/two-factor-card';
 import { ChangePasswordForm } from '@/components/auth/change-password-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,7 +36,19 @@ export function AccountView({ user }: { user: SessionUser }) {
             <CardTitle>{t.twoFactor.status}</CardTitle>
           </CardHeader>
           <CardContent>
-            <TwoFactorCard />
+            <TwoFactorCard username={user.username} />
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {isStaffRole(user.role) ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t.trusted.title}</CardTitle>
+            <p className="text-sm text-muted-foreground">{t.trusted.hint}</p>
+          </CardHeader>
+          <CardContent>
+            <TrustedDevicesList />
           </CardContent>
         </Card>
       ) : null}

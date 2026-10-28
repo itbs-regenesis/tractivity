@@ -81,6 +81,32 @@ export const sessions = pgTable(
  * are pruned by the login service. Usernames are stored lowercased exactly as typed, even when
  * no such user exists, so probing unknown names is throttled too.
  */
+/**
+ * A browser that skipped the two factor code at sign in because the person asked to remember it.
+ * Only the SHA-256 of the cookie token is stored. A device is switched off (revoked_at), never
+ * deleted, so the history of which devices were trusted stays in the table and in the audit log.
+ */
+export const trustedDevices = pgTable(
+  'trusted_devices',
+  {
+    id: pk(),
+    userId: fk()
+      .notNull()
+      .references(() => users.id),
+    tokenHash: text().notNull(),
+    userAgent: text(),
+    lastUsedAt: ts().notNull().defaultNow(),
+    expiresAt: ts().notNull(),
+    revokedAt: ts(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('trusted_devices_token_hash_key').on(t.tokenHash),
+    index('trusted_devices_user_idx').on(t.userId),
+    check('trusted_devices_expiry_chk', sql`${t.expiresAt} > ${t.createdAt}`),
+  ],
+);
+
 export const loginAttempts = pgTable(
   'login_attempts',
   {

@@ -15,7 +15,7 @@ import { useAsync } from '@/lib/use-async';
 type Status = { enabled: boolean; recoveryCodesLeft: number };
 
 /** Two factor status for Manager and SPV, with new recovery codes on request. */
-export function TwoFactorCard() {
+export function TwoFactorCard({ username }: { username: string }) {
   const { confirm } = useConfirm();
   const codeId = useId();
   const status = useAsync(() => api<Status>('GET', '/auth/2fa'), []);
@@ -49,7 +49,9 @@ export function TwoFactorCard() {
     }
   }
 
-  if (codes) return <RecoveryCodes codes={codes} onDone={() => setCodes(null)} />;
+  if (codes) {
+    return <RecoveryCodes codes={codes} username={username} onDone={() => setCodes(null)} />;
+  }
   if (status.status !== 'ready') return null;
   return (
     <div className="grid gap-4">

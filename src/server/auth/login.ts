@@ -5,10 +5,12 @@ import { type RequestContext, writeAudit } from '../audit/audit';
 import type { Db } from '../db/client';
 import { newId } from '../db/ids';
 import { loginAttempts, recoveryCodes, users } from '../db/schema';
+import { getSettings } from '../services/settings';
 import { dummyHash, verifyPassword } from './passwords';
 import { open } from './secrets';
 import { createSession, type SessionUser } from './sessions';
 import { hashRecoveryCode, verifyTotp } from './totp';
+import { checkTrustedDevice, trustDevice } from './trusted-devices';
 
 /** A failure counts for this long. */
 export const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
@@ -67,12 +69,22 @@ export type LoginInput = {
   password: string;
   /** One time code from the authenticator app, or a recovery code. Needed for Manager and SPV. */
   code?: string | undefined;
+  /** Remember this browser so the next sign in skips the code. Only honoured after a TOTP code. */
+  rememberDevice?: boolean | undefined;
+  /** The token from the trusted device cookie, if the browser sent one. */
+  deviceToken?: string | null | undefined;
   ip: string | null;
   userAgent: string | null;
   now: Date;
 };
 
-export type LoginResult = { user: SessionUser; token: string; sessionId: string };
+export type LoginResult = {
+  user: SessionUser;
+  token: string;
+  sessionId: string;
+  /** Set when this browser was just remembered: the cookie value and for how many days. */
+  trustedDevice?: { token: string; days: number };
+};
 
 /** A six digit code is a TOTP code; anything else is tried as a recovery code. */
 const looksLikeTotp = (code: string): boolean => /^\d{6}$/.test(code.replace(/\s/g, ''));
@@ -85,6 +97,10 @@ const looksLikeTotp = (code: string): boolean => /^\d{6}$/.test(code.replace(/\s
  * Manager and SPV accounts with two factor on must also give a code: without one the call fails
  * with TOTP_REQUIRED after the password was right (no failure is counted), a wrong code counts as
  * a failed attempt like a wrong password.
+ *
+ * A browser remembered earlier (trusted device cookie, valid for THIS user, feature on) skips the
+ * code. The password is always checked. A device is remembered only when the person asks for it
+ * and gave a real TOTP code (a recovery code means the phone may be lost, so it never does).
  */
 export async function login(
   db: Db,
@@ -138,51 +154,80 @@ export async function login(
   }
 
   const role = user.role as UserRole;
+  let remember: { token: string; days: number } | undefined;
   if (isStaffRole(role) && user.totpEnabledAt !== null && user.totpSecretEnc !== null) {
     const code = input.code?.trim() ?? '';
-    if (code === '') throw new AppError('TOTP_REQUIRED');
+    const { trusted_device_days: deviceDays } = await getSettings(db);
+    const trusted =
+      code === '' &&
+      (await checkTrustedDevice(db, {
+        userId: user.id,
+        token: input.deviceToken ?? null,
+        days: deviceDays,
+        now,
+      }));
+    if (code === '' && !trusted) {
+      throw new AppError('TOTP_REQUIRED', { trustedDeviceDays: deviceDays });
+    }
 
-    let accepted = false;
-    if (looksLikeTotp(code)) {
-      const verdict = verifyTotp(open(user.totpSecretEnc), code, now.getTime(), user.totpLastStep);
-      if (verdict.ok) {
-        accepted = true;
-        await db.update(users).set({ totpLastStep: verdict.step }).where(eq(users.id, user.id));
+    if (!trusted) {
+      let accepted = false;
+      let viaTotp = false;
+      if (looksLikeTotp(code)) {
+        const verdict = verifyTotp(
+          open(user.totpSecretEnc),
+          code,
+          now.getTime(),
+          user.totpLastStep,
+        );
+        if (verdict.ok) {
+          accepted = true;
+          viaTotp = true;
+          await db.update(users).set({ totpLastStep: verdict.step }).where(eq(users.id, user.id));
+        }
+      } else {
+        const used = await db
+          .update(recoveryCodes)
+          .set({ usedAt: now })
+          .where(
+            and(
+              eq(recoveryCodes.userId, user.id),
+              eq(recoveryCodes.codeHash, hashRecoveryCode(code)),
+              isNull(recoveryCodes.usedAt),
+            ),
+          )
+          .returning({ id: recoveryCodes.id });
+        if (used.length > 0) {
+          accepted = true;
+          await writeAudit(
+            db,
+            { ...context, actorUserId: user.id },
+            { action: 'auth.recovery_code_used', entityType: 'user', entityId: user.id },
+          );
+        }
       }
-    } else {
-      const used = await db
-        .update(recoveryCodes)
-        .set({ usedAt: now })
-        .where(
-          and(
-            eq(recoveryCodes.userId, user.id),
-            eq(recoveryCodes.codeHash, hashRecoveryCode(code)),
-            isNull(recoveryCodes.usedAt),
-          ),
-        )
-        .returning({ id: recoveryCodes.id });
-      if (used.length > 0) {
-        accepted = true;
+      if (!accepted) {
+        await record(false);
         await writeAudit(
           db,
-          { ...context, actorUserId: user.id },
-          { action: 'auth.recovery_code_used', entityType: 'user', entityId: user.id },
+          { ...context, actorUserId: null },
+          {
+            action: 'auth.totp_failed',
+            entityType: 'user',
+            entityId: user.id,
+            after: { username: identifier },
+          },
         );
+        throw new AppError('TOTP_INVALID');
       }
-    }
-    if (!accepted) {
-      await record(false);
-      await writeAudit(
-        db,
-        { ...context, actorUserId: null },
-        {
-          action: 'auth.totp_failed',
-          entityType: 'user',
-          entityId: user.id,
-          after: { username: identifier },
-        },
-      );
-      throw new AppError('TOTP_INVALID');
+      if (viaTotp && input.rememberDevice === true && deviceDays > 0) {
+        const device = await trustDevice(
+          db,
+          { ...context, actorUserId: user.id },
+          { userId: user.id, userAgent: input.userAgent, days: deviceDays, now },
+        );
+        remember = { token: device.token, days: deviceDays };
+      }
     }
   }
 
@@ -207,6 +252,7 @@ export async function login(
   return {
     token: session.token,
     sessionId: session.sessionId,
+    ...(remember && { trustedDevice: remember }),
     user: {
       id: user.id,
       username: user.username,

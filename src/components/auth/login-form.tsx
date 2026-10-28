@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiError, api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
+import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
 
 /** Password first; Manager and SPV are then asked for the code from their authenticator app. */
@@ -20,6 +21,9 @@ export function LoginForm() {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [needCode, setNeedCode] = useState(false);
+  /** How many days a browser can be remembered, as the server said when it asked for the code. */
+  const [deviceDays, setDeviceDays] = useState(0);
+  const [remember, setRemember] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -30,13 +34,20 @@ export function LoginForm() {
     setError(null);
     try {
       await api('POST', '/auth/login', {
-        body: { username, password, ...(needCode && code.trim() !== '' && { code: code.trim() }) },
+        body: {
+          username,
+          password,
+          ...(needCode && code.trim() !== '' && { code: code.trim() }),
+          ...(needCode && remember && deviceDays > 0 && { rememberDevice: true }),
+        },
       });
       // "/" sends each role to its home, or to the account setup steps
       router.replace('/');
       router.refresh();
     } catch (e) {
       if (e instanceof ApiError && e.code === 'TOTP_REQUIRED') {
+        const days = Number(e.details.trustedDeviceDays);
+        setDeviceDays(Number.isFinite(days) ? days : 0);
         setNeedCode(true);
         setBusy(false);
         return;
@@ -47,6 +58,7 @@ export function LoginForm() {
         setPassword('');
         setNeedCode(false);
         setCode('');
+        setRemember(false);
       }
       setBusy(false);
     }
@@ -71,6 +83,20 @@ export function LoginForm() {
             autoFocus
             aria-describedby={error ? errorId : undefined}
           />
+          {deviceDays > 0 ? (
+            <label className="flex min-h-12 items-start gap-3 py-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-5 shrink-0"
+                checked={remember}
+                onChange={(event) => setRemember(event.target.checked)}
+              />
+              <span className="grid gap-0.5">
+                <span>{fill(t.auth.rememberDevice, { n: deviceDays })}</span>
+                <span className="text-xs text-muted-foreground">{t.auth.rememberDeviceHint}</span>
+              </span>
+            </label>
+          ) : null}
         </div>
       ) : (
         <>

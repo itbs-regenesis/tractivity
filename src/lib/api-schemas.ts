@@ -39,6 +39,7 @@ export const loginBody = z.object({
   username: z.string().trim().min(1).max(254),
   password: z.string().min(1).max(128),
   code: z.string().trim().max(32).optional(),
+  rememberDevice: z.boolean().optional(),
 });
 export const changePasswordBody = z.object({
   currentPassword: z.string().min(1).max(128),
@@ -65,6 +66,16 @@ export const sessionDto = z.object({
   current: z.boolean(),
 });
 export type SessionDto = z.infer<typeof sessionDto>;
+
+export const trustedDeviceDto = z.object({
+  id: uuid(),
+  userAgent: z.string().nullable(),
+  createdAt: iso(),
+  lastUsedAt: iso(),
+  expiresAt: iso(),
+  current: z.boolean(),
+});
+export type TrustedDeviceDto = z.infer<typeof trustedDeviceDto>;
 
 export const totpSetupDto = z.object({
   secret: z.string(),

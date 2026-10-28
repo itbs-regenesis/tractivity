@@ -96,3 +96,19 @@ saling menimpa, label bar bawah yang tidak bertumpuk, tabel dengan kolom pertama
 Dua jaring pengaman baru di `tests/e2e/fit.spec.ts`: anggaran elemen menempel dan detektor tabrakan
 (kontrol saling menimpa, teks di bawah kontrol, teks meluap atau terpotong, guliran ke samping) pada 8
 ukuran layar untuk 17 halaman. `pnpm verify` dan seluruh e2e hijau.
+
+## Revisi 1, Tahap 5
+
+Pendaftaran 2FA kini empat langkah dengan penanda langkah, kunci yang bisa disalin dan kode pemulihan
+yang bisa disalin, diunduh atau dicetak (tombol selesai baru aktif setelah dicentang, D79). Perangkat
+tepercaya: kotak "Ingat perangkat ini selama N hari" di langkah kode, tabel `trusted_devices` (migrasi
+0003, hanya hash token, tidak pernah dihapus), cookie `uriage_device`, pengaturan `trusted_device_days`
+(bawaan 14, 0 mematikan), pencabutan otomatis saat kata sandi, 2FA, peran atau status akun berubah,
+daftar dan pencabutan di halaman akun, semuanya diaudit (D80). Serah terima akun: "Salin petunjuk
+login" dan unduh CSV akun baru dengan sel yang dinetralkan dari rumus (D81); status 2FA di daftar
+pengguna memakai ikon, warna dan kata. Tes baru: 20 tes integrasi (`trusted-devices.test.ts`: cookie,
+hash, akun lain, token palsu atau kedaluwarsa, fitur dimatikan, kode pemulihan, IDOR, pencabutan
+otomatis, audit), unit handover, e2e `two-factor.spec.ts` dan alur pendaftaran bertahap di
+`auth.spec.ts`. Yang belum bisa diuji di sini: pemindaian QR dengan aplikasi autentikator sungguhan di
+ponsel (kodenya dihitung dari kunci di tes) dan pencetakan ke kertas (`window.print` tidak dijalankan
+di Playwright; hanya CSS cetaknya yang ada).

@@ -6,6 +6,7 @@ import type { Db } from '../db/client';
 import { users } from '../db/schema';
 import { hashPassword, verifyPassword } from './passwords';
 import { revokeAllSessions, revokeSession } from './sessions';
+import { revokeAllTrustedDevices } from './trusted-devices';
 
 export async function logout(
   db: Db,
@@ -61,6 +62,11 @@ export async function changePassword(
       .set({ passwordHash, mustChangePassword: false })
       .where(eq(users.id, userId));
     const revoked = await revokeAllSessions(tx, userId, input.now, input.sessionId);
+    await revokeAllTrustedDevices(tx, context, {
+      userId,
+      reason: 'password_changed',
+      now: input.now,
+    });
     await writeAudit(tx, context, {
       action: 'auth.password_changed',
       entityType: 'user',

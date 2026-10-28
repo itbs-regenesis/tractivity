@@ -28,6 +28,8 @@ import * as authLogout from '@/app/api/v1/auth/logout/route';
 import * as authMe from '@/app/api/v1/auth/me/route';
 import * as authSessionsId from '@/app/api/v1/auth/sessions/[id]/route';
 import * as authSessions from '@/app/api/v1/auth/sessions/route';
+import * as authTrustedDevicesId from '@/app/api/v1/auth/trusted-devices/[id]/route';
+import * as authTrustedDevices from '@/app/api/v1/auth/trusted-devices/route';
 import * as exportsKind from '@/app/api/v1/exports/[kind]/route';
 import * as guardianRatios from '@/app/api/v1/guardian/ratios/route';
 import * as guardianReconciliation from '@/app/api/v1/guardian/reconciliation/route';
@@ -109,6 +111,8 @@ const MODULES: Array<Record<string, unknown>> = [
   authMe,
   authSessions,
   authSessionsId,
+  authTrustedDevices,
+  authTrustedDevicesId,
   exportsKind,
   guardianRatios,
   guardianReconciliation,

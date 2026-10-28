@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy, Plus } from 'lucide-react';
+import { Check, Copy, Plus, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useConfirm } from '@/components/feedback/feedback-provider';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +20,9 @@ import { USER_ROLES, type UserRole } from '@/domain/enums';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { CredentialDto, RegionDto, UserDto } from '@/lib/api-schemas';
+import { copyText } from '@/lib/browser-files';
 import { formatDateTime } from '@/lib/format';
+import { handoverText } from '@/lib/handover';
 import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
 import { useAsync } from '@/lib/use-async';
@@ -36,6 +38,7 @@ function CredentialBox({
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [instructionsCopied, setInstructionsCopied] = useState(false);
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
@@ -59,10 +62,7 @@ function CredentialBox({
           <Button
             variant="outline"
             onClick={async () => {
-              await navigator.clipboard
-                ?.writeText(credential.temporaryPassword)
-                .catch(() => undefined);
-              setCopied(true);
+              setCopied(await copyText(credential.temporaryPassword));
             }}
           >
             {copied ? (
@@ -71,6 +71,29 @@ function CredentialBox({
               <Copy className="size-4" aria-hidden="true" />
             )}
             {copied ? t.dash.users.copied : t.dash.users.copy}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={async () => {
+              setInstructionsCopied(
+                await copyText(
+                  handoverText({
+                    fullName: credential.user.fullName,
+                    username: credential.user.username,
+                    temporaryPassword: credential.temporaryPassword,
+                    role: credential.user.role,
+                    origin: window.location.origin,
+                  }),
+                ),
+              );
+            }}
+          >
+            {instructionsCopied ? (
+              <Check className="size-4" aria-hidden="true" />
+            ) : (
+              <Copy className="size-4" aria-hidden="true" />
+            )}
+            {instructionsCopied ? t.dash.users.instructionsCopied : t.dash.users.copyInstructions}
           </Button>
           <Button onClick={onClose}>{t.common.done}</Button>
         </DialogFooter>
@@ -340,11 +363,19 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
                 key: '2fa',
                 header: t.dash.users.twoFactor,
                 cell: (u) =>
-                  u.role === 'BA'
-                    ? '-'
-                    : u.totpEnabled
-                      ? t.dash.users.twoFactorOn
-                      : t.dash.users.twoFactorOff,
+                  u.role === 'BA' ? (
+                    '-'
+                  ) : u.totpEnabled ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
+                      <Check className="size-3" aria-hidden="true" />
+                      {t.dash.users.twoFactorOn}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">
+                      <TriangleAlert className="size-3" aria-hidden="true" />
+                      {t.dash.users.twoFactorOff}
+                    </span>
+                  ),
               },
               {
                 key: 'login',
