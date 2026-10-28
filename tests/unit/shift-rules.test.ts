@@ -148,6 +148,20 @@ describe('checkStockCount', () => {
     ).toEqual([]);
   });
 
+  it('accepts a count where every product is 0 (an empty counter is a valid count)', () => {
+    expect(
+      checkStockCount(
+        [
+          { productId: 'a', qty: 0 },
+          { productId: 'b', qty: 0 },
+          { productId: 'c', qty: 0 },
+        ],
+        active,
+        999,
+      ),
+    ).toEqual([]);
+  });
+
   it('reports missing, unknown, repeated and out of range products', () => {
     const issues = checkStockCount(
       [

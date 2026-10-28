@@ -1,0 +1,288 @@
+[
+  {
+    "page": "ba-hari-ini",
+    "elements": [
+      {
+        "what": "header.sticky.top-0.z-30",
+        "position": "sticky",
+        "height": 56,
+        "top": 0
+      },
+      {
+        "what": "nav.fixed.inset-x-0.bottom-0",
+        "position": "fixed",
+        "height": 65,
+        "top": 779
+      }
+    ],
+    "totalHeight": 121,
+    "share": 14
+  },
+  {
+    "page": "ba-jual",
+    "elements": [
+      {
+        "what": "header.sticky.top-0.z-30",
+        "position": "sticky",
+        "height": 56,
+        "top": 0
+      },
+      {
+        "what": "div.fixed.inset-x-0.bottom-[calc(4.5rem+env(safe-area-inset-bottom))]",
+        "position": "fixed",
+        "height": 81,
+        "top": 691
+      },
+      {
+        "what": "nav.fixed.inset-x-0.bottom-0",
+        "position": "fixed",
+        "height": 65,
+        "top": 779
+      }
+    ],
+    "totalHeight": 202,
+    "share": 24
+  },
+  {
+    "page": "ba-performa",
+    "elements": [
+      {
+        "what": "header.sticky.top-0.z-30",
+        "position": "sticky",
+        "height": 56,
+        "top": 0
+      },
+      {
+        "what": "nav.fixed.inset-x-0.bottom-0",
+        "position": "fixed",
+        "height": 65,
+        "top": 779
+      }
+    ],
+    "totalHeight": 121,
+    "share": 14
+  },
+  {
+    "page": "ba-riwayat",
+    "elements": [
+      {
+        "what": "header.sticky.top-0.z-30",
+        "position": "sticky",
+        "height": 56,
+        "top": 0
+      },
+      {
+        "what": "nav.fixed.inset-x-0.bottom-0",
+        "position": "fixed",
+        "height": 65,
+        "top": 779
+      }
+    ],
+    "totalHeight": 121,
+    "share": 14
+  },
+  {
+    "page": "ba-stok-awal",
+    "elements": [
+      {
+        "what": "header.sticky.top-0.z-30",
+        "position": "sticky",
+        "height": 56,
+        "top": 0
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 380
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 662
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 944
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 1374
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 1508
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 1716
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 1924
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 2132
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 2414
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 2696
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 2978
+      },
+      {
+        "what": "div.sticky.top-14.z-10",
+        "position": "sticky",
+        "height": 36,
+        "top": 3186
+      },
+      {
+        "what": "div.fixed.inset-x-0.bottom-[calc(4.5rem+env(safe-area-inset-bottom))]",
+        "position": "fixed",
+        "height": 105,
+        "top": 667
+      },
+      {
+        "what": "nav.fixed.inset-x-0.bottom-0",
+        "position": "fixed",
+        "height": 65,
+        "top": 779
+      }
+    ],
+    "totalHeight": 658,
+    "share": 78
+  },
+  {
+    "page": "dasbor-ringkasan",
+    "elements": [
+      {
+        "what": "header.sticky.top-0.z-30",
+        "position": "sticky",
+        "height": 56,
+        "top": 0
+      },
+      {
+        "what": "section.sticky.top-0.z-20",
+        "position": "sticky",
+        "height": 353,
+        "top": 140
+      },
+      {
+        "what": "nav.fixed.inset-x-0.bottom-0",
+        "position": "fixed",
+        "height": 79,
+        "top": 765
+      }
+    ],
+    "totalHeight": 488,
+    "share": 58
+  },
+  {
+    "page": "dasbor-capaian",
+    "elements": [
+      {
+        "what": "header.sticky.top-0.z-30",
+        "position": "sticky",
+        "height": 56,
+        "top": 0
+      },
+      {
+        "what": "nav.fixed.inset-x-0.bottom-0",
+        "position": "fixed",
+        "height": 79,
+        "top": 765
+      }
+    ],
+    "totalHeight": 135,
+    "share": 16
+  },
+  {
+    "page": "dasbor-penjualan",
+    "elements": [
+      {
+        "what": "header.sticky.top-0.z-30",
+        "position": "sticky",
+        "height": 56,
+        "top": 0
+      },
+      {
+        "what": "section.sticky.top-0.z-20",
+        "position": "sticky",
+        "height": 353,
+        "top": 172
+      },
+      {
+        "what": "nav.fixed.inset-x-0.bottom-0",
+        "position": "fixed",
+        "height": 79,
+        "top": 765
+      }
+    ],
+    "totalHeight": 488,
+    "share": 58
+  },
+  {
+    "page": "dasbor-perhatian",
+    "elements": [
+      {
+        "what": "header.sticky.top-0.z-30",
+        "position": "sticky",
+        "height": 56,
+        "top": 0
+      },
+      {
+        "what": "nav.fixed.inset-x-0.bottom-0",
+        "position": "fixed",
+        "height": 79,
+        "top": 765
+      }
+    ],
+    "totalHeight": 135,
+    "share": 16
+  },
+  {
+    "page": "dasbor-verifikasi",
+    "elements": [
+      {
+        "what": "header.sticky.top-0.z-30",
+        "position": "sticky",
+        "height": 56,
+        "top": 0
+      },
+      {
+        "what": "nav.fixed.inset-x-0.bottom-0",
+        "position": "fixed",
+        "height": 79,
+        "top": 765
+      }
+    ],
+    "totalHeight": 135,
+    "share": 16
+  }
+]

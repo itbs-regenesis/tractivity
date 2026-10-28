@@ -250,5 +250,5 @@ log, aman dijalankan ulang, dan kata sandi sementara hanya tampil sekali (dan di
 diabaikan git bila diminta). Toko tempat nama BA tertulis hanya keterangan: BA memilih outlet tiap
 hari dari semua outlet di wilayahnya. Berkas asli dan berkas kredensial tidak masuk git. Kode situs
 SAP (lembar `Sheet1`) belum disimpan karena tabel outlet belum punya kolom kode (D10); bila laporan
-Guardian ternyata memakai kode, tambahkan kolom itu lewat migrasi. Dari 77 baris, 71 toko masuk dan
-6 dilewati (cek jumlah di keluaran skrip). Ubah: `src/domain/store-list.ts`, `scripts/import-master.ts`.
+Guardian ternyata memakai kode, tambahkan kolom itu lewat migrasi. Dari 79 baris, 73 toko masuk (18 wilayah) dan
+6 dilewati; hanya 4 BA yang namanya tertulis di berkas. Ubah: `src/domain/store-list.ts`, `scripts/import-master.ts`.

@@ -120,8 +120,9 @@ export default async function globalSetup(): Promise<void> {
       ];
       for (const person of people) {
         const id = await createPerson(db, hash, person);
-        // Accounts that sign in through the form need no ready made session
-        const viaForm: string[] = [a.baForced, a.baLock, a.managerLogin, a.spvNew];
+        // Accounts that sign in through the form need no ready made session. The forced password and
+        // enrolment accounts get one too, so the design screenshots can open those pages.
+        const viaForm: string[] = [a.baLock, a.managerLogin];
         if (viaForm.includes(person.username)) continue;
         const { token } = await createSession(db, {
           userId: id,

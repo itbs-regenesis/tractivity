@@ -854,3 +854,106 @@ describe('reading', () => {
     expect((sqlCount as unknown as Array<{ n: number }>)[0]?.n).toBe(0);
   });
 });
+
+describe('a counter with stock 0', () => {
+  // Guardian may not have restocked: zero is a real count. It must never be treated as missing.
+  it('opens the day with some products at 0, through the API, and keeps every zero', async () => {
+    const w = await world();
+    const cookie = await sessionCookie(db, w.a);
+    const counts = await allCounts(db, (i) => (i % 2 === 0 ? 0 : 5));
+    const response = await call('POST', '/shifts/open', {
+      cookie,
+      body: { clientUuid: crypto.randomUUID(), outletId: w.o1.id, counts },
+    });
+    expect(response.status).toBe(201);
+    const detail = await call('GET', '/shifts/{id}', {
+      cookie,
+      params: { id: response.body.id },
+    });
+    expect(detail.body.status).toBe('OPEN');
+    expect(detail.body.opening).toHaveLength(counts.length);
+    const zeros = detail.body.opening.filter((c: { qty: number }) => c.qty === 0);
+    expect(zeros).toHaveLength(counts.filter((c) => c.qty === 0).length);
+  });
+
+  it('opens the day with every product at 0', async () => {
+    const w = await world();
+    const cookie = await sessionCookie(db, w.a);
+    const response = await call('POST', '/shifts/open', {
+      cookie,
+      body: {
+        clientUuid: crypto.randomUUID(),
+        outletId: w.o1.id,
+        counts: await allCounts(db, 0),
+      },
+    });
+    expect(response.status).toBe(201);
+    const today = await call('GET', '/today', { cookie });
+    expect(today.body.shift.status).toBe('OPEN');
+  });
+
+  it('still allows selling a product whose opening stock was 0', async () => {
+    const w = await world();
+    await open(db, w.a, w.o1.id, { qty: 0 });
+    const result = await sale(w, w.a, [[0, 2]]);
+    expect(result.units).toBe(2);
+  });
+
+  it('closes at 0, and the next opening starts from those zeros (not from nothing)', async () => {
+    const w = await world();
+    const first = await open(db, w.a, w.o1.id, { qty: 3 });
+    await closeShift(
+      db,
+      context(w.a.id),
+      actorOf(w.a),
+      { shiftId: first.id, counts: await allCounts(db, 0) },
+      new Date(),
+    );
+    const suggestion = await suggestOpening(db, w.o1.id);
+    expect(suggestion.source).toBe('LAST_CLOSING');
+    expect(suggestion.counts).toHaveLength(w.ids.length);
+    expect(suggestion.counts.every((c) => c.qty === 0)).toBe(true);
+  });
+
+  it('a BA can correct the opening count of an open day down to 0, and a Manager any count', async () => {
+    const w = await world();
+    const shift = await open(db, w.a, w.o1.id, { qty: 6 });
+    const fixed = await updateCounts(
+      db,
+      context(w.a.id),
+      actorOf(w.a),
+      shift.id,
+      { kind: 'BUKA', counts: await allCounts(db, 0) },
+      new Date(),
+    );
+    expect(fixed.opening.every((c) => c.qty === 0)).toBe(true);
+
+    const cookie = await sessionCookie(db, w.manager);
+    const put = await call('PUT', '/shifts/{id}/counts', {
+      cookie,
+      params: { id: shift.id },
+      body: {
+        kind: 'BUKA',
+        counts: await allCounts(db, (i) => (i === 0 ? 0 : 2)),
+        reason: 'hitung ulang',
+      },
+    });
+    expect(put.status).toBe(200);
+    expect(put.body.opening.find((c: { productId: string }) => c.productId === w.ids[0]).qty).toBe(
+      0,
+    );
+  });
+
+  it('still refuses negative, fractional and too large counts', async () => {
+    const w = await world();
+    const cookie = await sessionCookie(db, w.a);
+    for (const bad of [-1, 0.5, 100000]) {
+      const counts = await allCounts(db, (i) => (i === 0 ? bad : 0));
+      const response = await call('POST', '/shifts/open', {
+        cookie,
+        body: { clientUuid: crypto.randomUUID(), outletId: w.o1.id, counts },
+      });
+      expect(response.status, `qty ${bad}`).toBe(400);
+    }
+  });
+});

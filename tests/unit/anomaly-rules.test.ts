@@ -327,3 +327,61 @@ describe('statistical outlier BA', () => {
     expect(standardDeviation([])).toBe(0);
   });
 });
+
+describe('stock of zero', () => {
+  // A counter can be empty: Guardian has not restocked. Zero is a valid count, not "missing".
+  const counts = (entries: Array<[string, number]>) => new Map(entries);
+
+  it('opening 0 and closing above 0 is added stock, and is skipped by the claim check', () => {
+    const s = shift({
+      opening: counts([['p1', 0]]),
+      closing: counts([['p1', 4]]),
+      sales: [sale('a', at('10:00'), [['p1', 3]])],
+    });
+    expect(addedStock(s)).toEqual([{ productId: 'p1', added: 4 }]);
+    expect(stockAddedFinding(s)?.kind).toBe('STOK_BERTAMBAH');
+    expect(claimExceedsFinding(s)).toBeNull();
+  });
+
+  it('opening 0, closing 0 and a claim is a claim above the stock difference', () => {
+    const s = shift({
+      opening: counts([['p1', 0]]),
+      closing: counts([['p1', 0]]),
+      sales: [sale('a', at('10:00'), [['p1', 2]])],
+    });
+    expect(stockAddedFinding(s)).toBeNull();
+    const found = claimExceedsFinding(s);
+    expect(found?.kind).toBe('KLAIM_MELEBIHI_SELISIH');
+    expect(found?.detail).toEqual({ products: [{ productId: 'p1', claimed: 2, drop: 0 }] });
+  });
+
+  it('opening 0, closing 0 and no claim is nothing to flag', () => {
+    const s = shift({
+      opening: counts([['p1', 0]]),
+      closing: counts([['p1', 0]]),
+      sales: [],
+    });
+    expect(addedStock(s)).toEqual([]);
+    expect(stockAddedFinding(s)).toBeNull();
+    expect(claimExceedsFinding(s)).toBeNull();
+  });
+
+  it('stock that sold down to 0 is fine', () => {
+    const s = shift({
+      opening: counts([['p1', 3]]),
+      closing: counts([['p1', 0]]),
+      sales: [sale('a', at('10:00'), [['p1', 3]])],
+    });
+    expect(claimExceedsFinding(s)).toBeNull();
+    expect(stockAddedFinding(s)).toBeNull();
+  });
+
+  it('a product with no opening line counts as opening 0, never as a crash', () => {
+    const s = shift({
+      opening: counts([]),
+      closing: counts([['p1', 2]]),
+      sales: [],
+    });
+    expect(addedStock(s)).toEqual([{ productId: 'p1', added: 2 }]);
+  });
+});

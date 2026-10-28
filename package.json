@@ -28,6 +28,8 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/db-migrate.ts",
     "db:reset": "tsx --env-file-if-exists=.env scripts/db-reset.ts",
     "test:integration": "vitest run --project integration",
+    "tools:shots": "playwright test -c playwright.tools.config.ts shots",
+    "tools:perf": "playwright test -c playwright.tools.config.ts perf",
     "db:seed": "tsx --env-file-if-exists=.env scripts/db-seed.ts",
     "docs:openapi": "tsx scripts/gen-openapi.ts && biome format --write docs/openapi.json",
     "manager:create": "tsx --env-file-if-exists=.env scripts/create-manager.ts",
