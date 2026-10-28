@@ -30,13 +30,9 @@ export function Panel({
 }) {
   return (
     <Card className={cn('gap-4 py-5', className)}>
-      <CardHeader className="px-5">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5">
         <CardTitle className="text-base">{title}</CardTitle>
-        {action ? (
-          <div className="col-start-2 row-span-2 row-start-1 self-start justify-self-end">
-            {action}
-          </div>
-        ) : null}
+        {action ? <div className="max-w-full">{action}</div> : null}
       </CardHeader>
       <CardContent className="px-5">
         {status === 'loading' ? (

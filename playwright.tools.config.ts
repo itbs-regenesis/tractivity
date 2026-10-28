@@ -23,6 +23,7 @@ export default defineConfig({
       DATABASE_URL: APP_DB_URL,
       APP_SECRET: E2E_APP_SECRET,
       ANOMALY_JOB: 'off',
+      E2E_ROUTES: 'on',
       LOG_LEVEL: 'warn',
     },
   },

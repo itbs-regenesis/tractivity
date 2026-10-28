@@ -43,7 +43,7 @@ export function AuditScreen() {
         <h1 className="text-2xl font-bold tracking-tight">{t.dash.audit.title}</h1>
         <p className="text-sm text-muted-foreground">{t.dash.audit.hint}</p>
       </header>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3">
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.audit.filterAction}
           <Input

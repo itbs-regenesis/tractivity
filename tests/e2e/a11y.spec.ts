@@ -65,3 +65,69 @@ for (const scheme of SCHEMES) {
     });
   });
 }
+
+// Overlays are where accessibility problems hide: they sit on top of the page, take the focus and
+// have their own colors. Each one is scanned while it is open, in both themes.
+for (const scheme of SCHEMES) {
+  test.describe(`accessibility of overlays, ${scheme} theme`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+    });
+
+    test('the confirm dialog and a toast', async ({ page, context }, info) => {
+      await startAs(page, info, 'baView');
+      await ensureDayOpen(page.request);
+      await page.goto('/ba/akun');
+      await page.getByRole('button', { name: 'Keluar', exact: true }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.waitForTimeout(400);
+      await expectNoA11yViolations(page, `sign out dialog (${scheme})`);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+
+      await context.setOffline(true);
+      await expect(
+        page.getByRole('region', { name: 'Pemberitahuan' }).getByRole('status'),
+      ).toBeVisible();
+      await page.waitForTimeout(400);
+      await expectNoA11yViolations(page, `toast (${scheme})`);
+      await context.setOffline(false);
+    });
+
+    test('the filter panel and the Lainnya menu', async ({ page }, info) => {
+      await startAs(page, info, 'manager');
+      await page.goto('/dasbor');
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await page
+        .getByRole('region', { name: 'Saring data' })
+        .getByRole('button', { name: /^Filter/ })
+        .click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.waitForTimeout(400);
+      await expectNoA11yViolations(page, `filter panel (${scheme})`);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+
+      if (info.project.name === 'mobile') {
+        await page.getByRole('button', { name: 'Lainnya' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.waitForTimeout(400);
+        await expectNoA11yViolations(page, `Lainnya menu (${scheme})`);
+      }
+    });
+
+    test('a form dialog (new KPI) and the question about discarding it', async ({ page }, info) => {
+      await startAs(page, info, 'manager');
+      await page.goto('/dasbor/kpi');
+      await page.getByRole('button', { name: 'KPI baru' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.waitForTimeout(400);
+      await expectNoA11yViolations(page, `KPI form (${scheme})`);
+      await page.getByLabel('Nama KPI').fill('belum selesai');
+      await page.getByRole('dialog').getByRole('button', { name: 'Batal' }).click();
+      await expect(page.getByRole('heading', { name: 'Buang perubahan?' })).toBeVisible();
+      await page.waitForTimeout(400);
+      await expectNoA11yViolations(page, `discard question (${scheme})`);
+    });
+  });
+}

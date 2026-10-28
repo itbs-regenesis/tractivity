@@ -62,6 +62,14 @@ const RULES: Rule[] = [
     exclude: ['scripts/purge-dummy.ts', 'src/server/seed/purge.ts'],
   },
   {
+    id: 'no-browser-dialogs',
+    message:
+      'No window.confirm, alert or prompt: use useConfirm() and useToast() from components/feedback (animated, themed, says what will happen).',
+    pattern:
+      /(?<![\w$])window\s*\.\s*(confirm|alert|prompt)\s*\(|(?<![\w$])globalThis\s*\.\s*(confirm|alert|prompt)\s*\(|(^|[^.\w$])(alert|prompt)\s*\(/,
+    scope: ['src/'],
+  },
+  {
     id: 'old-app-name',
     message: 'The product is called "Retail Tracker" (D69). Do not bring back the old names.',
     pattern: /Uriage BA(?![A-Za-z])|Uriage Sales|Produktivitas BA Uriage/,

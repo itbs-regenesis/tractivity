@@ -106,7 +106,13 @@ test.describe('who may see what', () => {
 
   test('a BA cannot open the dashboard, and the API says 403', async ({ page }, info) => {
     await startAs(page, info, 'baView');
-    await page.goto('/dasbor');
+    // a clear 403 page (not a silent redirect) with a button back to the BA's own home
+    const page403 = await page.goto('/dasbor');
+    expect(page403?.status()).toBe(403);
+    await expect(
+      page.getByRole('heading', { name: 'Kamu tidak punya akses ke halaman ini' }),
+    ).toBeVisible();
+    await page.getByRole('link', { name: 'Ke Hari Ini' }).click();
     await expect(page).toHaveURL(/\/ba$/);
     const response = await page.request.get('/api/v1/users');
     expect(response.status()).toBe(403);
@@ -117,7 +123,8 @@ test.describe('who may see what', () => {
     await fillLogin(page, accountFor(info, 'baView'), E2E_PASSWORD);
     await expect(page).toHaveURL(/\/ba$/);
     await page.goto('/ba/akun');
-    await page.getByRole('button', { name: 'Keluar' }).click();
+    await page.getByRole('button', { name: 'Keluar', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Ya, keluar' }).click();
     await expect(page).toHaveURL(/\/login/);
     await page.goto('/ba');
     await expect(page).toHaveURL(/\/login/);

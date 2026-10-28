@@ -37,6 +37,8 @@ export default defineConfig({
       DATABASE_URL: APP_DB_URL,
       APP_SECRET: E2E_APP_SECRET,
       ANOMALY_JOB: 'off',
+      // pages that fail on purpose, for the error page tests (never set on a real server)
+      E2E_ROUTES: 'on',
       LOG_LEVEL: 'warn',
     },
   },

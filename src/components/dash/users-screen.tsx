@@ -2,6 +2,7 @@
 
 import { Check, Copy, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useConfirm } from '@/components/feedback/feedback-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -139,6 +140,8 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
     setEdit({ kind: 'form', user });
   }
 
+  const { confirm } = useConfirm();
+
   async function run(work: () => Promise<void>) {
     setBusy(true);
     setError(null);
@@ -154,6 +157,22 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
   async function saveForm() {
     if (edit?.kind !== 'form') return;
     const user = edit.user;
+    const ok = await confirm(
+      user
+        ? {
+            title: fill(t.confirm.user.saveTitle, { name: user.fullName }),
+            body: t.confirm.user.saveBody,
+            confirmLabel: t.confirm.user.saveConfirm,
+          }
+        : {
+            title: fill(t.confirm.user.createTitle, { name: form.fullName.trim() }),
+            body: fill(t.confirm.user.createBody, {
+              role: t.account.role[isManager ? form.role : 'BA'],
+            }),
+            confirmLabel: t.confirm.user.createConfirm,
+          },
+    );
+    if (!ok) return;
     await run(async () => {
       if (user) {
         await api('PATCH', `/users/${user.id}`, {
@@ -184,6 +203,16 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
   }
 
   async function toggleActive(user: UserDto) {
+    const off = user.isActive;
+    const ok = await confirm({
+      title: fill(off ? t.confirm.user.deactivateTitle : t.confirm.user.activateTitle, {
+        name: user.fullName,
+      }),
+      body: off ? t.confirm.user.deactivateBody : t.confirm.user.activateBody,
+      confirmLabel: off ? t.confirm.user.deactivateConfirm : t.confirm.user.activateConfirm,
+      tone: off ? 'danger' : 'default',
+    });
+    if (!ok) return;
     await run(async () => {
       await api('PATCH', `/users/${user.id}`, { body: { isActive: !user.isActive } });
       list.reload();
@@ -226,7 +255,7 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
         </p>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>*:first-child]:col-span-2">
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.users.search}
           <Input

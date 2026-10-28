@@ -2,6 +2,7 @@
 
 import { Smartphone } from 'lucide-react';
 import { useState } from 'react';
+import { useConfirm } from '@/components/feedback/feedback-provider';
 import { ErrorState } from '@/components/states/error-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -39,12 +40,20 @@ export function deviceLabel(userAgent: string | null): string {
 }
 
 export function DevicesList() {
+  const { confirm } = useConfirm();
   const devices = useAsync(() => api<{ items: SessionDto[] }>('GET', '/auth/sessions'), []);
   const [message, setMessage] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   async function revoke(device: SessionDto) {
+    const ok = await confirm({
+      title: t.confirm.device.title,
+      body: t.confirm.device.body,
+      confirmLabel: t.confirm.device.confirm,
+      tone: 'danger',
+    });
+    if (!ok) return;
     setBusy(device.id);
     setProblem(null);
     setMessage(null);
@@ -74,10 +83,10 @@ export function DevicesList() {
         {devices.data.items.map((device) => (
           <li
             key={device.id}
-            className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3"
+            className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border bg-card px-4 py-3"
           >
             <Smartphone className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-40">
               <p className="truncate font-medium">
                 {deviceLabel(device.userAgent)}
                 {device.current && (
@@ -86,7 +95,7 @@ export function DevicesList() {
                   </span>
                 )}
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm break-words text-muted-foreground">
                 {t.account.lastActive} {formatDateTime(new Date(device.lastSeenAt))}
               </p>
             </div>
@@ -94,7 +103,7 @@ export function DevicesList() {
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-12 min-w-12"
+                className="ml-auto min-h-12 min-w-12"
                 disabled={busy === device.id}
                 onClick={() => revoke(device)}
               >

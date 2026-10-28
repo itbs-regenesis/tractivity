@@ -83,3 +83,16 @@ transisi halaman dan `loading.tsx`, navigasi bawah dengan pil bergeser, grafik b
 Pergantian tema kini di peramban saja (D72). Ukur ulang dengan CPU 4x: JavaScript BA 200.060 menjadi
 202.263 byte (+1,1 persen, batas +15), long task BA 5 menjadi 2, INP dasbor 320 menjadi 104 ms, LCP
 dasbor 800 menjadi 596 ms. `pnpm verify` dan seluruh e2e hijau.
+
+## Revisi 1, Tahap 3 dan 4
+
+Sistem konfirmasi dan toast sendiri (tanpa dependensi baru) dipasang di semua aksi penting, keluar
+akun yang membaca antrean offline, dialog sesi berakhir, penjaga perubahan belum disimpan, toast status
+koneksi, dan aturan yang melarang dialog bawaan peramban (D75). Panel filter yang menutup 42 persen
+layar diganti satu baris dengan lembar atau popover, bar atas meluncur pergi saat menggulir, dan
+anggaran 28 persen diuji pada empat ukuran ponsel (D76). Halaman 404, 403, galat per segmen,
+gangguan, pemeliharaan dan offline (D77). Skala padat untuk dasbor, kartu dan filter yang tidak
+saling menimpa, label bar bawah yang tidak bertumpuk, tabel dengan kolom pertama menempel (D78).
+Dua jaring pengaman baru di `tests/e2e/fit.spec.ts`: anggaran elemen menempel dan detektor tabrakan
+(kontrol saling menimpa, teks di bawah kontrol, teks meluap atau terpotong, guliran ke samping) pada 8
+ukuran layar untuk 17 halaman. `pnpm verify` dan seluruh e2e hijau.

@@ -1,12 +1,17 @@
 import type * as React from 'react';
 import { cn } from '@/lib/utils';
 
-function Card({ className, ...props }: React.ComponentProps<'div'>) {
+function Card({
+  className,
+  flat = false,
+  ...props
+}: React.ComponentProps<'div'> & { flat?: boolean }) {
   return (
     <div
       data-slot="card"
       className={cn(
-        'clay flex flex-col gap-6 rounded-[var(--radius-card)] bg-card py-6 text-card-foreground',
+        flat ? 'clay-flat' : 'clay',
+        'flex flex-col gap-6 rounded-[var(--radius-card)] bg-card py-6 text-card-foreground',
         className,
       )}
       {...props}

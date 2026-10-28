@@ -332,7 +332,7 @@ export function SalesScreen({ today, isManager }: { today: BusinessDate; isManag
         <h1 className="text-2xl font-bold tracking-tight">{t.dash.sales.title}</h1>
         <p className="text-sm text-muted-foreground">{t.dash.sales.hint}</p>
       </header>
-      <FilterBar filters={filters} onChange={update} />
+      <FilterBar filters={filters} onChange={update} defaultPreset="today" />
       {notice ? (
         <p role="status" className="rounded-lg bg-success-soft px-3 py-2 text-sm text-success">
           {notice}

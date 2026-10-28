@@ -6,6 +6,8 @@ const isProd = process.env.NODE_ENV === 'production';
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  // forbidden() renders src/app/forbidden.tsx (403) for a person who opens another role's page
+  experimental: { authInterrupts: true },
   reactStrictMode: true,
   // `next dev` would otherwise write AGENTS.md into the repo. CLAUDE.md already points at the
   // bundled Next docs, and the generated text would re-dirty the tree on every dev run.

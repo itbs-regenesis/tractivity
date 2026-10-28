@@ -63,7 +63,7 @@ export function VerifyScreen({ today, isManager }: { today: BusinessDate; isMana
         />
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>*:first-child]:col-span-2">
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.verify.month}
           <Input

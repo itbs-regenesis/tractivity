@@ -75,7 +75,7 @@ export function BottomNav({ variant, className }: Props) {
                 )}
               >
                 <Icon className="size-6" aria-hidden="true" />
-                <span>{item.label}</span>
+                <span>{item.short ?? item.label}</span>
               </Link>
             </li>
           );

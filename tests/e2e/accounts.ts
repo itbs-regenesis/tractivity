@@ -30,6 +30,10 @@ export function accountsFor(project: Project) {
     baZeroMix: `e2e-ba-zeromix-${project}`,
     /** Starts the day with every product at 0, typed one by one, then closes at 0. */
     baZeroAll: `e2e-ba-zeroall-${project}`,
+    /** Signs in through the form; its sign out, queue and expired session dialogs are tested. */
+    baQueue: `e2e-ba-queue-${project}`,
+    /** Gets switched off from the Pengguna page. */
+    baDeact: `e2e-ba-deact-${project}`,
     /** Dashboards, injected session. */
     manager: `e2e-mgr-${project}`,
     spv: `e2e-spv-${project}`,

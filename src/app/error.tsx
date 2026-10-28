@@ -1,11 +1,24 @@
 'use client';
 
-import { ErrorState } from '@/components/states/error-state';
+import { ErrorPanel } from '@/components/states/error-panel';
+import { id as t } from '@/lib/i18n/id';
 
-export default function GlobalError({ reset }: { error: Error; reset: () => void }) {
+/** The last resort inside the root layout. The digest is the code that appears in the server log. */
+export default function RootError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
-      <ErrorState onRetry={reset} />
-    </main>
+    <ErrorPanel
+      scene="error"
+      title={t.errorPages.errorTitle}
+      body={t.errorPages.errorBody}
+      primary={{ href: '/', label: t.errorPages.home }}
+      onRetry={reset}
+      code={error.digest}
+    />
   );
 }

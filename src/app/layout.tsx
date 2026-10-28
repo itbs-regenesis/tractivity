@@ -2,6 +2,7 @@ import { SerwistProvider } from '@serwist/turbopack/react';
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
+import { FeedbackProvider } from '@/components/feedback/feedback-provider';
 import { NonceBridge } from '@/components/nonce-bridge';
 import { BRAND } from '@/lib/brand';
 import { id } from '@/lib/i18n/id';
@@ -50,7 +51,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           cacheOnNavigation={false}
           reloadOnOnline={false}
         >
-          {children}
+          <FeedbackProvider>{children}</FeedbackProvider>
         </SerwistProvider>
       </body>
     </html>

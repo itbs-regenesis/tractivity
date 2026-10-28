@@ -29,6 +29,12 @@ type Props<T> = {
 };
 
 /** A table whose columns sort on click. The caption names it for screen readers. */
+/** On a phone the first column (the name) stays put while the other columns scroll under it. */
+const STICKY_HEAD =
+  'max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:max-w-[10.5rem] max-sm:bg-muted';
+const STICKY_CELL =
+  'max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:max-w-[10.5rem] max-sm:bg-card max-sm:[box-shadow:6px_0_8px_-6px_rgb(66_86_150/0.25)]';
+
 export function SortableTable<T>({
   caption,
   columns,
@@ -61,9 +67,9 @@ export function SortableTable<T>({
     <ScrollRegion className="rounded-2xl bg-card clay-flat">
       <table className="w-full min-w-max text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
+        <thead className="bg-muted text-left text-xs text-muted-foreground">
           <tr>
-            {columns.map((column) => {
+            {columns.map((column, index) => {
               const active = sort?.key === column.key;
               const ariaSort = active
                 ? sort.direction === 'asc'
@@ -77,6 +83,7 @@ export function SortableTable<T>({
                   aria-sort={column.sortValue ? ariaSort : undefined}
                   className={cn(
                     'px-3 py-2 font-semibold',
+                    index === 0 && STICKY_HEAD,
                     column.align === 'right' && 'text-right',
                     column.className,
                   )}
@@ -119,11 +126,12 @@ export function SortableTable<T>({
         <tbody className="divide-y">
           {sorted.map((row) => (
             <tr key={rowKey(row)} className={cn('align-top', rowClassName?.(row))}>
-              {columns.map((column) => (
+              {columns.map((column, index) => (
                 <td
                   key={column.key}
                   className={cn(
                     'px-3 py-2',
+                    index === 0 && STICKY_CELL,
                     column.align === 'right' && 'num text-right',
                     column.className,
                   )}

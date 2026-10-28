@@ -99,8 +99,12 @@ test.describe('dashboard for the SPV', () => {
     await page.goto('/dasbor');
     await expect(page.getByRole('heading', { level: 1, name: 'Ringkasan' })).toBeVisible();
     for (const path of ['/dasbor/master', '/dasbor/pengaturan', '/dasbor/audit']) {
-      await page.goto(path);
-      await expect(page).toHaveURL(/\/dasbor$/);
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(403);
+      await expect(
+        page.getByRole('heading', { name: 'Kamu tidak punya akses ke halaman ini' }),
+      ).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Ke dasbor' })).toBeVisible();
     }
     for (const path of ['/dasbor/capaian', '/dasbor/kpi', '/dasbor/pengguna']) {
       await page.goto(path);

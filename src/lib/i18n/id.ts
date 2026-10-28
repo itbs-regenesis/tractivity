@@ -1,5 +1,6 @@
 import type { ErrorCode } from '@/domain/errors';
 import { idBa } from './id-ba';
+import { idConfirm } from './id-confirm';
 import { idDash } from './id-dash';
 
 /**
@@ -13,6 +14,48 @@ export const id = {
     tagline: 'Uriage Retail Productivity Tracker',
     description:
       'Uriage Retail Productivity Tracker: pantau produktivitas Brand Ambassador Uriage di outlet Guardian.',
+  },
+
+  errorPages: {
+    code: 'Kode kesalahan',
+    copy: 'Salin kode',
+    copied: 'Tersalin',
+    home: 'Ke beranda',
+    homeBa: 'Ke Hari Ini',
+    homeStaff: 'Ke dasbor',
+    signIn: 'Ke halaman masuk',
+    retry: 'Coba lagi',
+    reportHint: 'Sebut kode ini kalau melapor ke atasan atau pengelola aplikasi.',
+    notFoundTitle: 'Halaman tidak ditemukan',
+    notFoundBody: 'Alamatnya mungkin salah atau halamannya sudah dipindah. Tidak ada yang rusak.',
+    forbiddenTitle: 'Kamu tidak punya akses ke halaman ini',
+    forbiddenBody:
+      'Halaman ini untuk peran lain. Kalau kamu merasa seharusnya bisa membukanya, hubungi atasan kamu.',
+    errorTitle: 'Terjadi kesalahan',
+    errorBody:
+      'Halaman ini gagal dimuat. Data kamu aman. Coba lagi, dan kalau terus berulang, laporkan dengan kode di bawah.',
+    panelErrorTitle: 'Bagian ini gagal dimuat',
+    panelErrorBody: 'Bagian lain halaman masih bisa dipakai. Coba lagi bagian ini.',
+    unavailableTitle: 'Layanan sedang gangguan',
+    unavailableBody:
+      'Aplikasi belum bisa menjangkau penyimpanan datanya. Catatan yang sudah kamu simpan di tablet tetap aman dan terkirim sendiri nanti. Halaman ini mencoba lagi otomatis.',
+    unavailableChecking: 'Memeriksa lagi dalam {s} detik',
+    maintenanceTitle: 'Sedang dalam pemeliharaan',
+    maintenanceBody:
+      'Aplikasi dimatikan sebentar untuk pembaruan. Catatan di tablet tetap aman. Coba lagi beberapa menit lagi.',
+    sessionTitle: 'Sesi berakhir',
+    sessionBody:
+      'Masuk lagi untuk melanjutkan. Catatan yang belum terkirim tetap tersimpan di perangkat ini.',
+    rateTitle: 'Terlalu banyak permintaan',
+    rateBody: 'Tunggu sebentar supaya aplikasi tidak kewalahan, lalu coba lagi.',
+    rateWait: 'Coba lagi dalam {s} detik',
+  },
+
+  feedback: {
+    region: 'Pemberitahuan',
+    dismiss: 'Tutup pemberitahuan',
+    cancel: 'Batal',
+    undo: 'Urungkan',
   },
 
   common: {
@@ -70,6 +113,7 @@ export const id = {
       attainment: 'Capaian',
       sales: 'Penjualan',
       attention: 'Perlu dilihat',
+      attentionShort: 'Perhatian',
       verify: 'Verifikasi',
       kpi: 'KPI dan target',
       daysOff: 'Hari libur',
@@ -273,5 +317,6 @@ export const id = {
   },
 
   ba: idBa,
+  confirm: idConfirm,
   dash: idDash,
 };

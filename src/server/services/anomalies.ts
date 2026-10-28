@@ -344,7 +344,7 @@ export async function markAnomaly(
   db: Db,
   context: RequestContext,
   id: string,
-  status: 'DILIHAT' | 'ABAIKAN',
+  status: 'BARU' | 'DILIHAT' | 'ABAIKAN',
   now: Date,
 ): Promise<void> {
   await db.transaction(async (tx) => {
@@ -356,7 +356,12 @@ export async function markAnomaly(
     if (!before) throw new AppError('NOT_FOUND');
     await tx
       .update(anomalyFlags)
-      .set({ status, seenBy: context.actorUserId, seenAt: now, updatedAt: now })
+      .set({
+        status,
+        seenBy: status === 'BARU' ? null : context.actorUserId,
+        seenAt: status === 'BARU' ? null : now,
+        updatedAt: now,
+      })
       .where(eq(anomalyFlags.id, id));
     await writeAudit(tx, context, {
       action: 'anomaly.marked',

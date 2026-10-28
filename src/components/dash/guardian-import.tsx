@@ -2,6 +2,7 @@
 
 import { FileUp } from 'lucide-react';
 import { useId, useState } from 'react';
+import { useConfirm } from '@/components/feedback/feedback-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -133,6 +134,7 @@ export function GuardianImport({
   onFinalized: () => void;
 }) {
   const fileId = useId();
+  const { confirm } = useConfirm();
   const [month, setMonth] = useState<string>(previousMonth(monthOfDate(today)));
   const [file, setFile] = useState<File | null>(null);
   const [stage, setStage] = useState<Stage>({ name: 'idle' });
@@ -189,6 +191,17 @@ export function GuardianImport({
 
   async function finalize() {
     if (stage.name !== 'match') return;
+    const unmatched = stage.summary.unmatchedRows;
+    const ok = await confirm({
+      title: fill(t.confirm.guardian.finalizeTitle, {
+        month: formatMonth(stage.summary.report.month),
+      }),
+      body: fill(t.confirm.guardian.finalizeBody, {
+        unmatched: unmatched > 0 ? fill(t.confirm.guardian.unmatched, { n: unmatched }) : '',
+      }),
+      confirmLabel: t.confirm.guardian.finalizeConfirm,
+    });
+    if (!ok) return;
     const result = await run(() =>
       api<{ report: ReportDto; results: number; ignoredRows: number }>(
         'POST',

@@ -1,4 +1,3 @@
-import { WifiOff } from 'lucide-react';
 import type { Metadata } from 'next';
 import { EmptyState } from '@/components/states/empty-state';
 import { ReloadButton } from '@/components/states/reload-button';
@@ -12,7 +11,7 @@ export default function OfflinePage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
       <EmptyState
-        icon={WifiOff}
+        scene="offline"
         title={id.offline.title}
         body={id.offline.body}
         action={<ReloadButton />}

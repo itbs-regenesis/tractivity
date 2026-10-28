@@ -10,9 +10,11 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useToast } from '@/components/feedback/feedback-provider';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { ShiftDto } from '@/lib/api-schemas-work';
+import { id as t } from '@/lib/i18n/id';
 import { CACHE, idbAll, idbDelete, idbGet, idbPut, OUTBOX } from '@/lib/offline/idb';
 import {
   flushOutbox,
@@ -44,10 +46,17 @@ type SyncValue = {
   enqueue(item: NewItem): Promise<EnqueueOutcome>;
   flushNow(): Promise<void>;
   discard(id: string): Promise<void>;
+  /** What is still waiting or refused, read from the device store (not from a stale render). */
+  counts(): Promise<{ pending: number; failed: number }>;
   retry(id: string): Promise<void>;
 };
 
 const SyncContext = createContext<SyncValue | null>(null);
+
+/** The sync state when there is one (BA screens), null on screens without a work queue. */
+export function useOptionalSync(): SyncValue | null {
+  return useContext(SyncContext);
+}
 
 export function useSync(): SyncValue {
   const value = useContext(SyncContext);
@@ -99,6 +108,8 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
   const [online, setOnline] = useState(true);
   const [flushing, setFlushing] = useState(false);
   const [sentCount, setSentCount] = useState(0);
+  const { toast } = useToast();
+  const hadPending = useRef(false);
   const running = useRef<Promise<void> | null>(null);
   const replies = useRef(new Map<string, { saleId?: string }>());
   const again = useRef(false);
@@ -179,6 +190,14 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
     [reload, storage],
   );
 
+  const counts = useCallback(async () => {
+    const all = await storage.all();
+    return {
+      pending: all.filter((i) => i.status === 'pending').length,
+      failed: all.filter((i) => i.status === 'failed').length,
+    };
+  }, [storage]);
+
   const retry = useCallback(
     async (id: string) => {
       const item = (await storage.all()).find((i) => i.id === id);
@@ -193,9 +212,21 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
     void reload().then(flushNow);
     const onOnline = () => {
       setOnline(true);
+      toast({
+        tone: 'success',
+        title: t.confirm.connection.online,
+        body: t.confirm.connection.onlineBody,
+      });
       void flushNow();
     };
-    const onOffline = () => setOnline(false);
+    const onOffline = () => {
+      setOnline(false);
+      toast({
+        tone: 'info',
+        title: t.confirm.connection.offline,
+        body: t.confirm.connection.offlineBody,
+      });
+    };
     const onVisible = () => {
       if (document.visibilityState === 'visible') void flushNow();
     };
@@ -207,9 +238,20 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
       window.removeEventListener('offline', onOffline);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [flushNow, reload]);
+  }, [flushNow, reload, toast]);
 
   const hasPending = items.some((i) => i.status === 'pending');
+  // a quiet word when the last waiting item has gone through
+  useEffect(() => {
+    if (hasPending) {
+      hadPending.current = true;
+    } else if (hadPending.current) {
+      hadPending.current = false;
+      if (!items.some((i) => i.status === 'failed')) {
+        toast({ tone: 'success', title: t.confirm.connection.synced });
+      }
+    }
+  }, [hasPending, items, toast]);
   useEffect(() => {
     if (!hasPending) return;
     const timer = setInterval(() => void flushNow(), 15_000);
@@ -217,8 +259,19 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
   }, [hasPending, flushNow]);
 
   const value = useMemo<SyncValue>(
-    () => ({ userId, items, online, flushing, sentCount, enqueue, flushNow, discard, retry }),
-    [userId, items, online, flushing, sentCount, enqueue, flushNow, discard, retry],
+    () => ({
+      userId,
+      items,
+      online,
+      flushing,
+      sentCount,
+      enqueue,
+      flushNow,
+      discard,
+      counts,
+      retry,
+    }),
+    [userId, items, online, flushing, sentCount, enqueue, flushNow, discard, counts, retry],
   );
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }

@@ -4,6 +4,7 @@ import { SyncProvider } from '@/components/sync/sync-provider';
 import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
 import { BottomNav } from './bottom-nav';
+import { ShellMarker } from './shell-marker';
 import { TopBar } from './top-bar';
 
 /** BA shell: one column, sync indicator on top, bottom navigation, built for one hand and a tablet. */
@@ -18,6 +19,7 @@ export function BaShell({
 }) {
   return (
     <SyncProvider userId={userId}>
+      <ShellMarker kind="ba" />
       <div className="mx-auto flex min-h-dvh max-w-xl flex-col md:max-w-3xl">
         <a
           href="#main"

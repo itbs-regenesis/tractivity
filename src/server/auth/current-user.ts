@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { forbidden, redirect } from 'next/navigation';
 import type { UserRole } from '@/domain/enums';
 import { getDb } from '../db/client';
 import { resolveSession, SESSION_COOKIE, type SessionUser } from './sessions';
@@ -10,6 +10,26 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   if (!token) return null;
   const resolved = await resolveSession(getDb(), token, new Date());
   return resolved?.user ?? null;
+}
+
+/** Connection level failures: the database is down or unreachable, which is not a bug in a page. */
+export function isDatabaseDown(error: unknown): boolean {
+  const cause = error as { code?: string; cause?: { code?: string }; message?: string };
+  const code = cause?.code ?? cause?.cause?.code ?? '';
+  return (
+    /^(ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|CONNECTION_|CONNECT_TIMEOUT|57P0|08)/.test(
+      code,
+    ) || /connect|terminating connection|the database system is/i.test(cause?.message ?? '')
+  );
+}
+
+async function currentUserOrOutage(): Promise<SessionUser | null> {
+  try {
+    return await getCurrentUser();
+  } catch (error) {
+    if (isDatabaseDown(error)) redirect('/gangguan');
+    throw error;
+  }
 }
 
 /** BAs have their own app; Manager and SPV share the dashboard. */
@@ -28,10 +48,11 @@ export function setupStepFor(user: SessionUser): string | null {
  * this only decides what the person sees.)
  */
 export async function requireUser(roles?: readonly UserRole[]): Promise<SessionUser> {
-  const user = await getCurrentUser();
+  const user = await currentUserOrOutage();
   if (!user) redirect('/login');
   const setup = setupStepFor(user);
   if (setup) redirect(setup);
-  if (roles && !roles.includes(user.role)) redirect(homeFor(user.role));
+  // another role's page: a clear 403 page with a button home, not a silent redirect
+  if (roles && !roles.includes(user.role)) forbidden();
   return user;
 }

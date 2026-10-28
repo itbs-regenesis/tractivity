@@ -2,6 +2,7 @@
 
 import { type FormEvent, useId, useState } from 'react';
 import { RecoveryCodes } from '@/components/auth/two-factor-setup';
+import { useConfirm } from '@/components/feedback/feedback-provider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,6 +16,7 @@ type Status = { enabled: boolean; recoveryCodesLeft: number };
 
 /** Two factor status for Manager and SPV, with new recovery codes on request. */
 export function TwoFactorCard() {
+  const { confirm } = useConfirm();
   const codeId = useId();
   const status = useAsync(() => api<Status>('GET', '/auth/2fa'), []);
   const [code, setCode] = useState('');
@@ -25,6 +27,12 @@ export function TwoFactorCard() {
   async function regenerate(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
+    const ok = await confirm({
+      title: t.confirm.recovery.title,
+      body: t.confirm.recovery.body,
+      confirmLabel: t.confirm.recovery.confirm,
+    });
+    if (!ok) return;
     setBusy(true);
     setError(null);
     try {

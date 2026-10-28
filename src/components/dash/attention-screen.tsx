@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useToast } from '@/components/feedback/feedback-provider';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { ANOMALY_KINDS, ANOMALY_STATUSES } from '@/domain/enums';
@@ -15,6 +16,7 @@ import { EmptyLine, Panel } from './panels';
 type Page = { items: AnomalyDto[]; nextCursor: string | null };
 
 export function AttentionScreen() {
+  const { toast } = useToast();
   const [status, setStatus] = useState<string>('BARU');
   const [kind, setKind] = useState('');
   const [more, setMore] = useState<AnomalyDto[]>([]);
@@ -46,9 +48,26 @@ export function AttentionScreen() {
   async function mark(id: string, to: 'DILIHAT' | 'ABAIKAN') {
     setBusyId(id);
     setError(null);
+    const previous = items.find((item) => item.id === id)?.status ?? 'BARU';
     try {
       await api('PATCH', `/anomalies/${id}`, { body: { status: to } });
       first.reload();
+      // no dialog for a reversible mark: a toast with a way back
+      toast({
+        tone: 'success',
+        title: to === 'ABAIKAN' ? t.confirm.anomaly.ignored : t.confirm.anomaly.seen,
+        action: {
+          label: t.feedback.undo,
+          onClick: () => {
+            api('PATCH', `/anomalies/${id}`, { body: { status: previous } })
+              .then(() => {
+                first.reload();
+                toast({ tone: 'info', title: t.confirm.anomaly.undone });
+              })
+              .catch((e) => setError(describeError(e)));
+          },
+        },
+      });
     } catch (e) {
       setError(describeError(e));
     } finally {
@@ -62,7 +81,7 @@ export function AttentionScreen() {
         <h1 className="text-2xl font-bold tracking-tight">{t.dash.attention.title}</h1>
         <p className="text-sm text-muted-foreground">{t.dash.attention.hint}</p>
       </header>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3">
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.attention.filterStatus}
           <NativeSelect value={status} onChange={(e) => setStatus(e.target.value)}>

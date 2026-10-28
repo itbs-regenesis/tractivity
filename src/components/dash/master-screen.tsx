@@ -2,6 +2,7 @@
 
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useConfirm } from '@/components/feedback/feedback-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -81,7 +82,27 @@ function FormDialog({
   );
 }
 
+/** Asks before an entry is switched off or on again, and says what that means. */
+function useConfirmActive(kind: 'region' | 'outlet' | 'product') {
+  const { confirm } = useConfirm();
+  return (name: string, isActive: boolean) => {
+    const values = { kind: t.confirm.master.kind[kind], name };
+    return confirm({
+      title: fill(
+        isActive ? t.confirm.master.deactivateTitle : t.confirm.master.activateTitle,
+        values,
+      ),
+      body: isActive ? t.confirm.master.deactivateBody : t.confirm.master.activateBody,
+      confirmLabel: isActive
+        ? t.confirm.master.deactivateConfirm
+        : t.confirm.master.activateConfirm,
+      tone: isActive ? 'danger' : 'default',
+    });
+  };
+}
+
 function RegionsTab() {
+  const confirmActive = useConfirmActive('region');
   const [inactive, setInactive] = useState(false);
   const [edit, setEdit] = useState<RegionDto | 'new' | null>(null);
   const [name, setName] = useState('');
@@ -198,6 +219,7 @@ function RegionsTab() {
             <Button
               variant="outline"
               onClick={async () => {
+                if (!(await confirmActive(edit.name, edit.isActive))) return;
                 await api('PATCH', `/regions/${edit.id}`, { body: { isActive: !edit.isActive } });
                 setEdit(null);
                 list.reload();
@@ -213,6 +235,7 @@ function RegionsTab() {
 }
 
 function OutletsTab() {
+  const confirmActive = useConfirmActive('outlet');
   const [inactive, setInactive] = useState(false);
   const [q, setQ] = useState('');
   const [edit, setEdit] = useState<OutletDto | 'new' | null>(null);
@@ -415,6 +438,7 @@ function OutletsTab() {
             <Button
               variant="outline"
               onClick={async () => {
+                if (!(await confirmActive(edit.name, edit.isActive))) return;
                 await api('PATCH', `/outlets/${edit.id}`, { body: { isActive: !edit.isActive } });
                 setEdit(null);
                 list.reload();
@@ -430,6 +454,7 @@ function OutletsTab() {
 }
 
 function ProductsTab() {
+  const confirmActive = useConfirmActive('product');
   const [inactive, setInactive] = useState(false);
   const [q, setQ] = useState('');
   const [edit, setEdit] = useState<ProductDto | 'new' | null>(null);
@@ -631,6 +656,7 @@ function ProductsTab() {
             <Button
               variant="outline"
               onClick={async () => {
+                if (!(await confirmActive(edit.name, edit.isActive))) return;
                 await api('PATCH', `/products/${edit.id}`, { body: { isActive: !edit.isActive } });
                 setEdit(null);
                 list.reload();

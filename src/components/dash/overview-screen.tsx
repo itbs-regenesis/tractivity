@@ -251,12 +251,12 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
         ) : null}
       </header>
 
-      <FilterBar filters={filters} onChange={update} />
+      <FilterBar filters={filters} onChange={update} defaultPreset="month" />
 
       <section aria-label={t.dash.overview.title} className="grid gap-4">
         {overview.status === 'loading' ? (
           <div
-            className="grid grid-cols-2 gap-3 lg:grid-cols-5"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2"
             role="status"
             aria-busy="true"
             aria-label={t.common.loading}
@@ -278,7 +278,7 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
         ) : null}
         {o ? (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
               <StatCard
                 label={t.dash.overview.units}
                 value={formatNumber(o.units)}

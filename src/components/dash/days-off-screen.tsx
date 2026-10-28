@@ -2,6 +2,7 @@
 
 import { Trash2 } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
+import { useConfirm, useToast } from '@/components/feedback/feedback-provider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -19,6 +20,8 @@ import { SortableTable } from './sortable-table';
 
 export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isManager: boolean }) {
   const monthId = useId();
+  const { confirm } = useConfirm();
+  const { toast } = useToast();
   const [month, setMonth] = useState(monthOfDate(today));
   const [baFilter, setBaFilter] = useState('');
   const from = `${month}-01`;
@@ -48,6 +51,16 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
+    const range =
+      rangeFrom === rangeTo
+        ? formatBusinessDate(rangeFrom, 'short')
+        : `${formatBusinessDate(rangeFrom, 'short')} sampai ${formatBusinessDate(rangeTo, 'short')}`;
+    const ok = await confirm({
+      title: t.confirm.daysOff.addTitle,
+      body: fill(t.confirm.daysOff.addBody, { people: picked.length, range }),
+      confirmLabel: t.confirm.daysOff.addConfirm,
+    });
+    if (!ok) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -63,9 +76,20 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
     }
   }
 
-  async function remove(id: string) {
+  async function remove(row: NonWorkingDto) {
+    const ok = await confirm({
+      title: t.confirm.daysOff.removeTitle,
+      body: fill(t.confirm.daysOff.removeBody, {
+        name: row.baName,
+        date: formatBusinessDate(row.businessDate, 'short'),
+      }),
+      confirmLabel: t.confirm.daysOff.removeConfirm,
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
-      await api('DELETE', `/non-working/${id}`);
+      await api('DELETE', `/non-working/${row.id}`);
+      toast({ tone: 'success', title: t.confirm.daysOff.removed });
       list.reload();
     } catch (e) {
       setMessage({ ok: false, text: describeError(e) });
@@ -165,7 +189,7 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
         </form>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3">
         <label htmlFor={monthId} className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.daysOff.month}
           <Input
@@ -230,7 +254,7 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
                           size="sm"
                           variant="ghost"
                           aria-label={`${t.dash.daysOff.remove}: ${r.baName}, ${formatBusinessDate(r.businessDate, 'short')}`}
-                          onClick={() => void remove(r.id)}
+                          onClick={() => void remove(r)}
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                           {t.dash.daysOff.remove}

@@ -3,18 +3,11 @@
 import { Sunset } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useConfirm } from '@/components/feedback/feedback-provider';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { useSync } from '@/components/sync/sync-provider';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { newClientUuid } from '@/lib/client-uuid';
 import { fill } from '@/lib/i18n/fill';
@@ -31,9 +24,9 @@ import { useToday } from './use-today';
 export function CloseScreen({ shiftId }: { shiftId?: string | undefined }) {
   const router = useRouter();
   const { enqueue } = useSync();
+  const { confirm } = useConfirm();
   const { status, today, reload } = useToday();
   const [counts, setCounts] = useState<Counts>({});
-  const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +55,15 @@ export function CloseScreen({ shiftId }: { shiftId?: string | undefined }) {
     setCounts((c) => Object.fromEntries(products.map((p) => [p.id, c[p.id] ?? 0])));
   }
 
+  async function askToClose() {
+    const ok = await confirm({
+      title: t.confirm.shift.closeTitle,
+      body: t.confirm.shift.closeBody,
+      confirmLabel: t.confirm.shift.closeConfirm,
+    });
+    if (ok) await save();
+  }
+
   async function save() {
     if (!target || busy) return;
     setBusy(true);
@@ -81,7 +83,6 @@ export function CloseScreen({ shiftId }: { shiftId?: string | undefined }) {
     });
     if (outcome.state === 'failed') {
       setError(outcome.message);
-      setConfirming(false);
       setBusy(false);
       return;
     }
@@ -99,6 +100,9 @@ export function CloseScreen({ shiftId }: { shiftId?: string | undefined }) {
           {t.ba.count.fillRest}
         </Button>
       </div>
+      <p role="status" className="num text-xs text-muted-foreground">
+        {done < total ? fill(t.ba.count.progress, { done, total }) : t.ba.close.confirmTitle}
+      </p>
       <CountList
         products={products}
         counts={counts}
@@ -111,30 +115,10 @@ export function CloseScreen({ shiftId }: { shiftId?: string | undefined }) {
             {error}
           </p>
         ) : null}
-        <p className="num text-center text-xs text-muted-foreground">
-          {done < total ? fill(t.ba.count.progress, { done, total }) : t.ba.close.confirmTitle}
-        </p>
-        <Button size="lg" disabled={busy || done < total} onClick={() => setConfirming(true)}>
+        <Button size="lg" disabled={busy || done < total} onClick={askToClose}>
           {t.ba.close.save}
         </Button>
       </StickyAction>
-
-      <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t.ba.close.confirmTitle}</DialogTitle>
-            <DialogDescription>{t.ba.close.confirmBody}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirming(false)}>
-              {t.common.cancel}
-            </Button>
-            <Button onClick={save} disabled={busy}>
-              {busy ? t.common.saving : t.ba.close.confirm}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

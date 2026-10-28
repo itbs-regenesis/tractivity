@@ -2,6 +2,7 @@
 
 import { Upload } from 'lucide-react';
 import { useId, useState } from 'react';
+import { useConfirm } from '@/components/feedback/feedback-provider';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -34,6 +35,7 @@ export function CsvImportButton({
   onDone: () => void;
 }) {
   const fileId = useId();
+  const { confirm } = useConfirm();
   const [open, setOpen] = useState(false);
   const [csv, setCsv] = useState('');
   const [result, setResult] = useState<ImportResultDto | null>(null);
@@ -42,6 +44,18 @@ export function CsvImportButton({
   const [busy, setBusy] = useState(false);
 
   async function send(dryRun: boolean) {
+    if (!dryRun) {
+      const kind = endpoint.split('/')[1] as keyof typeof t.confirm.import.kind;
+      const ok = await confirm({
+        title: fill(t.confirm.import.title, { kind: t.confirm.import.kind[kind] ?? kind }),
+        body: fill(t.confirm.import.body, {
+          created: result?.created ?? 0,
+          updated: result?.updated ?? 0,
+        }),
+        confirmLabel: t.confirm.import.confirm,
+      });
+      if (!ok) return;
+    }
     setBusy(true);
     setError(null);
     try {

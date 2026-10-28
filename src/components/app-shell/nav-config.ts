@@ -23,6 +23,8 @@ import { id } from '@/lib/i18n/id';
 export type NavItem = {
   href: string;
   label: string;
+  /** A shorter text for the narrow bottom bar, where a long label would wrap onto two lines. */
+  short?: string;
   icon: LucideIcon;
   /** Roles that see the entry. Everyone listed in the variant when omitted. */
   roles?: readonly UserRole[];
@@ -40,7 +42,12 @@ const DASH_NAV: NavItem[] = [
   { href: '/dasbor', label: id.nav.dash.overview, icon: LayoutDashboard },
   { href: '/dasbor/capaian', label: id.nav.dash.attainment, icon: Target },
   { href: '/dasbor/penjualan', label: id.nav.dash.sales, icon: Receipt },
-  { href: '/dasbor/perhatian', label: id.nav.dash.attention, icon: TriangleAlert },
+  {
+    href: '/dasbor/perhatian',
+    label: id.nav.dash.attention,
+    short: id.nav.dash.attentionShort,
+    icon: TriangleAlert,
+  },
   { href: '/dasbor/verifikasi', label: id.nav.dash.verify, icon: ShieldCheck },
   { href: '/dasbor/kpi', label: id.nav.dash.kpi, icon: ClipboardList },
   { href: '/dasbor/hari-libur', label: id.nav.dash.daysOff, icon: CalendarOff },
@@ -53,6 +60,19 @@ const DASH_NAV: NavItem[] = [
 
 /** The phone bottom bar shows the first four; the rest go behind "Lainnya". */
 export const DASH_BOTTOM_COUNT = 4;
+
+/**
+ * Which roles may open a dashboard path, from the same list that builds the menu. The layout asks
+ * this before the page is rendered, so a forbidden page answers with status 403 and not with a
+ * page that already started streaming.
+ */
+export function rolesForDashPath(path: string): readonly UserRole[] {
+  // the most specific entry wins: /dasbor/master is not covered by /dasbor
+  const item = [...DASH_NAV]
+    .sort((x, y) => y.href.length - x.href.length)
+    .find((entry) => path === entry.href || path.startsWith(`${entry.href}/`));
+  return item?.roles ?? ['MANAGER', 'SPV'];
+}
 
 export type NavVariant = 'ba' | 'manager' | 'spv';
 

@@ -1,6 +1,9 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { type FormEvent, useCallback, useState } from 'react';
+import { useConfirm, useToast } from '@/components/feedback/feedback-provider';
+import { useLeaveGuard } from '@/components/feedback/use-discard-guard';
 import { ErrorState } from '@/components/states/error-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,9 +39,24 @@ function Form({ initial, onSaved }: { initial: SettingsDto; onSaved: (s: Setting
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const router = useRouter();
+  const { confirm } = useConfirm();
+  const { toast } = useToast();
+  const changed = Object.entries(values).some(([key, raw]) => String(initial[key]) !== raw);
+  useLeaveGuard(
+    changed,
+    useCallback((href: string) => router.push(href), [router]),
+  );
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (!changed) return;
+    const ok = await confirm({
+      title: t.confirm.settings.saveTitle,
+      body: t.confirm.settings.saveBody,
+      confirmLabel: t.confirm.settings.saveConfirm,
+    });
+    if (!ok) return;
     setBusy(true);
     setError(null);
     setSaved(false);
@@ -52,6 +70,7 @@ function Form({ initial, onSaved }: { initial: SettingsDto; onSaved: (s: Setting
       if (Object.keys(body).length > 0)
         onSaved(await api<SettingsDto>('PATCH', '/settings', { body }));
       setSaved(true);
+      toast({ tone: 'success', title: t.dash.settings.saved });
     } catch (e) {
       setError(describeError(e));
     } finally {
@@ -112,13 +131,20 @@ function Form({ initial, onSaved }: { initial: SettingsDto; onSaved: (s: Setting
         <Button
           type="button"
           variant="outline"
-          onClick={() =>
+          onClick={async () => {
+            const ok = await confirm({
+              title: t.confirm.settings.resetTitle,
+              body: t.confirm.settings.resetBody,
+              confirmLabel: t.confirm.settings.resetConfirm,
+              tone: 'danger',
+            });
+            if (!ok) return;
             setValues(
               Object.fromEntries(
                 Object.entries(SETTING_SPECS).map(([k, s]) => [k, String(s.default)]),
               ),
-            )
-          }
+            );
+          }}
         >
           {t.dash.settings.reset}
         </Button>

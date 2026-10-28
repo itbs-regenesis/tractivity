@@ -48,6 +48,23 @@
   --spacing-tap: var(--tap);
 }
 
+/* The top bar slid away, or does not stick on a short screen: what sticks below it moves up */
+:root[data-topbar="hidden"] {
+  --sticky-top: 0px;
+}
+@media (max-height: 699px) {
+  :root {
+    --sticky-top: 0px;
+  }
+}
+
+/* On a wide dashboard there is no bottom bar, so toasts sit near the corner */
+@media (min-width: 1024px) {
+  :root[data-shell="dash"] {
+    --bottom-ui: 1rem;
+  }
+}
+
 @layer base {
   * {
     border-color: var(--border);
@@ -222,5 +239,41 @@
   .clay-interactive:hover,
   .clay-interactive:active {
     transform: none !important;
+  }
+}
+
+/*
+ * Dense scale for the dashboard on a phone (under 640 px). The BA screens stay big and roomy; the
+ * dashboard holds more, so its titles, controls and cards shrink a little: titles flow with the
+ * screen width, controls are 44 px (not 48), card padding is tighter. Text never goes below 12 px.
+ * Not in a layer on purpose: it has to win over the size utilities of the kit.
+ */
+@media (max-width: 639px) {
+  .dash-dense h1 {
+    font-size: clamp(1.25rem, 5.6vw, 1.5rem);
+    line-height: 1.2;
+  }
+  .dash-dense [data-slot="input"],
+  .dash-dense [data-slot="native-select"],
+  .dash-dense [data-slot="select-trigger"] {
+    height: 2.75rem;
+    font-size: 0.9375rem;
+    padding-inline: 0.875rem;
+  }
+  .dash-dense [data-slot="button"][data-size="default"] {
+    height: 2.75rem;
+    padding-inline: 1rem;
+    font-size: 0.9375rem;
+  }
+  .dash-dense [data-slot="button"][data-size="lg"] {
+    height: 3rem;
+  }
+  .dash-dense [data-slot="card"] {
+    gap: 0.75rem;
+    padding-block: 0.875rem;
+  }
+  .dash-dense [data-slot="card-header"],
+  .dash-dense [data-slot="card-content"] {
+    padding-inline: 0.875rem;
   }
 }

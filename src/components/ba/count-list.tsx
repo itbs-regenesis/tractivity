@@ -71,7 +71,7 @@ export function CountList({
             aria-labelledby={`range-${group.range}`}
             className="grid gap-2"
           >
-            <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between bg-background px-4 py-2">
+            <div className="-mx-4 flex items-center justify-between bg-background px-4 py-2">
               <h2
                 id={`range-${group.range}`}
                 className="text-sm font-bold tracking-wide text-primary"

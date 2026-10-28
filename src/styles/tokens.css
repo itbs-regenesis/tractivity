@@ -97,6 +97,14 @@
   --bar-shadow-up: 0 -8px 22px rgb(66 86 150 / 0.14);
   --bar-shadow-down: 0 6px 16px rgb(66 86 150 / 0.1);
 
+  /* Space taken at the bottom of a phone screen by the bars that stay there. Toasts sit above it;
+     the action bar of BA screens raises it while it is on screen. */
+  --bottom-ui: 5.5rem;
+
+  /* Where things that stick below the top bar start: its height, or 0 once it has slid away or
+     on a short screen where it does not stick. */
+  --sticky-top: 3.5rem;
+
   /* Motion. Reduced motion is handled in globals.css */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 150ms;

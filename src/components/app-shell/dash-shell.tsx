@@ -6,6 +6,7 @@ import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
 import { BottomNav } from './bottom-nav';
 import type { NavVariant } from './nav-config';
+import { ShellMarker } from './shell-marker';
 import { SideNav } from './side-nav';
 import { ThemeToggle } from './theme-toggle';
 import { TopBar } from './top-bar';
@@ -22,6 +23,7 @@ export function DashShell({
 }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
+      <ShellMarker kind="dash" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground"
@@ -51,7 +53,7 @@ export function DashShell({
             <ThemeToggle initial={theme} />
           </div>
         </div>
-        <main id="main" className="flex-1 p-4 pb-28 lg:p-8">
+        <main id="main" className="dash-dense flex-1 p-4 pb-28 lg:p-8">
           {children}
         </main>
       </div>

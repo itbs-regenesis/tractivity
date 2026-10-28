@@ -1,7 +1,9 @@
 'use client';
 
 import { History as HistoryIcon, Pencil, Plus, Power } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useConfirm, useToast } from '@/components/feedback/feedback-provider';
+import { useDiscardGuard } from '@/components/feedback/use-discard-guard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -91,8 +93,41 @@ function KpiForm({
 
   const perSku = metric === 'unit_terjual_per_sku';
   const past = from < today;
+  const { confirm } = useConfirm();
+  const initial = useRef(
+    JSON.stringify([name, metric, period, filterBy, productId, productRange, from]),
+  );
+  const dirty =
+    JSON.stringify([name, metric, period, filterBy, productId, productRange, from]) !==
+      initial.current ||
+    reason !== '' ||
+    retro;
+  const requestClose = useDiscardGuard(dirty && !busy, onClose);
 
   async function save() {
+    const retroactive = past && retro;
+    const values = { name: name.trim(), date: formatBusinessDate(from, 'long') };
+    const ok = await confirm(
+      retroactive
+        ? {
+            title: fill(t.confirm.kpi.retroTitle, values),
+            body: fill(t.confirm.kpi.retroBody, values),
+            confirmLabel: t.confirm.kpi.retroConfirm,
+            tone: 'danger',
+          }
+        : kpi
+          ? {
+              title: fill(t.confirm.kpi.editTitle, values),
+              body: fill(t.confirm.kpi.editBody, values),
+              confirmLabel: t.confirm.kpi.createConfirm,
+            }
+          : {
+              title: fill(t.confirm.kpi.createTitle, values),
+              body: fill(t.confirm.kpi.createBody, values),
+              confirmLabel: t.confirm.kpi.createConfirm,
+            },
+    );
+    if (!ok) return;
     setBusy(true);
     setError(null);
     const filter = perSku
@@ -128,7 +163,7 @@ function KpiForm({
     (perSku && (filterBy === 'product' ? !productId : !productRange)) ||
     (past && (!retro || reason.trim().length < 3));
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && requestClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{kpi ? t.dash.kpi.editTitle : t.dash.kpi.createTitle}</DialogTitle>
@@ -150,7 +185,7 @@ function KpiForm({
           <NativeSelect
             value={period}
             onChange={(e) => setPeriod(e.target.value as KpiPeriod)}
-            disabled={Boolean(kpi && (kpi.period === 'RANGE' || true) && kpi.period === 'RANGE')}
+            disabled={kpi?.period === 'RANGE'}
           >
             {KPI_PERIODS.filter((p) => !kpi || (kpi.period === 'RANGE') === (p === 'RANGE')).map(
               (p) => (
@@ -233,7 +268,7 @@ function KpiForm({
         ) : null}
         <ErrorLine text={error} />
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={requestClose}>
             {t.common.cancel}
           </Button>
           <Button disabled={busy || invalid} onClick={save}>
@@ -281,8 +316,55 @@ function TargetForm({
   const past = Boolean(target) && from < today;
   const needBas = scope === 'BA' || scope === 'BA_OUTLET';
   const needOutlets = scope === 'OUTLET' || scope === 'BA_OUTLET';
+  const { confirm } = useConfirm();
+  const snapshot = () =>
+    JSON.stringify([
+      scope,
+      baIds,
+      outletIds,
+      value,
+      weight,
+      cap,
+      proportional,
+      rangeStart,
+      rangeEnd,
+      from,
+    ]);
+  const initial = useRef(snapshot());
+  const dirty = snapshot() !== initial.current || reason !== '' || retro;
+  const requestClose = useDiscardGuard(dirty && !busy, onClose);
 
   async function save() {
+    const date = formatBusinessDate(from, 'long');
+    const destinations = needBas ? baIds.length : needOutlets ? outletIds.length : 1;
+    const retroactive = past && retro;
+    const ok = await confirm(
+      retroactive
+        ? {
+            title: t.confirm.target.retroTitle,
+            body: fill(t.confirm.target.retroBody, { date }),
+            confirmLabel: t.confirm.target.retroConfirm,
+            tone: 'danger',
+          }
+        : target
+          ? {
+              title: t.confirm.target.editTitle,
+              body: fill(t.confirm.target.editBody, { date }),
+              confirmLabel: t.confirm.target.createConfirm,
+            }
+          : destinations > 1
+            ? {
+                title: fill(t.confirm.target.copyTitle, { n: destinations }),
+                body: fill(t.confirm.target.copyBody, { date }),
+                confirmLabel: t.confirm.target.copyConfirm,
+              }
+            : {
+                title: t.confirm.target.createTitle,
+                body: fill(t.confirm.target.createBody, { n: destinations, date }),
+                confirmLabel: t.confirm.target.createConfirm,
+              },
+    );
+    if (!ok) return;
     setBusy(true);
     setError(null);
     try {
@@ -339,7 +421,7 @@ function TargetForm({
     (!target && needOutlets && outletIds.length === 0) ||
     (past && (!retro || reason.trim().length < 3));
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && requestClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
@@ -501,7 +583,7 @@ function TargetForm({
         ) : null}
         <ErrorLine text={error} />
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={requestClose}>
             {t.common.cancel}
           </Button>
           <Button disabled={busy || invalid} onClick={save}>
@@ -660,7 +742,6 @@ export function KpiScreen({ today, isManager }: { today: BusinessDate; isManager
   const [showInactive, setShowInactive] = useState(false);
   const [dialog, setDialog] = useState<KpiDialog | null>(null);
   const [history, setHistory] = useState<KpiDto | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const list = useAsync(
     () => api<{ items: KpiDto[] }>('GET', '/kpis', { query: { includeInactive: showInactive } }),
@@ -680,9 +761,11 @@ export function KpiScreen({ today, isManager }: { today: BusinessDate; isManager
   );
   const ranges = useAsync(() => api<{ ranges: string[] }>('GET', '/products/ranges'), []);
 
+  const { toast } = useToast();
+
   function done(message?: string) {
     setDialog(null);
-    setNotice(message ?? t.dash.master.saved);
+    toast({ tone: 'success', title: message ?? t.dash.master.saved });
     list.reload();
   }
 
@@ -703,11 +786,6 @@ export function KpiScreen({ today, isManager }: { today: BusinessDate; isManager
           </Button>
         ) : null}
       </header>
-      {notice ? (
-        <p role="status" className="rounded-lg bg-success-soft px-3 py-2 text-sm text-success">
-          {notice}
-        </p>
-      ) : null}
       <label className="flex min-h-11 items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -731,7 +809,7 @@ export function KpiScreen({ today, isManager }: { today: BusinessDate; isManager
             <ul className="grid gap-4">
               {list.data.items.map((kpi) => (
                 <li key={kpi.seriesId}>
-                  <Card className="gap-3 py-4">
+                  <Card flat className="gap-3 py-4">
                     <CardContent className="grid gap-3 px-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>

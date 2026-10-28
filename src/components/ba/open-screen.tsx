@@ -210,6 +210,13 @@ export function OpenScreen() {
           {t.ba.open.changeOutlet}
         </Button>
       </div>
+      <p role="status" className="num text-xs text-muted-foreground">
+        {done < total
+          ? fill(t.ba.count.progress, { done, total })
+          : `${fill(t.ba.open.total, { skus: total, units: formatNumber(units) })}${
+              zeros > 0 ? `, ${fill(t.ba.count.zeroSummary, { n: zeros })}` : ''
+            }`}
+      </p>
       <CountList
         products={products}
         counts={counts}
@@ -222,13 +229,6 @@ export function OpenScreen() {
             {error}
           </p>
         ) : null}
-        <p className="num text-center text-xs text-muted-foreground">
-          {done < total
-            ? fill(t.ba.count.progress, { done, total })
-            : `${fill(t.ba.open.total, { skus: total, units: formatNumber(units) })}${
-                zeros > 0 ? `, ${fill(t.ba.count.zeroSummary, { n: zeros })}` : ''
-              }`}
-        </p>
         <Button size="lg" disabled={busy || done < total} onClick={save}>
           {busy ? t.common.saving : t.ba.open.save}
         </Button>

@@ -307,3 +307,55 @@ bayangan, sesuai aturan data padat. Ubah: `src/styles/tokens.css`.
 **D74. Navigasi bawah memakai satu pil yang bergeser, bukan latar per entri.** Hanya `transform`
 dan `opacity` yang bergerak. Sheet "Lainnya" kini dikendalikan (`open` di state) dan menutup saat
 rute berubah, saat salah satu menu dipilih, dan saat Esc.
+
+**D75. Dialog konfirmasi dan toast dibuat sendiri, tanpa dependensi baru.** Satu penyedia di tingkat
+akar (`components/feedback/feedback-provider.tsx`) menyediakan `useConfirm()` (`confirm`, `decide`
+untuk dua tombol, `ask` untuk alasan tertulis; semuanya janji) dan `useToast()`. Dialog memakai
+Radix Dialog yang sudah ada: lembar bawah di ponsel, dialog tengah di layar lebar, masuk dan keluar
+dengan animasi, fokus terkunci, Esc membatalkan, fokus kembali ke tombol yang membuka, pilihan paling
+aman (Batal) yang memegang fokus, beberapa pertanyaan antre. Toast: `role="status"` (galat
+`role="alert"`), hilang sendiri dalam 4 detik (galat menunggu ditutup), paling banyak 3, di atas bar
+bawah di ponsel (tinggi bar aksi BA dibaca lewat `--bottom-ui`) dan di pojok kanan bawah di desktop.
+Sonner ditolak sejak awal karena menyuntikkan `<style>` tanpa nonce; toaster sendiri lolos CSP.
+Aturan `no-browser-dialogs` di `check-rules` melarang `window.confirm`, `alert` dan `prompt`.
+Konfirmasi dipasang di: keluar akun (BA dengan antrean: jumlahnya dan nasibnya disebut, "Tunggu
+sinkron" atau "Keluar tetap"), KPI dan target (tanggal berlaku, koreksi surut, salin), hari tidak
+bekerja (tambah dan hapus), akun (buat, ubah, nonaktifkan), data master (nonaktifkan), pengaturan
+(simpan dan kembalikan), finalisasi Guardian, simpan impor CSV, tutup hari kerja BA, void dengan
+alasan, dan perangkat serta kode pemulihan. Tanda anomali Abaikan memakai toast dengan Urungkan
+(status BARU kini boleh ditulis untuk itu). Layar hitung stok dan catat penjualan tidak berubah:
+simpan langsung, dengan Batalkan 5 menit.
+
+**D76. Anggaran elemen yang menempel: paling banyak 28 persen tinggi ponsel potret, diuji.** Baseline:
+panel filter dasbor memakai 42 persen layar sendirian. Perbaikan: baris filter satu baris (chip yang
+bisa digulir dan tombol Filter, isinya di lembar atau popover); bar atas meluncur pergi saat menggulir
+ke bawah dan kembali saat ke atas (`data-topbar`) dan tidak menempel pada layar lebih pendek dari 700
+px; baris filter menempel hanya di layar setinggi itu; judul range di daftar hitung tidak lagi
+menempel (bersama bar atas, bar aksi dan navigasi ia melewati batas pada layar 740 px); baris
+kemajuan hitung pindah dari bar aksi ke halaman; label bar bawah dasbor "Perlu dilihat" menjadi
+"Perhatian" (dua baris tidak boleh). `tests/e2e/fit.spec.ts` mengukur halaman-halaman utama pada
+320x568, 360x740, 390x844 dan 412x915: diam, setelah menggulir, dan sedikit menggulir balik (kasus
+terburuk: bar atas kembali sementara baris filter menempel).
+
+**D77. Halaman galat dan keadaan khusus.** `not-found.tsx` (404), `forbidden.tsx` (403, lewat
+`forbidden()`, memakai `experimental.authInterrupts`), `error.tsx` per segmen (hanya bagian yang gagal
+yang diganti, bar dan navigasi tetap), `error.tsx` akar dan `global-error.tsx`, `/gangguan` (basis data
+tidak terjangkau, memeriksa `/api/ready` tiap 8 detik dan kembali sendiri), `/pemeliharaan`
+(`MAINTENANCE=on`: proxy menulis ulang halaman ke sana dengan status 503 dan API menjawab 503 JSON,
+`/api/health` dan `/api/ready` tetap hidup), halaman offline PWA. Tombol utama mengikuti peran (BA ke
+Hari Ini, Manager dan SPV ke dasbor, belum masuk ke halaman masuk). Layar menampilkan "Kode kesalahan"
+yang bisa disalin (digest Next atau `x-request-id`), tidak pernah stack atau SQL; `onRequestError` di
+`instrumentation.ts` mencatat rinciannya di log server. Peran dicek di layout dasbor sebelum halaman
+mulai mengalir (daftar menu menentukan, `rolesForDashPath`, entri paling spesifik menang), supaya
+halaman terlarang menjawab status 403 sungguhan. Rute `uji-galat` hanya hidup bila `E2E_ROUTES=on`.
+401 pada navigasi halaman tetap pengalihan ke Masuk; di dalam aplikasi, 401 dari permintaan atau
+pengalihan yang tidak diminta membuka dialog "Sesi berakhir" (`SessionWatcher`).
+
+**D78. Skala padat untuk dasbor di bawah 640 px.** Layar BA tetap besar dan lega. Dasbor memuat lebih
+banyak, jadi judulnya mengalir dengan lebar layar (`clamp`), kontrolnya 44 px (bukan 48), padding kartu
+lebih rapat, teks tidak pernah di bawah 12 px (`.dash-dense` di `globals.css`, tanpa layer supaya
+menang atas utilitas komponen). Kartu ringkasan 2 kolom di ponsel, 3 di tablet, 5 di desktop (kartu
+ganjil terakhir selebar baris di ponsel). Filter berpasangan berbagi baris. Tabel lebar tetap tabel
+yang digulir di dalam wilayahnya (agar tes dan pembaca layar tetap berfungsi) dengan kolom pertama
+menempel di ponsel; mengubahnya menjadi daftar kartu per tabel adalah opsi bila nanti terasa kurang.
+Kartu di dalam panel memakai bayangan datar.

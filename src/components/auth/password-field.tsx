@@ -48,7 +48,7 @@ export function PasswordField({
           type="button"
           variant="ghost"
           size="icon"
-          className="absolute top-0 right-0"
+          className="absolute inset-y-0 right-0 h-full w-12 rounded-2xl"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? t.auth.hidePassword : t.auth.showPassword}
           aria-pressed={visible}

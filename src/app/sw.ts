@@ -21,7 +21,7 @@ declare const self: ServiceWorkerGlobalScope;
  */
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
-  // A new worker waits until the user accepts the update prompt (added in the PWA phase).
+  // A new worker waits until the page asks it to take over (it does not interrupt a task).
   skipWaiting: false,
   clientsClaim: true,
   navigationPreload: false,

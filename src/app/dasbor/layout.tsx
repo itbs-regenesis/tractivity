@@ -1,10 +1,13 @@
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { DashShell } from '@/components/app-shell/dash-shell';
+import { rolesForDashPath } from '@/components/app-shell/nav-config';
 import { requireUser } from '@/server/auth/current-user';
 import { getTheme } from '@/server/theme';
 
 export default async function DashLayout({ children }: { children: ReactNode }) {
-  const user = await requireUser(['MANAGER', 'SPV']);
+  const path = (await headers()).get('x-pathname') ?? '/dasbor';
+  const user = await requireUser(rolesForDashPath(path));
   return (
     <DashShell theme={await getTheme()} variant={user.role === 'MANAGER' ? 'manager' : 'spv'}>
       {children}

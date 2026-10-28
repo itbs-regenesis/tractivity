@@ -155,7 +155,8 @@ export const anomalyListQuery = pageQuery.extend({
   from: dateText().optional(),
   to: dateText().optional(),
 });
-export const markAnomalyBody = z.object({ status: z.enum(['DILIHAT', 'ABAIKAN']) });
+/** BARU is how a mark is undone (the toast after ignoring a flag offers it). */
+export const markAnomalyBody = z.object({ status: z.enum(['BARU', 'DILIHAT', 'ABAIKAN']) });
 export const anomalySummaryDto = z.object({
   newCount: z.number().int(),
   byKind: z.record(z.string(), z.number().int()),

@@ -2,18 +2,11 @@
 
 import { CalendarDays, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
+import { useConfirm, useToast } from '@/components/feedback/feedback-provider';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import {
   Sheet,
   SheetContent,
@@ -22,7 +15,6 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { HistoryDayDto, SaleDto, ShiftDetailDto } from '@/lib/api-schemas-work';
@@ -44,24 +36,27 @@ function DayDetail({ day, onClose }: { day: HistoryDayDto; onClose: () => void }
       ]),
     [day.shiftId],
   );
-  const [voiding, setVoiding] = useState<SaleDto | null>(null);
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { ask } = useConfirm();
+  const { toast } = useToast();
 
-  async function voidIt() {
-    if (!voiding || busy) return;
-    setBusy(true);
-    setError(null);
+  async function voidIt(sale: SaleDto) {
+    const reason = await ask({
+      title: t.confirm.sale.voidTitle,
+      body: t.confirm.sale.voidBody,
+      confirmLabel: t.confirm.sale.voidConfirm,
+      tone: 'danger',
+      reason: {
+        label: t.confirm.sale.voidReason,
+        placeholder: t.confirm.sale.voidPlaceholder,
+      },
+    });
+    if (reason === null) return;
     try {
-      await api('POST', `/sales/${voiding.id}/void`, { body: { reason: reason.trim() } });
-      setVoiding(null);
-      setReason('');
+      await api('POST', `/sales/${sale.id}/void`, { body: { reason } });
+      toast({ tone: 'success', title: t.confirm.sale.voided });
       detail.reload();
     } catch (e) {
-      setError(describeError(e));
-    } finally {
-      setBusy(false);
+      toast({ tone: 'error', title: describeError(e) });
     }
   }
 
@@ -137,7 +132,7 @@ function DayDetail({ day, onClose }: { day: HistoryDayDto; onClose: () => void }
                           variant="outline"
                           size="sm"
                           className="mt-1 h-12 w-fit"
-                          onClick={() => setVoiding(sale)}
+                          onClick={() => void voidIt(sale)}
                         >
                           {t.ba.history.void}
                         </Button>
@@ -150,41 +145,6 @@ function DayDetail({ day, onClose }: { day: HistoryDayDto; onClose: () => void }
           ) : null}
         </div>
       </SheetContent>
-
-      <Dialog open={voiding !== null} onOpenChange={(open) => !open && setVoiding(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t.ba.history.voidTitle}</DialogTitle>
-            <DialogDescription>{t.ba.history.voidHint}</DialogDescription>
-          </DialogHeader>
-          <label className="grid gap-2 text-sm font-medium">
-            {t.ba.history.voidReason}
-            <Textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder={t.ba.history.voidReasonPlaceholder}
-              rows={3}
-            />
-          </label>
-          {error ? (
-            <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
-              {error}
-            </p>
-          ) : null}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setVoiding(null)}>
-              {t.common.cancel}
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={busy || reason.trim().length < 3}
-              onClick={voidIt}
-            >
-              {t.ba.history.voidConfirm}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </Sheet>
   );
 }

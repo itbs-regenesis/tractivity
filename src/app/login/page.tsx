@@ -3,12 +3,15 @@ import { redirect } from 'next/navigation';
 import { LoginForm } from '@/components/auth/login-form';
 import { ClayScene } from '@/components/illustrations/clay-scene';
 import { id as t } from '@/lib/i18n/id';
-import { getCurrentUser, homeFor, setupStepFor } from '@/server/auth/current-user';
+import { getCurrentUser, homeFor, isDatabaseDown, setupStepFor } from '@/server/auth/current-user';
 
 export const metadata: Metadata = { title: t.auth.loginTitle };
 
 export default async function LoginPage() {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser().catch((error: unknown) => {
+    if (isDatabaseDown(error)) redirect('/gangguan');
+    throw error;
+  });
   if (user) redirect(setupStepFor(user) ?? homeFor(user.role));
 
   return (

@@ -82,3 +82,15 @@ describe('check-rules', () => {
     expect(v?.line).toBe(3);
   });
 });
+
+describe('browser dialogs', () => {
+  it('flags window.confirm, alert and prompt but not the app confirm function', () => {
+    const ids = (text: string) => rules('src/x.tsx', text);
+    expect(ids('if (window.confirm("x")) go();')).toContain('no-browser-dialogs');
+    expect(ids('alert("hi");')).toContain('no-browser-dialogs');
+    expect(ids('const name = prompt("name");')).toContain('no-browser-dialogs');
+    expect(ids('globalThis.confirm("x")')).toContain('no-browser-dialogs');
+    expect(ids('const ok = await confirm({ title: "x" });')).toEqual([]);
+    expect(ids('toast({ title: "alerts are fine as a word" });')).toEqual([]);
+  });
+});

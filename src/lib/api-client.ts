@@ -17,6 +17,15 @@ export class ApiError extends Error {
 
 type Query = Record<string, string | number | boolean | undefined>;
 
+/** Sent on window when a request learns that the session has ended (the dialog listens). */
+export const SESSION_EXPIRED_EVENT = 'uriage:session-expired';
+
+function announceSessionEnd(status: number, code: string | undefined): void {
+  if (status === 401 && code === 'UNAUTHENTICATED' && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  }
+}
+
 export async function api<T>(
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
@@ -51,6 +60,7 @@ export async function api<T>(
       message?: string;
       details?: Record<string, unknown>;
     };
+    announceSessionEnd(response.status, e.code);
     throw new ApiError(
       response.status,
       e.code ?? 'INTERNAL_ERROR',
@@ -105,6 +115,7 @@ export async function apiUpload<T>(path: string, file: File, query: Query = {}):
       message?: string;
       details?: Record<string, unknown>;
     };
+    announceSessionEnd(response.status, e.code);
     throw new ApiError(
       response.status,
       e.code ?? 'INTERNAL_ERROR',

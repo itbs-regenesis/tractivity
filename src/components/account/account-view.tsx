@@ -60,7 +60,7 @@ export function AccountView({ user }: { user: SessionUser }) {
         </CardContent>
       </Card>
 
-      <SignOutButton />
+      <SignOutButton variant={user.role === 'BA' ? 'ba' : 'staff'} />
       <p className="text-center text-xs text-muted-foreground">
         {t.account.version} {process.env.NEXT_PUBLIC_APP_VERSION ?? 'dev'}
       </p>
