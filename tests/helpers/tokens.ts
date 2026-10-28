@@ -54,3 +54,35 @@ export function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
+
+/** The clay shadow tokens every theme must define. */
+export const CLAY_TOKENS = [
+  'clay-raised',
+  'clay-raised-hover',
+  'clay-pressed',
+  'clay-inset',
+  'clay-flat',
+] as const;
+
+/** Value of a custom property in one block, with white space squeezed so layout does not matter. */
+function valueIn(block: string, name: string): string | null {
+  const match = new RegExp(`--${name}:s*([^;]+);`).exec(block);
+  return match?.[1] ? match[1].replace(/\s+/g, ' ').trim() : null;
+}
+
+/** Every clay token as written in the light block, the system dark block and the forced dark block. */
+export function loadClayTokens(): Map<
+  string,
+  { light: string | null; system: string | null; dark: string | null }
+> {
+  const source = readFileSync(new URL('../../src/styles/tokens.css', import.meta.url), 'utf8');
+  const light = blockAfter(source, ':root {');
+  const system = blockAfter(source, ':root:not([data-theme="light"]) {');
+  const dark = blockAfter(source, ':root[data-theme="dark"] {');
+  return new Map(
+    CLAY_TOKENS.map((name) => [
+      name,
+      { light: valueIn(light, name), system: valueIn(system, name), dark: valueIn(dark, name) },
+    ]),
+  );
+}

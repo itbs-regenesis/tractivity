@@ -37,16 +37,19 @@ export default function MonthlyChart({
             formatter={(value) => [formatDecimal(Number(value)), label]}
             contentStyle={{
               background: 'var(--card)',
-              border: '1px solid var(--border)',
-              borderRadius: 8,
+              border: 'none',
+              borderRadius: 16,
+              boxShadow: 'var(--shadow-md)',
               color: 'var(--foreground)',
             }}
           />
           <Bar
             dataKey="perDay"
             fill="var(--primary)"
-            radius={[4, 4, 0, 0]}
-            isAnimationActive={false}
+            radius={[10, 10, 4, 4]}
+            isAnimationActive={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+            animationDuration={400}
+            animationEasing="ease-out"
           />
         </BarChart>
       </ResponsiveContainer>

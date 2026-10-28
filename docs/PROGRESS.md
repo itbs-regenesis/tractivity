@@ -62,3 +62,24 @@ lebar dan target sentuh 48 px; lapisan ini menemukan dan memperbaiki halaman yan
 14 hari, pemulihan yang aman, uji pemulihan dan pembaruan dengan cadangan lebih dulu, semuanya dicoba
 pada tumpukan sungguhan (uji itu menemukan urutan pemulihan yang akan membuka hak ubah riwayat, D62).
 Dokumen: `DEPLOY.md`, `PANDUAN_PENGGUNA.md`, `REPORT_MVP.md`, `DECISIONS.md`, arsitektur, model data.
+
+## Revisi 1, Tahap 0 dan 1
+
+Baseline diambil dari build produksi: `pnpm verify` hijau (294 unit, 783 integrasi), seluruh e2e hijau,
+420 tangkapan layar di `docs/revisi-1/sebelum/`, JavaScript awal BA 195 KB, INP dasbor 320 ms,
+panel filter menutup 42 persen layar ponsel. Bug stok awal 0: tes server ditulis lebih dulu dan
+lulus (server selalu menerima 0), jadi akarnya di layar: tombol kurang mati dari keadaan "belum
+diisi". Diperbaiki, ditambah penanda "Belum diisi" dan "Kosong" dan tanda "Stok awal 0" di layar Jual
+(D71). Nama menjadi Retail Tracker di semua tempat yang terlihat (D69), ikon baru dari satu sumber
+SVG (D70). Daftar toko asli dari berkas Excel pemilik diimpor lewat `pnpm master:import` (D68):
+18 wilayah, 73 outlet, 4 akun BA (kata sandi sementara tidak disimpan).
+
+## Revisi 1, Tahap 2
+
+Fondasi claymorphism: palet baru, lima token bayangan clay (terang dan gelap), radius, token gerak,
+kelas `.clay*` yang hanya menganimasikan opacity dan transform, komponen UI diperbarui, daftar padat
+tanpa bayangan, `backdrop-blur` dihapus, ilustrasi clay SVG untuk keadaan kosong, galat dan masuk,
+transisi halaman dan `loading.tsx`, navigasi bawah dengan pil bergeser, grafik beranimasi 400 ms.
+Pergantian tema kini di peramban saja (D72). Ukur ulang dengan CPU 4x: JavaScript BA 200.060 menjadi
+202.263 byte (+1,1 persen, batas +15), long task BA 5 menjadi 2, INP dasbor 320 menjadi 104 ms, LCP
+dasbor 800 menjadi 596 ms. `pnpm verify` dan seluruh e2e hijau.

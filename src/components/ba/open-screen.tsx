@@ -140,7 +140,7 @@ export function OpenScreen() {
                 <label
                   key={outlet.id}
                   className={cn(
-                    'flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 py-3 transition-colors duration-150',
+                    'flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl bg-card clay-flat px-4 py-3 transition-colors duration-150',
                     selected && 'border-primary bg-secondary',
                     outlet.takenByOther && 'cursor-not-allowed opacity-60',
                   )}

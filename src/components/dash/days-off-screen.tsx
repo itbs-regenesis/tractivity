@@ -83,7 +83,7 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
       </header>
 
       {isManager ? (
-        <form onSubmit={submit} className="grid gap-4 rounded-xl border bg-card p-4">
+        <form onSubmit={submit} className="grid gap-4 rounded-2xl bg-card clay-flat p-4">
           <h2 className="font-semibold">{t.dash.daysOff.add}</h2>
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm font-medium">{t.dash.daysOff.pickBas}</legend>

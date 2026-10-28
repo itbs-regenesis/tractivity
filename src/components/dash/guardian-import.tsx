@@ -73,7 +73,7 @@ function MatchRow({
   }
 
   return (
-    <li className="grid gap-2 rounded-lg border bg-card px-3 py-2.5 text-sm">
+    <li className="grid gap-2 rounded-2xl border border-border bg-card px-3 py-2.5 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium">{match.raw}</span>
         <span className="num text-xs text-muted-foreground">

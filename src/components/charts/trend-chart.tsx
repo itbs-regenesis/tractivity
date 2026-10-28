@@ -12,6 +12,9 @@ import {
 import type { TrendPointDto } from '@/lib/api-schemas-dash';
 import { formatBusinessDate, formatMonth, formatNumber } from '@/lib/format';
 
+/** A short entry animation, and none when the person asked for less motion. */
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function label(bucket: string, grain: 'day' | 'week' | 'month'): string {
   return grain === 'month' ? formatMonth(bucket.slice(0, 7)) : formatBusinessDate(bucket, 'short');
 }
@@ -49,8 +52,9 @@ export default function TrendChart({
             formatter={(value) => [formatNumber(Number(value)), unitsLabel]}
             contentStyle={{
               background: 'var(--card)',
-              border: '1px solid var(--border)',
-              borderRadius: 8,
+              border: 'none',
+              borderRadius: 16,
+              boxShadow: 'var(--shadow-md)',
               color: 'var(--foreground)',
             }}
           />
@@ -60,7 +64,9 @@ export default function TrendChart({
             stroke="var(--primary)"
             strokeWidth={2.5}
             dot={data.length <= 31}
-            isAnimationActive={false}
+            isAnimationActive={!reducedMotion()}
+            animationDuration={400}
+            animationEasing="ease-out"
           />
         </LineChart>
       </ResponsiveContainer>

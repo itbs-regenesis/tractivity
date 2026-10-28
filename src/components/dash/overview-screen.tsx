@@ -222,7 +222,7 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
         <h1 className="text-2xl font-bold tracking-tight">{t.dash.overview.title}</h1>
         {canExport ? (
           <details className="relative">
-            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md border bg-card px-4 text-sm font-medium">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-2xl border border-input bg-card px-4 text-sm font-medium clay-flat clay-interactive">
               <Download className="size-4" aria-hidden="true" />
               {t.dash.overview.export}
             </summary>

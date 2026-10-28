@@ -280,3 +280,30 @@ pengetikan 0 lewat papan ketik berfungsi pada semua uji otomatis). Setiap baris 
 "Belum diisi" (ikon putus-putus) atau "Kosong" (ikon kotak terbuka), ringkasan menyebut jumlah
 produk kosong, dan layar Jual menandai produk yang stok awalnya 0 ("Stok awal 0") tanpa
 memblokirnya, karena restock tidak dicatat di sistem ini. `GET /today` mengirim `openingZero`.
+
+**D72. Pergantian tema dilakukan sepenuhnya di peramban.** Penyebab patah-patah, hasil membaca
+kodenya: tombol memanggil server action yang menulis cookie, dan setiap server action yang menulis
+cookie membuat Next merender ulang halaman (termasuk grafik) di tengah pergantian. Perbaikan:
+`data-theme` diganti langsung di `<html>`, cookie ditulis oleh peramban (`themeCookie`, tema bukan
+rahasia), `<meta name="theme-color">` ikut berubah dan mengikuti tema sistem secara langsung, dan
+peramban yang punya View Transitions menggambar satu pudar untuk seluruh halaman (tanpa kerja di
+thread utama). Cadangan untuk peramban lain: kelas `theme-changing` sekitar 300 ms yang membuat semua
+properti warna bertransisi serempak. Reduced motion mengganti seketika. Cookie tetap dibaca server
+agar tidak ada kilatan saat muat awal. Tes e2e (`theme.spec.ts`) memeriksa tanpa muat ulang, tanpa
+permintaan ke server, tanpa pelanggaran CSP, dan tanpa long task di atas 100 ms pada CPU 4x lebih
+lambat (tes pengukuran waktu ini boleh mengulang bila empat peramban berbagi satu CPU). Ubah:
+`src/lib/theme-client.ts`.
+
+**D73. Palet clay memakai nilai awal dari revisi dengan tiga penyesuaian.** (1) `primary` terang
+digelapkan dari `#3F5FD0` ke `#3B5BCC` karena pada pil `secondary` (`#DDE5F8`) rasio kontrasnya
+4,43, di bawah 4,5; pasangan primary dengan secondary dan muted kini diuji. (2) `border` dibuat
+lembut (`#C5CEE6` terang, `#323C5E` gelap) dan hanya menjadi garis pemisah; batas kontrol yang
+harus 3:1 dipegang `input` (`#7281A8`, `#6C7AA3`) dan `ring`. Tabel revisi memberi satu nilai untuk
+border dan input, yang bila dipakai pada setiap garis membuat tampilan berat. (3) `accent` menjadi
+latar teal lembut dan teks teal (`#17756C`, `#6FD6C8`) ada di `accent-foreground`, supaya `bg-accent`
+yang dipakai komponen shadcn tetap berarti. Baris daftar padat (31 produk, baris transaksi) tanpa
+bayangan, sesuai aturan data padat. Ubah: `src/styles/tokens.css`.
+
+**D74. Navigasi bawah memakai satu pil yang bergeser, bukan latar per entri.** Hanya `transform`
+dan `opacity` yang bergerak. Sheet "Lainnya" kini dikendalikan (`open` di state) dan menutup saat
+rute berubah, saat salah satu menu dipilih, dan saat Esc.

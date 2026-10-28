@@ -101,7 +101,7 @@ export function AttainmentScreen({ today }: { today: BusinessDate }) {
       </header>
 
       <section
-        className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-4"
+        className="grid gap-3 rounded-2xl bg-card clay-flat p-4 sm:grid-cols-4"
         aria-label={t.dash.filters.label}
       >
         <label htmlFor={periodId} className="grid gap-1 text-xs font-medium text-muted-foreground">

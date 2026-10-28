@@ -71,7 +71,7 @@ export function CountList({
             aria-labelledby={`range-${group.range}`}
             className="grid gap-2"
           >
-            <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between bg-background/95 px-4 py-2 backdrop-blur">
+            <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between bg-background px-4 py-2">
               <h2
                 id={`range-${group.range}`}
                 className="text-sm font-bold tracking-wide text-primary"
@@ -86,7 +86,7 @@ export function CountList({
               {group.items.map((product) => (
                 <li
                   key={product.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border bg-card px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-3 py-2"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium leading-snug">{product.name}</span>

@@ -16,7 +16,7 @@ type Props = {
 
 export function TopBar({ theme, badge, accountHref }: Props) {
   return (
-    <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-2 border-b bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur">
+    <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-2 bg-background px-4 pt-[env(safe-area-inset-top)] [box-shadow:var(--bar-shadow-down)]">
       <span className="text-lg font-bold tracking-tight text-primary">{id.app.name}</span>
       <div className="flex items-center gap-1">
         {badge}

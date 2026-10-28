@@ -54,7 +54,7 @@ export function AnomalyLine({
 }) {
   const resolved = anomaly.detail.autoResolved === true;
   return (
-    <li className="grid gap-1.5 rounded-lg border bg-card px-3 py-2.5 text-sm">
+    <li className="grid gap-1.5 rounded-2xl border border-border bg-card px-3 py-2.5 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold">{t.dash.attention.kind[anomaly.kind]}</span>
         <Badge variant={anomaly.status === 'BARU' ? 'default' : 'outline'}>

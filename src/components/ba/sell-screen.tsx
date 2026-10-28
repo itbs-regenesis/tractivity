@@ -2,7 +2,6 @@
 
 import {
   Check,
-  Lock,
   Minus,
   PackageOpen,
   Plus,
@@ -109,7 +108,7 @@ export function SellScreen() {
     );
   }
   if (shift.status !== 'OPEN') {
-    return <EmptyState icon={Lock} title={t.ba.sell.closedTitle} body={t.ba.sell.closedBody} />;
+    return <EmptyState scene="lock" title={t.ba.sell.closedTitle} body={t.ba.sell.closedBody} />;
   }
 
   const maxQty = today.limits.maxSaleItemQty;
@@ -238,7 +237,7 @@ export function SellScreen() {
 
       <div className="relative">
         <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 left-3 z-10 size-5 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <Input
@@ -270,7 +269,7 @@ export function SellScreen() {
       </fieldset>
 
       {visible.length === 0 ? (
-        <EmptyState icon={Search} title={t.ba.sell.noMatch} body={t.ba.sell.noMatchHint} />
+        <EmptyState scene="search" title={t.ba.sell.noMatch} body={t.ba.sell.noMatchHint} />
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {visible.map((product) => {
@@ -279,7 +278,7 @@ export function SellScreen() {
               <li key={product.id}>
                 <div
                   className={cn(
-                    'flex min-h-16 items-center gap-2 rounded-xl border bg-card px-3 py-2 transition-colors duration-150',
+                    'flex min-h-16 items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2 transition-colors duration-150',
                     qty > 0 && 'border-primary bg-secondary',
                   )}
                 >
@@ -359,7 +358,7 @@ export function SellScreen() {
             {lines.map((l) => (
               <li
                 key={l.productId}
-                className="flex items-center justify-between gap-2 rounded-xl border bg-card px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-card px-3 py-2"
               >
                 <span className="min-w-0 flex-1 text-sm font-medium">{l.product?.name}</span>
                 <QtyStepper

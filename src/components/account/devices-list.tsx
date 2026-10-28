@@ -74,7 +74,7 @@ export function DevicesList() {
         {devices.data.items.map((device) => (
           <li
             key={device.id}
-            className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3"
+            className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3"
           >
             <Smartphone className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <div className="min-w-0 flex-1">

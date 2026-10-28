@@ -3,6 +3,7 @@
 import { Ellipsis } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import {
   Sheet,
   SheetContent,
@@ -13,28 +14,10 @@ import {
 } from '@/components/ui/sheet';
 import { id } from '@/lib/i18n/id';
 import { cn } from '@/lib/utils';
-import { isActivePath, NAV_VARIANTS, type NavItem, type NavVariant } from './nav-config';
+import { isActivePath, NAV_VARIANTS, type NavVariant } from './nav-config';
 
 const ENTRY =
-  'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-xs font-medium transition-colors duration-150';
-
-function BottomEntry({ item, homeHref }: { item: NavItem; homeHref: string }) {
-  const pathname = usePathname();
-  const Icon = item.icon;
-  const active = isActivePath(pathname, item, homeHref);
-  return (
-    <li className="flex flex-1">
-      <Link
-        href={item.href}
-        aria-current={active ? 'page' : undefined}
-        className={cn(ENTRY, active ? 'bg-secondary text-primary' : 'text-muted-foreground')}
-      >
-        <Icon className="size-6" aria-hidden="true" />
-        <span>{item.label}</span>
-      </Link>
-    </li>
-  );
-}
+  'relative z-10 flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-xs leading-tight font-medium transition-colors duration-200';
 
 type Props = {
   variant: NavVariant;
@@ -45,28 +28,63 @@ export function BottomNav({ variant, className }: Props) {
   // Items hold icon components, so they are resolved here on the client by key.
   const { label, homeHref, primary: items, overflow } = NAV_VARIANTS[variant];
   const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  // The "Lainnya" sheet closes whenever the route changes: a chosen item, the browser back button,
+  // or anything else that moves the page.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the path is the trigger, not a value used inside
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [pathname]);
+
+  const activeIndex = items.findIndex((item) => isActivePath(pathname, item, homeHref));
   const overflowActive = overflow.some((item) => isActivePath(pathname, item, homeHref));
+  const slots = items.length + (overflow.length > 0 ? 1 : 0);
+  const indicator = activeIndex >= 0 ? activeIndex : overflowActive ? items.length : -1;
 
   return (
     <nav
       aria-label={label}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-lg',
+        'fixed inset-x-0 bottom-0 z-40 rounded-t-[var(--radius-card)] bg-card pb-[env(safe-area-inset-bottom)] [box-shadow:var(--bar-shadow-up)]',
         className,
       )}
     >
-      <ul className="mx-auto flex max-w-xl items-stretch gap-1 px-2 py-1">
-        {items.map((item) => (
-          <BottomEntry key={item.href} item={item} homeHref={homeHref} />
-        ))}
-        {overflow.length > 0 && (
-          <li className="flex flex-1">
-            <Sheet>
-              <SheetTrigger
+      <ul className="relative mx-auto flex max-w-xl items-stretch px-2 py-1.5">
+        {/* One pill slides between the entries; only transform and opacity change */}
+        <li aria-hidden="true" className="pointer-events-none absolute inset-y-1.5 left-2 right-2">
+          <span
+            className="block h-full rounded-2xl bg-secondary transition-[transform,opacity] duration-300 ease-out [box-shadow:var(--clay-inset)]"
+            style={{
+              width: `${100 / slots}%`,
+              transform: `translateX(${Math.max(indicator, 0) * 100}%)`,
+              opacity: indicator >= 0 ? 1 : 0,
+            }}
+          />
+        </li>
+        {items.map((item, index) => {
+          const Icon = item.icon;
+          return (
+            <li key={item.href} className="flex flex-1">
+              <Link
+                href={item.href}
+                aria-current={index === activeIndex ? 'page' : undefined}
                 className={cn(
                   ENTRY,
-                  overflowActive ? 'bg-secondary text-primary' : 'text-muted-foreground',
+                  index === activeIndex ? 'text-primary' : 'text-muted-foreground',
                 )}
+              >
+                <Icon className="size-6" aria-hidden="true" />
+                <span>{item.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+        {overflow.length > 0 && (
+          <li className="flex flex-1">
+            <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+              <SheetTrigger
+                className={cn(ENTRY, overflowActive ? 'text-primary' : 'text-muted-foreground')}
               >
                 <Ellipsis className="size-6" aria-hidden="true" />
                 <span>{id.nav.dash.more}</span>
@@ -83,7 +101,9 @@ export function BottomNav({ variant, className }: Props) {
                       <li key={item.href}>
                         <Link
                           href={item.href}
-                          className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-base hover:bg-accent"
+                          onClick={() => setMoreOpen(false)}
+                          aria-current={isActivePath(pathname, item, homeHref) ? 'page' : undefined}
+                          className="flex min-h-12 items-center gap-3 rounded-2xl px-3 text-base transition-colors duration-150 hover:bg-secondary aria-[current=page]:bg-secondary aria-[current=page]:text-primary"
                         >
                           <Icon className="size-5" aria-hidden="true" />
                           {item.label}

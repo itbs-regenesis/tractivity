@@ -4,8 +4,8 @@
  * tests/unit/brand.test.ts fails if the two drift apart.
  */
 export const BRAND = {
-  primary: '#0a6a87',
+  primary: '#3b5bcc',
   primaryForeground: '#ffffff',
-  backgroundLight: '#fbf9f5',
-  backgroundDark: '#0e181d',
+  backgroundLight: '#e9eef8',
+  backgroundDark: '#151b2e',
 } as const;

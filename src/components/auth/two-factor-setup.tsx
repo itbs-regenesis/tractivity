@@ -18,7 +18,7 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
     <div className="grid gap-4">
       <h2 className="text-lg font-semibold">{t.twoFactor.recoveryTitle}</h2>
       <p className="text-sm text-muted-foreground">{t.twoFactor.recoveryBody}</p>
-      <ul className="num grid grid-cols-2 gap-2 rounded-xl border bg-card p-4 font-mono text-base">
+      <ul className="num grid grid-cols-2 gap-2 rounded-2xl bg-card clay-flat p-4 font-mono text-base">
         {codes.map((code) => (
           <li key={code}>{code}</li>
         ))}

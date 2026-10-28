@@ -77,7 +77,7 @@ export function SyncBadge() {
           </SheetHeader>
           <ul className="grid gap-2 px-4 pb-4">
             {items.map((item) => (
-              <li key={item.id} className="grid gap-2 rounded-xl border bg-card px-3 py-2">
+              <li key={item.id} className="grid gap-2 rounded-2xl bg-card clay-flat px-3 py-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{t.ba.sync.kind[item.kind]}</span>
                   <span

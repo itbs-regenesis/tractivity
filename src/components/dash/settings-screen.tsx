@@ -62,7 +62,7 @@ function Form({ initial, onSaved }: { initial: SettingsDto; onSaved: (s: Setting
   return (
     <form onSubmit={submit} className="grid max-w-3xl gap-6">
       {GROUPS.map((group) => (
-        <fieldset key={group.key} className="grid gap-4 rounded-xl border bg-card p-4">
+        <fieldset key={group.key} className="grid gap-4 rounded-2xl bg-card clay-flat p-4">
           <legend className="px-1 text-base font-semibold">
             {t.dash.settings.groups[group.key]}
           </legend>

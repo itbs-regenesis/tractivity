@@ -42,7 +42,7 @@ function CredentialBox({
           <DialogTitle>{t.dash.users.temporary}</DialogTitle>
           <DialogDescription>{t.dash.users.temporaryHint}</DialogDescription>
         </DialogHeader>
-        <dl className="grid gap-2 rounded-lg border bg-card p-3 text-sm">
+        <dl className="grid gap-2 rounded-2xl bg-card clay-flat p-3 text-sm">
           <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">{t.dash.users.username}</dt>
             <dd className="font-medium">{credential.user.username}</dd>

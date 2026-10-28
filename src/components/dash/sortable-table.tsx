@@ -58,7 +58,7 @@ export function SortableTable<T>({
 
   if (rows.length === 0 && empty) return <>{empty}</>;
   return (
-    <ScrollRegion className="rounded-xl border bg-card">
+    <ScrollRegion className="rounded-2xl bg-card clay-flat">
       <table className="w-full min-w-max text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-muted/60 text-left text-xs text-muted-foreground">

@@ -90,6 +90,114 @@
   }
 }
 
+@layer components {
+  /*
+   * Clay surfaces. The resting shadow is static. Hover and press are two pseudo element layers
+   * that fade in with opacity, and the element itself only moves with transform, so nothing ever
+   * animates box-shadow directly (cheap on a mid range tablet). No backdrop-filter anywhere.
+   */
+  .clay,
+  .clay-flat,
+  .clay-inset {
+    position: relative;
+  }
+  .clay {
+    box-shadow: var(--clay-raised);
+  }
+  .clay-flat {
+    box-shadow: var(--clay-flat);
+  }
+  .clay-inset {
+    box-shadow: var(--clay-inset);
+  }
+
+  .clay-interactive {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  .clay-interactive::before,
+  .clay-interactive::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+  .clay-interactive::before {
+    box-shadow: var(--clay-raised-hover);
+  }
+  .clay-interactive::after {
+    box-shadow: var(--clay-pressed);
+  }
+  .clay-interactive:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(1px) scale(0.98);
+  }
+  .clay-interactive:active:not(:disabled):not([aria-disabled="true"])::after {
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .clay-interactive:hover:not(:disabled):not([aria-disabled="true"]) {
+      transform: translateY(-2px);
+    }
+    .clay-interactive:hover:not(:disabled):not([aria-disabled="true"])::before {
+      opacity: 1;
+    }
+    .clay-interactive:active:not(:disabled):not([aria-disabled="true"]) {
+      transform: translateY(1px) scale(0.98);
+    }
+  }
+
+  /* Tapping anything that acts like a button must not wait or flash */
+  button,
+  [role="button"],
+  summary,
+  a[href],
+  label[for],
+  select {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* A page appears with a short fade. Opacity only: a transform on the wrapper would turn it into
+   the containing block of the fixed bars inside it and make them jump while it runs. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.page-enter {
+  animation: page-in var(--duration-base) var(--ease-out) both;
+}
+
+/* Switching between light and dark: for a moment every color property of every element
+   transitions together, so the page changes as one piece instead of in patches. The class is put
+   on <html> by the theme toggle and removed again after the transition. */
+:root.theme-changing,
+:root.theme-changing *,
+:root.theme-changing *::before,
+:root.theme-changing *::after {
+  transition:
+    background-color var(--duration-slow) var(--ease-out),
+    color var(--duration-slow) var(--ease-out),
+    border-color var(--duration-slow) var(--ease-out),
+    fill var(--duration-slow) var(--ease-out),
+    stroke var(--duration-slow) var(--ease-out) !important;
+}
+
+/* The cross fade the browser draws when the theme changes (View Transitions, where supported) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-out);
+}
+
 /* !important is required here: the reset must beat component and utility animations.
    biome.json turns off noImportantStyles for this file only. */
 @media (prefers-reduced-motion: reduce) {
@@ -100,5 +208,19 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  :root.theme-changing,
+  :root.theme-changing *,
+  :root.theme-changing *::before,
+  :root.theme-changing *::after {
+    transition-duration: 0.01ms !important;
+  }
+  .page-enter {
+    animation: none !important;
+  }
+  .clay-interactive,
+  .clay-interactive:hover,
+  .clay-interactive:active {
+    transform: none !important;
   }
 }

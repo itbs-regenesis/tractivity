@@ -39,7 +39,7 @@ export function QtyStepper({
         aria-label={decreaseLabel}
         disabled={disabled || (value !== null && value <= 0)}
         onClick={() => onChange(clamp((value ?? 0) - 1))}
-        className="flex size-12 shrink-0 items-center justify-center rounded-lg border bg-card text-foreground transition-colors duration-150 active:bg-accent disabled:opacity-40"
+        className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-input bg-card text-foreground clay-flat clay-interactive disabled:opacity-40"
       >
         <Minus className="size-5" aria-hidden="true" />
       </button>
@@ -67,7 +67,7 @@ export function QtyStepper({
         aria-label={increaseLabel}
         disabled={disabled || (value !== null && value >= max)}
         onClick={() => onChange(clamp((value ?? 0) + 1))}
-        className="flex size-12 shrink-0 items-center justify-center rounded-lg border bg-primary text-primary-foreground transition-colors duration-150 active:opacity-80 disabled:opacity-40"
+        className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground clay clay-interactive disabled:opacity-40"
       >
         <Plus className="size-5" aria-hidden="true" />
       </button>
