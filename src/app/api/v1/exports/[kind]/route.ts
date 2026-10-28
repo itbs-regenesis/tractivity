@@ -43,7 +43,7 @@ export const GET = route(
         response: new Response(bytes as BodyInit, {
           headers: {
             'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'content-disposition': `attachment; filename="${kind}_${stamp}.xlsx"`,
+            'content-disposition': `attachment; filename="retail-tracker-${kind}_${stamp}.xlsx"`,
           },
         }),
       };
@@ -54,7 +54,7 @@ export const GET = route(
       response: new Response(toCsv(table), {
         headers: {
           'content-type': 'text/csv; charset=utf-8',
-          'content-disposition': `attachment; filename="${kind}_${stamp}.csv"`,
+          'content-disposition': `attachment; filename="retail-tracker-${kind}_${stamp}.csv"`,
         },
       }),
     };

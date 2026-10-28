@@ -30,7 +30,10 @@ export function DashShell({
       </a>
 
       <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card lg:flex print:hidden">
-        <div className="px-6 py-5 text-lg font-bold tracking-tight text-primary">{id.app.name}</div>
+        <div className="grid gap-0.5 px-6 py-5">
+          <span className="text-lg font-bold tracking-tight text-primary">{id.app.name}</span>
+          <span className="text-xs text-muted-foreground">{id.app.tagline}</span>
+        </div>
         <SideNav variant={variant} />
       </aside>
 

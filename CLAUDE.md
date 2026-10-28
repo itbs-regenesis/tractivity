@@ -1,4 +1,9 @@
-# CLAUDE.md: Uriage BA Productivity PWA
+# CLAUDE.md: Retail Tracker (Uriage Retail Productivity Tracker), BA productivity PWA
+
+The product name seen by users is **Retail Tracker**, subtitle **Uriage Retail Productivity Tracker**
+(D69). Internal names stay as they were (database `uriage`, roles `uriage_app` and `uriage_migrator`,
+Compose services, header `X-Requested-With: uriage-ba`, package name, cookie prefix): changing them
+breaks installs and helps nobody.
 
 Read this first. It survives context resets. The owner's full prompt is saved verbatim in
 `docs/SPEC.md` (version 2, which replaced the old sales and stock spec). If code, UI or tests

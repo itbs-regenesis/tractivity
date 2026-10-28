@@ -94,7 +94,7 @@ export function buildOpenApi(): Record<string, unknown> {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Uriage BA Productivity API',
+      title: 'Retail Tracker API',
       version: '1',
       description:
         'Generated from the Zod schemas in src/lib/api-schemas.ts. Mutations need the headers Origin (the app origin) and X-Requested-With: uriage-ba. Run `pnpm docs:openapi` after changing an endpoint.',

@@ -1,4 +1,4 @@
-# Design system
+# Design system (Retail Tracker)
 
 Calm, trustworthy, fast. A BA with one hand at a counter should record a customer in under 20
 seconds; a Manager or SPV should grasp the team's situation in 5 seconds.

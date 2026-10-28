@@ -1,4 +1,4 @@
-# Panduan pemasangan (DEPLOY)
+# Panduan pemasangan Retail Tracker (DEPLOY)
 
 Panduan ini membawa Anda dari server Ubuntu kosong sampai aplikasi bisa dibuka lewat HTTPS dari
 tablet BA. Semua langkah bisa diikuti tanpa membuka berkas lain. Waktu yang dibutuhkan: sekitar

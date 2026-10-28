@@ -90,8 +90,8 @@ describe('TOTP (RFC 6238)', () => {
   });
 
   it('builds a link authenticator apps understand', () => {
-    const uri = otpauthUri({ secret: RFC_SECRET, account: 'budi', issuer: 'Uriage BA' });
-    expect(uri).toContain('otpauth://totp/Uriage%20BA:budi?');
+    const uri = otpauthUri({ secret: RFC_SECRET, account: 'budi', issuer: 'Retail Tracker' });
+    expect(uri).toContain('otpauth://totp/Retail%20Tracker:budi?');
     expect(uri).toContain(`secret=${RFC_SECRET}`);
     expect(uri).toContain('digits=6');
     expect(uri).toContain('period=30');

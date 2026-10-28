@@ -8,9 +8,11 @@ import { idDash } from './id-dash';
  */
 export const id = {
   app: {
-    name: 'Uriage BA',
-    shortName: 'Uriage BA',
-    description: 'Pantau produktivitas Brand Ambassador Uriage di outlet Guardian.',
+    name: 'Retail Tracker',
+    shortName: 'Retail Tracker',
+    tagline: 'Uriage Retail Productivity Tracker',
+    description:
+      'Uriage Retail Productivity Tracker: pantau produktivitas Brand Ambassador Uriage di outlet Guardian.',
   },
 
   common: {

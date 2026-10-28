@@ -17,7 +17,7 @@ import {
   verifyTotp,
 } from './totp';
 
-const ISSUER = 'Uriage BA';
+const ISSUER = 'Retail Tracker';
 
 export type TotpSetup = {
   /** Base32 secret, for typing into the app by hand. */

@@ -65,7 +65,12 @@ test.describe('PWA', () => {
 
     expect(cached.length).toBeGreaterThan(0);
     for (const path of cached) {
-      const allowed = path.startsWith('/_next/static/') || path === '/~offline';
+      // build assets, the offline page and the app's own icons (public, the same for everyone)
+      const allowed =
+        path.startsWith('/_next/static/') ||
+        path.startsWith('/icons/') ||
+        path === '/favicon.ico' ||
+        path === '/~offline';
       expect(allowed, `unexpected cached URL: ${path}`).toBe(true);
     }
     expect(cached).toContain('/~offline');

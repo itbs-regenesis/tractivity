@@ -1,4 +1,4 @@
-# Panduan pengguna
+# Panduan pengguna Retail Tracker
 
 Dua halaman, masing-masing muat dicetak satu lembar A4: halaman 1 untuk BA, halaman 2 untuk
 Manager dan SPV.

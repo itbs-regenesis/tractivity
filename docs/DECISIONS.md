@@ -252,3 +252,31 @@ hari dari semua outlet di wilayahnya. Berkas asli dan berkas kredensial tidak ma
 SAP (lembar `Sheet1`) belum disimpan karena tabel outlet belum punya kolom kode (D10); bila laporan
 Guardian ternyata memakai kode, tambahkan kolom itu lewat migrasi. Dari 79 baris, 73 toko masuk (18 wilayah) dan
 6 dilewati; hanya 4 BA yang namanya tertulis di berkas. Ubah: `src/domain/store-list.ts`, `scripts/import-master.ts`.
+
+**D69. Nama produk: Retail Tracker, subnama Uriage Retail Productivity Tracker.** Nama dan subnama
+ada di satu tempat (`id.app` di `src/lib/i18n/id.ts`) dan dipakai oleh judul halaman (format
+"Nama halaman | Retail Tracker"), header, halaman masuk, ganti kata sandi dan aktivasi 2FA (nama
+besar dengan subnama di bawahnya; topbar ponsel hanya memuat nama), manifest PWA (`name` dan
+`short_name` "Retail Tracker", `description` berisi subnama), penerbit TOTP, nama berkas ekspor
+(`retail-tracker-...`) dan judul OpenAPI. Nama internal tidak diganti (database, peran database,
+layanan Compose, header `X-Requested-With`, nama paket, cookie). Aturan `old-app-name` di
+`scripts/check-rules.ts` menggagalkan verify bila nama lama muncul lagi di `src/`. Catatan: penerbit
+TOTP yang baru hanya berlaku untuk pendaftaran baru; akun yang sudah terdaftar tetap bekerja, hanya
+nama di aplikasi autentikatornya masih nama lama sampai didaftarkan ulang.
+
+**D70. Ikon baru dibuat dari satu sumber SVG (`src/lib/brand-icon.ts`) oleh `pnpm icons:generate`.**
+Tanda: ubin clay biru dengan tiga batang naik dan garis tren, karya sendiri tanpa logo atau warna
+khas Uriage atau Guardian. Skrip memakai Chromium milik Playwright (tanpa paket gambar baru) dan
+menulis `public/icons` (SVG, 32, 192, 512, maskable 512, apple-touch) dan `public/favicon.ico`.
+Berkas hasilnya ikut di git supaya build tidak butuh peramban. Ikon maskable memasukkan tanda ke 66
+persen tengah (zona aman). Label layar utama "Retail Tracker" (14 huruf) bisa terpotong di sebagian
+peluncur Android; ini belum diuji di tablet nyata. Ubah: warna di `brand-icon.ts`, lalu jalankan skrip.
+
+**D71. Hitungan 0 adalah isian sah dan tampil berbeda dari "belum dihitung".** Server sejak awal
+menerima 0 (tes unit dan integrasi membuktikannya). Di layar, tombol kurang kini aktif dari keadaan
+"belum diisi" dan mendarat di 0 (sebelumnya mati sampai angka diketik, penyebab yang paling mungkin
+dari laporan "tidak bisa memasukkan 0" di tablet; belum bisa dibuktikan di perangkat nyata karena
+pengetikan 0 lewat papan ketik berfungsi pada semua uji otomatis). Setiap baris hitung menyatakan
+"Belum diisi" (ikon putus-putus) atau "Kosong" (ikon kotak terbuka), ringkasan menyebut jumlah
+produk kosong, dan layar Jual menandai produk yang stok awalnya 0 ("Stok awal 0") tanpa
+memblokirnya, karena restock tidak dicatat di sistem ini. `GET /today` mengirim `openingZero`.

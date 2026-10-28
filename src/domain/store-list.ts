@@ -52,7 +52,7 @@ export function readStoreListGrid(grid: string[][]): StoreListRow[] {
   if (headerAt < 0) return [];
   const header = (grid[headerAt] as string[]).map((cell) => clean(cell).toUpperCase());
   const areaCol = header.indexOf('AREA');
-  const baCol = header.findIndex((cell) => cell === 'NAMA BA');
+  const baCol = header.indexOf('NAMA BA');
   const storeCol = 0;
   const rows: StoreListRow[] = [];
   for (const row of grid.slice(headerAt + 1)) {

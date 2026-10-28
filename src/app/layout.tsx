@@ -13,6 +13,14 @@ export const metadata: Metadata = {
   description: id.app.description,
   applicationName: id.app.name,
   appleWebApp: { capable: true, title: id.app.shortName, statusBarStyle: 'default' },
+  icons: {
+    icon: [
+      { url: '/icons/icon.svg', type: 'image/svg+xml' },
+      { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: '/icons/apple-touch.png',
+  },
   formatDetection: { telephone: false },
 };
 

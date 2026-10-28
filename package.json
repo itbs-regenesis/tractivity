@@ -31,6 +31,7 @@
     "tools:shots": "playwright test -c playwright.tools.config.ts shots",
     "tools:perf": "playwright test -c playwright.tools.config.ts perf",
     "db:seed": "tsx --env-file-if-exists=.env scripts/db-seed.ts",
+    "icons:generate": "tsx scripts/gen-icons.ts",
     "docs:openapi": "tsx scripts/gen-openapi.ts && biome format --write docs/openapi.json",
     "manager:create": "tsx --env-file-if-exists=.env scripts/create-manager.ts",
     "user:reset-2fa": "tsx --env-file-if-exists=.env scripts/reset-2fa.ts",

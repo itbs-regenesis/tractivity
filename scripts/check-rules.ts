@@ -62,6 +62,12 @@ const RULES: Rule[] = [
     exclude: ['scripts/purge-dummy.ts', 'src/server/seed/purge.ts'],
   },
   {
+    id: 'old-app-name',
+    message: 'The product is called "Retail Tracker" (D69). Do not bring back the old names.',
+    pattern: /Uriage BA(?![A-Za-z])|Uriage Sales|Produktivitas BA Uriage/,
+    scope: ['src/'],
+  },
+  {
     id: 'no-order-features',
     message:
       'Orders, prices, promotions, restock, returns and approvals are deliberately not part of this product (spec section 1).',
