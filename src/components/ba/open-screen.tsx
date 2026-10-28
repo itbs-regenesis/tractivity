@@ -80,6 +80,7 @@ export function OpenScreen() {
 
   const total = products.length;
   const done = countedCount(products, counts);
+  const zeros = products.filter((p) => counts[p.id] === 0).length;
   const units = useMemo(
     () => Object.values(counts).reduce<number>((sum, q) => sum + (q ?? 0), 0),
     [counts],
@@ -224,7 +225,9 @@ export function OpenScreen() {
         <p className="num text-center text-xs text-muted-foreground">
           {done < total
             ? fill(t.ba.count.progress, { done, total })
-            : fill(t.ba.open.total, { skus: total, units: formatNumber(units) })}
+            : `${fill(t.ba.open.total, { skus: total, units: formatNumber(units) })}${
+                zeros > 0 ? `, ${fill(t.ba.count.zeroSummary, { n: zeros })}` : ''
+              }`}
         </p>
         <Button size="lg" disabled={busy || done < total} onClick={save}>
           {busy ? t.common.saving : t.ba.open.save}

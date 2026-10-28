@@ -37,7 +37,7 @@ export function QtyStepper({
       <button
         type="button"
         aria-label={decreaseLabel}
-        disabled={disabled || value === null || value <= 0}
+        disabled={disabled || (value !== null && value <= 0)}
         onClick={() => onChange(clamp((value ?? 0) - 1))}
         className="flex size-12 shrink-0 items-center justify-center rounded-lg border bg-card text-foreground transition-colors duration-150 active:bg-accent disabled:opacity-40"
       >

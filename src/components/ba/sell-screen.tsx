@@ -1,6 +1,16 @@
 'use client';
 
-import { Check, Lock, Minus, Plus, Search, ShoppingBasket, Sunrise, Trash2 } from 'lucide-react';
+import {
+  Check,
+  Lock,
+  Minus,
+  PackageOpen,
+  Plus,
+  Search,
+  ShoppingBasket,
+  Sunrise,
+  Trash2,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { EmptyState } from '@/components/states/empty-state';
@@ -103,6 +113,7 @@ export function SellScreen() {
   }
 
   const maxQty = today.limits.maxSaleItemQty;
+  const emptyAtOpening = new Set(today.openingZero ?? []);
   const byId = new Map<string, ProductDto>(catalogue.map((p) => [p.id, p]));
   const lines = Object.entries(basket)
     .filter(([, qty]) => qty > 0)
@@ -281,6 +292,12 @@ export function SellScreen() {
                       {product.range}
                     </span>
                     <span className="block text-sm leading-snug font-medium">{product.name}</span>
+                    {emptyAtOpening.has(product.id) ? (
+                      <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                        <PackageOpen className="size-3.5" aria-hidden="true" />
+                        {t.ba.sell.openingZero}
+                      </span>
+                    ) : null}
                   </button>
                   {qty > 0 ? (
                     <QtyStepper

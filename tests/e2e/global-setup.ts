@@ -113,6 +113,8 @@ export default async function globalSetup(): Promise<void> {
         { username: a.baLock, role: 'BA' },
         { username: a.baLive, role: 'BA' },
         { username: a.baCount, role: 'BA' },
+        { username: a.baZeroMix, role: 'BA' },
+        { username: a.baZeroAll, role: 'BA' },
         { username: a.manager, role: 'MANAGER', totp: true },
         { username: a.spv, role: 'SPV', totp: true },
         { username: a.managerLogin, role: 'MANAGER', totp: true },

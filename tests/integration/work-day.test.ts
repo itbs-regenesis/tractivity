@@ -874,6 +874,15 @@ describe('a counter with stock 0', () => {
     expect(detail.body.opening).toHaveLength(counts.length);
     const zeros = detail.body.opening.filter((c: { qty: number }) => c.qty === 0);
     expect(zeros).toHaveLength(counts.filter((c) => c.qty === 0).length);
+
+    // today names the products that opened at 0, so the sell list can say so
+    const today = await call('GET', '/today', { cookie });
+    expect([...today.body.openingZero].sort()).toEqual(
+      counts
+        .filter((c) => c.qty === 0)
+        .map((c) => c.productId)
+        .sort(),
+    );
   });
 
   it('opens the day with every product at 0', async () => {

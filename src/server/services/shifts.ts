@@ -119,6 +119,20 @@ export async function getToday(db: Db, actor: Actor, now: Date): Promise<TodayDt
     .orderBy(desc(shifts.businessDate))
     .limit(1);
   const totals = todayShift ? await shiftTotals(db, todayShift.id) : { units: 0, transactions: 0 };
+  const openingZero = todayShift
+    ? (
+        await db
+          .select({ productId: stockCounts.productId })
+          .from(stockCounts)
+          .where(
+            and(
+              eq(stockCounts.shiftId, todayShift.id),
+              eq(stockCounts.kind, 'BUKA'),
+              eq(stockCounts.qty, 0),
+            ),
+          )
+      ).map((r) => r.productId)
+    : [];
 
   return {
     businessDate,
@@ -127,6 +141,7 @@ export async function getToday(db: Db, actor: Actor, now: Date): Promise<TodayDt
     lastOutletId: last?.outletId ?? null,
     shift: todayShift ? await toShiftDto(db, todayShift) : null,
     staleShift: stale ? await toShiftDto(db, stale) : null,
+    openingZero,
     units: totals.units,
     transactions: totals.transactions,
     catalogue: await activeCatalogue(db),

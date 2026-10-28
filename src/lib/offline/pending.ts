@@ -24,6 +24,7 @@ export function applyPending(today: TodayDto, items: readonly OutboxItem[]): Loc
   let units = today.units;
   let transactions = today.transactions;
   let localOpenUuid: string | null = null;
+  let openingZero = today.openingZero ?? [];
 
   const open = live.find((i) => i.kind === 'open');
   if (!shift && open && open.kind === 'open') {
@@ -40,6 +41,7 @@ export function applyPending(today: TodayDto, items: readonly OutboxItem[]): Loc
       closedAt: null,
     };
     localOpenUuid = open.payload.clientUuid;
+    openingZero = open.payload.counts.filter((c) => c.qty === 0).map((c) => c.productId);
   }
 
   const sales = live.filter((i) => i.kind === 'sale');
@@ -57,6 +59,7 @@ export function applyPending(today: TodayDto, items: readonly OutboxItem[]): Loc
   return {
     ...today,
     shift,
+    openingZero,
     units,
     transactions,
     hasPending: live.length > 0,

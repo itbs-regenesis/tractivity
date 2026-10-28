@@ -26,6 +26,10 @@ export function accountsFor(project: Project) {
     baLive: `e2e-ba-live-${project}`,
     /** Stays on the opening count screens, which only exist before the day starts. */
     baCount: `e2e-ba-count-${project}`,
+    /** Starts the day with a mix of 0 and other numbers. */
+    baZeroMix: `e2e-ba-zeromix-${project}`,
+    /** Starts the day with every product at 0, typed one by one, then closes at 0. */
+    baZeroAll: `e2e-ba-zeroall-${project}`,
     /** Dashboards, injected session. */
     manager: `e2e-mgr-${project}`,
     spv: `e2e-spv-${project}`,

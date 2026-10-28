@@ -97,6 +97,8 @@ export const todayDto = z.object({
   shift: shiftDto.nullable(),
   /** An earlier work day that was never closed, if any (so the BA can close it). */
   staleShift: shiftDto.nullable(),
+  /** Products whose opening count today was 0 (an empty counter is allowed and sells). */
+  openingZero: z.array(uuid()),
   /** Sales recorded in that work day. */
   units: z.number().int(),
   transactions: z.number().int(),
