@@ -118,6 +118,29 @@ sheets round their top corners and respect the safe area. App pieces: `component
 Recharts, themed from tokens, loaded lazily and only on the dashboard. Every chart can also be read
 as a table ("Lihat sebagai tabel"), so nothing depends on color or hover.
 
+## Dialogs, toasts, the filter row and the error pages (Revision 1)
+
+- **Confirm dialogs** (`useConfirm()`): the title names the action, the body says what will happen in
+  a sentence or two, the button uses a specific verb ("Ya, keluar", "Simpan KPI"), a dangerous one is
+  red, the safe button has the focus, Esc cancels, focus returns to what opened it. A bottom sheet on
+  a phone, a centered dialog on a wide screen. Texts live in `lib/i18n/id-confirm.ts`. The BA's count
+  and sale screens add no confirmation (a customer is recorded in under 20 seconds): saving is
+  immediate and the saved screen offers "Batalkan" for 5 minutes.
+- **Toasts** (`useToast()`): `role="status"`, errors `role="alert"` and they stay until closed, others
+  go after 4 seconds, at most 3 at a time, above the bottom bars on a phone (`--bottom-ui`), bottom
+  right on a wide screen. Reversible marks use a toast with "Urungkan" instead of a dialog.
+- **The filter row**: one line of 48 px with chips that scroll sideways ("Bulan ini", "Semua
+  wilayah", ...) and a "Filter" button with a count. The fields open in a bottom sheet (phone and
+  tablet) or a popover (desktop) and apply with "Terapkan"; "Atur ulang" goes back to the page's
+  default. The state is in the address.
+- **What stays on screen**: at most 28 percent of a portrait phone (D76). The top bar slides away while
+  scrolling down and returns when scrolling up; it does not stick on screens under 700 px high.
+- **Error pages**: a clay picture, what happened in plain words, a main button that fits the role, a
+  retry where it makes sense, and a copyable code (never a stack). 404, 403, a failing page or part,
+  outage, maintenance and offline all use `ErrorPanel`.
+- **Dashboard density** on a phone: titles flow with the width, controls 44 px, tighter cards, never
+  text under 12 px (D78). The BA screens keep the large scale.
+
 ## Checks that guard the design
 
 - `tests/unit/tokens-*.test.ts`: contrast and the clay tokens.
@@ -125,5 +148,9 @@ as a table ("Lihat sebagai tabel"), so nothing depends on color or hover.
 - `tests/e2e/layout.spec.ts`: no sideways scrolling at four widths, touch targets of at least 48 px
   on the BA screens.
 - `tests/e2e/theme.spec.ts`: the theme switch.
+- `tests/e2e/fit.spec.ts`: the sticky budget (28 percent on a portrait phone) and the collision
+  detector (overlapping controls, text under a control, cut or spilling text, sideways scrolling) on
+  the main pages at 8 screen sizes.
+- `tests/e2e/feedback.spec.ts`, `screens.spec.ts`: the dialogs, toasts, menu, filter row and error pages.
 - `pnpm tools:shots`, `pnpm tools:perf`: screenshots and performance numbers, before and after
   (`docs/revisi-1/`).
