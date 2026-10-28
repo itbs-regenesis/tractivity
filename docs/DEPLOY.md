@@ -272,7 +272,18 @@ Masuk sebagai Manager, lalu berurutan:
 
    Kolom CSV: `range,name,channel,rrp_idr` (wajib), `barcode_ean,serial_unique,is_active,sort_order`
    (opsional). Impor berulang aman: sel kosong tidak menghapus data.
-3. **Data master, Wilayah**: tambah satu per satu, atau impor CSV dengan kolom `name`.
+3. **Daftar toko dan BA dari berkas Excel** (bila Anda punya berkas "List toko" dengan lembar
+   `COVERAGE BA`): salin berkasnya ke server, lalu jalankan pemeriksaan dan penyimpanan. Wilayah,
+   outlet dan akun BA terbuat sekaligus, kata sandi sementara tampil sekali:
+
+   ```bash
+   dc run --rm -v "$PWD/LIST-TOKO.xlsx:/tmp/toko.xlsx:ro" tools node_modules/.bin/tsx scripts/import-master.ts /tmp/toko.xlsx
+   dc run --rm -v "$PWD/LIST-TOKO.xlsx:/tmp/toko.xlsx:ro" tools node_modules/.bin/tsx scripts/import-master.ts /tmp/toko.xlsx --apply
+   ```
+
+   Hapus berkas Excel dari server setelah selesai bila berisi data yang tidak perlu disimpan di sana.
+   Aturannya ada di `docs/DECISIONS.md` D68. Atau lakukan tiga langkah berikut lewat layar.
+3b. **Data master, Wilayah**: tambah satu per satu, atau impor CSV dengan kolom `name`.
 4. **Data master, Outlet**: impor CSV dengan kolom `region,name,city` (wajib) dan
    `opens_at,closes_at,is_active` (opsional, jam `HH:MM`). Nama wilayah harus sudah ada.
 5. **Pengguna**: impor BA dari CSV dengan kolom `username,full_name,region` (wajib) dan

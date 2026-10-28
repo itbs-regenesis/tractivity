@@ -72,3 +72,12 @@ export function detectDelimiter(input: string): CsvDelimiter {
   if (counts['\t'] > counts[',']) return '\t';
   return ',';
 }
+
+/** CSV text with a header row; cells containing a comma, quote or line break are quoted. */
+export function toCsvText(
+  headers: readonly string[],
+  rows: readonly (readonly string[])[],
+): string {
+  const cell = (text: string) => (/[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text);
+  return [headers, ...rows].map((row) => row.map(cell).join(',')).join('\n');
+}

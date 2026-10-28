@@ -235,3 +235,20 @@ produk asing. Ubah: jalankan ulang skrip setelah `seed:dummy` untuk bulan lain.
 satunya adalah tautan "Lewati ke konten utama" yang hanya tampil saat mendapat fokus papan ketik.
 Tombol "Keluarkan" pada daftar perangkat dan baris yang dibatalkan di log penjualan diperbaiki
 (kontras warna, bukan transparansi).
+
+## Revisi 1
+
+**D68. Daftar toko asli diimpor lewat skrip dari berkas Excel pemilik (`pnpm master:import`).**
+Berkas "COVERAGE BA" berisi nama toko, area dan nama BA. Aturan: area menjadi wilayah (nama persis
+seperti di berkas, huruf besar), toko menjadi outlet dengan nama persis seperti di berkas (nama SAP
+yang sama dengan yang dipakai laporan Guardian, jadi pencocokan nama lebih mudah), kota diisi dari
+area dengan huruf judul, dan BA yang namanya tertulis menjadi akun BA (nama pengguna dari namanya,
+misalnya `syafika.yahya`) pada wilayah toko tempat namanya tertulis. Baris di area ONLINE (kanal
+e-commerce, kantor pusat, nomor situs cadangan) dilewati karena bukan konter tempat BA berdiri.
+Skrip memakai pengimpor yang sama dengan layar Data master dan Pengguna, jadi semua baris masuk audit
+log, aman dijalankan ulang, dan kata sandi sementara hanya tampil sekali (dan ditulis ke berkas yang
+diabaikan git bila diminta). Toko tempat nama BA tertulis hanya keterangan: BA memilih outlet tiap
+hari dari semua outlet di wilayahnya. Berkas asli dan berkas kredensial tidak masuk git. Kode situs
+SAP (lembar `Sheet1`) belum disimpan karena tabel outlet belum punya kolom kode (D10); bila laporan
+Guardian ternyata memakai kode, tambahkan kolom itu lewat migrasi. Dari 77 baris, 71 toko masuk dan
+6 dilewati (cek jumlah di keluaran skrip). Ubah: `src/domain/store-list.ts`, `scripts/import-master.ts`.

@@ -29,6 +29,8 @@ public/sw.js.map
 public/swe-worker-*.js
 
 # local data
+List toko*.xlsx
+kredensial*.csv
 backups/
 *.dump
 *.sql.gz
