@@ -8,10 +8,22 @@ import { PRODUCT_CHANNELS, USER_ROLES } from '@/domain/enums';
 
 export const iso = () => z.iso.datetime();
 export const uuid = () => z.uuid();
-/** 'YYYY-MM-DD' */
-export const dateText = () => z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-/** 'YYYY-MM' */
-export const monthText = () => z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+/**
+ * 'YYYY-MM-DD', a real calendar day in the years 2000 to 2099. The pattern says so (it ends up in
+ * the OpenAPI document) and the check refuses a day that does not exist such as 2026-02-30. A date
+ * like 0000-00-00 used to pass the pattern and fail later inside the database as a server error.
+ */
+export const dateText = () =>
+  z
+    .string()
+    .regex(/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/)
+    .refine((text) => {
+      const [year, month, day] = text.split('-').map(Number) as [number, number, number];
+      const date = new Date(Date.UTC(year, month - 1, day));
+      return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+    }, 'not a real date');
+/** 'YYYY-MM', years 2000 to 2099 */
+export const monthText = () => z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/);
 
 // ---- shared
 export const idParams = z.object({ id: uuid() });

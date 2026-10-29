@@ -19,6 +19,8 @@ export function configureApi(): void {
   process.env.APP_URL = APP_URL;
   process.env.DATABASE_URL = inject('dbUrls').app;
   process.env.LOG_LEVEL = 'silent';
+  // the tests play the proxy: they add the client address as the last X-Forwarded-For entry
+  process.env.TRUSTED_PROXY = 'caddy';
   process.env.APP_SECRET = TEST_APP_SECRET;
 }
 

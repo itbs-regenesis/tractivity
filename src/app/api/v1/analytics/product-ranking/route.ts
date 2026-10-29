@@ -9,6 +9,7 @@ export const GET = route(
     method: 'GET',
     path: '/analytics/product-ranking',
     access: STAFF,
+    limit: 'heavy',
     tag: 'Analytics',
     summary: 'Best selling products overall, or for one outlet (forOutletId)',
     query: productRankingQuery,

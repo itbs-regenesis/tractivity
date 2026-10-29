@@ -26,9 +26,13 @@ export async function updateSettings(
   context: RequestContext,
   patch: Partial<Record<SettingKey, number | string>>,
 ): Promise<EffectiveSettings> {
-  const entries = Object.entries(patch).filter((e): e is [SettingKey, number | string] =>
-    (SETTING_KEYS as string[]).includes(e[0]),
-  );
+  const unknown = Object.keys(patch).filter((key) => !(SETTING_KEYS as string[]).includes(key));
+  if (unknown.length > 0) {
+    throw new AppError('VALIDATION_FAILED', {
+      fields: unknown.map((path) => ({ path, message: 'unknown_field' })),
+    });
+  }
+  const entries = Object.entries(patch) as Array<[SettingKey, number | string]>;
   for (const [key, value] of entries) {
     const problem = settingProblem(key, value);
     if (problem)

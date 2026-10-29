@@ -42,7 +42,7 @@ import type { OutletDto, ProductDto, UserDto } from '@/lib/api-schemas';
 import type { KpiDto, TargetDto } from '@/lib/api-schemas-kpi';
 import { formatAmount, formatBusinessDate } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { EmptyLine, Panel } from './panels';
 

@@ -16,6 +16,9 @@ services:
     image: postgres:18
     restart: unless-stopped
     logging: *logging
+    mem_limit: 1g
+    # let PostgreSQL finish a clean shutdown (it checkpoints) before Docker gives up on it
+    stop_grace_period: 30s
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -67,6 +70,19 @@ services:
       DATABASE_URL: postgres://uriage_app:${APP_DB_PASSWORD}@db:5432/uriage
       LOG_LEVEL: ${LOG_LEVEL:-info}
       ANOMALY_JOB: ${ANOMALY_JOB:-on}
+      # Who writes the client address header: cloudflare (profile tunnel), caddy (profile caddy) or
+      # none. Per address limits and the sign in lock read only that header (docs/DEPLOY.md).
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-cloudflare}
+      # Keep V8 well inside the container limit below, so a leak ends in a restart, not a kill
+      NODE_OPTIONS: --max-old-space-size=384
+    # Resource limits: one runaway process cannot take the whole server down with it
+    mem_limit: 640m
+    cpus: 1.5
+    pids_limit: 256
+    # tini as PID 1 forwards SIGTERM and reaps children; the app then finishes the requests it is
+    # serving and exits (Next closes the listener first). 20 s is far more than a request takes.
+    init: true
+    stop_grace_period: 20s
     # Localhost only: the tunnel and Caddy reach the app over the compose network, and nothing
     # outside this machine can reach it directly.
     ports:

@@ -109,6 +109,9 @@ memory for any library API or version.
 | `pnpm manager:create` / `pnpm user:reset-2fa` | First Manager account / clear a user's 2FA (server CLI) |
 | `pnpm anomalies:run` | Recompute anomaly flags now |
 | `pnpm docs:openapi` | Regenerate `docs/openapi.json` |
+| `pnpm load:prepare` | Throwaway database `uriage_load` with a year of demo data and ready sessions (load tests, scanners; see `docs/TESTING.md`) |
+| `pnpm security:audit\|gitleaks\|semgrep\|trivy\|zap\|schemathesis` | Local security scans (Docker); results in `docs/reports/`, summary `docs/reports/SECURITY_REPORT.md` |
+| `pnpm tools:shots` / `pnpm tools:perf` | Screenshots and speed numbers (not pass/fail), `docs/revisi-1/` |
 | `docker compose --env-file .env -f docker/compose.yml up -d --build` | The production stack (see `docs/DEPLOY.md`); ops scripts in `docker/ops` (backup, restore, restore test, update) |
 
 A pre commit hook runs lint, typecheck and unit tests. Never skip it.
@@ -128,6 +131,8 @@ On Windows, Git Bash rewrites arguments that start with `/`; use `MSYS_NO_PATHCO
 - Caching authenticated pages or API responses in the service worker.
 - Add an entry to `minimumReleaseAgeExclude` or enable install scripts without a recorded reason
   in `pnpm-workspace.yaml`. If a pin is too new, pin the previous release.
+- Read the client address anywhere but `src/server/security/client-ip.ts` (`TRUSTED_PROXY`; `pnpm check:rules` enforces it).
+- Set `RATE_LIMIT_FACTOR` on a real server (it exists only to attack a throwaway test server).
 - Commit secrets, `.env`, real data or build output.
 
 `pnpm check:rules` enforces the mechanical items above.
@@ -140,7 +145,10 @@ paragraph in `docs/PROGRESS.md`, conventional commits (one logical change each).
 not blocking: pick the most conservative and simplest option and record it in `docs/DECISIONS.md`
 (decision, reason, how to change).
 
-Current status: stages 0 to 6 are done and the MVP is waiting for the owner's review. What is
+Current status: stages 0 to 6 are done and the MVP is waiting for the owner's review. Revision 1
+("Retail Tracker", brief in the conversation, decisions D68 onward, report `docs/REPORT_REVISI_1.md`)
+adds the claymorphism design, dialogs and toasts, responsive pages, real use 2FA, and a test, security and
+resilience round; see `docs/PROGRESS.md`. What is
 finished, decided, limited and left to do is in `docs/REPORT_MVP.md`; per stage notes in
 `docs/PROGRESS.md`. Lessons worth remembering: layout and accessibility bugs only showed up in the
 end to end layer (`tests/e2e/layout.spec.ts`, `a11y.spec.ts`), and the restore script's step order

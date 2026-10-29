@@ -8,6 +8,7 @@ export const GET = route(
     method: 'GET',
     path: '/analytics/live',
     access: STAFF,
+    limit: 'heavy',
     tag: 'Analytics',
     summary:
       'Today live: open work days, totals and the latest sales (the screen polls every 15 seconds)',

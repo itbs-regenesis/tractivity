@@ -70,6 +70,14 @@ const RULES: Rule[] = [
     scope: ['src/'],
   },
   {
+    id: 'client-ip-in-one-place',
+    message:
+      'The client address comes from src/server/security/client-ip.ts only (it knows which header the configured proxy can be trusted for). Do not read forwarding headers anywhere else.',
+    pattern: /x-forwarded-for|x-real-ip|cf-connecting-ip/i,
+    scope: ['src/'],
+    exclude: ['src/server/security/client-ip.ts'],
+  },
+  {
     id: 'old-app-name',
     message: 'The product is called "Retail Tracker" (D69). Do not bring back the old names.',
     pattern: /Uriage BA(?![A-Za-z])|Uriage Sales|Produktivitas BA Uriage/,

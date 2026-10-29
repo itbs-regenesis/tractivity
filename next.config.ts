@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+          // nothing of ours is meant to be embedded or fetched by another site
+          { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
           // No device feature is used: camera, microphone and location stay off (the barcode
           // screen is a later step and will open the camera for its own page only).
           {

@@ -5,7 +5,7 @@ import { type RequestContext, writeAudit } from '../audit/audit';
 import type { Db } from '../db/client';
 import { users } from '../db/schema';
 import { hashPassword, verifyPassword } from './passwords';
-import { revokeAllSessions, revokeSession } from './sessions';
+import { createSession, revokeAllSessions, revokeSession } from './sessions';
 import { revokeAllTrustedDevices } from './trusted-devices';
 
 export async function logout(
@@ -28,13 +28,21 @@ export async function logout(
 
 /**
  * Changes the signed in user's own password. Needs the current one (also for the forced change
- * after a temporary password). Every other device is signed out; this one stays.
+ * after a temporary password). Every session is ended, this one too, and a NEW one is made for this
+ * device (its token is returned for the cookie): a token that leaked before the change is dead.
  */
 export async function changePassword(
   db: Db,
   context: RequestContext,
-  input: { sessionId: string; currentPassword: string; newPassword: string; now: Date },
-): Promise<void> {
+  input: {
+    sessionId: string;
+    currentPassword: string;
+    newPassword: string;
+    now: Date;
+    userAgent?: string | null;
+    ip?: string | null;
+  },
+): Promise<{ token: string }> {
   const userId = context.actorUserId;
   if (!userId) throw new AppError('UNAUTHENTICATED');
 
@@ -56,12 +64,18 @@ export async function changePassword(
   }
 
   const passwordHash = await hashPassword(input.newPassword);
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await tx
       .update(users)
       .set({ passwordHash, mustChangePassword: false })
       .where(eq(users.id, userId));
-    const revoked = await revokeAllSessions(tx, userId, input.now, input.sessionId);
+    const revoked = await revokeAllSessions(tx, userId, input.now);
+    const fresh = await createSession(tx, {
+      userId,
+      userAgent: input.userAgent ?? null,
+      ip: input.ip ?? null,
+      now: input.now,
+    });
     await revokeAllTrustedDevices(tx, context, {
       userId,
       reason: 'password_changed',
@@ -71,7 +85,8 @@ export async function changePassword(
       action: 'auth.password_changed',
       entityType: 'user',
       entityId: userId,
-      after: { otherSessionsRevoked: revoked },
+      after: { sessionsRevoked: revoked, newSession: true },
     });
+    return { token: fresh.token };
   });
 }

@@ -9,6 +9,7 @@ export const GET = route(
     method: 'GET',
     path: '/attainment',
     access: STAFF,
+    limit: 'heavy',
     tag: 'KPI',
     summary: 'Attainment against target and combined score for every BA, for one period type',
     query: attainmentQuery,

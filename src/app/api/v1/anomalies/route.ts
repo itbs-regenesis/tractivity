@@ -9,6 +9,7 @@ export const GET = route(
     method: 'GET',
     path: '/anomalies',
     access: STAFF,
+    limit: 'heavy',
     tag: 'Anomalies',
     summary: 'Flags worth a look (never a penalty)',
     query: anomalyListQuery,

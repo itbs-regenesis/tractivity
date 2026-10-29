@@ -4,12 +4,14 @@ import { Download } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useToast } from '@/components/feedback/feedback-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { BusinessDate } from '@/domain/dates';
-import { api } from '@/lib/api-client';
+import { api, apiDownload } from '@/lib/api-client';
+import { describeError } from '@/lib/api-error-message';
 import type { OutletDto } from '@/lib/api-schemas';
 import type {
   AnomalyDto,
@@ -22,9 +24,10 @@ import type {
   RegionRankDto,
   TrendPointDto,
 } from '@/lib/api-schemas-dash';
+import { useCooldown } from '@/lib/cooldown';
 import { formatDecimal, formatMonth, formatNumber, formatTime } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { usePoll } from '@/lib/use-poll';
 import { AnomalyLine } from './anomaly-line';
@@ -41,10 +44,6 @@ const MonthlyChart = dynamic(() => import('@/components/charts/monthly-chart'), 
   ssr: false,
   loading: () => <Skeleton className="h-64 w-full" />,
 });
-
-function exportHref(kind: string, format: 'csv' | 'xlsx', query: Record<string, string>) {
-  return `/api/v1/exports/${kind}?${new URLSearchParams({ ...query, format }).toString()}`;
-}
 
 function LivePanel() {
   const live = usePoll(() => api<LiveDto>('GET', '/analytics/live'), 15_000, []);
@@ -165,6 +164,20 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
   const { filters, update } = useFilters(today, 'month');
   const query = filterQuery(filters);
   const key = JSON.stringify(query);
+  const { toast } = useToast();
+  const cooldown = useCooldown();
+  const [downloading, setDownloading] = useState(false);
+
+  async function download(kind: string, format: 'csv' | 'xlsx') {
+    setDownloading(true);
+    try {
+      await apiDownload(`/exports/${kind}`, { ...query, format });
+    } catch (e) {
+      toast({ title: describeError(e), tone: 'error' });
+    } finally {
+      setDownloading(false);
+    }
+  }
   const [grain, setGrain] = useState<'day' | 'week' | 'month'>('day');
   const [productOutlet, setProductOutlet] = useState('');
 
@@ -237,12 +250,22 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
                     {label}
                   </span>
                   <div className="flex gap-1">
-                    <Button asChild variant="ghost" size="sm" className="flex-1">
-                      <a href={exportHref(kind as string, 'csv', query)}>CSV</a>
-                    </Button>
-                    <Button asChild variant="ghost" size="sm" className="flex-1">
-                      <a href={exportHref(kind as string, 'xlsx', query)}>Excel</a>
-                    </Button>
+                    {(['csv', 'xlsx'] as const).map((format) => (
+                      <Button
+                        key={format}
+                        variant="ghost"
+                        size="sm"
+                        className="flex-1"
+                        disabled={downloading || cooldown > 0}
+                        onClick={() => void download(kind as string, format)}
+                      >
+                        {cooldown > 0
+                          ? fill(t.common.waitSeconds, { n: cooldown })
+                          : format === 'csv'
+                            ? 'CSV'
+                            : 'Excel'}
+                      </Button>
+                    ))}
                   </div>
                 </li>
               ))}

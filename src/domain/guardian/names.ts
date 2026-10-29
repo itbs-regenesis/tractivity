@@ -57,6 +57,44 @@ const numbersOf = (tokens: string[]): Set<string> =>
   new Set(tokens.filter((token) => /^\d+$/.test(token)));
 
 /**
+ * True when two normalized names carry exactly the same numbers (sizes, SPF, outlet numbers).
+ * "50 ml" and "50ml" both normalize to the tokens 50 and ml, so the spelling does not matter;
+ * "50 ml" and "150 ml", "mall 1" and "mall 2", or a name with a size and one without, differ.
+ */
+export function sameNumbers(a: string, b: string): boolean {
+  const na = numbersOf(a.split(' '));
+  const nb = numbersOf(b.split(' '));
+  return na.size === nb.size && [...na].every((n) => nb.has(n));
+}
+
+/**
+ * The words that tell two normalized names apart: those in the first and not the second, and the
+ * other way round. The confirmation screen highlights them ("NDS" against "COS", "50" against "150").
+ */
+export function distinctTokens(a: string, b: string): { report: string[]; master: string[] } {
+  const ta = new Set(a.split(' ').filter(Boolean));
+  const tb = new Set(b.split(' ').filter(Boolean));
+  return {
+    report: [...ta].filter((token) => !tb.has(token)),
+    master: [...tb].filter((token) => !ta.has(token)),
+  };
+}
+
+/**
+ * A short word made of a longer word's letters in order, starting with the same letter: "cnth"
+ * for "contoh". At
+ * least four letters, so a variant code such as "cos" or "nds" is never read as a short form of
+ * some other word.
+ */
+export function isAbbreviation(short: string, long: string): boolean {
+  if (short.length < 4 || short.length >= long.length) return false;
+  if (!/^[a-z]+$/.test(short) || !/^[a-z]+$/.test(long) || short[0] !== long[0]) return false;
+  let at = 0;
+  for (const letter of long) if (letter === short[at]) at += 1;
+  return at === short.length;
+}
+
+/**
  * Similarity of two already normalized names, 0 to 1: half character bigrams, half shared words.
  * When both names carry numbers (sizes, SPF) and the numbers differ, the score is capped below the
  * automatic threshold, because "50 ml" and "150 ml" are different products.
@@ -66,14 +104,22 @@ export function similarity(a: string, b: string): number {
   if (a === '' || b === '') return 0;
   const ta = a.split(' ');
   const tb = b.split(' ');
+  const setA = new Set(ta);
   const setB = new Set(tb);
-  const shared = new Set(ta.filter((token) => setB.has(token))).size;
-  const containment = shared / Math.min(new Set(ta).size, setB.size);
+  const exact = [...setA].filter((token) => setB.has(token)).length;
+  // a short form of a word on the other side counts for three quarters of a shared word
+  const restA = [...setA].filter((token) => !setB.has(token));
+  const restB = [...setB].filter((token) => !setA.has(token));
+  const shortForms = restA.filter((x) =>
+    restB.some((y) => isAbbreviation(x, y) || isAbbreviation(y, x)),
+  ).length;
+  const containment = Math.min(1, (exact + 0.75 * shortForms) / Math.min(setA.size, setB.size));
   const score = 0.5 * diceCoefficient(a, b) + 0.5 * containment;
 
   const na = numbersOf(ta);
   const nb = numbersOf(tb);
-  const bothHaveNumbers = na.size > 0 && nb.size > 0;
-  const sameNumbers = na.size === nb.size && [...na].every((n) => nb.has(n));
-  return bothHaveNumbers && !sameNumbers ? Math.min(score, 0.7) : score;
+  if (na.size > 0 && nb.size > 0 && !sameNumbers(a, b)) return Math.min(score, 0.7);
+  // a size on one side only ("micellar water" against "micellar water 250 ml"): never certain
+  if (na.size !== nb.size) return Math.min(score, 0.85);
+  return score;
 }

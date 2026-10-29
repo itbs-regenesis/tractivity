@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { ScrollRegion } from '@/components/ui/scroll-region';
 import { type BusinessDate, monthOfDate, previousMonth } from '@/domain/dates';
+import { type NameKind, normalizeName } from '@/domain/guardian/names';
 import { api, apiUpload } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { OutletDto, ProductDto } from '@/lib/api-schemas';
@@ -22,7 +23,7 @@ import type {
 } from '@/lib/api-schemas-guardian';
 import { formatMonth, formatNumber } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import type { ReportList } from './verify-types';
 
@@ -41,6 +42,60 @@ const colLetter = (index: number): string => {
   } while (n >= 0);
   return out;
 };
+
+/** A name with the words that differ from the report's name in bold and underlined. */
+function Highlighted({
+  name,
+  distinct,
+  kind,
+}: {
+  name: string;
+  distinct: string[];
+  kind: NameKind;
+}) {
+  const marked = new Set(distinct);
+  return (
+    <span>
+      {name.split(' ').map((word, i) => {
+        const differs = normalizeName(word, kind)
+          .split(' ')
+          .some((token) => marked.has(token));
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the words of one name never reorder
+          <span key={i} className={differs ? 'font-bold underline decoration-2' : undefined}>
+            {i > 0 ? ' ' : ''}
+            {word}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/** What was left out of the count on purpose, each with its number. */
+function SetAside({ summary }: { summary: MatchSummaryDto }) {
+  const a = summary.setAside;
+  const month = formatMonth(summary.report.month);
+  const lines = [
+    a.subtotalRows > 0 && fill(t.dash.verify.subtotalSkipped, { n: a.subtotalRows }),
+    a.outsideMonthRows > 0 && fill(t.dash.verify.outsideMonth, { n: a.outsideMonthRows, month }),
+    a.months.length > 1 &&
+      fill(t.dash.verify.moreMonths, { months: a.months.map(formatMonth).join(', '), month }),
+    a.returnRows > 0 && fill(t.dash.verify.returnsNetted, { n: a.returnRows }),
+    a.filledDown > 0 && fill(t.dash.verify.filledDownRows, { n: a.filledDown }),
+  ].filter((line): line is string => typeof line === 'string');
+  if (lines.length === 0) return null;
+  return (
+    <div role="status" className="grid gap-1 rounded-md bg-info-soft px-3 py-2 text-sm text-info">
+      <p className="font-semibold">{t.dash.verify.setAsideTitle}</p>
+      <ul className="list-disc pl-5">
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function MatchRow({
   match,
@@ -92,9 +147,27 @@ function MatchRow({
       ) : (
         <div className="grid gap-2">
           {match.suggestions.length > 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {t.dash.verify.suggestions}: {match.suggestions.map((s) => s.name).join(', ')}
-            </p>
+            <div className="grid gap-1.5">
+              <p className="text-xs text-muted-foreground">{t.dash.verify.suggestions}</p>
+              <ul className="flex flex-wrap gap-2">
+                {match.suggestions.map((s) => (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      onClick={() => setChoice(s.id)}
+                      aria-pressed={choice === s.id}
+                      className="min-h-10 rounded-full border border-input bg-background px-3 text-left text-xs aria-pressed:border-primary aria-pressed:bg-secondary"
+                    >
+                      <Highlighted name={s.name} distinct={s.distinct.master} kind={match.kind} />
+                      <span className="num ml-2 text-muted-foreground">
+                        {Math.round(s.score * 100)}%
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-muted-foreground">{t.dash.verify.distinctHint}</p>
+            </div>
           ) : null}
           <div className="flex flex-wrap items-center gap-2">
             <NativeSelect
@@ -175,6 +248,19 @@ export function GuardianImport({
     if (!file) return;
     const result = await run(() =>
       apiUpload<UploadResultDto>('/guardian/reports', file, { month }),
+    );
+    if (result) setStage({ name: 'map', upload: result, mapping: result.suggestion });
+  }
+
+  /** The same file read again from another sheet, into the same report. */
+  async function readSheetAgain(sheet: string) {
+    if (stage.name !== 'map' || !file) return;
+    const result = await run(() =>
+      apiUpload<UploadResultDto>('/guardian/reports', file, {
+        month,
+        sheet,
+        replace: stage.upload.report.id,
+      }),
     );
     if (result) setStage({ name: 'map', upload: result, mapping: result.suggestion });
   }
@@ -321,6 +407,32 @@ export function GuardianImport({
           <div className="grid gap-4">
             <h3 className="font-semibold">{t.dash.verify.previewTitle}</h3>
             <p className="text-sm text-muted-foreground">{t.dash.verify.previewHint}</p>
+            {stage.upload.pivot ? (
+              <div
+                role="alert"
+                className="grid gap-1 rounded-md bg-warning-soft px-3 py-2 text-sm text-warning"
+              >
+                <p className="font-semibold">{t.dash.verify.pivotTitle}</p>
+                <p>{t.dash.verify.pivotBody}</p>
+              </div>
+            ) : null}
+            {stage.upload.sheets.length > 1 ? (
+              <label className="grid max-w-sm gap-1 text-xs font-medium text-muted-foreground">
+                {t.dash.verify.sheetPick}
+                <NativeSelect
+                  value={stage.upload.sheet ?? ''}
+                  disabled={busy || !file}
+                  onChange={(e) => void readSheetAgain(e.target.value)}
+                >
+                  {stage.upload.sheets.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </NativeSelect>
+                <span className="font-normal">{t.dash.verify.sheetPickHint}</span>
+              </label>
+            ) : null}
             <ScrollRegion className="max-h-72 rounded-lg border">
               <table className="w-full min-w-max text-xs">
                 <thead className="bg-muted/60">
@@ -396,6 +508,23 @@ export function GuardianImport({
                 </label>
               ))}
             </div>
+            <label className="flex min-h-11 items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-5 shrink-0"
+                checked={stage.mapping.fillDownOutlet === true}
+                onChange={(e) =>
+                  setStage({
+                    ...stage,
+                    mapping: { ...stage.mapping, fillDownOutlet: e.target.checked },
+                  })
+                }
+              />
+              <span className="grid gap-0.5">
+                <span>{t.dash.verify.fillDown}</span>
+                <span className="text-xs text-muted-foreground">{t.dash.verify.fillDownHint}</span>
+              </span>
+            </label>
             {stage.upload.templates.length > 0 ? (
               <label className="grid max-w-sm gap-1 text-xs font-medium text-muted-foreground">
                 {t.dash.verify.useTemplate}
@@ -431,6 +560,7 @@ export function GuardianImport({
               <Button
                 disabled={
                   busy ||
+                  stage.upload.pivot ||
                   stage.mapping.outlet < 0 ||
                   stage.mapping.product < 0 ||
                   stage.mapping.qty < 0
@@ -448,10 +578,24 @@ export function GuardianImport({
             <h3 className="font-semibold">{t.dash.verify.matchTitle}</h3>
             <p className="text-sm text-muted-foreground">{t.dash.verify.matchHint}</p>
             {stage.summary.issueCount > 0 ? (
-              <p className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning">
-                {fill(t.dash.verify.skippedRows, { n: stage.summary.issueCount })}
-              </p>
+              <div className="grid gap-1 rounded-md bg-warning-soft px-3 py-2 text-sm text-warning">
+                <p>{fill(t.dash.verify.skippedRows, { n: stage.summary.issueCount })}</p>
+                <ul className="num list-disc pl-5 text-xs">
+                  {stage.summary.issues.slice(0, 5).map((issue) => (
+                    <li key={`${issue.rowNo}-${issue.reason}`}>
+                      {fill(t.dash.master.issueLine, {
+                        line: issue.rowNo,
+                        field: '-',
+                        problem:
+                          (t.dash.verify.issueReason as Record<string, string>)[issue.reason] ??
+                          issue.reason,
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
+            <SetAside summary={stage.summary} />
             {(
               [
                 [

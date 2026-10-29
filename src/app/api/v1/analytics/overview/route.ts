@@ -8,6 +8,7 @@ export const GET = route(
     method: 'GET',
     path: '/analytics/overview',
     access: STAFF,
+    limit: 'heavy',
     tag: 'Analytics',
     summary:
       'Summary cards: units, transactions, active days, with the previous period and final or provisional months',

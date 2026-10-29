@@ -2,6 +2,9 @@
 # automatically from Let's Encrypt.
 {$DOMAIN} {
 	encode zstd gzip
+	# TRACE and TRACK echo a request back and no part of the app uses them
+	@echo method TRACE TRACK
+	respond @echo 405
 	reverse_proxy app:3000 {
 		# the app must see the visitor's address (sign in throttling is per address)
 		header_up X-Forwarded-For {remote_host}

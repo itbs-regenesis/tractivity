@@ -13,7 +13,7 @@ import type { RegionDto } from '@/lib/api-schemas';
 import type { AttainmentDto, EvalGroupDto, EvalItemDto } from '@/lib/api-schemas-kpi';
 import { formatBusinessDate, formatMonth, formatPct } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { EmptyLine, Panel } from './panels';
 import { SortableTable } from './sortable-table';

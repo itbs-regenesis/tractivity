@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppError, isAppError } from '@/domain/errors';
 import { checkPassword } from '@/domain/password';
 import { generateTemporaryPassword, hashPassword, verifyPassword } from '@/server/auth/passwords';
@@ -10,7 +10,7 @@ import {
   SESSION_COOKIE,
   sessionCookie,
 } from '@/server/auth/sessions';
-import { clientIp } from '@/server/http/api';
+import { errorResponse } from '@/server/http/api';
 import { CSRF_HEADER, CSRF_HEADER_VALUE, csrfOk } from '@/server/http/csrf';
 import { decodeCursor, encodeCursor } from '@/server/http/cursor';
 import { RateLimiter } from '@/server/http/rate-limit';
@@ -109,15 +109,6 @@ describe('session tokens and cookies', () => {
   });
 });
 
-describe('clientIp', () => {
-  it('trusts only the rightmost forwarded address, which our proxy appended', () => {
-    expect(clientIp(new Headers({ 'x-forwarded-for': '6.6.6.6, 10.0.0.9' }))).toBe('10.0.0.9');
-    expect(clientIp(new Headers({ 'x-forwarded-for': '10.0.0.9' }))).toBe('10.0.0.9');
-    expect(clientIp(new Headers({ 'x-real-ip': '10.1.1.1' }))).toBe('10.1.1.1');
-    expect(clientIp(new Headers())).toBeNull();
-  });
-});
-
 describe('passwords', () => {
   it('hashes with argon2id, verifies, and never throws on a broken hash', async () => {
     const hash = await hashPassword('Kopi-Susu-26');
@@ -146,5 +137,46 @@ describe('AppError', () => {
     expect(isAppError(error, 'CONFLICT')).toBe(true);
     expect(isAppError(error, 'FORBIDDEN')).toBe(false);
     expect(isAppError(new Error('x'))).toBe(false);
+  });
+});
+
+describe('errors the client sees', () => {
+  beforeAll(() => {
+    // the logger reads the configuration
+    vi.stubEnv('APP_URL', 'http://app.test');
+    vi.stubEnv('DATABASE_URL', 'postgres://x:y@127.0.0.1:1/z');
+    vi.stubEnv('APP_SECRET', 'a-test-secret-that-is-at-least-32-characters-long');
+    vi.stubEnv('LOG_LEVEL', 'silent');
+  });
+
+  const read = async (error: unknown) => {
+    const response = errorResponse(error, 'req-12345678');
+    return { response, body: await response.json() };
+  };
+
+  it('an unreachable database is a friendly 503 with Retry-After, no internals', async () => {
+    for (const error of [
+      { code: 'ECONNREFUSED', message: 'connect ECONNREFUSED 10.0.0.9:5432' },
+      {
+        message: 'Failed query: select 1 from users where id = $1',
+        cause: { code: 'CONNECTION_CLOSED' },
+      },
+      { code: 'CONNECT_TIMEOUT' },
+      { code: '57P01', message: 'terminating connection due to administrator command' },
+    ]) {
+      const { response, body } = await read(error);
+      expect(response.status).toBe(503);
+      expect(response.headers.get('retry-after')).toBe('5');
+      expect(body.code).toBe('SERVICE_UNAVAILABLE');
+      expect(body.message).toMatch(/Layanan sedang tidak bisa dijangkau.*5 detik/);
+      expect(JSON.stringify(body)).not.toMatch(/ECONNREFUSED|10\.0\.0\.9|select|users|57P01/i);
+    }
+  });
+
+  it('any other surprise is a plain 500 that says nothing about the cause', async () => {
+    const { response, body } = await read(new Error('Cannot read properties of undefined'));
+    expect(response.status).toBe(500);
+    expect(body.code).toBe('INTERNAL_ERROR');
+    expect(JSON.stringify(body)).not.toContain('properties');
   });
 });

@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatPct } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { cn } from '@/lib/utils';
 
 /** A titled card that shows a skeleton while loading and an error with a retry when it fails. */

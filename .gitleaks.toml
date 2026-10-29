@@ -1,0 +1,12 @@
+# Secrets scan (docs/reports/SECURITY_REPORT.md). The default rules stay on. These paths hold only
+# test passwords and the documented dev-only demo 2FA key (the demo accounts exist only through
+# `pnpm seed:dummy`, which refuses to run in production), so they are not secrets.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures and the dev-only demo seed"
+paths = [
+  '''tests/''',
+  '''src/server/seed/dummy\.ts''',
+]

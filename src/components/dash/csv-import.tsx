@@ -19,7 +19,7 @@ import type { ImportResultDto } from '@/lib/api-schemas';
 import { downloadText } from '@/lib/browser-files';
 import { credentialsCsv } from '@/lib/handover';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 
 const issueText = (code: string): string =>
   (t.dash.master.issue as Record<string, string>)[code] ?? code;

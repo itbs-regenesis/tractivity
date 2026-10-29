@@ -62,6 +62,7 @@ import * as salesIdVoid from '@/app/api/v1/sales/[id]/void/route';
 import * as salesManual from '@/app/api/v1/sales/manual/route';
 import * as sales from '@/app/api/v1/sales/route';
 import * as settings from '@/app/api/v1/settings/route';
+import * as shiftsIdClose from '@/app/api/v1/shifts/[id]/close/route';
 import * as shiftsIdCounts from '@/app/api/v1/shifts/[id]/counts/route';
 import * as shiftsIdReopen from '@/app/api/v1/shifts/[id]/reopen/route';
 import * as shiftsId from '@/app/api/v1/shifts/[id]/route';
@@ -147,6 +148,7 @@ const MODULES: Array<Record<string, unknown>> = [
   settings,
   shifts,
   shiftsId,
+  shiftsIdClose,
   shiftsIdCounts,
   shiftsIdReopen,
   shiftsClose,

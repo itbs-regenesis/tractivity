@@ -32,6 +32,8 @@ export const SETTING_SPECS = {
   /** Reasonable hours, used when an outlet has no opening hours of its own. */
   hours_start: { kind: 'clock', default: '08:00' },
   hours_end: { kind: 'clock', default: '22:00' },
+  /** How far the best Guardian product match must lead the second best to be taken without asking. */
+  guardian_match_margin: { kind: 'number', min: 0.01, max: 0.3, default: 0.05 },
   /** A Manager or SPV can ask to skip the two factor code on a browser for this many days. 0 = never. */
   trusted_device_days: { kind: 'int', min: 0, max: 90, default: 14 },
   /** A BA whose units per active day exceed the others' mean by this many standard deviations. */

@@ -3,6 +3,7 @@ import { AppError } from '@/domain/errors';
 import { analyticsQuery } from '@/lib/api-schemas-dash';
 import { writeAudit } from '@/server/audit/audit';
 import { route } from '@/server/http/api';
+import { Gate } from '@/server/http/gate';
 import { STAFF } from '@/server/http/roles';
 import {
   buildTable,
@@ -12,6 +13,9 @@ import {
   toXlsx,
 } from '@/server/services/exports';
 
+/** Two files are built at a time and three more wait; the rest are told to try again. */
+const building = new Gate(2, 3);
+
 const params = z.object({ kind: z.enum(EXPORT_KINDS) });
 const query = analyticsQuery.extend({ format: z.enum(['csv', 'xlsx']).default('csv') });
 
@@ -20,6 +24,7 @@ export const GET = route(
     method: 'GET',
     path: '/exports/{kind}',
     access: STAFF,
+    limit: 'export',
     tag: 'Exports',
     summary: 'Download a ranking table or the sales log as CSV or Excel',
     params,
@@ -28,7 +33,12 @@ export const GET = route(
   },
   async ({ db, user, params: p, query: q, context }) => {
     const kind: ExportKind = p.kind;
-    const table = await buildTable(db, user, kind, q);
+    if (q.format !== 'csv' && q.format !== 'xlsx') throw new AppError('VALIDATION_FAILED');
+    // the table and the file it becomes are what take memory: only a few are made at once
+    const { table, bytes } = await building.run(async () => {
+      const built = await buildTable(db, user, kind, q);
+      return { table: built, bytes: q.format === 'xlsx' ? await toXlsx(built) : null };
+    });
     await writeAudit(db, context, {
       action: 'export.downloaded',
       entityType: 'export',
@@ -36,8 +46,7 @@ export const GET = route(
       after: { format: q.format, rows: table.rows.length, from: q.from, to: q.to },
     });
     const stamp = `${q.from}_${q.to}`;
-    if (q.format === 'xlsx') {
-      const bytes = await toXlsx(table);
+    if (bytes) {
       return {
         data: null,
         response: new Response(bytes as BodyInit, {
@@ -48,7 +57,6 @@ export const GET = route(
         }),
       };
     }
-    if (q.format !== 'csv') throw new AppError('VALIDATION_FAILED');
     return {
       data: null,
       response: new Response(toCsv(table), {

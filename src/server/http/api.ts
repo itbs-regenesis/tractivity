@@ -6,10 +6,14 @@ import type { RequestContext } from '../audit/audit';
 import { readSessionToken, resolveSession, type SessionUser } from '../auth/sessions';
 import { getConfig } from '../config';
 import { type Db, getDb } from '../db/client';
+import { isDatabaseDown } from '../db/errors';
 import { getLogger } from '../logger';
+import { clientIp } from '../security/client-ip';
 import { resolveRequestId } from '../security/csp';
+import { requestStarted } from '../shutdown';
+import { readBounded, safeFileName, unknownKeys } from './body';
 import { csrfOk, isStateChanging } from './csrf';
-import { RateLimiter } from './rate-limit';
+import { limiters, type NamedLimit } from './limits';
 
 /**
  * Who may call an endpoint: anyone ('public'), any signed in user ('any'), or a list of roles.
@@ -36,6 +40,8 @@ export type RouteSpec = {
   response: z.ZodType;
   /** Success status, default 200. */
   successStatus?: number;
+  /** An extra per user allowance for calls that cost a lot (see limits.ts). */
+  limit?: NamedLimit;
 };
 
 export type ApiResult<T> = {
@@ -94,23 +100,11 @@ export const STATUS: Record<ErrorCode, number> = {
   FILE_TYPE_UNSUPPORTED: 415,
   FILE_UNREADABLE: 422,
   IMPORT_STATE: 409,
+  SERVICE_UNAVAILABLE: 503,
   INTERNAL_ERROR: 500,
 };
 
-const MAX_BODY_CHARS = 1_500_000;
-const writeLimiter = new RateLimiter(120, 60_000); // per signed in user
-const anonymousWriteLimiter = new RateLimiter(30, 60_000); // per IP, for sign in and similar
-
-export function clientIp(headers: Headers): string | null {
-  // The app always sits behind our own proxy, which appends the real client address: the
-  // rightmost entry is the only one a client cannot forge.
-  const forwarded = headers.get('x-forwarded-for');
-  if (forwarded) {
-    const last = forwarded.split(',').pop()?.trim();
-    if (last) return last;
-  }
-  return headers.get('x-real-ip');
-}
+const MAX_BODY_BYTES = 1_500_000;
 
 function fieldsOf(error: z.ZodError): AppError {
   return new AppError('VALIDATION_FAILED', {
@@ -118,8 +112,13 @@ function fieldsOf(error: z.ZodError): AppError {
   });
 }
 
-function errorResponse(error: unknown, requestId: string): Response {
-  const app = isAppError(error) ? error : null;
+export function errorResponse(error: unknown, requestId: string): Response {
+  // a database that cannot be reached is not a bug: say so plainly and ask to try again soon
+  const app = isAppError(error)
+    ? error
+    : isDatabaseDown(error)
+      ? new AppError('SERVICE_UNAVAILABLE', { retryAfterSeconds: 5 })
+      : null;
   const code: ErrorCode = app ? app.code : 'INTERNAL_ERROR';
   const details = app ? { ...app.details } : {};
   const headers = new Headers({
@@ -133,7 +132,9 @@ function errorResponse(error: unknown, requestId: string): Response {
     headers.set('retry-after', String(retry));
     details.retryAfterMinutes = Math.ceil(retry / 60);
   }
-  if (!app) {
+  if (app?.code === 'SERVICE_UNAVAILABLE') {
+    getLogger().warn({ requestId }, 'database unreachable');
+  } else if (!app) {
     getLogger().error(
       { requestId, err: error instanceof Error ? error.message : String(error) },
       'unhandled error',
@@ -157,6 +158,12 @@ type RouteParams = { params?: Promise<Record<string, string>> };
  */
 type Out<T> = T extends z.ZodType ? z.output<T> : undefined;
 
+/** Turns a refused allowance into the 429 answer with its Retry-After. */
+function tooMany(verdict: { ok: boolean; retryAfterSeconds: number }): void {
+  if (!verdict.ok)
+    throw new AppError('RATE_LIMITED', { retryAfterSeconds: verdict.retryAfterSeconds });
+}
+
 export function route<
   A extends Access,
   B extends z.ZodType | undefined = undefined,
@@ -174,12 +181,14 @@ export function route<
   const run = async (request: Request, routeParams?: RouteParams): Promise<Response> => {
     const requestId = resolveRequestId(request.headers.get('x-request-id'));
     const started = Date.now();
+    const finished = requestStarted(); // a stop waits for the requests that are being served
     try {
       const config = getConfig();
       const now = new Date();
-      const ip = clientIp(request.headers);
+      const ip = clientIp(request.headers, config.TRUSTED_PROXY);
 
       if (!csrfOk(request, config.APP_URL)) throw new AppError('CSRF_REJECTED');
+      if (ip) tooMany(limiters.address.hit(`ip:${ip}`, now.getTime()));
 
       const db = getDb();
       let user: SessionUser | null = null;
@@ -187,7 +196,10 @@ export function route<
       if (spec.access !== 'public') {
         const token = readSessionToken(request.headers.get('cookie'));
         const resolved = token ? await resolveSession(db, token, now) : null;
-        if (!resolved) throw new AppError('UNAUTHENTICATED');
+        if (!resolved) {
+          tooMany(limiters.noSession.hit(`ip:${ip ?? 'unknown'}`, now.getTime()));
+          throw new AppError('UNAUTHENTICATED');
+        }
         user = resolved.user;
         sessionId = resolved.sessionId;
 
@@ -201,42 +213,36 @@ export function route<
       }
 
       if (isStateChanging(spec.method)) {
-        const limiter = user ? writeLimiter : anonymousWriteLimiter;
-        const verdict = limiter.hit(user ? user.id : `ip:${ip ?? 'unknown'}`, now.getTime());
-        if (!verdict.ok)
-          throw new AppError('RATE_LIMITED', { retryAfterSeconds: verdict.retryAfterSeconds });
+        const limiter = user ? limiters.write : limiters.anonymousWrite;
+        tooMany(limiter.hit(user ? user.id : `ip:${ip ?? 'unknown'}`, now.getTime()));
       }
+      if (spec.limit && user) tooMany(limiters[spec.limit].hit(user.id, now.getTime()));
 
       const url = new URL(request.url);
       let body: unknown;
       let file: { bytes: Uint8Array; name: string } | null = null;
       if (spec.raw) {
-        const declared = Number(request.headers.get('content-length') ?? 0);
-        if (declared > spec.raw.maxBytes) {
-          throw new AppError('FILE_TOO_LARGE', {
-            maxMb: Math.floor(spec.raw.maxBytes / 1_000_000),
-          });
-        }
-        const bytes = new Uint8Array(await request.arrayBuffer());
-        if (bytes.length > spec.raw.maxBytes) {
+        const bytes = await readBounded(request, spec.raw.maxBytes);
+        if (!bytes) {
           throw new AppError('FILE_TOO_LARGE', {
             maxMb: Math.floor(spec.raw.maxBytes / 1_000_000),
           });
         }
         let name = 'unggahan';
         try {
-          name = decodeURIComponent(request.headers.get('x-file-name') ?? name).slice(0, 200);
+          name = decodeURIComponent(request.headers.get('x-file-name') ?? name);
         } catch {
           // keep the default name for a malformed header
         }
-        file = { bytes, name };
+        file = { bytes, name: safeFileName(name) };
       } else if (spec.body) {
-        const text = await request.text();
-        if (text.length > MAX_BODY_CHARS) {
+        const raw = await readBounded(request, MAX_BODY_BYTES);
+        if (!raw) {
           throw new AppError('VALIDATION_FAILED', {
             fields: [{ path: 'body', message: 'too_large' }],
           });
         }
+        const text = new TextDecoder().decode(raw);
         let json: unknown;
         try {
           json = text ? JSON.parse(text) : {};
@@ -247,6 +253,13 @@ export function route<
         }
         const parsed = spec.body.safeParse(json);
         if (!parsed.success) throw fieldsOf(parsed.error);
+        // a field the form does not have is refused, not silently dropped
+        const extra = unknownKeys(json, parsed.data);
+        if (extra.length > 0) {
+          throw new AppError('VALIDATION_FAILED', {
+            fields: extra.map((path) => ({ path, message: 'unknown_field' })),
+          });
+        }
         body = parsed.data;
       }
       let query: unknown;
@@ -318,6 +331,8 @@ export function route<
       return new Response(status === 204 ? null : payload, { status, headers });
     } catch (error) {
       return errorResponse(error, requestId);
+    } finally {
+      finished();
     }
   };
   return Object.assign(run, { spec });

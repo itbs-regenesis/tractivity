@@ -24,7 +24,7 @@ import type { ProductDto } from '@/lib/api-schemas';
 import type { SaleDto, ShiftDetailDto, ShiftListItemDto } from '@/lib/api-schemas-work';
 import { formatBusinessDate, formatNumber, formatTime } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { FilterBar } from './filter-bar';
 import { EmptyLine, Panel } from './panels';
@@ -109,7 +109,8 @@ type ActionState =
   | { kind: 'correct'; sale: SaleDto }
   | { kind: 'add'; shift: ShiftListItemDto }
   | { kind: 'counts'; shift: ShiftListItemDto }
-  | { kind: 'reopen'; shift: ShiftListItemDto };
+  | { kind: 'reopen'; shift: ShiftListItemDto }
+  | { kind: 'closeForBa'; shift: ShiftListItemDto };
 
 function ActionDialog({
   action,
@@ -163,6 +164,8 @@ function ActionDialog({
         });
       if (action.kind === 'reopen')
         await api('POST', `/shifts/${action.shift.id}/reopen`, { body: { reason } });
+      if (action.kind === 'closeForBa')
+        await api('POST', `/shifts/${action.shift.id}/close`, { body: { reason } });
       if (action.kind === 'counts') {
         await api('PUT', `/shifts/${action.shift.id}/counts`, {
           body: {
@@ -187,6 +190,7 @@ function ActionDialog({
     add: t.dash.sales.addTitle,
     counts: t.dash.shifts.editCounts,
     reopen: t.dash.shifts.reopenTitle,
+    closeForBa: t.dash.shifts.closeForBaTitle,
   }[action.kind];
   const hint = {
     void: t.dash.sales.voidHint,
@@ -194,6 +198,7 @@ function ActionDialog({
     add: t.dash.sales.addHint,
     counts: t.common.reasonHint,
     reopen: t.dash.shifts.reopenHint,
+    closeForBa: t.dash.shifts.closeForBaHint,
   }[action.kind];
   const disabled =
     busy || reason.trim().length < 3 || (needsLines && validLines(lines).length === 0);
@@ -560,7 +565,15 @@ export function SalesScreen({ today, isManager }: { today: BusinessDate; isManag
                                 >
                                   {t.dash.shifts.reopen}
                                 </Button>
-                              ) : null}
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => setAction({ kind: 'closeForBa', shift: s })}
+                                >
+                                  {t.dash.shifts.closeForBa}
+                                </Button>
+                              )}
                             </span>
                           ),
                         },

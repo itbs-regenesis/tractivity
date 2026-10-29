@@ -20,7 +20,7 @@ import { PERIOD_PRESETS, type PeriodPreset } from '@/domain/period';
 import { api } from '@/lib/api-client';
 import type { OutletDto, RegionDto, UserDto } from '@/lib/api-schemas';
 import { formatBusinessDate } from '@/lib/format';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { cn } from '@/lib/utils';
 import type { Filters } from './use-filters';

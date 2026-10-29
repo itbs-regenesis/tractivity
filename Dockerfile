@@ -44,6 +44,10 @@ ENV NODE_ENV=production \
     # Longer than any proxy idle timeout in front of the app, so a reused socket is never reset
     KEEP_ALIVE_TIMEOUT=65000
 WORKDIR /app
+# The app is started with plain node. The package manager and corepack that come with the base
+# image are not used at run time, and their bundled libraries (undici, brace-expansion) are what
+# a vulnerability scan flags in this image, so they are removed.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public

@@ -24,7 +24,7 @@ export function AccountView({ user }: { user: SessionUser }) {
             <dd className="font-medium">{user.fullName}</dd>
             <dt className="text-muted-foreground">{t.account.username}</dt>
             <dd className="font-medium">{user.username}</dd>
-            <dt className="text-muted-foreground">{t.dash.users.role}</dt>
+            <dt className="text-muted-foreground">{t.account.roleLabel}</dt>
             <dd className="font-medium">{t.account.role[user.role]}</dd>
           </dl>
         </CardContent>

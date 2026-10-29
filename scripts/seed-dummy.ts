@@ -1,6 +1,7 @@
 // Loads demo data: 10 BAs, 1 SPV, 2 Managers, 10 regions, 90 days of history, KPIs and anomalies.
 // Everything is marked is_dummy; `pnpm purge:dummy` removes exactly that.
-//   pnpm seed:dummy [-- --reset]
+//   pnpm seed:dummy [-- --reset] [--days 365]
+// For a speed test, load a long history into a separate database (pnpm load:prepare does it).
 // The demo accounts share the password in src/server/seed/dummy.ts and a fixed two factor secret.
 // They are for development only: never load them on the production server.
 import postgres from 'postgres';
@@ -45,9 +46,16 @@ if (process.argv.includes('--reset')) {
   }
 }
 
+const daysIndex = process.argv.indexOf('--days');
+const days = daysIndex >= 0 ? Number(process.argv[daysIndex + 1]) : 90;
+if (!Number.isInteger(days) || days < 1 || days > 1500) {
+  process.stderr.write('seed:dummy: --days needs a whole number from 1 to 1500\n');
+  process.exit(1);
+}
+
 const sql = postgres(url, { max: 4, onnotice: () => {} });
 try {
-  const summary = await seedDummy(createDb(sql));
+  const summary = await seedDummy(createDb(sql), { days });
   process.stdout.write(`seed:dummy: ${JSON.stringify(summary)}\n`);
   process.stdout.write(
     `Accounts: manager1, manager2, spv1, ba01 to ba10. Password: ${DUMMY_PASSWORD}\nTwo factor secret for manager and spv accounts: ${DUMMY_TOTP_SECRET}\n`,

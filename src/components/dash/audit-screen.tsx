@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api-client';
 import type { AuditEntryDto } from '@/lib/api-schemas';
 import { formatDateTime } from '@/lib/format';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { EmptyLine, Panel } from './panels';
 import { SortableTable } from './sortable-table';

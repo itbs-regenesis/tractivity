@@ -295,7 +295,7 @@ describe('password and sessions', () => {
       body: { currentPassword: PASSWORD, newPassword: 'Sandi-Baru-2026' },
     });
     expect(ok.status).toBe(200);
-    const me = await call('GET', '/auth/me', { cookie });
+    const me = await call('GET', '/auth/me', { cookie: ok.cookie });
     expect(me.body.mustChangePassword).toBe(false);
     expect((await login({ username: user.username, password: 'Sandi-Baru-2026' })).status).toBe(
       200,
@@ -303,16 +303,21 @@ describe('password and sessions', () => {
     expect((await login({ username: user.username, password: PASSWORD })).status).toBe(401);
   });
 
-  it('changing it signs the other devices out and keeps this one', async () => {
+  it('changing it ends every session and hands this device a new one', async () => {
     const user = await makeUser(db, { role: 'BA' });
     const here = await sessionCookie(db, user);
     const elsewhere = await sessionCookie(db, user);
-    await call('POST', '/auth/change-password', {
+    const changed = await call('POST', '/auth/change-password', {
       cookie: here,
       body: { currentPassword: PASSWORD, newPassword: 'Sandi-Baru-2026' },
     });
-    expect((await call('GET', '/auth/me', { cookie: here })).status).toBe(200);
+    expect(changed.status).toBe(200);
+    // the token used for the change is dead, as is every other; a new one came with the answer
+    expect((await call('GET', '/auth/me', { cookie: here })).status).toBe(401);
     expect((await call('GET', '/auth/me', { cookie: elsewhere })).status).toBe(401);
+    expect(changed.cookie).toBeTruthy();
+    expect(changed.cookie).not.toBe(here);
+    expect((await call('GET', '/auth/me', { cookie: changed.cookie })).status).toBe(200);
   });
 
   it('lists own devices and revokes one of them, but not somebody else', async () => {

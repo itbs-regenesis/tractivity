@@ -9,6 +9,7 @@ export const GET = route(
     method: 'GET',
     path: '/analytics/region-ranking',
     access: STAFF,
+    limit: 'heavy',
     tag: 'Analytics',
     summary: 'Regions ranked by units sold',
     query: analyticsQuery,

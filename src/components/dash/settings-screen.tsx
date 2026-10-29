@@ -13,13 +13,14 @@ import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { SettingsDto } from '@/lib/api-schemas';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 
 const GROUPS: Array<{ key: keyof typeof t.dash.settings.groups; keys: SettingKey[] }> = [
   { key: 'status', keys: ['status_red_below', 'status_green_from'] },
   { key: 'limits', keys: ['max_stock_qty', 'max_sale_item_qty', 'cancel_window_minutes'] },
   { key: 'security', keys: ['trusted_device_days'] },
+  { key: 'guardian', keys: ['guardian_match_margin'] },
   {
     key: 'anomalies',
     keys: [

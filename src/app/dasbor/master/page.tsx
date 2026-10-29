@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { MasterScreen } from '@/components/dash/master-screen';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { requireUser } from '@/server/auth/current-user';
 
 export const metadata: Metadata = { title: t.dash.master.title };

@@ -242,15 +242,17 @@ test.describe('days off (Manager)', () => {
       (b: { username: string }) => b.username === accountFor(info, 'baView'),
     );
     const day = new Date(Date.now() + 86_400_000 * 3).toISOString().slice(0, 10);
+    // one reason per project: the phone and the desktop run at the same time on the same day
+    const reason = `uji hapus tanda ${info.project.name}`;
     const made = await page.request.post('/api/v1/non-working', {
       headers: { ...CSRF_HEADER, origin: ORIGIN },
-      data: { baIds: [ba.id], from: day, to: day, reason: 'uji hapus tanda' },
+      data: { baIds: [ba.id], from: day, to: day, reason },
     });
     expect(made.ok()).toBe(true);
 
     await page.goto('/dasbor/hari-libur');
     await page.getByLabel(/^Bulan/).fill(day.slice(0, 7));
-    const row = page.getByRole('row').filter({ hasText: 'uji hapus tanda' });
+    const row = page.getByRole('row').filter({ hasText: reason });
     await expect(row).toBeVisible();
     await row.getByRole('button', { name: /Hapus tanda/ }).click();
     const ask = page.getByRole('dialog');

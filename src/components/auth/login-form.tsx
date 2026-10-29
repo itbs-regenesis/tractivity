@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiError, api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
+import { useCooldown } from '@/lib/cooldown';
 import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
 
@@ -26,6 +27,7 @@ export function LoginForm() {
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const cooldown = useCooldown();
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -137,9 +139,15 @@ export function LoginForm() {
       <Button
         type="submit"
         size="lg"
-        disabled={busy || !username || !password || (needCode && !code.trim())}
+        disabled={busy || cooldown > 0 || !username || !password || (needCode && !code.trim())}
       >
-        {busy ? t.auth.submitting : needCode ? t.auth.codeSubmit : t.auth.submit}
+        {cooldown > 0
+          ? fill(t.common.waitSeconds, { n: cooldown })
+          : busy
+            ? t.auth.submitting
+            : needCode
+              ? t.auth.codeSubmit
+              : t.auth.submit}
       </Button>
     </form>
   );

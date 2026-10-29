@@ -24,6 +24,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { id as t } from '@/lib/i18n/id';
 import { cn } from '@/lib/utils';
+import { RateLimitWatcher } from './rate-limit-watcher';
 import { SessionWatcher } from './session-watcher';
 
 /* ------------------------------------------------------------------------------------------
@@ -351,6 +352,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     <FeedbackContext.Provider value={value}>
       {children}
       <SessionWatcher />
+      <RateLimitWatcher />
       <Toaster items={toasts} onDismiss={dismissToast} />
       <ConfirmHost pending={pending} open={open} onAnswer={onAnswer} />
     </FeedbackContext.Provider>

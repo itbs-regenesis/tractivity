@@ -9,6 +9,7 @@ export const GET = route(
     method: 'GET',
     path: '/analytics/monthly-average',
     access: STAFF,
+    limit: 'heavy',
     tag: 'Analytics',
     summary: 'Units per active work day, month by month',
     query: analyticsQuery,

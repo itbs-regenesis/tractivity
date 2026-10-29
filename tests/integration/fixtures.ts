@@ -172,6 +172,7 @@ export async function rawSale(
     at: Date;
     items: Array<[string, number]>;
     voided?: boolean;
+    voidReason?: string;
     clientTime?: Date | null;
   },
 ) {
@@ -187,7 +188,11 @@ export async function rawSale(
     clientTime: input.clientTime ?? null,
     occurredAt: input.at,
     createdBy: input.baId,
-    ...(input.voided && { voidedAt: input.at, voidReason: 'uji', voidedBy: input.baId }),
+    ...(input.voided && {
+      voidedAt: input.at,
+      voidReason: input.voidReason ?? 'uji',
+      voidedBy: input.baId,
+    }),
   });
   await db
     .insert(saleItems)

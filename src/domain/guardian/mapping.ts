@@ -10,4 +10,9 @@ export type ColumnMapping = {
   qty: number;
   /** Optional date column (not used by the monthly reconciliation yet, kept for the record). */
   date: number | null;
+  /**
+   * The outlet name appears once per group (a heading line or a merged cell) and the lines below
+   * take it. Off by default.
+   */
+  fillDownOutlet?: boolean;
 };

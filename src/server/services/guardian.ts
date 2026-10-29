@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { addDays, businessDateOf, monthBounds, type YearMonth } from '@/domain/dates';
 import { AppError } from '@/domain/errors';
-import { readRows, suggestMapping } from '@/domain/guardian/grid';
+import { looksLikePivot, readRows, suggestMapping } from '@/domain/guardian/grid';
 import type { ColumnMapping } from '@/domain/guardian/mapping';
 import { matchName, type NameCandidate } from '@/domain/guardian/match';
 import { type NameKind, normalizeName } from '@/domain/guardian/names';
@@ -30,11 +30,12 @@ import {
   sales,
   users,
 } from '../db/schema';
-import { readSheet } from '../guardian/sheet';
+import { readWorkbook } from '../guardian/sheet';
+import { getSettings } from './settings';
 
 type ReportRow = typeof guardianReports.$inferSelect;
 
-const PREVIEW_ROWS = 15;
+const PREVIEW_ROWS = 20;
 const MAX_ISSUES_SHOWN = 50;
 
 async function toReportDto(db: Db | Tx, row: ReportRow): Promise<ReportDto> {
@@ -78,26 +79,53 @@ export async function listTemplates(db: Db | Tx) {
 export async function uploadReport(
   db: Db,
   context: RequestContext,
-  input: { month: string; fileName: string; bytes: Uint8Array },
+  input: {
+    month: string;
+    fileName: string;
+    bytes: Uint8Array;
+    /** The sheet to read, when the workbook has several. */
+    sheet?: string | undefined;
+    /** Read the file again into this report instead of making a new one (another sheet). */
+    replace?: string | undefined;
+  },
 ): Promise<UploadResultDto> {
-  const grid = await readSheet(input.bytes, input.fileName);
+  const { grid, sheets, sheet } = await readWorkbook(input.bytes, input.fileName, input.sheet);
   const suggestion = suggestMapping(grid);
-  const id = newId();
+  const id = input.replace ?? newId();
   await db.transaction(async (tx) => {
-    await tx.insert(guardianReports).values({
-      id,
-      month: input.month,
-      fileName: input.fileName,
-      status: 'UPLOADED',
-      grid,
-      rowCount: grid.length,
-      uploadedBy: context.actorUserId as string,
-    });
+    if (input.replace) {
+      const existing = await loadReport(tx, input.replace);
+      if (existing.status !== 'UPLOADED' && existing.status !== 'MAPPED') {
+        throw new AppError('IMPORT_STATE', { status: existing.status });
+      }
+      await tx.delete(guardianReportRows).where(eq(guardianReportRows.reportId, id));
+      await tx
+        .update(guardianReports)
+        .set({
+          month: input.month,
+          fileName: input.fileName,
+          status: 'UPLOADED',
+          grid,
+          mapping: null,
+          rowCount: grid.length,
+        })
+        .where(eq(guardianReports.id, id));
+    } else {
+      await tx.insert(guardianReports).values({
+        id,
+        month: input.month,
+        fileName: input.fileName,
+        status: 'UPLOADED',
+        grid,
+        rowCount: grid.length,
+        uploadedBy: context.actorUserId as string,
+      });
+    }
     await writeAudit(tx, context, {
-      action: 'guardian.uploaded',
+      action: input.replace ? 'guardian.reuploaded' : 'guardian.uploaded',
       entityType: 'guardian_report',
       entityId: id,
-      after: { month: input.month, fileName: input.fileName, rows: grid.length },
+      after: { month: input.month, fileName: input.fileName, rows: grid.length, sheet },
     });
   });
   const report = await loadReport(db, id);
@@ -108,6 +136,9 @@ export async function uploadReport(
     suggestion: suggestion.mapping,
     suggestionComplete: suggestion.complete,
     templates: await listTemplates(db),
+    sheets,
+    sheet,
+    pivot: looksLikePivot(grid),
   };
 }
 
@@ -122,6 +153,9 @@ export async function getUpload(db: Db, id: string): Promise<UploadResultDto> {
     suggestion: (report.mapping as MappingDto | null) ?? suggestion.mapping,
     suggestionComplete: report.mapping !== null || suggestion.complete,
     templates: await listTemplates(db),
+    sheets: [],
+    sheet: null,
+    pivot: looksLikePivot(report.grid),
   };
 }
 
@@ -176,11 +210,18 @@ export async function applyMapping(
     if (rows.length === 0) throw new AppError('FILE_UNREADABLE', { reason: 'no_rows' });
 
     const candidates = await loadCandidates(tx);
+    const margin = (await getSettings(tx)).guardian_match_margin;
     const outletMatch = new Map<string, string | null>();
     const productMatch = new Map<string, string | null>();
     for (const row of rows) {
       if (!outletMatch.has(row.rawOutlet)) {
-        const m = matchName(row.rawOutlet, 'OUTLET', candidates.outlets, candidates.aliases.OUTLET);
+        const m = matchName(
+          row.rawOutlet,
+          'OUTLET',
+          candidates.outlets,
+          candidates.aliases.OUTLET,
+          { margin },
+        );
         outletMatch.set(row.rawOutlet, m.status === 'exact' || m.status === 'auto' ? m.id : null);
       }
       if (!productMatch.has(row.rawProduct)) {
@@ -189,6 +230,7 @@ export async function applyMapping(
           'PRODUCT',
           candidates.products,
           candidates.aliases.PRODUCT,
+          { margin },
         );
         productMatch.set(row.rawProduct, m.status === 'exact' || m.status === 'auto' ? m.id : null);
       }
@@ -255,10 +297,12 @@ export async function matchSummary(db: Db, reportId: string): Promise<MatchSumma
     .from(guardianReportRows)
     .where(eq(guardianReportRows.reportId, reportId));
   const candidates = await loadCandidates(db);
-  const issues =
+  const margin = (await getSettings(db)).guardian_match_margin;
+  const read =
     report.grid && report.mapping
-      ? readRows(report.grid, report.mapping as ColumnMapping, report.month).issues
-      : [];
+      ? readRows(report.grid, report.mapping as ColumnMapping, report.month)
+      : null;
+  const issues = read?.issues ?? [];
 
   const group = (kind: NameKind): NameMatchDto[] => {
     const pool = kind === 'OUTLET' ? candidates.outlets : candidates.products;
@@ -277,7 +321,7 @@ export async function matchSummary(db: Db, reportId: string): Promise<MatchSumma
         const matched = entry.id !== null;
         const suggestions = matched
           ? []
-          : matchName(raw, kind, pool, candidates.aliases[kind]).suggestions;
+          : matchName(raw, kind, pool, candidates.aliases[kind], { margin }).suggestions;
         return {
           kind,
           raw,
@@ -299,6 +343,13 @@ export async function matchSummary(db: Db, reportId: string): Promise<MatchSumma
     rowCount: rows.length,
     issues: issues.slice(0, MAX_ISSUES_SHOWN),
     issueCount: issues.length,
+    setAside: {
+      subtotalRows: read?.summary.subtotalRows ?? 0,
+      outsideMonthRows: read?.summary.outsideMonthRows ?? 0,
+      returnRows: read?.summary.returnRows ?? 0,
+      filledDown: read?.summary.filledDown ?? 0,
+      months: read?.summary.months ?? [],
+    },
     outlets: group('OUTLET'),
     products: group('PRODUCT'),
     unmatchedRows: rows.filter((r) => r.outletId === null || r.productId === null).length,

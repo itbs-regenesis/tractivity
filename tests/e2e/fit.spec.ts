@@ -250,19 +250,24 @@ function findCollisions(page: Page): Promise<string[]> {
 }
 
 test.describe('collision detector', () => {
-  for (const size of [...PHONES, ...OTHERS]) {
-    test(`no overlapping controls, cut or spilling text at ${size.name}`, async ({
-      page,
-    }, info) => {
-      test.skip(info.project.name !== 'desktop', 'sizes are set by the test');
-      test.setTimeout(240_000);
-      await page.setViewportSize({ width: size.width, height: size.height });
-      const found: string[] = [];
-      for (const entry of [...BA_PAGES, ...DASH_PAGES]) {
-        await open(page, entry, info);
-        for (const problem of await findCollisions(page)) found.push(`${entry.path}: ${problem}`);
-      }
-      expect(found, `layout problems at ${size.name}`).toEqual([]);
-    });
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const size of [...PHONES, ...OTHERS]) {
+      test(`no overlapping controls, cut or spilling text at ${size.name}, ${scheme} theme`, async ({
+        page,
+      }, info) => {
+        test.skip(info.project.name !== 'desktop', 'sizes are set by the test');
+        test.setTimeout(240_000);
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.setViewportSize({ width: size.width, height: size.height });
+        const found: string[] = [];
+        for (const entry of [...BA_PAGES, ...DASH_PAGES]) {
+          await open(page, entry, info);
+          for (const problem of await findCollisions(page)) {
+            found.push(`${entry.path}: ${problem}`);
+          }
+        }
+        expect(found, `layout problems at ${size.name} (${scheme})`).toEqual([]);
+      });
+    }
   }
 });

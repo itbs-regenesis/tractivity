@@ -4,6 +4,20 @@ import { expect } from '@playwright/test';
 
 /** WCAG 2.1 A and AA rules, the level the product promises. */
 export async function expectNoA11yViolations(page: Page, where: string): Promise<void> {
+  // axe reads colours as drawn at that moment: a card still fading in would look paler than it is
+  await page
+    .waitForFunction(
+      () =>
+        document
+          .getAnimations()
+          .every(
+            (a) =>
+              a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity,
+          ),
+      undefined,
+      { timeout: 3000 },
+    )
+    .catch(() => undefined);
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();

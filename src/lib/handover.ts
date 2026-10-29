@@ -1,3 +1,4 @@
+import { neutralizeCell } from '@/domain/csv';
 import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
 
@@ -27,13 +28,8 @@ export function handoverText(input: HandoverInput): string {
   return lines.join('\n');
 }
 
-/**
- * A cell that a spreadsheet would read as a formula gets a leading apostrophe, so a value like
- * "=cmd()" is shown as text. Generated passwords can start with any of these characters.
- */
-export function safeCell(value: string): string {
-  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-}
+/** Generated passwords can start with a character a spreadsheet reads as a formula. */
+export const safeCell = neutralizeCell;
 
 const quote = (value: string): string => `"${value.replace(/"/g, '""')}"`;
 

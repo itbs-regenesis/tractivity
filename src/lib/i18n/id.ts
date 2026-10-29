@@ -1,7 +1,6 @@
 import type { ErrorCode } from '@/domain/errors';
 import { idBa } from './id-ba';
 import { idConfirm } from './id-confirm';
-import { idDash } from './id-dash';
 
 /**
  * Single source of all user visible text (Indonesian). No string literals in components.
@@ -81,6 +80,7 @@ export const id = {
     reason: 'Alasan',
     reasonHint: 'Tulis alasan singkat. Ini tercatat di log audit.',
     skipToContent: 'Lewati ke konten utama',
+    waitSeconds: 'Tunggu {n} dtk',
     networkError: 'Tidak bisa terhubung. Periksa sinyal lalu coba lagi.',
     required: 'Wajib diisi.',
     scrollable: 'Tabel, geser untuk melihat kolom lainnya',
@@ -158,7 +158,7 @@ export const id = {
     VALIDATION_FAILED: 'Isian belum benar. Periksa lagi.',
     NOT_FOUND: 'Data tidak ditemukan.',
     CONFLICT: 'Data bentrok dengan data yang sudah ada.',
-    RATE_LIMITED: 'Terlalu banyak permintaan. Coba lagi sebentar lagi.',
+    RATE_LIMITED: 'Terlalu banyak permintaan. Coba lagi dalam {retryAfterSeconds} detik.',
     CSRF_REJECTED: 'Permintaan ditolak karena asalnya tidak dikenali.',
     NO_REGION: 'Akun kamu belum punya wilayah. Hubungi atasan kamu.',
     OUTLET_NOT_ALLOWED: 'Outlet ini bukan di wilayah kamu atau sudah tidak aktif.',
@@ -176,6 +176,8 @@ export const id = {
     FILE_TYPE_UNSUPPORTED: 'Jenis berkas tidak didukung. Gunakan CSV atau XLSX.',
     FILE_UNREADABLE: 'Berkas tidak bisa dibaca atau tidak ada baris data.',
     IMPORT_STATE: 'Langkah ini tidak bisa dilakukan pada tahap impor sekarang.',
+    SERVICE_UNAVAILABLE:
+      'Layanan sedang tidak bisa dijangkau. Tidak ada yang hilang; coba lagi dalam {retryAfterSeconds} detik.',
     INTERNAL_ERROR: 'Terjadi kesalahan di server. Coba lagi nanti.',
   } satisfies Record<ErrorCode, string>,
 
@@ -307,6 +309,7 @@ export const id = {
     title: 'Akun',
     profile: 'Profil',
     role: { MANAGER: 'Manager', SPV: 'SPV', BA: 'Brand Ambassador' },
+    roleLabel: 'Peran',
     username: 'Nama pengguna',
     security: 'Keamanan',
     devices: 'Perangkat yang sedang masuk',
@@ -386,5 +389,40 @@ export const id = {
 
   ba: idBa,
   confirm: idConfirm,
-  dash: idDash,
+  conflict: {
+    username: 'Nama pengguna itu sudah dipakai.',
+    email: 'Email itu sudah dipakai.',
+    name: 'Nama itu sudah ada.',
+    barcodeEan: 'Barcode itu sudah dipakai produk lain.',
+    last_manager: 'Ini Manager aktif terakhir. Buat Manager lain dulu.',
+    not_current: 'Versi ini sudah bukan versi yang berlaku.',
+    totp: 'Verifikasi dua langkah sudah aktif.',
+    totp_not_started: 'Mulai pendaftaran 2FA dulu.',
+    totp_not_enabled: '2FA belum aktif.',
+    status: 'Status saat ini tidak mengizinkan tindakan itu.',
+  } as Record<string, string>,
+
+  validation: {
+    past_needs_retroactive: 'Tanggal di masa lalu memerlukan koreksi surut yang dicentang.',
+    before_current_version: 'Tanggal tidak boleh lebih awal dari awal versi yang berlaku.',
+    required: 'Wajib diisi.',
+    product_or_range: 'Pilih satu produk atau satu range.',
+    filter_not_allowed: 'Metrik ini tidak memakai produk atau range.',
+    range_change_not_allowed:
+      'Periode rentang tanggal tidak bisa ditukar dengan periode lain. Buat KPI baru.',
+    range_required: 'Isi rentang tanggal untuk KPI rentang.',
+    range_not_allowed: 'Rentang tanggal hanya untuk KPI dengan periode rentang.',
+    unknown_or_not_a_ba: 'Ada akun yang bukan BA atau tidak ada.',
+    unknown: 'Pilihan tidak dikenal.',
+    too_many: 'Terlalu banyak tujuan sekaligus (maksimal 200).',
+    before_from: 'Tanggal akhir harus sama atau setelah tanggal awal.',
+    range_too_long: 'Rentang terlalu panjang (maksimal 120 hari).',
+    incomplete: 'Pilih kolom outlet, produk, dan jumlah.',
+    duplicate_column: 'Tiap kolom hanya boleh dipilih sekali.',
+    too_large: 'Nilai terlalu besar.',
+    bad_range: 'Rentang tanggal tidak valid.',
+    bad_date: 'Tanggal tidak valid.',
+    invalid: 'Isian tidak valid.',
+    thresholds_cross: 'Ambang merah harus lebih kecil dari ambang hijau.',
+  } as Record<string, string>,
 };

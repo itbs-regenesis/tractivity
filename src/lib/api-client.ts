@@ -3,6 +3,8 @@
  * with the server's Indonesian message, and returns decoded JSON. Imports no Zod, so it adds
  * almost nothing to the page weight.
  */
+import { startCooldown } from './cooldown';
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -16,6 +18,16 @@ export class ApiError extends Error {
 }
 
 type Query = Record<string, string | number | boolean | undefined>;
+
+/** A 429 from "too many requests" (not a sign in lock): everyone's buttons rest for that long. */
+function noteRateLimit(
+  status: number,
+  code: string | undefined,
+  details?: Record<string, unknown>,
+) {
+  if (status !== 429 || code !== 'RATE_LIMITED') return;
+  startCooldown(Number(details?.retryAfterSeconds ?? 10));
+}
 
 /** Sent on window when a request learns that the session has ended (the dialog listens). */
 export const SESSION_EXPIRED_EVENT = 'uriage:session-expired';
@@ -61,6 +73,7 @@ export async function api<T>(
       details?: Record<string, unknown>;
     };
     announceSessionEnd(response.status, e.code);
+    noteRateLimit(response.status, e.code, e.details);
     throw new ApiError(
       response.status,
       e.code ?? 'INTERNAL_ERROR',
@@ -116,6 +129,7 @@ export async function apiUpload<T>(path: string, file: File, query: Query = {}):
       details?: Record<string, unknown>;
     };
     announceSessionEnd(response.status, e.code);
+    noteRateLimit(response.status, e.code, e.details);
     throw new ApiError(
       response.status,
       e.code ?? 'INTERNAL_ERROR',
@@ -124,4 +138,50 @@ export async function apiUpload<T>(path: string, file: File, query: Query = {}):
     );
   }
   return data as T;
+}
+
+/**
+ * Downloads a file the API builds (an export) through fetch, so a refusal such as "too many
+ * requests" arrives as a readable error instead of a page of JSON in a new tab. The browser then
+ * saves the file under the name the server suggested.
+ */
+export async function apiDownload(path: string, query: Query = {}): Promise<void> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== '') params.set(key, String(value));
+  }
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1${path}?${params.toString()}`, {
+      credentials: 'same-origin',
+      headers: { 'x-requested-with': 'uriage-ba' },
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK', '', {});
+  }
+  if (!response.ok) {
+    const text = await response.text();
+    const e = (text ? JSON.parse(text) : {}) as {
+      code?: string;
+      message?: string;
+      details?: Record<string, unknown>;
+    };
+    announceSessionEnd(response.status, e.code);
+    noteRateLimit(response.status, e.code, e.details);
+    throw new ApiError(
+      response.status,
+      e.code ?? 'INTERNAL_ERROR',
+      e.message ?? '',
+      e.details ?? {},
+    );
+  }
+  const name = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1];
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name ?? 'unduhan';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

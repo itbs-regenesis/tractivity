@@ -15,6 +15,11 @@ const schema = z.object({
   MIGRATOR_DATABASE_URL: postgresUrl.optional(),
   /** Seals TOTP secrets at rest. At least 32 characters; losing it means re-enrolling 2FA. */
   APP_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  /**
+   * Who sets the client address header: cloudflare (Tunnel), caddy, or none. Per address limits and
+   * the sign in lock use only the header that proxy is trusted for. Default none (D83).
+   */
+  TRUSTED_PROXY: z.enum(['cloudflare', 'caddy', 'none']).default('none'),
   /** Set to "off" to stop the in-process anomaly job (tests, one off scripts). */
   ANOMALY_JOB: z.enum(['on', 'off']).default('on'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),

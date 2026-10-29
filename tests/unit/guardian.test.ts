@@ -166,9 +166,30 @@ describe('parseQuantity', () => {
     expect(parseQuantity('1.234.567')).toEqual({ qty: 1234567 });
   });
 
-  it('refuses what is not a whole non negative number', () => {
+  it('reads a return as a negative number, with a minus sign or in brackets', () => {
+    expect(parseQuantity('-3')).toEqual({ qty: -3 });
+    expect(parseQuantity('(3)')).toEqual({ qty: -3 });
+    expect(parseQuantity('(1.250)')).toEqual({ qty: -1250 });
+    expect(parseQuantity('-1,250')).toEqual({ qty: -1250 });
+  });
+
+  it('reads Indonesian and English notation, with a fraction of zeros', () => {
+    expect(parseQuantity('1.234,00')).toEqual({ qty: 1234 });
+    expect(parseQuantity('1,234.00')).toEqual({ qty: 1234 });
+    expect(parseQuantity('12,00')).toEqual({ qty: 12 });
+    expect(parseQuantity('1.234,50')).toEqual({ error: 'invalid' });
+    expect(parseQuantity('1,234.5')).toEqual({ error: 'invalid' });
+  });
+
+  it('ignores no-break spaces and zero-width characters', () => {
+    expect(parseQuantity('1 234')).toEqual({ qty: 1234 });
+    expect(parseQuantity('​12​')).toEqual({ qty: 12 });
+    expect(parseQuantity('12﻿')).toEqual({ qty: 12 });
+    expect(parseQuantity('​')).toEqual({ error: 'empty' });
+  });
+
+  it('refuses what is not a whole number', () => {
     expect(parseQuantity('')).toEqual({ error: 'empty' });
-    expect(parseQuantity('-3')).toEqual({ error: 'negative' });
     expect(parseQuantity('2,5')).toEqual({ error: 'invalid' });
     expect(parseQuantity('abc')).toEqual({ error: 'invalid' });
     expect(parseQuantity('12 pcs')).toEqual({ error: 'invalid' });
@@ -184,6 +205,18 @@ describe('parseCellDate', () => {
     expect(parseCellDate('31/02/2026')).toBeNull();
     expect(parseCellDate('besok')).toBeNull();
   });
+
+  it('reads a two digit year, month names and Excel serial numbers', () => {
+    expect(parseCellDate('5/10/26')).toBe('2026-10-05');
+    expect(parseCellDate('5 Okt 2026')).toBe('2026-10-05');
+    expect(parseCellDate('05 October 2026')).toBe('2026-10-05');
+    expect(parseCellDate('1 Agu 2026')).toBe('2026-08-01');
+    // 46300 days after 1899-12-30 (Excel's day 1 is 1899-12-31)
+    expect(parseCellDate('46300')).toBe('2026-10-05');
+    expect(parseCellDate('46300.5')).toBe('2026-10-05');
+    expect(parseCellDate('12345')).toBeNull(); // a quantity, not a date
+    expect(parseCellDate('99999')).toBeNull();
+  });
 });
 
 describe('readRows', () => {
@@ -195,19 +228,83 @@ describe('readRows', () => {
       ['', '', ''],
       ['GI', '', '3'],
       ['PS', 'Krim', 'x'],
-      ['PS', 'Krim', '-1'],
       ['PS', 'Krim', '1.200'],
     ];
     const { rows, issues } = readRows(grid, mapping, '2026-10');
     expect(rows.map((r) => [r.rowNo, r.qty])).toEqual([
       [2, 5],
-      [7, 1200],
+      [6, 1200],
     ]);
     expect(issues).toEqual([
       { rowNo: 4, reason: 'missing_name' },
       { rowNo: 5, reason: 'bad_quantity' },
-      { rowNo: 6, reason: 'negative_quantity' },
     ]);
+  });
+
+  it('adds returns to the sales of the same outlet and product and counts them', () => {
+    const grid = [
+      ['Outlet', 'Produk', 'Qty'],
+      ['GI', 'Serum', '10'],
+      ['GI', 'Serum', '(3)'],
+      ['GI', 'Krim', '4'],
+      ['PS', 'Serum', '2'],
+      ['PS', 'Serum', '-5'],
+    ];
+    const { rows, issues, summary } = readRows(grid, mapping, '2026-10');
+    const byKey = Object.fromEntries(rows.map((r) => [`${r.rawOutlet}|${r.rawProduct}`, r.qty]));
+    expect(byKey).toEqual({ 'GI|Serum': 7, 'GI|Krim': 4, 'PS|Serum': 0 });
+    expect(summary.returnRows).toBe(2);
+    // more returned than sold: nothing can be claimed, and it is said
+    expect(issues).toEqual([{ rowNo: 5, reason: 'net_negative' }]);
+  });
+
+  it('leaves out total lines and counts them', () => {
+    const grid = [
+      ['Outlet', 'Produk', 'Qty'],
+      ['GI', 'Serum', '5'],
+      ['TOTAL', '', '5'],
+      ['', 'Jumlah', '5'],
+      ['Sub Total GI', '', '5'],
+      ['GRAND TOTAL', '', '5'],
+      ['Summarecon', 'Krim', '2'],
+    ];
+    const { rows, summary } = readRows(grid, mapping, '2026-10');
+    expect(rows.map((r) => r.rawOutlet)).toEqual(['GI', 'Summarecon']);
+    expect(summary.subtotalRows).toBe(4);
+  });
+
+  it('takes the outlet from the group heading above when asked to', () => {
+    const grid = [
+      ['Outlet', 'Produk', 'Qty'],
+      ['GUARDIAN PLAZA SENAYAN', '', ''],
+      ['', 'Serum', '5'],
+      ['', 'Krim', '3'],
+      ['GUARDIAN TENDEAN', '', ''],
+      ['', 'Serum', '2'],
+    ];
+    const asked = readRows(grid, { ...mapping, fillDownOutlet: true }, '2026-10');
+    expect(asked.rows.map((r) => [r.rawOutlet, r.rawProduct, r.qty])).toEqual([
+      ['GUARDIAN PLAZA SENAYAN', 'Serum', 5],
+      ['GUARDIAN PLAZA SENAYAN', 'Krim', 3],
+      ['GUARDIAN TENDEAN', 'Serum', 2],
+    ]);
+    expect(asked.summary.filledDown).toBe(3);
+    expect(asked.issues).toEqual([]);
+    // not asked: the lines with no outlet are reported, not guessed
+    const notAsked = readRows(grid, mapping, '2026-10');
+    expect(notAsked.rows).toEqual([]);
+    expect(notAsked.issues.length).toBeGreaterThan(0);
+  });
+
+  it('cleans no-break spaces and zero-width characters out of names', () => {
+    const grid = [
+      ['Outlet', 'Produk', 'Qty'],
+      ['GUARDIAN PLAZA​ SENAYAN', 'SERUM﻿ B', '1 000'],
+    ];
+    const { rows } = readRows(grid, mapping, '2026-10');
+    expect(rows[0]?.rawOutlet).toBe('GUARDIAN PLAZA SENAYAN');
+    expect(rows[0]?.rawProduct).toBe('SERUM B');
+    expect(rows[0]?.qty).toBe(1000);
   });
 
   it('skips rows dated outside the chosen month when a date column is mapped', () => {
@@ -217,9 +314,24 @@ describe('readRows', () => {
       ['GI', 'Serum', '7', '2026-09-30'],
       ['GI', 'Serum', '2', ''],
     ];
-    const { rows, issues } = readRows(grid, { ...mapping, date: 3 }, '2026-10');
+    const { rows, summary } = readRows(grid, { ...mapping, date: 3 }, '2026-10');
     expect(rows.map((r) => r.qty)).toEqual([5, 2]);
-    expect(issues).toEqual([{ rowNo: 3, reason: 'outside_month' }]);
+    expect(summary.outsideMonthRows).toBe(1);
+    expect(summary.months).toEqual(['2026-09', '2026-10']);
+  });
+
+  it('reads dates written as Excel serials and day-first text, and warns of a second month', () => {
+    const grid = [
+      ['Outlet', 'Produk', 'Qty', 'Tanggal'],
+      ['GI', 'Serum', '1', '46295'], // 2026-09-30
+      ['GI', 'Serum', '2', '46296'], // 2026-10-01
+      ['GI', 'Serum', '3', '15/10/2026'],
+      ['GI', 'Serum', '4', '2 Nov 2026'],
+    ];
+    const { rows, summary } = readRows(grid, { ...mapping, date: 3 }, '2026-10');
+    expect(rows.map((r) => r.qty)).toEqual([2, 3]);
+    expect(summary.outsideMonthRows).toBe(2);
+    expect(summary.months).toEqual(['2026-09', '2026-10', '2026-11']);
   });
 });
 

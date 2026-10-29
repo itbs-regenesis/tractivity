@@ -8,7 +8,7 @@ import { ANOMALY_KINDS, ANOMALY_STATUSES } from '@/domain/enums';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { AnomalyDto } from '@/lib/api-schemas-dash';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { AnomalyLine } from './anomaly-line';
 import { EmptyLine, Panel } from './panels';

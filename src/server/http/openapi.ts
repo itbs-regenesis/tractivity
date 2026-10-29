@@ -12,6 +12,19 @@ const toSchema = (schema: z.ZodType, io: 'input' | 'output'): JsonSchema => {
   return rest;
 };
 
+/**
+ * A request body that carries a field the schema does not have is refused (route() in api.ts), so
+ * the document says so: every object with named properties forbids others.
+ */
+function forbidExtraFields(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(forbidExtraFields);
+  if (node === null || typeof node !== 'object') return node;
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(node)) out[key] = forbidExtraFields(value);
+  if (out.properties && out.additionalProperties === undefined) out.additionalProperties = false;
+  return out;
+}
+
 function queryParameters(schema: z.ZodType) {
   const json = toSchema(schema, 'input') as {
     properties?: Record<string, JsonSchema>;
@@ -72,14 +85,25 @@ export function buildOpenApi(): Record<string, unknown> {
         ? {
             requestBody: {
               required: true,
-              content: { 'application/json': { schema: toSchema(spec.body, 'input') } },
+              content: {
+                'application/json': {
+                  schema: forbidExtraFields(toSchema(spec.body, 'input')) as JsonSchema,
+                },
+              },
             },
           }
         : {}),
       responses: {
         [success]: {
           description: 'Success',
-          content: { 'application/json': { schema: toSchema(spec.response, 'output') } },
+          content: spec.path.startsWith('/exports/')
+            ? {
+                'text/csv': { schema: { type: 'string' } },
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': {
+                  schema: { type: 'string', format: 'binary' },
+                },
+              }
+            : { 'application/json': { schema: toSchema(spec.response, 'output') } },
         },
         default: {
           description: 'Error: {code, message, details, requestId}',

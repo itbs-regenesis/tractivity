@@ -1,5 +1,6 @@
 import { changePasswordBody, okDto } from '@/lib/api-schemas';
 import { changePassword } from '@/server/auth/account';
+import { sessionCookie } from '@/server/auth/sessions';
 import { route } from '@/server/http/api';
 
 export const POST = route(
@@ -9,17 +10,19 @@ export const POST = route(
     access: 'any',
     allowSetup: true,
     tag: 'Auth',
-    summary: 'Change own password (other devices are signed out)',
+    summary: 'Change own password (every session ends and this device gets a new one)',
     body: changePasswordBody,
     response: okDto,
   },
-  async ({ db, now, body, sessionId, context }) => {
-    await changePassword(db, context, {
+  async ({ db, now, body, sessionId, context, request, secure }) => {
+    const { token } = await changePassword(db, context, {
       sessionId,
       currentPassword: body.currentPassword,
       newPassword: body.newPassword,
       now,
+      userAgent: request.headers.get('user-agent'),
+      ip: context.ip,
     });
-    return { data: { ok: true } };
+    return { data: { ok: true }, cookies: [sessionCookie(token, secure)] };
   },
 );

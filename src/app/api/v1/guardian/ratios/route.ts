@@ -8,6 +8,7 @@ export const GET = route(
     method: 'GET',
     path: '/guardian/ratios',
     access: STAFF,
+    limit: 'heavy',
     tag: 'Guardian',
     summary: 'Verified share of claims per BA and month over all final reports',
     response: ratioHistoryDto,

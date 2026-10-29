@@ -162,10 +162,18 @@ export async function suggestOpening(
   source: 'LAST_CLOSING' | 'NONE';
   fromDate: BusinessDate | null;
 }> {
+  // the last day that was closed WITH a closing count: a day a Manager closed for a BA who forgot
+  // has none, and must not hand the next BA an empty starting count
   const [latest] = await db
     .select({ id: shifts.id, date: shifts.businessDate })
     .from(shifts)
-    .where(and(eq(shifts.outletId, outletId), eq(shifts.status, 'CLOSED')))
+    .where(
+      and(
+        eq(shifts.outletId, outletId),
+        eq(shifts.status, 'CLOSED'),
+        sql`exists (select 1 from ${stockCounts} where ${stockCounts.shiftId} = ${shifts.id} and ${stockCounts.kind} = 'TUTUP')`,
+      ),
+    )
     .orderBy(desc(shifts.businessDate))
     .limit(1);
   if (!latest) return { counts: [], source: 'NONE', fromDate: null };
@@ -300,15 +308,13 @@ export async function openShift(
     return toShiftDto(db, row);
   } catch (error) {
     if (pgCode(error) === PG_UNIQUE_VIOLATION) {
-      const constraint = pgConstraint(error) ?? '';
-      if (constraint.includes('outlet')) throw new AppError('OUTLET_TAKEN');
-      if (constraint.includes('client_uuid')) {
-        const [again] = await db
-          .select()
-          .from(shifts)
-          .where(eq(shifts.clientUuid, input.clientUuid));
-        if (again && again.baId === actor.id) return toShiftDto(db, again);
-      }
+      // the same tap sent twice at once: whichever copy lost the race gets the shift that won
+      const [again] = await db
+        .select()
+        .from(shifts)
+        .where(and(eq(shifts.clientUuid, input.clientUuid), eq(shifts.baId, actor.id)));
+      if (again) return toShiftDto(db, again);
+      if ((pgConstraint(error) ?? '').includes('outlet')) throw new AppError('OUTLET_TAKEN');
       throw new AppError('SHIFT_EXISTS');
     }
     throw error;
@@ -405,6 +411,42 @@ export async function updateCounts(
   });
   await safeRecompute(db, shiftId, now);
   return getShiftDetail(db, actor, shiftId);
+}
+
+/**
+ * Manager only: closes a work day that the BA never closed. The reason is required and audited.
+ * There is no closing count (nobody counted); the day is closed so it stops showing as open, and a
+ * Manager can add the count later with a stock correction. The sales stay as they were recorded.
+ */
+export async function closeShiftForBa(
+  db: Db,
+  context: RequestContext,
+  shiftId: string,
+  reason: string,
+  now: Date,
+): Promise<ShiftDto> {
+  const row = await db.transaction(async (tx) => {
+    const [shift] = await tx.select().from(shifts).where(eq(shifts.id, shiftId)).for('update');
+    if (!shift) throw new AppError('NOT_FOUND');
+    if (shift.status !== 'OPEN') throw new AppError('CONFLICT', { field: 'status' });
+    const [closed] = await tx
+      .update(shifts)
+      .set({ status: 'CLOSED', closedAt: now })
+      .where(eq(shifts.id, shiftId))
+      .returning();
+    if (!closed) throw new AppError('NOT_FOUND');
+    await writeAudit(tx, context, {
+      action: 'shift.closed_by_manager',
+      entityType: 'shift',
+      entityId: shiftId,
+      before: { status: 'OPEN' },
+      after: { status: 'CLOSED', closingCount: false, businessDate: shift.businessDate },
+      reason,
+    });
+    return closed;
+  });
+  await safeRecompute(db, shiftId, now);
+  return toShiftDto(db, row);
 }
 
 /** Manager only: opens a closed work day again so the BA can close it with new numbers. */

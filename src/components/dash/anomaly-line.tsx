@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import type { AnomalyDto } from '@/lib/api-schemas-dash';
 import { formatBusinessDate, formatDecimal } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 
 const num = (value: unknown): number => (typeof value === 'number' ? value : 0);
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);

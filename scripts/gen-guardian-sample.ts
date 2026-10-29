@@ -2,12 +2,17 @@
 // data (pnpm seed:dummy), for trying the import on the Verifikasi page. Names are spelled the way
 // a real report might (capitals, a "GUARDIAN" prefix, small typos) so the name matching has work
 // to do, and the quantities are mostly a little below or above what the BAs claimed.
-//   pnpm tsx --env-file=.env scripts/gen-guardian-sample.ts [YYYY-MM]
+//   pnpm tsx --env-file=.env scripts/gen-guardian-sample.ts [YYYY-MM] [--messy]
+// With --messy it also writes untidy variants (title lines, totals, returns, merged cells, several
+// sheets, a pivot table) for trying how the importer copes; see scripts/lib/messy-report.ts.
 import { writeFileSync } from 'node:fs';
 import postgres from 'postgres';
 import { toCsv } from '../src/server/services/exports';
+import { messyCsv, messyXlsx, pivotXlsx } from './lib/messy-report';
 
-const month = process.argv[2] ?? '2026-09';
+const args = process.argv.slice(2);
+const messy = args.includes('--messy');
+const month = args.find((a) => !a.startsWith('--')) ?? '2026-09';
 if (!/^\d{4}-\d{2}$/.test(month)) throw new Error('give the month as YYYY-MM');
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is not set');
@@ -60,6 +65,18 @@ try {
     'utf8',
   );
   process.stdout.write(`gen-guardian-sample: ${out.length - 1} rows for ${month}\n`);
+
+  if (messy) {
+    const clean = rows.slice(0, 60).map((r) => ({
+      outlet: `GUARDIAN ${r.outlet.toUpperCase()}`,
+      product: r.product,
+      units: r.units,
+    }));
+    writeFileSync('docs/contoh_laporan_guardian_berantakan.csv', messyCsv(month, clean), 'utf8');
+    writeFileSync('docs/contoh_laporan_guardian_berantakan.xlsx', await messyXlsx(month, clean));
+    writeFileSync('docs/contoh_laporan_guardian_pivot.xlsx', await pivotXlsx(clean));
+    process.stdout.write('gen-guardian-sample: wrote the three messy variants in docs/\n');
+  }
 } finally {
   await sql.end({ timeout: 5 });
 }

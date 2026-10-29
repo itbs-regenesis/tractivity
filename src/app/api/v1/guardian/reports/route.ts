@@ -22,6 +22,7 @@ export const POST = route(
     method: 'POST',
     path: '/guardian/reports',
     access: MANAGER_ONLY,
+    limit: 'upload',
     tag: 'Guardian',
     summary: 'Upload a monthly Guardian report (raw CSV or XLSX body, file name in x-file-name)',
     query: uploadQuery,
@@ -36,6 +37,8 @@ export const POST = route(
         month: query.month,
         fileName: file.name,
         bytes: file.bytes,
+        sheet: query.sheet,
+        replace: query.replace,
       }),
     };
   },

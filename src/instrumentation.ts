@@ -39,6 +39,12 @@ export async function register(): Promise<void> {
     { env: config.NODE_ENV, version: process.env.NEXT_PUBLIC_APP_VERSION ?? 'dev' },
     'server started',
   );
+  const { installGracefulExit } = await import('./server/shutdown');
+  installGracefulExit();
+  if (process.env.RUNTIME_STATS === 'on') {
+    const { startRuntimeStats } = await import('./server/runtime-stats');
+    startRuntimeStats();
+  }
   if (config.ANOMALY_JOB === 'on') {
     const { startJobs } = await import('./server/jobs');
     startJobs();

@@ -181,6 +181,11 @@ export const idConfirm = {
     synced: 'Semua data tersinkron',
   },
 
+  rateLimit: {
+    title: 'Terlalu banyak permintaan',
+    body: 'Server meminta kamu menunggu. Tombol aktif lagi dalam {n} detik. Catatan yang belum terkirim tidak hilang.',
+  },
+
   session: {
     title: 'Sesi berakhir',
     body: 'Masuk lagi untuk melanjutkan. Catatan yang belum terkirim tetap tersimpan di perangkat ini dan terkirim setelah kamu masuk dengan akun yang sama.',

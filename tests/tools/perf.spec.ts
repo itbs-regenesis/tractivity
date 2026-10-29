@@ -12,6 +12,14 @@ import { ORIGIN } from '../e2e/env';
 const LABEL = process.env.METRICS_LABEL ?? 'baseline';
 const OUT = process.env.METRICS_DIR ?? 'docs/revisi-1';
 const THROTTLE = Number(process.env.CPU_THROTTLE ?? 4);
+// NETWORK=slow3g (about 400 kbit/s, 400 ms), fast3g (1.6 Mbit/s, 150 ms) or slow4g (4 Mbit/s, 100 ms)
+// slows the network as well. Left out, the network is the local one.
+const NETWORKS: Record<string, { down: number; up: number; latency: number }> = {
+  slow3g: { down: 50_000, up: 25_000, latency: 400 },
+  fast3g: { down: 200_000, up: 94_000, latency: 150 },
+  slow4g: { down: 500_000, up: 375_000, latency: 100 },
+};
+const NETWORK = process.env.NETWORK ? NETWORKS[process.env.NETWORK] : undefined;
 const a = accountsFor('desktop');
 
 type Probe = {
@@ -77,6 +85,14 @@ async function scenario(
   await signInAs(context, account);
   await prepare(page); // before the slowdown: this is set up, not measured
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
+  if (NETWORK) {
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      downloadThroughput: NETWORK.down,
+      uploadThroughput: NETWORK.up,
+      latency: NETWORK.latency,
+    });
+  }
   bytes.script = 0;
   bytes.all = 0;
 
@@ -92,6 +108,7 @@ async function scenario(
     scenario: name,
     viewport: `${opts.width}x${opts.height}`,
     cpuThrottle: THROTTLE,
+    network: process.env.NETWORK ?? 'local',
     jsBytesAtLoad: scriptAtLoad,
     jsBytesAtIdle: bytes.script,
     transferredBytesAtIdle: bytes.all,

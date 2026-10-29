@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNull, lt, or } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, max, or } from 'drizzle-orm';
 import { isStaffRole, type UserRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import { type RequestContext, writeAudit } from '../audit/audit';
@@ -16,8 +16,13 @@ import { checkTrustedDevice, trustDevice } from './trusted-devices';
 export const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
 /** Failures per username inside the window that lock that username. */
 export const USER_FAILURE_LIMIT = 5;
-/** Failures per IP inside the window that lock that IP (generous: a store shares one IP). */
-export const IP_FAILURE_LIMIT = 20;
+/**
+ * Different usernames that failed from one IP inside the window before that IP is locked. It counts
+ * usernames, not attempts: one person guessing one account is stopped by the username lock, and
+ * several colleagues behind one office address who mistype do not lock each other out. Only a
+ * sweep across many accounts reaches it.
+ */
+export const IP_USERNAME_LIMIT = 10;
 
 /**
  * Seconds until sign in is allowed again, or 0. Only failures since the last success count, so a
@@ -60,6 +65,44 @@ async function lockedForSeconds(
   if (failures.length < limit) return 0;
   const oldestCounted = failures[limit - 1] as { at: Date };
   const unlockAt = oldestCounted.at.getTime() + LOCKOUT_WINDOW_MS;
+  return Math.max(1, Math.ceil((unlockAt - now.getTime()) / 1000));
+}
+
+/** Seconds until an IP may sign in again, or 0. See IP_USERNAME_LIMIT. */
+async function ipLockedForSeconds(db: Db, ip: string, now: Date): Promise<number> {
+  const windowStart = new Date(now.getTime() - LOCKOUT_WINDOW_MS);
+  const [lastSuccess] = await db
+    .select({ at: loginAttempts.createdAt })
+    .from(loginAttempts)
+    .where(
+      and(
+        eq(loginAttempts.ip, ip),
+        eq(loginAttempts.succeeded, true),
+        gt(loginAttempts.createdAt, windowStart),
+      ),
+    )
+    .orderBy(desc(loginAttempts.createdAt))
+    .limit(1);
+  const since = lastSuccess ? lastSuccess.at : windowStart;
+
+  const lastFailure = max(loginAttempts.createdAt);
+  const names = await db
+    .select({ username: loginAttempts.username, at: lastFailure })
+    .from(loginAttempts)
+    .where(
+      and(
+        eq(loginAttempts.ip, ip),
+        eq(loginAttempts.succeeded, false),
+        gt(loginAttempts.createdAt, since),
+      ),
+    )
+    .groupBy(loginAttempts.username)
+    .orderBy(desc(lastFailure))
+    .limit(IP_USERNAME_LIMIT);
+
+  if (names.length < IP_USERNAME_LIMIT) return 0;
+  const oldestCounted = names[IP_USERNAME_LIMIT - 1]?.at as Date;
+  const unlockAt = oldestCounted.getTime() + LOCKOUT_WINDOW_MS;
   return Math.max(1, Math.ceil((unlockAt - now.getTime()) / 1000));
 }
 
@@ -111,7 +154,7 @@ export async function login(
   const now = input.now;
 
   const waits = [await lockedForSeconds(db, 'username', identifier, USER_FAILURE_LIMIT, now)];
-  if (input.ip) waits.push(await lockedForSeconds(db, 'ip', input.ip, IP_FAILURE_LIMIT, now));
+  if (input.ip) waits.push(await ipLockedForSeconds(db, input.ip, now));
   const wait = Math.max(...waits);
   if (wait > 0) {
     await writeAudit(

@@ -9,6 +9,7 @@ export const mappingDto = z.object({
   product: z.number().int().min(-1).max(200),
   qty: z.number().int().min(-1).max(200),
   date: z.number().int().min(0).max(200).nullable(),
+  fillDownOutlet: z.boolean().optional(),
 });
 export type MappingDto = z.infer<typeof mappingDto>;
 
@@ -26,7 +27,13 @@ export type ReportDto = z.infer<typeof reportDto>;
 
 export const templateDto = z.object({ id: uuid(), name: z.string(), mapping: mappingDto });
 
-export const uploadQuery = z.object({ month: monthText() });
+export const uploadQuery = z.object({
+  month: monthText(),
+  /** Which sheet of a workbook to read; the one with most rows when left out. */
+  sheet: z.string().trim().min(1).max(100).optional(),
+  /** Read the file again into this report (it has not been mapped to a final result yet). */
+  replace: uuid().optional(),
+});
 export const uploadResultDto = z.object({
   report: reportDto,
   /** The first rows of the sheet, so the Manager can see which column is which. */
@@ -35,6 +42,11 @@ export const uploadResultDto = z.object({
   suggestion: mappingDto,
   suggestionComplete: z.boolean(),
   templates: z.array(templateDto),
+  /** Sheets of a workbook (empty for a CSV) and the one that was read. */
+  sheets: z.array(z.string()),
+  sheet: z.string().nullable(),
+  /** The file looks like a pivot table (products down, outlets across), which is not read. */
+  pivot: z.boolean(),
 });
 export type UploadResultDto = z.infer<typeof uploadResultDto>;
 
@@ -51,7 +63,15 @@ export const nameMatchDto = z.object({
   matched: z.boolean(),
   targetId: uuid().nullable(),
   targetName: z.string().nullable(),
-  suggestions: z.array(z.object({ id: uuid(), name: z.string(), score: z.number() })),
+  suggestions: z.array(
+    z.object({
+      id: uuid(),
+      name: z.string(),
+      score: z.number(),
+      /** Words that set the report's name and this candidate apart, to highlight. */
+      distinct: z.object({ report: z.array(z.string()), master: z.array(z.string()) }),
+    }),
+  ),
 });
 export type NameMatchDto = z.infer<typeof nameMatchDto>;
 
@@ -60,6 +80,14 @@ export const matchSummaryDto = z.object({
   rowCount: z.number().int(),
   issues: z.array(z.object({ rowNo: z.number().int(), reason: z.string() })),
   issueCount: z.number().int(),
+  /** What was set aside on purpose, so nothing disappears without a word. */
+  setAside: z.object({
+    subtotalRows: z.number().int(),
+    outsideMonthRows: z.number().int(),
+    returnRows: z.number().int(),
+    filledDown: z.number().int(),
+    months: z.array(z.string()),
+  }),
   outlets: z.array(nameMatchDto),
   products: z.array(nameMatchDto),
   unmatchedRows: z.number().int(),

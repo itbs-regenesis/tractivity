@@ -23,7 +23,7 @@ import { describeError } from '@/lib/api-error-message';
 import type { OutletDto, ProductDto, RegionDto } from '@/lib/api-schemas';
 import { formatRupiah } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { CsvImportButton } from './csv-import';
 import { EmptyLine, Panel } from './panels';

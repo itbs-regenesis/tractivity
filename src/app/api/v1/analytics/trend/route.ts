@@ -9,6 +9,7 @@ export const GET = route(
     method: 'GET',
     path: '/analytics/trend',
     access: STAFF,
+    limit: 'heavy',
     tag: 'Analytics',
     summary: 'Quantity sold over time by day, week or month',
     query: trendQuery,

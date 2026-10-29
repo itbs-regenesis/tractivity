@@ -24,7 +24,7 @@ import { copyText } from '@/lib/browser-files';
 import { formatDateTime } from '@/lib/format';
 import { handoverText } from '@/lib/handover';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { CsvImportButton } from './csv-import';
 import { EmptyLine, Panel } from './panels';

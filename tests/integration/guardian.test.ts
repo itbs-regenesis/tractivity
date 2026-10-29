@@ -1,6 +1,13 @@
 import { and, eq } from 'drizzle-orm';
 import ExcelJS from 'exceljs';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+// this file uploads far more than the 6 reports a minute one person is allowed; the limits read
+// this when they are loaded, so it is set before any import runs
+vi.hoisted(() => {
+  process.env.RATE_LIMIT_FACTOR = '1000';
+});
+
 import { type BusinessDate, startOfBusinessDate } from '../../src/domain/dates';
 import { newId } from '../../src/server/db/ids';
 import {
@@ -456,7 +463,9 @@ describe('importing a Guardian report end to end', () => {
       body: { mapping: up.body.suggestion },
     });
     expect(mapped.body.rowCount).toBe(2);
-    expect(mapped.body.issues).toEqual([{ rowNo: 5, reason: 'outside_month' }]);
+    // a row of another month is left out and counted, not reported as a problem
+    expect(mapped.body.issues).toEqual([]);
+    expect(mapped.body.setAside).toMatchObject({ outsideMonthRows: 1 });
     expect(mapped.body.unmatchedRows).toBe(0);
     const done = await call('POST', '/guardian/reports/{id}/finalize', { cookie, params: { id } });
     expect(done.status).toBe(200);

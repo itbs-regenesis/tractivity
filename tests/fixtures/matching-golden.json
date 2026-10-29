@@ -1,0 +1,497 @@
+{
+  "products": [
+    "AGE ABSOLU SERUM B",
+    "AGE ABSOLU CREME ROSE J",
+    "AGE ABSOLU MASQUE NUIT J",
+    "BARIEDERM CICA-CREAM T 40 ML",
+    "BARIEDERM CICA CLEANSING GEL T",
+    "BARIEDERM CICA-OIL T",
+    "CICA DAILY GEL-CREAM T",
+    "CICA DAILY SERUM B",
+    "CLEANSING CREAM BP 500ML",
+    "CLEANSING OIL BP 500ML",
+    "SILKY BODY LOTION T 200ML",
+    "DEPIDERM BOOSTER SERUM B",
+    "DEPIDERM CLEANSING FOAM T",
+    "THERMAL WATER JELLY T",
+    "EAU THERMALE WATER CREAM T",
+    "MOISTURIZING LIPSTICK 4G",
+    "MICELLAR WATER NDS 250ML",
+    "MICELLAR WATER COS 250ML",
+    "MICELLAR WATER SS 250ML",
+    "HYSEAC GEL NETTOYANT T 150ML",
+    "HYSEAC 3-REGUL+ T",
+    "HYSEAC SERUM B",
+    "EAU THERMALE SP 50ML",
+    "EAU THERMALE SP 150ML",
+    "XEMOSE C8+ CLEANSING OIL T",
+    "XEMOSE C8+ SOOTHING BALM T 200 ML",
+    "BARIESUN SPF50+ MATIF FLUID T",
+    "BARIESUN SPF50+ AQUA FLUID",
+    "BARIESUN SPF50+ DRY MIST 200ML",
+    "BARIESUN SPF50+ INVIS STICK 18G",
+    "BARIESUN AFTERSUN TH MIST 150ML"
+  ],
+  "outlets": [
+    "GUARDIAN PLAZA SENAYAN",
+    "GUARDIAN GRAND INDONESIA",
+    "GUARDIAN MALL KELAPA GADING 1",
+    "GUARDIAN MALL KELAPA GADING 2",
+    "GUARDIAN CENTRAL PARK",
+    "GUARDIAN PONDOK INDAH MALL 1",
+    "GUARDIAN PONDOK INDAH MALL 2",
+    "GUARDIAN SUMMARECON MAL BEKASI",
+    "GUARDIAN TENDEAN",
+    "GUARDIAN LIPPO MALL PURI"
+  ],
+  "cases": [
+    {
+      "kind": "PRODUCT",
+      "raw": "AGE ABSOLU SERUM B",
+      "expect": "AGE ABSOLU SERUM B",
+      "want": "exact",
+      "note": "identical"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "Age Absolu Serum B",
+      "expect": "AGE ABSOLU SERUM B",
+      "want": "exact",
+      "note": "letter case"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "AGE  ABSOLU   SERUM  B",
+      "expect": "AGE ABSOLU SERUM B",
+      "want": "exact",
+      "note": "double spaces"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "AGE-ABSOLU SERUM B.",
+      "expect": "AGE ABSOLU SERUM B",
+      "want": "exact",
+      "note": "punctuation"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "URIAGE AGE ABSOLU SERUM B",
+      "expect": "AGE ABSOLU SERUM B",
+      "want": "exact",
+      "note": "brand prefix"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "EAU THERMALE SP 50ML",
+      "expect": "EAU THERMALE SP 50ML",
+      "want": "exact",
+      "note": "size 50"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "EAU THERMALE SP 50 ML",
+      "expect": "EAU THERMALE SP 50ML",
+      "want": "exact",
+      "note": "size written with a space"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "EAU THERMALE SP 150ML",
+      "expect": "EAU THERMALE SP 150ML",
+      "want": "exact",
+      "note": "size 150"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "EAU THERMALE SP 150 ML",
+      "expect": "EAU THERMALE SP 150ML",
+      "want": "exact",
+      "note": "size 150 with a space"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "EAU THERMALE SP",
+      "expect": "EAU THERMALE SP 150ML",
+      "want": "confirm",
+      "note": "no size: 50 and 150 are both possible, never automatic"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "EAU THERMALE SP 30ML",
+      "expect": null,
+      "want": "confirm",
+      "note": "a size that is not in the catalogue"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "MICELLAR WATER NDS 250ML",
+      "expect": "MICELLAR WATER NDS 250ML",
+      "want": "exact",
+      "note": "variant NDS"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "MICELLAR WATER COS 250 ML",
+      "expect": "MICELLAR WATER COS 250ML",
+      "want": "exact",
+      "note": "variant COS, size with a space"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "MICELLAR WATER SS 250ML",
+      "expect": "MICELLAR WATER SS 250ML",
+      "want": "exact",
+      "note": "variant SS"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "MICELLAR WATER 250ML",
+      "expect": null,
+      "want": "confirm",
+      "note": "no variant code: three candidates tie"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "MICELLAR WATER",
+      "expect": null,
+      "want": "confirm",
+      "note": "no variant and no size"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "MICELLAR WATER NDS",
+      "expect": "MICELLAR WATER NDS 250ML",
+      "want": "confirm",
+      "note": "variant but no size"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "MICELLAR WATER SS 500ML",
+      "expect": null,
+      "want": "confirm",
+      "note": "variant with another size"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIEDERM CICA-CREAM T 40 ML",
+      "expect": "BARIEDERM CICA-CREAM T 40 ML",
+      "want": "exact",
+      "note": "identical"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIEDERM CICA CREAM T 40ML",
+      "expect": "BARIEDERM CICA-CREAM T 40 ML",
+      "want": "exact",
+      "note": "hyphen and size spelling"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIEDERM CICA CREAM T",
+      "expect": "BARIEDERM CICA-CREAM T 40 ML",
+      "want": "confirm",
+      "note": "no size"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIEDERM CICA CLEANSING GEL T",
+      "expect": "BARIEDERM CICA CLEANSING GEL T",
+      "want": "exact",
+      "note": "identical"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIEDERM CICA GEL",
+      "expect": null,
+      "want": "any",
+      "note": "too short to be sure"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIESUN SPF50+ DRY MIST 200ML",
+      "expect": "BARIESUN SPF50+ DRY MIST 200ML",
+      "want": "exact",
+      "note": "identical"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIESUN SPF 50 DRY MIST 200 ML",
+      "expect": "BARIESUN SPF50+ DRY MIST 200ML",
+      "want": "exact",
+      "note": "SPF spelled apart"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIESUN SPF30 DRY MIST 200ML",
+      "expect": null,
+      "want": "confirm",
+      "note": "SPF 30 is not SPF 50"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIESUN SPF50+ AQUA FLUID",
+      "expect": "BARIESUN SPF50+ AQUA FLUID",
+      "want": "exact",
+      "note": "identical"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIESUN SPF50+ MATIF FLUID",
+      "expect": "BARIESUN SPF50+ MATIF FLUID T",
+      "want": "any",
+      "note": "missing the trailing T; never the AQUA one"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIESUN AFTER SUN MIST 150ML",
+      "expect": "BARIESUN AFTERSUN TH MIST 150ML",
+      "want": "any",
+      "note": "AFTERSUN written as two words"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "XEMOSE C8+ SOOTHING BALM 200ML",
+      "expect": "XEMOSE C8+ SOOTHING BALM T 200 ML",
+      "want": "any",
+      "note": "missing T"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "XEMOSE C8+ CLEANSING OIL T",
+      "expect": "XEMOSE C8+ CLEANSING OIL T",
+      "want": "exact",
+      "note": "identical"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "CLEANSING OIL",
+      "expect": null,
+      "want": "confirm",
+      "note": "two products share these words"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "CLEANSING OIL BP 500ML",
+      "expect": "CLEANSING OIL BP 500ML",
+      "want": "exact",
+      "note": "identical"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "CLEANSING CREAM BP 250ML",
+      "expect": null,
+      "want": "confirm",
+      "note": "another size"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "HYSEAC GEL NETTOYANT T 150ML",
+      "expect": "HYSEAC GEL NETTOYANT T 150ML",
+      "want": "exact",
+      "note": "identical"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "HYSEAC GEL NETTOYANT T 50ML",
+      "expect": null,
+      "want": "confirm",
+      "note": "50 is not 150"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "HYSEAC 3 REGUL T",
+      "expect": "HYSEAC 3-REGUL+ T",
+      "want": "exact",
+      "note": "plus sign and hyphen"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "SERUM B",
+      "expect": null,
+      "want": "confirm",
+      "note": "four serums end like this"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "SILKY BODY LOTION 200 ML",
+      "expect": "SILKY BODY LOTION T 200ML",
+      "want": "any",
+      "note": "missing T"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "WATER CREAM T",
+      "expect": "EAU THERMALE WATER CREAM T",
+      "want": "confirm",
+      "note": "a part of the name"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "MOISTURIZING LIPSTICK 4 G",
+      "expect": "MOISTURIZING LIPSTICK 4G",
+      "want": "exact",
+      "note": "unit spelling"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "MOISTURIZING LIPSTICK 8G",
+      "expect": null,
+      "want": "confirm",
+      "note": "another size"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "BARIESUN SPF50+ INVISIBLE STICK 18G",
+      "expect": "BARIESUN SPF50+ INVIS STICK 18G",
+      "want": "any",
+      "note": "a long form of INVIS"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "AGE ABSOLU SEURM B",
+      "expect": "AGE ABSOLU SERUM B",
+      "want": "any",
+      "note": "typo"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "DEPIDERM CLEANSING FOAM T",
+      "expect": "DEPIDERM CLEANSING FOAM T",
+      "want": "exact",
+      "note": "identical"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "CICA DAILY GEL CREAM T",
+      "expect": "CICA DAILY GEL-CREAM T",
+      "want": "exact",
+      "note": "hyphen"
+    },
+    {
+      "kind": "PRODUCT",
+      "raw": "SOMETHING TOTALLY UNRELATED",
+      "expect": null,
+      "want": "none",
+      "note": "no relation"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "GUARDIAN PLAZA SENAYAN",
+      "expect": "GUARDIAN PLAZA SENAYAN",
+      "want": "exact",
+      "note": "identical"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "GDN PLAZA SENAYAN",
+      "expect": "GUARDIAN PLAZA SENAYAN",
+      "want": "exact",
+      "note": "GDN is noise"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "Plaza  Senayan.",
+      "expect": "GUARDIAN PLAZA SENAYAN",
+      "want": "exact",
+      "note": "spaces, punctuation, no brand"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "GRAND INDONESIA",
+      "expect": "GUARDIAN GRAND INDONESIA",
+      "want": "exact",
+      "note": "no brand"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "TENDEAN",
+      "expect": "GUARDIAN TENDEAN",
+      "want": "exact",
+      "note": "no brand"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "GUARDIAN MALL KELAPA GADING 1",
+      "expect": "GUARDIAN MALL KELAPA GADING 1",
+      "want": "exact",
+      "note": "sibling 1"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "MALL KELAPA GADING 2",
+      "expect": "GUARDIAN MALL KELAPA GADING 2",
+      "want": "exact",
+      "note": "sibling 2"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "MALL KELAPA GADING",
+      "expect": null,
+      "want": "confirm",
+      "note": "which one?"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "MALL KELAPA GADING 3",
+      "expect": null,
+      "want": "confirm",
+      "note": "there is no 3"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "PONDOK INDAH MALL 2",
+      "expect": "GUARDIAN PONDOK INDAH MALL 2",
+      "want": "exact",
+      "note": "sibling 2"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "PONDOK INDAH MALL 1",
+      "expect": "GUARDIAN PONDOK INDAH MALL 1",
+      "want": "exact",
+      "note": "sibling 1"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "GUARDIAN CNTRL PARK",
+      "expect": "GUARDIAN CENTRAL PARK",
+      "want": "confirm",
+      "note": "abbreviation, first time: a person clicks"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "GUARDIAN CENTRAL PARK MALL",
+      "expect": "GUARDIAN CENTRAL PARK",
+      "want": "confirm",
+      "note": "extra word, first time"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "GRAND INDONESIA EAST MALL",
+      "expect": "GUARDIAN GRAND INDONESIA",
+      "want": "confirm",
+      "note": "extra words"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "SUMMARECON BEKASI",
+      "expect": "GUARDIAN SUMMARECON MAL BEKASI",
+      "want": "confirm",
+      "note": "partial name"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "GUARDIAN TENDEAN 2",
+      "expect": null,
+      "want": "confirm",
+      "note": "a number the master name does not have"
+    },
+    {
+      "kind": "OUTLET",
+      "raw": "GUARDIAN BANDUNG TRANS STUDIO",
+      "expect": null,
+      "want": "none",
+      "note": "no relation"
+    }
+  ]
+}

@@ -138,4 +138,16 @@ describe('sealing secrets at rest', () => {
     expect(() => openWith(SECRET, parts.join('.'))).toThrow();
     expect(() => openWith(SECRET, 'garbage')).toThrow();
   });
+
+  it('refuses a tag that was cut short (Node would accept 4 bytes without a stated length)', () => {
+    const sealed = sealWith(SECRET, RFC_SECRET);
+    const parts = sealed.split('.');
+    const tag = Buffer.from(parts[2] as string, 'base64url');
+    for (const length of [4, 8, 12, 15]) {
+      parts[2] = tag.subarray(0, length).toString('base64url');
+      expect(() => openWith(SECRET, parts.join('.'))).toThrow();
+    }
+    // and the real tag is 16 bytes
+    expect(tag.length).toBe(16);
+  });
 });

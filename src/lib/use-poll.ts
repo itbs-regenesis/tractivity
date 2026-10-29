@@ -51,10 +51,22 @@ export function usePoll<T>(loader: () => Promise<T>, intervalMs: number, deps: r
     const tick = () => {
       if (document.visibilityState === 'visible') run(true);
     };
-    const timer = setInterval(tick, intervalMs);
+    // Each tab waits a slightly different time (plus or minus 15 percent), so several dashboards
+    // that were opened together do not all ask at the same second, again and again.
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      timer = setTimeout(
+        () => {
+          tick();
+          schedule();
+        },
+        intervalMs * (0.85 + Math.random() * 0.3),
+      );
+    };
+    schedule();
     document.addEventListener('visibilitychange', tick);
     return () => {
-      clearInterval(timer);
+      clearTimeout(timer);
       document.removeEventListener('visibilitychange', tick);
     };
   }, [intervalMs, run]);

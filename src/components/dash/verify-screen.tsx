@@ -8,7 +8,7 @@ import { type BusinessDate, monthOfDate } from '@/domain/dates';
 import { api } from '@/lib/api-client';
 import type { ReconciliationDto, ReconRowDto } from '@/lib/api-schemas-guardian';
 import { formatMonth, formatNumber, formatPct } from '@/lib/format';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { GuardianImport } from './guardian-import';
 import { EmptyLine, Panel } from './panels';

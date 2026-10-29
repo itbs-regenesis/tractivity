@@ -14,7 +14,10 @@
       "!**/pnpm-lock.yaml",
       "!**/public/sw.js",
       "!**/playwright-report",
-      "!**/test-results"
+      "!**/test-results",
+      "!**/docs/reports",
+      "!**/.load",
+      "!**/scripts/load/k6.js"
     ]
   },
   "formatter": {

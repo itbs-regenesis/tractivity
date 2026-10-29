@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { DaysOffScreen } from '@/components/dash/days-off-screen';
 import { businessDateOf } from '@/domain/dates';
-import { id as t } from '@/lib/i18n/id';
+import { idStaff as t } from '@/lib/i18n/id-staff';
 import { requireUser } from '@/server/auth/current-user';
 
 export const metadata: Metadata = { title: t.dash.daysOff.title };

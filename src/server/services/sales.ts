@@ -1,4 +1,17 @@
-import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, or, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  or,
+  type SQL,
+} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { businessDateOf, startOfBusinessDate } from '@/domain/dates';
 import { AppError } from '@/domain/errors';
@@ -377,6 +390,71 @@ export type SaleFilters = {
   limit: number;
   cursor?: string | undefined;
 };
+
+/** One line of the sales log file: a sale item with its sale, ready to write. */
+export type SalesLogRow = {
+  businessDate: string;
+  serverTime: string;
+  baName: string;
+  outletName: string;
+  productName: string;
+  qty: number;
+  voided: boolean;
+  voidReason: string | null;
+};
+
+/** Most lines one download may hold. A year of this team's sales is about a third of it. */
+export const MAX_SALES_LOG_ROWS = 100_000;
+
+/**
+ * Every sale item in the filter, newest first, in ONE query (the screen's paged list takes one
+ * query per hundred sales, which is slow for a year). Staff only: the caller has checked the role.
+ */
+export async function salesLogRows(
+  db: Db,
+  filters: Pick<SaleFilters, 'from' | 'to' | 'baId' | 'outletId' | 'regionId'>,
+): Promise<SalesLogRow[]> {
+  const conditions: SQL[] = [];
+  if (filters.baId) conditions.push(eq(sales.baId, filters.baId));
+  if (filters.from) conditions.push(gte(sales.businessDate, filters.from));
+  if (filters.to) conditions.push(lte(sales.businessDate, filters.to));
+  if (filters.outletId) conditions.push(eq(sales.outletId, filters.outletId));
+  if (filters.regionId) conditions.push(eq(outlets.regionId, filters.regionId));
+  const rows = await db
+    .select({
+      businessDate: sales.businessDate,
+      serverTime: sales.serverTime,
+      baName: baUser.fullName,
+      outletName: outlets.name,
+      productName: products.name,
+      qty: saleItems.qty,
+      voidedAt: sales.voidedAt,
+      voidReason: sales.voidReason,
+    })
+    .from(saleItems)
+    .innerJoin(sales, eq(sales.id, saleItems.saleId))
+    .innerJoin(baUser, eq(baUser.id, sales.baId))
+    .innerJoin(outlets, eq(outlets.id, sales.outletId))
+    .innerJoin(products, eq(products.id, saleItems.productId))
+    .where(and(...conditions))
+    .orderBy(desc(sales.serverTime), desc(sales.id), asc(products.sortOrder))
+    .limit(MAX_SALES_LOG_ROWS + 1);
+  if (rows.length > MAX_SALES_LOG_ROWS) {
+    throw new AppError('VALIDATION_FAILED', {
+      fields: [{ path: 'range', message: 'too_large' }],
+    });
+  }
+  return rows.map((r) => ({
+    businessDate: r.businessDate,
+    serverTime: r.serverTime.toISOString(),
+    baName: r.baName,
+    outletName: r.outletName,
+    productName: r.productName,
+    qty: r.qty,
+    voided: r.voidedAt !== null,
+    voidReason: r.voidReason,
+  }));
+}
 
 export async function listSales(
   db: Db,

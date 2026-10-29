@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { forbidden, redirect } from 'next/navigation';
 import type { UserRole } from '@/domain/enums';
 import { getDb } from '../db/client';
+import { isDatabaseDown } from '../db/errors';
 import { resolveSession, SESSION_COOKIE, type SessionUser } from './sessions';
 
 /** The signed in user for this page request, or null. Server components only. */
@@ -12,16 +13,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   return resolved?.user ?? null;
 }
 
-/** Connection level failures: the database is down or unreachable, which is not a bug in a page. */
-export function isDatabaseDown(error: unknown): boolean {
-  const cause = error as { code?: string; cause?: { code?: string }; message?: string };
-  const code = cause?.code ?? cause?.cause?.code ?? '';
-  return (
-    /^(ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|CONNECTION_|CONNECT_TIMEOUT|57P0|08)/.test(
-      code,
-    ) || /connect|terminating connection|the database system is/i.test(cause?.message ?? '')
-  );
-}
+export { isDatabaseDown };
 
 async function currentUserOrOutage(): Promise<SessionUser | null> {
   try {
