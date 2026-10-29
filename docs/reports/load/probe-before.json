@@ -1,0 +1,149 @@
+[
+  {
+    "name": "today (BA)",
+    "status": 200,
+    "p50": 33,
+    "p95": 150,
+    "max": 150
+  },
+  {
+    "name": "performance (BA)",
+    "status": 200,
+    "p50": 32,
+    "p95": 89,
+    "max": 89
+  },
+  {
+    "name": "history (BA)",
+    "status": 200,
+    "p50": 30,
+    "p95": 33,
+    "max": 33
+  },
+  {
+    "name": "live",
+    "status": 200,
+    "p50": 31,
+    "p95": 40,
+    "max": 40
+  },
+  {
+    "name": "overview 30 days",
+    "status": 200,
+    "p50": 32,
+    "p95": 45,
+    "max": 45
+  },
+  {
+    "name": "overview 1 year",
+    "status": 200,
+    "p50": 46,
+    "p95": 47,
+    "max": 47
+  },
+  {
+    "name": "ba-ranking 30 days",
+    "status": 200,
+    "p50": 31,
+    "p95": 35,
+    "max": 35
+  },
+  {
+    "name": "ba-ranking 1 year",
+    "status": 200,
+    "p50": 48,
+    "p95": 55,
+    "max": 55
+  },
+  {
+    "name": "outlet-ranking 1 year",
+    "status": 200,
+    "p50": 45,
+    "p95": 50,
+    "max": 50
+  },
+  {
+    "name": "region-ranking 1 year",
+    "status": 200,
+    "p50": 46,
+    "p95": 51,
+    "max": 51
+  },
+  {
+    "name": "product-ranking 1 year",
+    "status": 200,
+    "p50": 33,
+    "p95": 47,
+    "max": 47
+  },
+  {
+    "name": "trend 1 year",
+    "status": 200,
+    "p50": 46,
+    "p95": 49,
+    "max": 49
+  },
+  {
+    "name": "monthly-average",
+    "status": 400,
+    "p50": 16,
+    "p95": 22,
+    "max": 22
+  },
+  {
+    "name": "attainment 30 days",
+    "status": 400,
+    "p50": 24,
+    "p95": 27,
+    "max": 27
+  },
+  {
+    "name": "attainment 1 year",
+    "status": 400,
+    "p50": 15,
+    "p95": 25,
+    "max": 25
+  },
+  {
+    "name": "anomalies",
+    "status": 200,
+    "p50": 17,
+    "p95": 34,
+    "max": 34
+  },
+  {
+    "name": "sales list (staff)",
+    "status": 200,
+    "p50": 32,
+    "p95": 40,
+    "max": 40
+  },
+  {
+    "name": "shifts list",
+    "status": 200,
+    "p50": 31,
+    "p95": 37,
+    "max": 37
+  },
+  {
+    "name": "export sales log 30 days",
+    "status": 200,
+    "p50": 218,
+    "p95": 1060,
+    "max": 1060
+  },
+  {
+    "name": "export sales log 1 year",
+    "status": 429,
+    "p50": 27,
+    "p95": 4004,
+    "max": 4004
+  },
+  {
+    "name": "export sales log 1 year (xlsx)",
+    "status": 200,
+    "p50": 5759,
+    "p95": 6165,
+    "max": 6165
+  }
+]

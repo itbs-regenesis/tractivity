@@ -1,0 +1,39 @@
+PASS  the stack is ready (database and migrations)  ({"database":"ok","migrations":"current"})
+PASS  first sign in asks for a new password
+PASS  password changed, a new session is handed out
+PASS  two factor: the key and the QR code are made
+PASS  two factor on, eight recovery codes
+PASS  sign in now asks for the code
+PASS  sign in with password and code
+PASS  region created
+PASS  outlet created
+PASS  the 31 products are there  (31)
+PASS  BA account created with a temporary password
+PASS  BA signs in and must change the password
+PASS  the Today screen offers the one outlet
+PASS  work day opened (some products counted as 0)
+PASS  sale 1 recorded, and sent twice only once
+PASS  sale 2 recorded, and sent twice only once
+PASS  sale 3 recorded, and sent twice only once
+PASS  work day closed
+PASS  the dashboard shows 3 transactions, 6 units  ({"t":3,"u":6})
+PASS  the sales log downloads as CSV
+PASS  and as an Excel file  (6430 bytes)
+PASS  the audit log has auth.password_changed
+PASS  the audit log has auth.totp_enabled
+PASS  the audit log has region.created
+PASS  the audit log has user.created
+PASS  the audit log has shift.opened
+PASS  the audit log has sale.created
+PASS  the audit log has shift.closed
+PASS  the audit log has export.downloaded
+PASS  pages carry the strict CSP
+PASS  a BA is refused the account list
+31 of 31 steps passed
+
+Extra checks on the same stack (29 Oktober 2026):
+PASS  docker inspect: app healthy, memory limit 640 MB, 1.5 CPU, init (tini), restart unless-stopped
+PASS  app log: 0 lines at level error after the whole flow; app memory 118 MB of 640 MB, db 69 MB of 1 GB
+PASS  backup (docker/ops/backup.sh in the backup container): backup ok, 92 KB
+PASS  restore test (MSYS_NO_PATHCONV=1 docker/ops/restore-test.sh): restored into a scratch database, rows audit_log 18, sale_items 3, sales 3, shifts 1, users 2, scratch database removed
+Note: on Windows Git Bash both ops scripts need MSYS_NO_PATHCONV=1 (paths that start with / are rewritten otherwise).

@@ -392,3 +392,139 @@ langkah 2FA untuk Manager dan SPV). Hasil impor BA bisa diunduh sebagai CSV (`ak
 sel yang diawali `=`, `+`, `-`, `@`, tab atau CR diberi apostrof agar Excel tidak menjalankannya).
 Kata sandi sementara hanya hidup di memori halaman dan file yang diunduh pengguna; tidak ada yang
 disimpan atau dikirim ke mana pun. Berkas CSV itu berisi rahasia: hapus setelah dibagikan.
+
+**D82. `TRUSTED_PROXY`: dari mana alamat klien diambil.** Penguncian masuk dan pembatas laju memakai alamat
+klien, dan alamat itu hanya boleh diambil dari header yang bisa dipercaya. Pengaturan `TRUSTED_PROXY`
+(`cloudflare`, `caddy`, `none`; bawaan `none`, di Compose bawaan `cloudflare`) memilih satu header:
+`cloudflare` membaca `CF-Connecting-IP` saja (Cloudflare mengganti nilai kiriman klien), `caddy` membaca
+entri TERAKHIR `X-Forwarded-For` (alamat yang dilihat Caddy sendiri; entri di kirinya tulisan klien), `none`
+tidak percaya apa pun dan alamat dianggap tidak diketahui. Hanya alamat IP yang sah diterima, dan
+`X-Real-IP` tidak pernah dipakai. Dulu kode membaca entri terakhir `X-Forwarded-For` untuk semua, yang
+benar di belakang Caddy tetapi bergantung pada keberuntungan di belakang Tunnel. Dengan `none` batas per
+alamat berbagi satu keranjang (aman, hanya kurang halus) dan kunci per alamat tidak jalan; kunci per nama
+pengguna tetap bekerja. Diuji: `tests/unit/client-ip.test.ts`, `tests/integration/security.test.ts`.
+Mengubah: `.env` lalu mulai ulang `app`.
+
+**D83. Kunci masuk per alamat menghitung nama pengguna, bukan percobaan.** Satu orang yang menebak satu
+akun dihentikan oleh kunci nama pengguna (5 kegagalan, 15 menit). Kunci alamat baru aktif bila ada 10 nama
+pengguna BERBEDA yang gagal dari alamat yang sama dalam 15 menit (`IP_USERNAME_LIMIT`): itu penyapuan
+banyak akun. Alasannya: kantor pusat berbagi satu alamat, dan dengan hitungan percobaan biasa satu orang
+yang salah ketik berulang kali bisa mengunci rekan-rekannya. Penyerang dengan header palsu tidak bisa
+lepas (lihat D82) dan tidak bisa mengunci alamat orang lain. Mengubah: `IP_USERNAME_LIMIT` di
+`src/server/auth/login.ts`.
+
+**D84. Isian berlebih ditolak.** Badan permintaan yang membawa kolom yang tidak dikenal skema (mis. `role`,
+`passwordHash`, `price`, `serverTime`) dijawab 400 `VALIDATION_FAILED` dengan nama kolomnya (tanpa
+nilainya), bukan diam-diam dibuang. Dilakukan di satu tempat (`route()`, membandingkan JSON yang dikirim
+dengan hasil parse, juga untuk objek bersarang), jadi berlaku untuk semua rute dan skema baru. Pengaturan
+dengan kunci yang tidak dikenal juga ditolak di layanan. Tes: `security.test.ts`, `upload-safety.test.ts`.
+
+**D85. Unggahan dan badan permintaan dibatasi sebelum dibaca penuh.** (1) Badan dibaca bertahap dan
+dihentikan begitu melewati batas (1,5 MB untuk JSON, 5 MB untuk berkas), tidak lagi ditampung dulu lalu
+dicek. (2) Berkas XLSX adalah arsip zip: daftar isinya dibaca tanpa membuka (`zip-guard.ts`) dan ditolak
+bila mengembang lebih dari 60 MB, berisi lebih dari 200 berkas, atau zip64 (bom zip). (3) Setelah dibaca:
+maksimal 100.000 baris, 100 kolom, 1.000.000 sel dan 1.000 karakter per sel. (4) Berkas zip yang
+dinamai `.csv` dan teks yang dinamai `.xlsx` ditolak dari isinya, bukan dari namanya. (5) Nama berkas
+dibersihkan (tanpa folder, karakter kendali, pengarah teks, tanda `<>"|?*`), 120 karakter. (6) Satu
+pengguna maksimal 6 unggahan per menit.
+
+**D86. Rumus di berkas ekspor dinetralkan.** Alasan batal yang diketik BA dan nama yang diisi pengguna
+mengalir ke berkas CSV dan Excel yang dibuka Manager di Excel. Sel teks yang diawali `=`, `+`, `-`, `@`,
+tab atau CR diberi awalan `'` (`neutralizeCell`, satu fungsi untuk ekspor dan daftar akun baru). Angka
+tidak disentuh. Tes dengan muatan berbahaya di `export-safety.test.ts`.
+
+**D87. Aturan cocok-otomatis nama Guardian.** Produk dicocokkan tanpa bertanya hanya bila: nama sama
+setelah normalisasi (atau alias tersimpan), ATAU skor 0,90 ke atas DAN unggul dari pilihan kedua minimal
+0,05 (pengaturan `guardian_match_margin`, 0,01 sampai 0,30) DAN angkanya persis sama ("50 ml" sama
+"50ml", tetapi bukan "150 ml", dan ukuran di satu sisi saja tidak cukup). Outlet yang belum punya alias
+SELALU dikonfirmasi orang kecuali cocok persis setelah normalisasi, karena outlet bersaudara ("Mall 1",
+"Mall 2") mirip. Singkatan (huruf berurutan, minimal 4 huruf, mis. "cnth" untuk "contoh") dihitung
+sebagian pada skor tetapi tidak pernah cukup untuk cocok-otomatis. Layar konfirmasi menampilkan tiga saran
+dengan kata pembeda yang ditebalkan. Kumpulan uji emas: `tests/fixtures/matching-golden.json`, 64 nama
+(47 produk dan 17 outlet), hasil: 38 diputuskan sendiri (34 persis, 4 otomatis), 26 ke orang, nol salah
+cocok otomatis. Kalau kumpulan uji diperluas dan ada salah cocok, perketat dulu aturan angka, lalu naikkan
+`AUTO_MATCH_SCORE`.
+
+**D88. Pengimpor Guardian yang tahan berkas berantakan.** Pratinjau 20 baris. Baris judul dicari di 15
+baris pertama dan bisa dipilih. Baris TOTAL, SUB TOTAL, JUMLAH dilewati dan dihitung. Angka ala Indonesia
+("1.234") dan Inggris ("1,234") dibaca, juga dengan pecahan nol. Retur ("-5" atau "(5)") dijumlahkan bersih
+per pasangan outlet dan produk, jumlah baris retur ditampilkan, dan bila retur lebih banyak dari penjualan
+hasilnya 0 dengan catatan. Spasi tak terputus dan karakter lebar nol dibuang. Tanggal: ISO, dd/mm/yyyy,
+dd/mm/yy, "5 Okt 2026" dan serial Excel. Baris bertanggal di luar bulan dihitung dan ditampilkan, dengan
+peringatan bila berkas memuat lebih dari satu bulan. Berkas XLSX berlembar banyak: pemilih lembar
+(bawaannya lembar dengan baris terbanyak). Pilihan "isi turun" untuk nama outlet yang hanya muncul di baris
+judul kelompok (sel gabungan sudah terisi sendiri oleh pembaca). Format pivot (produk di baris, outlet di
+kolom) dikenali dan dijelaskan cara mengubahnya; tidak dibaca. Pembaca CSV memilih pemisah dari 30 baris
+pertama (judul laporan tanpa pemisah tidak lagi menyesatkan). `pnpm tsx --env-file=.env
+scripts/gen-guardian-sample.ts 2026-09 --messy` membuat contoh berantakan (CSV, XLSX berlembar banyak, pivot)
+yang juga dipakai tes.
+
+**D89. Hari kerja yang terlewat, dan buka kembali.** `POST /shifts/{id}/reopen` (Manager, alasan wajib,
+audit sebelum dan sesudah) sudah ada tetapi belum tercatat; kini tercatat dan diuji, dan ada di panduan
+Manager. BA yang lupa menutup hari kemarin boleh membuka hari baru: hari lama tetap terbuka, tampil di
+layar Hari Ini sebagai hari yang belum ditutup, dan menjadi bendera "Hari kerja tidak ditutup" setelah
+sehari penuh berlalu. Isian stok awal otomatis memakai stok akhir TERAKHIR yang benar-benar dihitung di
+outlet itu. Baru: Manager bisa "Tutup atas nama BA" (`POST /shifts/{id}/close`, alasan wajib, diaudit
+sebagai `shift.closed_by_manager`). Hari itu ditutup TANPA hitungan stok akhir, karena tidak ada yang
+menghitung, dan penjualannya tidak berubah; hari seperti itu tidak dipakai sebagai isian stok awal
+berikutnya. Stok akhirnya bisa ditambahkan kemudian lewat Koreksi stok (alasan wajib). Outlet bawaan di
+layar mulai hari adalah outlet yang terakhir dipakai BA (sudah ada, kini diuji), kecuali ia sedang dipakai BA
+lain hari itu.
+
+**D90. Pembatas laju terpusat, dan apa yang dilihat orang.** Semua batas ada di satu berkas
+(`src/server/http/limits.ts`): 900 permintaan per menit per alamat (hanya bila alamat diketahui, D82), 60
+per menit dari satu alamat tanpa sesi yang sah (tebak-tebakan, tab basi), 120 perubahan per menit per
+pengguna, 30 perubahan tanpa sesi per alamat (masuk), dan jatah tambahan per pengguna per menit untuk
+yang berat: 8 unduhan, 120 kueri dasbor, 6 unggahan Guardian (`limit` pada rute). Jawabannya 429
+`RATE_LIMITED` dengan `Retry-After` dan pesan "Coba lagi dalam N detik". Di layar: satu pemberitahuan
+(tidak untuk tiap permintaan yang ditolak), tombol masuk dan tombol ekspor nonaktif dengan hitung mundur
+("Tunggu 7 dtk"), dan catatan BA di antrean offline sudah diperlakukan sebagai kegagalan sementara yang
+dicoba lagi (bukan hilang). Ekspor kini diunduh lewat `fetch` (bukan tautan) supaya penolakan terbaca
+sebagai pesan, bukan halaman JSON. Polling dasbor diberi jitter plus minus 15 persen supaya beberapa tab
+yang dibuka bersamaan tidak selalu bertanya pada detik yang sama. Penghitung ada di memori proses (satu
+instansi); bila nanti ada replika, harus pindah ke basis data (`docs/SCALING.md`). `RATE_LIMIT_FACTOR`
+(1 sampai 1000, bawaan 1) hanya untuk menyerang server uji dengan pemindai; jangan pernah diisi di server
+sungguhan (tidak ada di `docker/compose.yml`).
+
+**D91. Tidak ada load balancer; batas sumber daya, bukan replika.** Diukur (`docs/SCALING.md`): satu proses
+`app` memenuhi semua ambang pada beban 20 kali BA sungguhan dan pada 5 kali lipat beban itu, rendam 30
+menit tanpa kebocoran dan tanpa galat. Pada lonjakan 100 penulis sekaligus hanya tulis penjualan yang
+melewati 300 ms (393 ms) dan hambatannya satu inti CPU Node; menambah kolam koneksi menjadi 20 justru
+memperburuk (p95 1,3 detik), jadi kolam tetap 10. Load balancer di depan satu server tidak menambah
+ketersediaan. Yang dipasang: `restart: unless-stopped`, batas kontainer `app` (640 MB, 1,5 CPU, 256 proses,
+V8 384 MB), `db` 1 GB, `init: true` dan `stop_grace_period` (20 dan 30 detik), log berputar, `/api/health`
+(liveness) dan `/api/ready` (kesiapan) terpisah, dan penutupan halus saat SIGTERM oleh Next (listener
+ditutup, permintaan yang berjalan selesai). Kapan dan bagaimana menambah replika: `docs/SCALING.md`.
+Tidak ada cache server untuk `analytics/live`: tiga dasbor yang polling tiap 15 detik hanya membebani 20
+sampai 40 ms per permintaan. Tidak ada indeks baru: kueri terberat pada setahun data 50 ms atau kurang.
+Satu perbaikan terukur: ekspor log penjualan memakai satu kueri (bukan satu per 100 transaksi), ekspor Excel
+setahun turun dari sekitar 6 detik ke 1,4 detik (ambang 5 detik).
+
+**D92. Temuan pemindai dan apa yang dilakukan.** (1) Semgrep: AES-GCM tanpa panjang tag di
+`secrets.ts` (Node menerima tag yang dipotong sampai 4 byte); kini panjang tag 16 byte dinyatakan dan tag
+yang lebih pendek ditolak (tes). (2) Schemathesis: tanggal seperti `0000-00-00` lolos pola lalu menjadi 500
+di PostgreSQL pada 8 rute; kini `dateText()` hanya menerima hari nyata tahun 2000 sampai 2099 dan
+`monthText()` tahun 2000 sampai 2099 (tes regresi di semua rute bertanggal). (3) Trivy: npm dan corepack
+bawaan citra dasar membawa `undici` dan `brace-expansion` yang rentan; keduanya dibuang dari citra
+`runner` (tidak dipakai saat berjalan), temuan Node.js menjadi 0. (4) `TRACE` dijawab 500 polos tanpa
+memantulkan isi oleh Next sebelum kode kita berjalan; tidak bisa dicegat di aplikasi, jadi Caddy menolaknya
+(405) dan ada tes bahwa isi permintaan tidak pernah kembali. Diterima dengan alasan: lihat
+`docs/reports/SECURITY_REPORT.md`.
+
+**D93. Yang ditemukan uji kekacauan dan diperbaiki.** (1) Empat unduhan Excel setahun sekaligus membuat
+proses `app` kehabisan memori (heap 384 MB) dan mati: berkas Excel kini ditulis baris demi baris (penulis
+streaming ExcelJS), paling banyak dua berkas dibuat bersamaan dan tiga menunggu, sisanya diminta mencoba
+lagi 5 detik kemudian (`Gate`), dan satu unduhan paling banyak 100.000 baris. (2) Saat basis data tidak
+terjangkau API menjawab 500 polos; kini 503 `SERVICE_UNAVAILABLE` dengan `Retry-After` dan pesan "Tidak ada yang
+hilang". (3) Setelah SIGTERM, Next menunggu koneksi keep-alive (65 detik) sehingga Docker membunuhnya pada
+detik ke-20: kini permintaan API yang berjalan dihitung dan aplikasi keluar sendiri (kode 143) sesudah
+yang terakhir selesai, paling lama 15 detik (`server/shutdown.ts`). (4) Sesi diganti baru saat ganti kata
+sandi. Catatan Docker Desktop (Windows): `docker stop` membuat port yang diterbitkan memutus koneksi yang
+sedang dilayani; ujinya memakai `docker kill -s TERM` (sinyal yang sama), di server Linux tidak berlaku.
+
+**D94. Kamus teks dasbor dipisah dari kamus bersama untuk anggaran JavaScript BA.** Anggaran: JavaScript awal
+halaman BA paling banyak 15 persen di atas baseline (230.069 byte). Setelah tahap 3 sampai 6 angkanya
+231.714 byte, karena seluruh kamus teks (termasuk 26 KB teks dasbor) ikut dikirim ke tablet BA. `id` kini tanpa
+teks dasbor; layar dasbor memakai `idStaff` (`id` ditambah `dash`, `src/lib/i18n/id-staff.ts`). Dua kamus kecil
+yang dipakai bersama (`conflict`, `validation`) pindah ke `id`. Hasil: 225.336 byte (+12,6 persen). Menambah
+teks dasbor tidak lagi menambah beban BA; teks baru yang dipakai BA masuk ke `id`, `id-ba` atau `id-confirm`.

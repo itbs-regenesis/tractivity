@@ -70,6 +70,8 @@ The offline queue uses the browser's own IndexedDB through a small wrapper in `s
 
 ## Infrastructure images (Docker)
 
-`postgres:18` (database and backup jobs), `node:24-bookworm-slim` (build and run),
+`postgres:18` (database and backup jobs), `grafana/k6`, `aquasec/trivy`, `returntocorp/semgrep`,
+`zricethezav/gitleaks`, `ghcr.io/zaproxy/zaproxy` and `schemathesis/schemathesis` (test and scan tools run
+locally from Docker on a developer machine, never on the server and never at run time), `node:24-bookworm-slim` (build and run),
 `cloudflare/cloudflared` (tunnel, tag `latest` because the connector must stay current),
 `caddy:2` (optional HTTPS in front). See `docker/compose.yml`.

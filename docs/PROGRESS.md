@@ -112,3 +112,26 @@ otomatis, audit), unit handover, e2e `two-factor.spec.ts` dan alur pendaftaran b
 `auth.spec.ts`. Yang belum bisa diuji di sini: pemindaian QR dengan aplikasi autentikator sungguhan di
 ponsel (kodenya dihitung dari kunci di tes) dan pencetakan ke kertas (`window.print` tidak dijalankan
 di Playwright; hanya CSS cetaknya yang ada).
+
+## Revisi 1, Tahap 6
+
+Pengujian, keamanan, ketahanan dan temuan evaluasi. **Keamanan**: audit alamat klien (`TRUSTED_PROXY`,
+D82, D83), isian berlebih ditolak (D84), unggahan dan badan permintaan dibatasi sebelum dibaca penuh
+(bom zip, batas sel, nama berkas; D85), rumus di CSV dan Excel dinetralkan (D86), sesi baru setiap ganti
+kata sandi, pembatas laju terpusat dengan hitung mundur di layar (D90), 26 tes keamanan integrasi
+(IDOR lintas BA, SPV terhadap Manager dan SPV, kirim ganda, waktu masuk, header palsu) dan e2e header, XSS dan
+CSRF. Pemindai lokal: Semgrep, Trivy, gitleaks, `pnpm audit`, OWASP ZAP (baseline dan API sebagai Manager dan
+BA) dan Schemathesis; hasilnya menemukan dan memperbaiki 16 hal (tanggal mustahil yang menjadi 500 di
+delapan rute, tag AES-GCM yang boleh dipotong, npm rentan di citra, dan lain-lain), tercatat di
+`docs/reports/SECURITY_REPORT.md` (D92). **Beban dan ketahanan**: `pnpm load:prepare` (setahun data),
+k6 normal, puncak, lonjakan dan rendam 30 menit semua memenuhi ambang kecuali tulis penjualan pada lonjakan
+100 penulis (D91), rencana kueri (tanpa indeks baru), ekspor Excel setahun dari 6 ke 1,1 detik dan tidak lagi
+membuat proses kehabisan memori saat empat orang mengunduh bersamaan (penulis streaming dan pintu masuk dua
+sekaligus), API menjawab 503 ramah saat basis data mati, penutupan halus saat SIGTERM (keluar 143 setelah
+permintaan selesai), batas sumber daya kontainer. Uji kekacauan di Docker (basis data dimatikan, aplikasi
+dimatikan paksa, jam perangkat salah, ketukan ganda): 17 pemeriksaan lulus (`docs/reports/load/chaos.txt`).
+**Temuan evaluasi**: kumpulan uji emas pencocokan nama Guardian (64 nama, nol salah cocok otomatis; D87),
+pengimpor yang tahan berkas berantakan (D88), hari yang lupa ditutup dan "Tutup atas nama BA" (D89),
+outlet bawaan diuji. **Kualitas antarmuka**: detektor tabrakan juga pada tema gelap, tes papan ketik,
+`prefers-reduced-motion`, emulasi jaringan lambat pada `tools:perf`. Belum diuji: Cloudflare Tunnel atau
+Caddy sungguhan, tablet BA sungguhan, dan pindai QR dengan aplikasi autentikator sungguhan.

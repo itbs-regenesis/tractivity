@@ -1,0 +1,68 @@
+Schemathesis v4.32.7
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from /openapi.json (in 1.31s)
+
+     Base URL:         http://host.docker.internal:3200
+     Specification:    Open API 3.1.0
+     Operations:       69 selected / 69 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ⏭   Examples (in 0.07s)
+
+     ⏭  69 skipped
+
+ ❌  
+...
+enamed
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 69/69
+  Tested: 69
+
+Test Phases:
+  ⏭  Examples
+  ❌ Coverage
+  ❌ Fuzzing
+  ❌ Stateful
+
+Failures:
+  ❌ ST101 Server error: 59
+  ❌ ST202 Schema-valid request rejected: 47
+  ❌ ST201 Schema-violating request accepted: 45
+  ❌ ST105 Undocumented Content-Type: 2
+  ❌ ST204 Wrong response to undeclared method: 118
+
+For more information, run `st explain <code>` for ST101, ST105, ST201, ST202, ST204.
+
+Warnings:
+  ⚠️ Authentication failed: 7 operations returned only 401/403 responses
+  ⚠️ Missing test data: 6 operations repeatedly returned 404 responses
+  ⚠️ Unmatched filters: 1 filter matched no API operations
+
+_______________________________ Schema Coverage ________________________________
+
+Operations            69/69    100.0%
+Parameters           154/154   100.0%
+Keywords             772/772   100.0%
+Examples              23/23    100.0%
+Responses            114/138    82.6%
+Response Keywords   1665/3477   47.8%
+
+HTML report         ./schema-coverage.html
+
+Test cases:
+  27807 generated, 212 found 271 unique failures, 90 skipped
+
+Reports:
+  - JUnit: /out/junit-20261029T044506Z.xml
+
+Seed: 62781291182685667645046012272464143553
+
+===================== 271 failures, 3 warnings in 600.21s ======================

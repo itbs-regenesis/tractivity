@@ -150,7 +150,12 @@ as a table ("Lihat sebagai tabel"), so nothing depends on color or hover.
 - `tests/e2e/theme.spec.ts`: the theme switch.
 - `tests/e2e/fit.spec.ts`: the sticky budget (28 percent on a portrait phone) and the collision
   detector (overlapping controls, text under a control, cut or spilling text, sideways scrolling) on
-  the main pages at 8 screen sizes.
+  the main pages at 8 screen sizes, in the light AND the dark theme.
+- `tests/e2e/keyboard.spec.ts`: Tab order on the sign in page, dialogs and the "Lainnya" sheet hold the
+  focus and give it back, every control on the BA screens is reachable and shows a focus ring.
+- `tests/e2e/reduced-motion.spec.ts`: with `prefers-reduced-motion` buttons, cards, pages, dialogs and
+  skeletons have no transition or animation.
 - `tests/e2e/feedback.spec.ts`, `screens.spec.ts`: the dialogs, toasts, menu, filter row and error pages.
 - `pnpm tools:shots`, `pnpm tools:perf`: screenshots and performance numbers, before and after
-  (`docs/revisi-1/`).
+  (`docs/revisi-1/`); `NETWORK=fast3g` slows the network too. The BA home page may carry at most 15 percent
+  more JavaScript than before the redesign (230,069 bytes); it is 225,336 (D94).

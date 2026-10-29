@@ -1,0 +1,110 @@
+{
+  "label": "after",
+  "at": "2026-10-29T06:08:55.733Z",
+  "cpuThrottle": 4,
+  "ba": {
+    "scenario": "BA (telepon)",
+    "viewport": "390x844",
+    "cpuThrottle": 4,
+    "network": "local",
+    "jsBytesAtLoad": 225336,
+    "jsBytesAtIdle": 225336,
+    "transferredBytesAtIdle": 298356,
+    "loadEventMs": 737,
+    "headingVisibleMs": 1321,
+    "lcpMs": 1760,
+    "cls": 0,
+    "longTasksOnLoad": 3,
+    "longTaskMsOnLoad": 349,
+    "maxLongTaskMsOnLoad": 177,
+    "navigation": [
+      {
+        "step": "Jual",
+        "toHeadingMs": 436,
+        "longTasks": 1,
+        "longTaskMs": 77,
+        "maxLongTaskMs": 77
+      },
+      {
+        "step": "Performa",
+        "toHeadingMs": 597,
+        "longTasks": 1,
+        "longTaskMs": 76,
+        "maxLongTaskMs": 76
+      },
+      {
+        "step": "Riwayat",
+        "toHeadingMs": 434,
+        "longTasks": 0,
+        "longTaskMs": 0,
+        "maxLongTaskMs": 0
+      },
+      {
+        "step": "Akun",
+        "toHeadingMs": 535,
+        "longTasks": 1,
+        "longTaskMs": 66,
+        "maxLongTaskMs": 66
+      },
+      {
+        "step": "Hari Ini",
+        "toHeadingMs": 379,
+        "longTasks": 0,
+        "longTaskMs": 0,
+        "maxLongTaskMs": 0
+      }
+    ],
+    "inpMs": 32,
+    "interactionsSeen": 15,
+    "totalLongTasks": 6
+  },
+  "dash": {
+    "scenario": "Dasbor (tablet lanskap)",
+    "viewport": "1280x800",
+    "cpuThrottle": 4,
+    "network": "local",
+    "jsBytesAtLoad": 251295,
+    "jsBytesAtIdle": 251295,
+    "transferredBytesAtIdle": 304163,
+    "loadEventMs": 1039,
+    "headingVisibleMs": 1248,
+    "lcpMs": 1060,
+    "cls": 0,
+    "longTasksOnLoad": 3,
+    "longTaskMsOnLoad": 657,
+    "maxLongTaskMsOnLoad": 322,
+    "navigation": [
+      {
+        "step": "Capaian",
+        "toHeadingMs": 860,
+        "longTasks": 6,
+        "longTaskMs": 542,
+        "maxLongTaskMs": 110
+      },
+      {
+        "step": "Penjualan",
+        "toHeadingMs": 723,
+        "longTasks": 2,
+        "longTaskMs": 259,
+        "maxLongTaskMs": 205
+      },
+      {
+        "step": "Perlu dilihat",
+        "toHeadingMs": 431,
+        "longTasks": 2,
+        "longTaskMs": 179,
+        "maxLongTaskMs": 105
+      },
+      {
+        "step": "Ringkasan",
+        "toHeadingMs": 653,
+        "longTasks": 4,
+        "longTaskMs": 796,
+        "maxLongTaskMs": 399
+      }
+    ],
+    "inpMs": 88,
+    "interactionsSeen": 12,
+    "totalLongTasks": 19
+  }
+}

@@ -1,5 +1,7 @@
 # Panduan pengguna Retail Tracker
 
+Retail Tracker (Uriage Retail Productivity Tracker) mengukur produktivitas Brand Ambassador Uriage di outlet Guardian.
+
 Dua halaman, masing-masing muat dicetak satu lembar A4: halaman 1 untuk BA, halaman 2 untuk
 Manager dan SPV.
 
@@ -18,7 +20,8 @@ Manager dan SPV.
    bertugas (outlet yang sudah dipakai BA lain hari ini tidak bisa dipilih), lalu **Hitung stok
    awal**.
 2. **Hitung stok awal.** Hitung isi rak dan laci, produk demi produk (31 produk, dikelompokkan per
-   range). Angka awal diambil dari stok akhir terakhir di outlet itu: ubah kalau berbeda. Tombol
+   range). **0 adalah jawaban yang sah** (rak kosong): ketuk **-** sampai 0 atau ketik 0. Angka awal diambil
+   dari stok akhir terakhir di outlet itu: ubah kalau berbeda. Tombol
    **Sama seperti kemarin** mengembalikan angka itu, **Isi sisanya 0** mengisi produk yang belum
    kamu hitung dengan 0. Kalau semua produk sudah terisi, ketuk **Mulai hari kerja**.
 3. **Catat setiap pembelian pelanggan.** Ketuk **Catat penjualan**. Ketuk produk yang dibeli (atau
@@ -31,6 +34,9 @@ Manager dan SPV.
    tersisa, mulai dari kosong (hitungan yang jujur): produk yang tidak ada isinya ketuk **Isi sisanya
    0**. Konfirmasi dengan **Ya, tutup hari kerja**. Setelah ditutup, penjualan tidak bisa
    ditambah lagi. Kalau ada yang terlewat, hubungi Manager.
+6. **Lupa menutup kemarin?** Kamu tetap bisa **memulai hari baru**; hari lama tampil di layar *Hari
+   Ini* sebagai belum ditutup. Tutup lewat tombolnya, atau minta Manager menutupkan (ia wajib menulis
+   alasan, dan hari itu ditutup tanpa hitungan stok akhir).
 
 ### Performa saya
 Menu **Performa** menampilkan kartu **Hari ini**, **Minggu ini** dan **Bulan ini**: capaian,
@@ -48,7 +54,9 @@ Lihat ikon di pojok atas:
 ### Bantuan
 - Lupa kata sandi: hubungi SPV atau Manager, mereka membuatkan kata sandi sementara.
 - Menu **Akun**: ganti kata sandi dan lihat perangkat yang sedang masuk (ketuk **Keluarkan** pada
-  perangkat yang tidak lagi kamu pakai).
+  perangkat yang tidak lagi kamu pakai). Tema terang atau gelap diganti dengan tombol matahari atau bulan
+  di bagian atas, tanpa memuat ulang.
+- Kalau muncul "Terlalu banyak permintaan", tunggu hitungan mundur di tombolnya; catatanmu aman.
 - Satu BA satu outlet per hari. Kalau outlet yang kamu butuhkan tertulis "Dipakai BA lain hari ini",
   hubungi atasan.
 
@@ -58,8 +66,10 @@ Lihat ikon di pojok atas:
 
 ### Masuk
 Nama pengguna dan kata sandi, lalu **6 angka dari aplikasi autentikator** (atau satu kode pemulihan
-bila ponsel hilang). Akun baru diminta mengganti kata sandi dan mendaftarkan 2FA. **Simpan 8 kode
-pemulihan** di tempat aman.
+bila ponsel hilang). Akun baru mengganti kata sandi, lalu mendaftarkan 2FA dalam **empat langkah**: pasang
+aplikasi autentikator, pindai kode QR (atau salin kunci), ketik kode pertama, simpan **8 kode pemulihan**
+(salin, unduh atau cetak; tombol Selesai baru aktif setelah dicentang). Di komputer pribadi boleh mencentang
+**Ingat perangkat ini** (bawaan 14 hari) supaya kode tidak diminta lagi di sana; cabut kapan saja di *Akun*.
 
 ### Siapa boleh apa
 | | Manager | SPV |
@@ -74,62 +84,52 @@ pemulihan** di tempat aman.
 | Koreksi atau tambah penjualan dan stok BA | ya, dengan alasan | tidak |
 | Melihat log audit | ya | tidak |
 
-Hak ini ditegakkan di server. Tombol yang bukan hakmu memang tidak ditampilkan, tetapi yang
-menjaga adalah server.
+Hak ini ditegakkan di server; tombol yang bukan hakmu memang tidak ditampilkan.
 
 ### Rutinitas harian
 1. **Ringkasan**: unit terjual, transaksi, hari kerja aktif dan perbandingan dengan periode
-   sebelumnya. Panel **Hari ini live** menampilkan BA yang sedang bertugas, unit, dan transaksi
-   terbaru (diperbarui tiap 15 detik). Saring dengan periode, wilayah, outlet, atau BA. Grafik
-   tersedia juga sebagai tabel.
-2. **Capaian**: skor gabungan dan capaian tiap KPI per BA. Ketuk nama untuk melihat rinciannya.
-   Warna selalu disertai kata (Merah, Kuning, Hijau). Ambangnya di *Pengaturan*.
-3. **Penjualan**: log semua transaksi. Manager bisa **Batalkan**, **Koreksi** (transaksi lama
-   dibatalkan dan diganti), atau **Tambah transaksi** yang terlewat, selalu dengan alasan dan tercatat.
-4. **Perlu dilihat**: tanda untuk dilihat saja, tidak ada hukuman atau pemotongan otomatis.
-   Jenisnya: kemungkinan ada tambahan stok, klaim melebihi selisih stok, banyak transaksi dalam jeda
-   singkat, transaksi di luar jam buka, sinkron tertunda, BA jauh di atas rata-rata, hari kerja
-   tidak ditutup. Tandai *Dilihat* atau *Abaikan*.
-5. **Ekspor**: tombol *Ekspor* pada Ringkasan (peringkat, log penjualan) menghasilkan CSV atau Excel.
+   sebelumnya; panel **Hari ini live** (diperbarui tiap 15 detik). **Filter**: satu baris tombol (Bulan
+   ini, Semua wilayah, ...) dan tombol *Filter*; pilih lalu **Terapkan**, **Atur ulang** untuk kembali.
+2. **Capaian**: skor gabungan dan capaian tiap KPI per BA; warna selalu disertai kata. Ambangnya di *Pengaturan*.
+3. **Penjualan**: log transaksi. Manager bisa **Batalkan**, **Koreksi** (diganti), **Tambah transaksi**; pada
+   tab hari kerja **Koreksi stok**, **Buka kembali** hari yang ditutup, dan **Tutup atas nama BA** untuk
+   hari yang terlupa. Semuanya wajib beralasan dan masuk log audit. Aksi penting meminta konfirmasi yang
+   menyebut akibatnya; yang bisa diurungkan memakai "Urungkan".
+4. **Perlu dilihat**: tanda untuk dilihat saja, tanpa hukuman otomatis (tambahan stok, klaim melebihi
+   selisih stok, transaksi beruntun, di luar jam, sinkron tertunda, BA jauh di atas rata-rata, hari
+   tidak ditutup). Tandai *Dilihat* atau *Abaikan*.
+5. **Ekspor** (Ringkasan): peringkat dan log penjualan sebagai CSV atau Excel.
 
-### Mengatur KPI dan target (Manager)
-- **KPI** adalah metrik + periode: unit terjual, unit per produk atau range, jumlah transaksi, unit
-  per transaksi, hari aktif; per hari, minggu, bulan, atau rentang tanggal.
-- **Target** menempel pada KPI dengan cakupan: semua BA, satu outlet, satu BA, atau BA di outlet
-  tertentu. Bila beberapa berlaku, yang paling spesifik dipakai. Setiap target punya **bobot**
-  (pengaruh pada skor gabungan), **batas atas skor** (capaian di atas batas dihitung sampai batas),
-  dan pilihan **proporsional** terhadap hari tidak bekerja.
-- Perubahan berlaku mulai tanggal yang kamu pilih dan **tidak mengubah periode yang sudah lewat**.
-  Koreksi surut hanya lewat kotak *Koreksi surut*, wajib beralasan dan tercatat.
-- **Riwayat versi** menunjukkan semua versi KPI dan target. Tombol *Salin ke BA atau outlet lain*
-  menggandakan target.
-- **Hari libur**: tandai libur nasional dan cuti BA supaya target proporsional adil.
+### KPI dan target (Manager)
+- **KPI** = metrik (unit terjual, per produk atau range, transaksi, unit per transaksi, hari aktif) +
+  periode (hari, minggu, bulan, rentang). **Target** menempel pada KPI untuk semua BA, satu outlet, satu BA,
+  atau BA di outlet tertentu (yang paling spesifik dipakai), dengan **bobot**, **batas atas skor** dan
+  pilihan **proporsional** terhadap hari tidak bekerja. Tandai libur di **Hari libur**.
+- Perubahan berlaku dari tanggal yang dipilih dan **tidak mengubah periode yang lewat**; koreksi surut
+  lewat kotak *Koreksi surut* dengan alasan. **Riwayat versi** menunjukkan semua versi.
 
 ### Verifikasi dengan laporan Guardian (tiap bulan)
-1. Halaman **Verifikasi**, *Unggah* berkas CSV atau XLSX laporan bulanan (maksimal 5 MB). Contoh:
-   `docs/contoh_laporan_guardian.csv`.
-2. **Petakan kolom**: pilih kolom outlet, produk, jumlah (tanggal opsional). Simpan pemetaan sebagai
-   templat supaya bulan depan tinggal dipakai.
-3. **Cocokkan nama**: nama yang pasti dicocokkan otomatis. Konfirmasi yang ragu-ragu, sekali
-   dikonfirmasi diingat untuk bulan depan.
-4. **Selesaikan**: bulan itu menjadi **Final**. Sebelum itu semua angka bulan berjalan berlabel
-   **Sementara (belum diverifikasi)**.
-- Hasil: per outlet, produk, dan bulan, **Terverifikasi = yang lebih kecil antara klaim BA dan
-  Guardian**. Status *Sesuai*, *Melebihi* (klaim lebih besar dari Guardian), *Tidak ada di laporan*.
-- Ingat: laporan Guardian mencakup pembelian tanpa peran BA, jadi rekonsiliasi ini **membatasi**
-  klaim, tidak membuktikannya. Hasilnya hanya ditampilkan, keputusan tetap di tangan manusia.
+1. **Verifikasi**, *Unggah* CSV atau XLSX bulanan (maksimal 5 MB). Contoh: `docs/contoh_laporan_guardian.csv`
+   (rapi) dan `..._berantakan.*` (judul laporan, baris total, retur).
+2. **Petakan kolom**: lihat 20 baris pertama, pilih baris judul, kolom outlet, produk, jumlah (tanggal
+   opsional) dan lembar bila ada beberapa. Centang *isi turun* bila nama outlet hanya tertulis sekali per
+   kelompok. Baris TOTAL dilewati, retur (negatif) dikurangkan, baris di luar bulan tidak dihitung; semuanya
+   ditampilkan jumlahnya. Format pivot (outlet menyamping) belum didukung; layar menjelaskan cara mengubahnya.
+3. **Cocokkan nama**: produk cocok otomatis hanya bila namanya sama setelah dirapikan, atau sangat mirip,
+   unggul jelas dan **angkanya sama** (50 ml bukan 150 ml). **Outlet baru selalu kamu konfirmasi** (Mall 1
+   dan Mall 2 mirip). Pilihan tampil dengan kata pembeda bergaris bawah; jawabanmu diingat bulan depan.
+4. **Selesaikan**: bulan itu menjadi **Final**; sebelumnya angka bulan berjalan berlabel **Sementara**.
+- **Terverifikasi = yang lebih kecil antara klaim BA dan Guardian** (*Sesuai*, *Melebihi*, *Tidak ada di
+  laporan*). Laporan Guardian mencakup pembelian tanpa BA, jadi ini **membatasi** klaim, tidak
+  membuktikannya; keputusan tetap di tangan manusia.
 
-### Mengelola akun
-- *Pengguna*, **Akun baru** (hanya Manager untuk Manager dan SPV; SPV hanya menambah BA). Seorang BA
-  punya satu wilayah. **Impor BA dari CSV** untuk banyak akun sekaligus.
-- **Reset kata sandi**: kata sandi sementara tampil **satu kali**, berikan langsung ke pemiliknya.
-  Semua perangkatnya otomatis keluar.
-- **Reset 2FA** (Manager): bila ponsel dan kode pemulihan hilang. Akun mendaftar 2FA lagi saat masuk.
-- Akun tidak dihapus, hanya **dinonaktifkan**: riwayat penjualan tetap utuh.
-
-### Data master dan pengaturan (Manager)
-- **Data master**: wilayah, outlet (jam buka dan tutup opsional, dipakai tanda "di luar jam"), produk
-  (31 SKU). Ketiganya bisa diimpor dari CSV (periksa dulu sebelum disimpan).
-- **Pengaturan**: ambang warna (merah di bawah 70, hijau dari 100 secara bawaan), batas input,
-  jendela batal 5 menit, ambang anomali. **Kembalikan ke bawaan** tersedia per nilai.
-- **Log audit**: siapa mengubah apa dan kapan, tidak bisa diubah atau dihapus.
+### Akun, data master, pengaturan
+- *Pengguna*: **Akun baru** (Manager untuk semua peran, SPV hanya BA; BA punya satu wilayah) atau **Impor BA
+  dari CSV**. **Reset kata sandi**: sandi sementara tampil **satu kali**; **Salin petunjuk login** menyalin
+  pesan siap kirim, hasil impor bisa diunduh sebagai CSV (hapus setelah dibagikan). Semua perangkat
+  pemiliknya keluar. **Reset 2FA** (Manager) bila ponsel dan kode pemulihan hilang; kolom 2FA menunjukkan
+  siapa yang belum aktif. Akun tidak dihapus, hanya **dinonaktifkan**.
+- **Data master** (Manager): wilayah, outlet (jam buka dan tutup opsional), produk (31 SKU), bisa diimpor
+  dari CSV. **Pengaturan**: ambang warna (merah di bawah 70, hijau dari 100), batas input, jendela batal
+  5 menit, lama ingat perangkat 2FA (0 = mati), selisih cocok-otomatis Guardian, ambang anomali.
+  **Log audit**: siapa mengubah apa dan kapan; tidak bisa diubah atau dihapus.

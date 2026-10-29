@@ -55,6 +55,10 @@ Useful: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm test:integration`
 `pnpm db:reset` (rebuild the local database), `pnpm docs:openapi`, `pnpm registry:generate`,
 `pnpm anomalies:run`, `pnpm user:reset-2fa -- --username NAME`.
 
+Security scans (`pnpm security:audit|gitleaks|semgrep|trivy|zap|schemathesis`) and load tests
+(`pnpm load:prepare`, `scripts/load`) run locally from Docker; see `docs/TESTING.md`. Two measuring
+tools, `pnpm tools:shots` and `pnpm tools:perf`, take screenshots and speed numbers.
+
 ## Run the production build
 
 Locally: `pnpm build && pnpm start`. On a server: Docker Compose (`docker/compose.yml`), see

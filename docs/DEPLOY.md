@@ -133,6 +133,7 @@ openssl rand -base64 36 | tr -d '/+=' | cut -c1-40
 | `COMPOSE_PROFILES` | `tunnel` (Cloudflare Tunnel) atau `caddy` |
 | `APP_URL` | Alamat yang akan diketik orang, misalnya `https://uriage.contohdomain.com` (tanpa garis miring di akhir) |
 | `DOMAIN` | Nama host yang sama tanpa `https://` (dipakai Caddy saja) |
+| `TRUSTED_PROXY` | Pintu masuk mana yang menulis alamat pengunjung: `cloudflare` bila `COMPOSE_PROFILES=tunnel`, `caddy` bila `caddy`, `none` bila tidak ada. Lihat bagian 4.1 |
 | `APP_SECRET` | 40 karakter acak. **Jangan pernah diubah setelah dipakai**: kunci ini menyegel rahasia 2FA |
 | `APP_DB_PASSWORD`, `MIGRATOR_DB_PASSWORD`, `POSTGRES_PASSWORD` | Tiga kata sandi acak yang berbeda, hanya huruf dan angka |
 | `TUNNEL_TOKEN` | Diisi di bagian 5 |
@@ -141,6 +142,30 @@ openssl rand -base64 36 | tr -d '/+=' | cut -c1-40
 **Simpan salinan `.env` di tempat aman di luar server** (pengelola kata sandi atau brankas
 kantor). Tanpa `APP_SECRET` yang sama, semua Manager dan SPV harus mendaftarkan ulang 2FA, dan
 cadangan basis data tidak bisa dipakai di mesin baru bersama aplikasi yang membaca 2FA.
+
+### 4.1 Alamat pengunjung dan `TRUSTED_PROXY`
+
+Penguncian masuk (per nama pengguna dan per alamat) dan pembatas laju memakai alamat pengunjung. Alamat itu
+hanya boleh dibaca dari header yang ditulis oleh pintu masuk Anda sendiri, karena header lain bisa diisi
+sembarang oleh siapa pun yang mengirim permintaan. `TRUSTED_PROXY` memilih header mana:
+
+| Nilai | Pintu masuk | Header yang dibaca |
+|---|---|---|
+| `cloudflare` | Cloudflare Tunnel (`COMPOSE_PROFILES=tunnel`) | hanya `CF-Connecting-IP` (Cloudflare mengganti nilai kiriman klien) |
+| `caddy` | Caddy (`COMPOSE_PROFILES=caddy`) | hanya entri **terakhir** `X-Forwarded-For` (Caddyfile bawaan menulis alamat yang dilihat Caddy; entri di kirinya tulisan klien dan diabaikan) |
+| `none` | tanpa pintu masuk, atau tidak yakin | tidak ada; alamat dianggap tidak diketahui |
+
+Salah memilih tidak merusak apa pun, hanya mengurangi ketelitian: dengan `none` (atau pilihan yang tidak
+cocok dengan pintu masuk yang dipakai) kunci per alamat tidak jalan dan batas per alamat dipakai bersama
+oleh semua orang, sedangkan kunci per nama pengguna (lima kali salah, 15 menit) tetap bekerja. Satu
+penyerang tidak bisa mengunci semua pengguna: kunci per alamat baru aktif bila sepuluh nama pengguna
+BERBEDA gagal dari alamat yang sama, jadi rekan sekantor yang salah ketik tidak saling mengunci.
+Header palsu (`X-Forwarded-For` dengan banyak entri) tidak bisa melepaskan atau memindahkan kunci.
+Port `3000` hanya terbuka di `127.0.0.1`; jangan membukanya ke jaringan, karena permintaan langsung ke
+port itu tidak lewat pintu masuk dan tidak punya header yang bisa dipercaya.
+
+Periksa setelah memasang: masuk dengan sandi salah beberapa kali lalu lihat log audit (`auth.login_failed`):
+alamat yang tercatat harus alamat publik Anda, bukan `172.x` milik Docker.
 
 ## 5. Pintu masuk utama: Cloudflare Tunnel
 
@@ -386,6 +411,20 @@ df -h /                            # sisa disk (cadangan dan basis data tumbuh)
   mengubah atau menghapus riwayat) dan `uriage_migrator` (hanya untuk migrasi dan cadangan).
 - Manager dan SPV wajib 2FA. Kata sandi minimal 10 karakter, akun terkunci sementara setelah lima
   kali salah.
+- **Perangkat tepercaya** (Pengaturan > Keamanan > "Ingat perangkat selama"): Manager dan SPV bisa
+  mencentang "Ingat perangkat ini" di langkah kode saat masuk, lalu perangkat itu tidak diminta kode 2FA
+  selama sekian hari (bawaan 14, isi 0 untuk mematikan fitur, maksimum 90). Kata sandi tetap selalu diminta.
+  Perangkat dicabut otomatis bila kata sandi diganti atau direset, 2FA direset, peran berubah atau akun
+  dinonaktifkan; pemilik juga bisa mencabutnya sendiri di halaman Akun. Hanya hash tokennya yang disimpan.
+  Jangan dicentang di komputer yang dipakai bersama.
+- **Kode pemulihan**: delapan kode, tiap kode sekali pakai, diberikan saat mendaftar 2FA (bisa disalin,
+  diunduh atau dicetak) dan bisa dibuat ulang di halaman Akun dengan kode dari aplikasi. Masuk dengan kode
+  pemulihan tidak pernah mengingat perangkat (ponsel mungkin hilang).
+- **Pembatas laju**: 900 permintaan per menit per alamat, 60 per menit dari satu alamat tanpa sesi,
+  120 perubahan per menit per pengguna, 8 unduhan, 120 kueri dasbor dan 6 unggahan Guardian per menit per
+  pengguna. Penghitungnya di memori proses `app` (lihat `docs/SCALING.md`). Orang yang kena batas melihat
+  pemberitahuan dengan hitung mundur dan tombolnya nonaktif sementara; catatan BA yang belum terkirim
+  tidak hilang.
 - **Mengganti kata sandi basis data**: ubah di `.env`, lalu di dalam PostgreSQL:
 
   ```bash
@@ -399,6 +438,13 @@ df -h /                            # sisa disk (cadangan dan basis data tumbuh)
   dengan `reset-2fa.ts`.
 - Perbarui sistem: `sudo apt-get update && sudo apt-get upgrade` tiap bulan, dan `bash docker/ops/update.sh`
   bila ada versi aplikasi baru (gambar PostgreSQL juga ikut diperbarui saat `docker compose pull`).
+
+### 13.1 Uji beban dan ketahanan
+
+Sebelum pilot dan tiap ada perubahan besar, jalankan uji beban di mesin pengembang atau mesin cadangan, TIDAK
+di server sungguhan: `docs/TESTING.md` bagian 4 dan `docs/SCALING.md` bagian 1 menunjukkan hasil terakhir
+dan cara membacanya. Angka patokan untuk skala ini (sekitar 13 orang): tulis penjualan p95 di bawah 100 ms,
+dasbor di bawah 50 ms, ekspor setahun di bawah 2 detik, memori `app` sekitar 300 MB dari batas 640 MB.
 
 ## 14. Masalah yang sering terjadi
 
