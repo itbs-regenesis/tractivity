@@ -58,7 +58,7 @@ penuh terunduh dari UI.
 | Build produksi | lulus |
 | End to end (Playwright, ponsel dan desktop) | Putaran penuh terakhir: 227 lulus, 25 dilewati (sengaja, bergantung proyek), 1 gagal, 1 goyah. Yang gagal adalah satu tes yang bergantung waktu (lihat catatan jujur di bawah); semua tes lain lulus, termasuk `field-data.spec.ts` (alur pelanggan, Data Traffic, stok SPV, ekspor) |
 | Aksesibilitas (axe) | Semua halaman termasuk yang baru, tema terang dan gelap, lulus |
-| Keamanan | gitleaks: tidak ada kebocoran (92 commit). Matriks otorisasi otomatis mencakup semua rute baru (82 berkas rute) |
+| Keamanan | gitleaks: tidak ada kebocoran (92 commit). Semgrep (96 aturan, 368 berkas, termasuk kode baru): 0 temuan. Matriks otorisasi otomatis mencakup semua rute baru (82 berkas rute). `pnpm audit --prod`: 3 temuan sedang, semuanya transitif dan bukan dari revisi ini: `uuid` dan `glob`/`minimatch` lewat `exceljs` (penulis ekspor; tidak dipakai dengan masukan dari luar) dan `glob` lewat alat build Serwist (waktu build saja). `glob`/`minimatch` baru muncul di basis data advisori sesudah laporan Oktober; belum diperbarui karena `exceljs` terikat pada versi lama, dicatat untuk ditinjau |
 | Lint taste-skill (`lint.mjs --app`) | 0 FAIL, 23 WARN yang disengaja: bayangan (claymorphism disetujui pemilik, D104), monospace untuk kunci dan kode pemulihan, `padStart` jam, denyut skeleton |
 
 Bug yang ditemukan dan diperbaiki selama putaran ini: data contoh yang mengandalkan tanggal (tanda "sinkron
@@ -76,9 +76,9 @@ Tidak ada pembekuan nyata (tugas terpanjang di bawah 250 ms).
   sandbox Docker, dan mengirim lalu lintas serta temuan ke penyedia LLM itu. Tidak ada kunci di mesin ini, dan
   mengirim data ke layanan luar adalah keputusan pemilik. Cara menjalankannya: lihat `scripts/security/README.md`
   (hanya terhadap server uji dengan data contoh, bukan server pilot).
-- **Semgrep, Trivy, ZAP, Schemathesis** terhadap kode baru: belum dijalankan ulang di putaran ini (hasil putaran
-  sebelumnya di `docs/reports/SECURITY_REPORT.md` belum mencakup rute baru). Jalankan sebelum pilot:
-  `pnpm security:semgrep`, `pnpm security:trivy`, `pnpm load:prepare` lalu `pnpm security:zap` dan `pnpm security:schemathesis`.
+- **Trivy, ZAP, Schemathesis** terhadap rute baru: belum dijalankan ulang di putaran ini (hasil Revisi 1 di
+  `docs/reports/SECURITY_REPORT.md` belum mencakup rute baru). Jalankan sebelum pilot: `pnpm security:trivy`,
+  `pnpm load:prepare` lalu `pnpm security:zap` dan `pnpm security:schemathesis`.
 - **Uji beban** (`load:prepare`, k6) untuk tabel dan rute baru belum dijalankan. Kueri Data Traffic dan ekspor penuh
   memakai satu kueri per jenis dan batas 100.000 baris per lembar.
 - SPV butuh sinyal untuk menyimpan cek stok (tidak ada antrean offline untuk SPV).
