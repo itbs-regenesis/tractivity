@@ -61,7 +61,7 @@ export default function TrendChart({
           <Line
             type="monotone"
             dataKey="units"
-            stroke="var(--primary)"
+            stroke="var(--primary-text)"
             strokeWidth={2.5}
             dot={data.length <= 31}
             isAnimationActive={!reducedMotion()}

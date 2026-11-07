@@ -14,7 +14,7 @@ const buttonVariants = cva(
         outline: 'clay-flat clay-interactive border border-input bg-card text-card-foreground',
         secondary: 'clay-flat clay-interactive bg-secondary text-secondary-foreground',
         ghost: 'transition-colors duration-150 hover:bg-secondary hover:text-secondary-foreground',
-        link: 'text-primary underline-offset-4 transition-colors hover:underline',
+        link: 'text-primary-text underline-offset-4 transition-colors hover:underline',
       },
       size: {
         // Default and lg meet the 48px thumb target. sm and xs are for dense desktop tables only.

@@ -127,7 +127,7 @@ function Toaster({ items, onDismiss }: { items: ToastItem[]; onDismiss: (id: str
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="-my-1 min-h-12 shrink-0 text-primary"
+                className="-my-1 min-h-12 shrink-0 text-primary-text"
                 onClick={() => {
                   item.action?.onClick();
                   onDismiss(item.id);

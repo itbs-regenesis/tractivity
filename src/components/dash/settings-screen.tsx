@@ -19,6 +19,7 @@ import { useAsync } from '@/lib/use-async';
 const GROUPS: Array<{ key: keyof typeof t.dash.settings.groups; keys: SettingKey[] }> = [
   { key: 'status', keys: ['status_red_below', 'status_green_from'] },
   { key: 'limits', keys: ['max_stock_qty', 'max_sale_item_qty', 'cancel_window_minutes'] },
+  { key: 'stock', keys: ['low_stock_units', 'stock_visit_stale_days'] },
   { key: 'security', keys: ['trusted_device_days'] },
   { key: 'guardian', keys: ['guardian_match_margin'] },
   {

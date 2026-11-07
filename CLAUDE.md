@@ -1,7 +1,7 @@
-# CLAUDE.md: Retail Tracker (Uriage Retail Productivity Tracker), BA productivity PWA
+# CLAUDE.md: Tractivity (Regenesis Retail Productivity Tracker), BA productivity PWA
 
-The product name seen by users is **Retail Tracker**, subtitle **Uriage Retail Productivity Tracker**
-(D69). Internal names stay as they were (database `uriage`, roles `uriage_app` and `uriage_migrator`,
+The product name seen by users is **Tractivity**, subtitle **Regenesis Retail Productivity Tracker**
+(D95, written once in `src/lib/brand.ts`; `pnpm check:rules` rejects the old names). Internal names stay as they were (database `uriage`, roles `uriage_app` and `uriage_migrator`,
 Compose services, header `X-Requested-With: uriage-ba`, package name, cookie prefix): changing them
 breaks installs and helps nobody.
 
@@ -79,6 +79,8 @@ a 403 at the API; `tests/integration/authorization-matrix.test.ts` proves it for
   Code, comments and commits are English.
 - Raw SQL on the shared postgres.js client cannot take Date or object parameters (Drizzle replaces
   its serializers): pass ISO text with a cast, or use Drizzle.
+- Two themes only, light by default (D96); brand green `#17A57F` (D97): text ON the green is
+  `--primary-foreground`, green text on a surface is `--primary-text` (white on the green fails AA).
 - Strict CSP with a per request nonce (`src/proxy.ts`). Client components must not receive
   functions or components as props from server components (resolve icons by key).
 - UI: touch targets at least 48px, tabular numerals for numbers, light and dark theme from
@@ -145,10 +147,11 @@ paragraph in `docs/PROGRESS.md`, conventional commits (one logical change each).
 not blocking: pick the most conservative and simplest option and record it in `docs/DECISIONS.md`
 (decision, reason, how to change).
 
-Current status: stages 0 to 6 are done and the MVP is waiting for the owner's review. Revision 1
-("Retail Tracker", brief in the conversation, decisions D68 onward, report `docs/REPORT_REVISI_1.md`)
-adds the claymorphism design, dialogs and toasts, responsive pages, real use 2FA, and a test, security and
-resilience round; see `docs/PROGRESS.md`. What is
+Current status: stages 0 to 6 are done. Revision 1 (decisions D68 to D94, report
+`docs/REPORT_REVISI_1.md`) added the claymorphism design, dialogs and toasts, responsive pages, real use 2FA, and
+a test, security and resilience round. Revision 2 ("Tractivity", decisions D95 to D104, report
+`docs/REPORT_REVISI_2.md`) is the preparation for the pilot test: new name and logo, green brand, light default,
+customer capture on sales, Data Traffic, SPV stock visits, full Manager export; see `docs/PROGRESS.md`. What is
 finished, decided, limited and left to do is in `docs/REPORT_MVP.md`; per stage notes in
 `docs/PROGRESS.md`. Lessons worth remembering: layout and accessibility bugs only showed up in the
 end to end layer (`tests/e2e/layout.spec.ts`, `a11y.spec.ts`), and the restore script's step order

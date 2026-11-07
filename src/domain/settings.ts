@@ -36,6 +36,10 @@ export const SETTING_SPECS = {
   guardian_match_margin: { kind: 'number', min: 0.01, max: 0.3, default: 0.05 },
   /** A Manager or SPV can ask to skip the two factor code on a browser for this many days. 0 = never. */
   trusted_device_days: { kind: 'int', min: 0, max: 90, default: 14 },
+  /** A shelf count at or below this many units is low stock (SPV stock visits). */
+  low_stock_units: { kind: 'int', min: 0, max: 999, default: 3 },
+  /** A shop that no supervisor counted for this many days is shown as not checked lately. */
+  stock_visit_stale_days: { kind: 'int', min: 1, max: 90, default: 14 },
   /** A BA whose units per active day exceed the others' mean by this many standard deviations. */
   outlier_sd: { kind: 'number', min: 0.5, max: 10, default: 2.5 },
 } as const satisfies Record<string, SettingSpec>;

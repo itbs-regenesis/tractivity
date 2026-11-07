@@ -24,6 +24,7 @@ import type {
   RegionRankDto,
   TrendPointDto,
 } from '@/lib/api-schemas-dash';
+import type { StockWatchDto } from '@/lib/api-schemas-field';
 import { useCooldown } from '@/lib/cooldown';
 import { formatDecimal, formatMonth, formatNumber, formatTime } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
@@ -34,6 +35,7 @@ import { AnomalyLine } from './anomaly-line';
 import { FilterBar } from './filter-bar';
 import { BarList, changePct, EmptyLine, Panel, StatCard } from './panels';
 import { SortableTable } from './sortable-table';
+import { StatusTag } from './stock-screen';
 import { filterQuery, useFilters } from './use-filters';
 
 const TrendChart = dynamic(() => import('@/components/charts/trend-chart'), {
@@ -124,6 +126,61 @@ function LivePanel() {
   );
 }
 
+/** Shops that need Guardian to restock, from the supervisors' counts: the green light for the Manager. */
+function StockPanel() {
+  const watch = useAsync(() => api<StockWatchDto>('GET', '/stock-visits/watch'), []);
+  const urgent =
+    watch.status === 'ready'
+      ? watch.data.rows.filter((r) => r.status === 'RESTOCK' || r.status === 'LOW')
+      : [];
+  return (
+    <Panel
+      title={t.dash.stock.title}
+      status={watch.status}
+      onRetry={watch.reload}
+      errorTitle={t.dash.stock.loadFailed}
+      action={
+        <Link
+          href="/dasbor/stok-toko"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text"
+        >
+          {t.dash.attention.openAll}
+        </Link>
+      }
+    >
+      {watch.status === 'ready' ? (
+        urgent.length === 0 ? (
+          <EmptyLine title={t.dash.stock.summaryAllOk} />
+        ) : (
+          <ul className="grid gap-3">
+            {urgent.slice(0, 4).map((row) => (
+              <li key={row.outletId} className="grid gap-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="min-w-0 truncate text-sm font-medium">{row.outletName}</span>
+                  <StatusTag status={row.status} />
+                </div>
+                {row.lowItems.length > 0 ? (
+                  <p className="num text-xs text-muted-foreground">
+                    {row.lowItems
+                      .slice(0, 3)
+                      .map((i) => `${i.productName}: ${i.qty}`)
+                      .join(', ')}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+            {urgent.length > 4 ? (
+              <li className="text-xs text-muted-foreground">
+                {fill(t.dash.stock.moreLow, { n: urgent.length - 4 })}
+              </li>
+            ) : null}
+          </ul>
+        )
+      ) : null}
+    </Panel>
+  );
+}
+
 function AttentionPanel() {
   const list = useAsync(
     () =>
@@ -139,7 +196,7 @@ function AttentionPanel() {
       action={
         <Link
           href="/dasbor/perhatian"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-primary"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text"
         >
           {t.dash.attention.openAll}
         </Link>
@@ -531,6 +588,7 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
 
         <div className="grid content-start gap-6">
           <LivePanel />
+          <StockPanel />
           <AttentionPanel />
         </div>
       </div>

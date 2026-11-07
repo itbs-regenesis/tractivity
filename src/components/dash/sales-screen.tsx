@@ -381,9 +381,16 @@ export function SalesScreen({ today, isManager }: { today: BusinessDate; isManag
                       header: t.dash.sales.time,
                       sortValue: (s) => s.serverTime,
                       cell: (s) => (
-                        <span className="num whitespace-nowrap">
-                          {formatBusinessDate(s.businessDate, 'short')}{' '}
-                          {formatTime(new Date(s.serverTime))}
+                        <span className="num grid whitespace-nowrap">
+                          <span>
+                            {formatBusinessDate(s.businessDate, 'short')}{' '}
+                            {formatTime(new Date(s.serverTime))}
+                          </span>
+                          {s.clientTime ? (
+                            <span className="text-xs text-muted-foreground">
+                              {t.dash.traffic.captured} {formatTime(new Date(s.clientTime))}
+                            </span>
+                          ) : null}
                         </span>
                       ),
                     },
@@ -398,6 +405,30 @@ export function SalesScreen({ today, isManager }: { today: BusinessDate; isManag
                       header: t.dash.sales.outlet,
                       sortValue: (s) => s.outletName,
                       cell: (s) => s.outletName,
+                    },
+                    {
+                      key: 'customer',
+                      header: t.dash.customer.column,
+                      sortValue: (s) => s.customer.name ?? '',
+                      cell: (s) =>
+                        s.customer.status === 'RECORDED' ? (
+                          <span className="grid">
+                            <span className="font-medium">
+                              {s.customer.name ?? t.dash.customer.recorded}
+                            </span>
+                            {s.customer.phone ? (
+                              <span className="num text-xs text-muted-foreground">
+                                {s.customer.phone}
+                              </span>
+                            ) : null}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">
+                            {s.customer.status === 'DECLINED'
+                              ? t.dash.customer.declined
+                              : t.dash.customer.none}
+                          </span>
+                        ),
                     },
                     {
                       key: 'items',

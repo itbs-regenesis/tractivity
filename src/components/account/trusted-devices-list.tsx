@@ -67,7 +67,7 @@ export function TrustedDevicesList() {
             <p className="truncate font-medium">
               {deviceLabel(device.userAgent)}
               {device.current && (
-                <span className="ml-2 text-xs font-semibold text-primary">
+                <span className="ml-2 text-xs font-semibold text-primary-text">
                   {t.account.thisDevice}
                 </span>
               )}

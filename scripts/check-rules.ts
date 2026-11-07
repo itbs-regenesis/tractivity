@@ -79,9 +79,11 @@ const RULES: Rule[] = [
   },
   {
     id: 'old-app-name',
-    message: 'The product is called "Retail Tracker" (D69). Do not bring back the old names.',
-    pattern: /Uriage BA(?![A-Za-z])|Uriage Sales|Produktivitas BA Uriage/,
-    scope: ['src/'],
+    message:
+      'The product is called "Tractivity", subtitle "Regenesis Retail Productivity Tracker" (D95), written once in src/lib/brand.ts. Do not bring back the old names.',
+    pattern:
+      /Uriage BA(?![A-Za-z])|Uriage Sales|Produktivitas BA Uriage|Retail Tracker|Uriage Retail|retail-tracker/,
+    scope: ['src/', 'tests/'],
   },
   {
     id: 'no-order-features',

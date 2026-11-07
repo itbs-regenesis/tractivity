@@ -26,10 +26,14 @@ import {
   outlets,
   products,
   regions,
+  saleCustomers,
   saleItems,
   sales,
   shifts,
   stockCounts,
+  stockVisitItems,
+  stockVisits,
+  trafficReports,
   users,
 } from '../db/schema';
 import { recomputeRange } from '../services/anomalies';
@@ -66,6 +70,8 @@ const LAST = [
   'Nugroho',
   'Rahma',
 ];
+
+const PHONE_PREFIX = ['812', '813', '821', '852', '857', '878', '896'];
 
 /** Small deterministic random generator (mulberry32). */
 function rng(seed: number) {
@@ -284,6 +290,12 @@ export async function seedDummy(db: Db, options: DummyOptions = {}): Promise<Dum
   const countRows: Array<typeof stockCounts.$inferInsert> = [];
   const saleRows: Array<typeof sales.$inferInsert> = [];
   const itemRows: Array<typeof saleItems.$inferInsert> = [];
+  // Field data (customers, Data Traffic, stock visits) has its own random stream, so adding it
+  // never changes the sales history that the planted anomalies and the tests depend on.
+  const field = rng(20261106);
+  const customerRows: Array<typeof saleCustomers.$inferInsert> = [];
+  const trafficRows: Array<typeof trafficReports.$inferInsert> = [];
+  const customerSince = addDays(today, -60);
 
   for (const date of [...allDays]) {
     const weekday = isoWeekday(date);
@@ -332,12 +344,16 @@ export async function seedDummy(db: Db, options: DummyOptions = {}): Promise<Dum
       }
       if (planted.burst) {
         const base = at(date, 15, 20);
-        for (let i = 0; i < 6; i++) times.push(new Date(base.getTime() + i * 7000));
+        // eight in a minute: a few may find an empty shelf and be skipped, five are still a burst
+        for (let i = 0; i < 8; i++) times.push(new Date(base.getTime() + i * 7000));
       }
       if (planted.offHours) times.push(at(date, 6, 40), at(date, 23, 15));
       times.sort((a, b) => a.getTime() - b.getTime());
 
       let made = 0;
+      // the planted late sync lands on the second sale, or on the only one of a quiet day (a day with
+      // a single sale used to lose it, and the check on the demo data then failed on some dates)
+      const lateIndex = Math.min(1, times.length - 1);
       for (const occurredAt of times) {
         const items = new Map<string, number>();
         const lines = random.chance(0.55) ? 1 : random.chance(0.7) ? 2 : 3;
@@ -350,8 +366,10 @@ export async function seedDummy(db: Db, options: DummyOptions = {}): Promise<Dum
         }
         if (items.size === 0) continue;
 
-        const voided = random.chance(0.03);
-        const late = planted.lateSync === true && made === 1;
+        const late = planted.lateSync === true && made === lateIndex;
+        // the planted late sale is never a voided one (a voided sale raises no flag)
+        // a planted day keeps all its sales: a voided sale would hide the anomaly planted on it
+        const voided = random.chance(0.03) && !late && !forced;
         made += 1;
         const saleId = newId();
         saleRows.push({
@@ -375,6 +393,56 @@ export async function seedDummy(db: Db, options: DummyOptions = {}): Promise<Dum
         for (const [productId, qty] of items) {
           itemRows.push({ id: newId(), saleId, productId, qty });
           if (!voided) sold.set(productId, (sold.get(productId) ?? 0) + qty);
+        }
+        // the customer step exists for the last two months: most give a name and number, some skip
+        if (date >= customerSince) {
+          const roll = field.next();
+          const recordedAt = late ? new Date(occurredAt.getTime() + 2 * 3_600_000) : occurredAt;
+          if (roll < 0.62) {
+            customerRows.push({
+              saleId,
+              declined: false,
+              name: `${field.pick(FIRST)} ${field.pick(LAST)}`,
+              phone: `+62${field.pick(PHONE_PREFIX)}${field.int(1_000_000, 9_999_999)}`,
+              recordedAt,
+            });
+          } else if (roll < 0.9) {
+            customerRows.push({ saleId, declined: true, recordedAt });
+          }
+        }
+      }
+
+      // Data Traffic: most days are filled in, in two saves (around two o'clock and at closing)
+      if (date >= customerSince && field.chance(0.9)) {
+        const visitors = made * field.int(6, 10) + field.int(3, 12);
+        const approached = Math.min(visitors, Math.round(visitors * (0.45 + field.next() * 0.25)));
+        const browsing = Math.min(visitors, Math.round(visitors * (0.15 + field.next() * 0.15)));
+        const storeTx = field.chance(0.7) ? Math.max(0, made + field.int(-1, 2)) : null;
+        const saves = [
+          { hour: 14, minute: field.int(0, 40), share: 0.55, final: false },
+          { hour: 20, minute: field.int(15, 50), share: 1, final: true },
+        ];
+        for (const [index, save] of saves.entries()) {
+          const capturedAt = at(date, save.hour, save.minute);
+          trafficRows.push({
+            id: newId(),
+            clientUuid: crypto.randomUUID(),
+            shiftId,
+            revision: index + 1,
+            baId: ba.id,
+            outletId,
+            businessDate: date,
+            visitors: Math.round(visitors * save.share),
+            approached: Math.round(approached * save.share),
+            browsing: Math.round(browsing * save.share),
+            storeUriageTransactions: save.final ? storeTx : null,
+            note: save.final && field.chance(0.08) ? 'Ada promo besar di toko (contoh)' : null,
+            capturedAt,
+            recordedAt: new Date(capturedAt.getTime() + field.int(2, 40) * 1000),
+            recordedBy: ba.id,
+            late: false,
+            isDummy: true,
+          });
         }
       }
 
@@ -401,6 +469,47 @@ export async function seedDummy(db: Db, options: DummyOptions = {}): Promise<Dum
   await insertChunks(countRows, (chunk) => db.insert(stockCounts).values(chunk), 1000);
   await insertChunks(saleRows, (chunk) => db.insert(sales).values(chunk));
   await insertChunks(itemRows, (chunk) => db.insert(saleItems).values(chunk), 1000);
+  await insertChunks(customerRows, (chunk) => db.insert(saleCustomers).values(chunk));
+  await insertChunks(trafficRows, (chunk) => db.insert(trafficReports).values(chunk));
+
+  // ---- stock visits of the supervisor: a few shops a day for the last two weeks -------------------
+  const spv = staffRows[2] as (typeof staffRows)[number];
+  const visitRows: Array<typeof stockVisits.$inferInsert> = [];
+  const visitItemRows: Array<typeof stockVisitItems.$inferInsert> = [];
+  const LOW_LEVEL = 3;
+  for (let back = 13; back >= 1; back--) {
+    const date = addDays(today, -back);
+    for (let n = 0; n < 2 + (back % 2); n++) {
+      const outlet = field.pick(outletRows);
+      const lowShop = field.chance(0.3);
+      const lines = catalogue.map((p) => ({
+        productId: p.id,
+        qty: lowShop && field.chance(0.3) ? field.int(0, LOW_LEVEL) : field.int(LOW_LEVEL + 1, 14),
+      }));
+      const lowCount = lines.filter((l) => l.qty <= LOW_LEVEL).length;
+      const capturedAt = at(date, field.int(11, 17), field.int(0, 59));
+      const visitId = newId();
+      visitRows.push({
+        id: visitId,
+        clientUuid: crypto.randomUUID(),
+        outletId: outlet.id,
+        businessDate: date,
+        visitedBy: spv.id,
+        restockAdvised: lowCount >= 4,
+        note: lowCount >= 4 ? 'Banyak produk tinggal sedikit (contoh)' : null,
+        itemCount: lines.length,
+        lowCount,
+        lowLevel: LOW_LEVEL,
+        capturedAt,
+        recordedAt: new Date(capturedAt.getTime() + field.int(5, 60) * 1000),
+        late: false,
+        isDummy: true,
+      });
+      for (const l of lines) visitItemRows.push({ visitId, productId: l.productId, qty: l.qty });
+    }
+  }
+  await insertChunks(visitRows, (chunk) => db.insert(stockVisits).values(chunk));
+  await insertChunks(visitItemRows, (chunk) => db.insert(stockVisitItems).values(chunk), 1000);
 
   // ---- KPIs and targets, including a version change in the past ---------------------------------
   const ctx = { requestId: 'seed', ip: null, actorUserId: manager.id };

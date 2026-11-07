@@ -2,6 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import QRCode from 'qrcode';
 import { isStaffRole, type UserRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
+import { BRAND } from '@/lib/brand';
 import { type RequestContext, writeAudit } from '../audit/audit';
 import type { Db, Tx } from '../db/client';
 import { newId } from '../db/ids';
@@ -18,7 +19,7 @@ import {
 } from './totp';
 import { revokeAllTrustedDevices } from './trusted-devices';
 
-const ISSUER = 'Retail Tracker';
+const ISSUER = BRAND.name;
 
 export type TotpSetup = {
   /** Base32 secret, for typing into the app by hand. */

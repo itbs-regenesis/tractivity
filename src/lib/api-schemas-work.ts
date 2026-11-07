@@ -119,6 +119,27 @@ export const saleItemDto = z.object({
   range: z.string(),
   qty: z.number().int(),
 });
+/** What the BA sends about the customer: the name and phone number, or that they declined. */
+export const customerInput = z.union([
+  z.object({ declined: z.literal(true) }).strict(),
+  z.object({ name: z.string().max(200), phone: z.string().max(40) }).strict(),
+]);
+export type CustomerBody = z.infer<typeof customerInput>;
+
+export const CUSTOMER_STATUSES = ['RECORDED', 'DECLINED', 'NONE'] as const;
+/**
+ * What a sale says about its customer. NONE is a sale from before this existed or one entered by
+ * a Manager without it. The name and number are only filled for people allowed to read them: the
+ * Manager reads both, the BA reads their own customers' names and a masked number, the SPV only
+ * the status.
+ */
+export const customerDto = z.object({
+  status: z.enum(CUSTOMER_STATUSES),
+  name: z.string().nullable(),
+  phone: z.string().nullable(),
+});
+export type CustomerDto = z.infer<typeof customerDto>;
+
 export const saleDto = z.object({
   id: uuid(),
   baId: uuid(),
@@ -136,17 +157,21 @@ export const saleDto = z.object({
   voidedByName: z.string().nullable(),
   correctedFrom: uuid().nullable(),
   createdByName: z.string(),
+  customer: customerDto,
 });
 export type SaleDto = z.infer<typeof saleDto>;
 
 export const createSaleBody = z.object({
   clientUuid: uuid(),
   clientTime: iso().optional(),
+  /** Asked before the products. Omitted only by older queued requests: the sale then has no customer data. */
+  customer: customerInput.optional(),
   items: z.array(saleLine).min(1).max(100),
 });
 export const managerSaleBody = z.object({
   shiftId: uuid(),
   items: z.array(saleLine).min(1).max(100),
+  customer: customerInput.optional(),
   reason: z.string().trim().min(3).max(300),
 });
 export const voidSaleBody = z.object({ reason: z.string().trim().min(3).max(300).optional() });

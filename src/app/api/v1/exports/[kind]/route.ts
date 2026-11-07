@@ -26,7 +26,8 @@ export const GET = route(
     access: STAFF,
     limit: 'export',
     tag: 'Exports',
-    summary: 'Download a ranking table or the sales log as CSV or Excel',
+    summary:
+      'Download one dataset as CSV or Excel: rankings, sales log, Data Traffic, stock visits, work days and daily stock; the Manager also takes customers, accounts, master data, KPIs, targets and the audit log',
     params,
     query,
     response: z.unknown(),
@@ -43,7 +44,14 @@ export const GET = route(
       action: 'export.downloaded',
       entityType: 'export',
       entityId: kind,
-      after: { format: q.format, rows: table.rows.length, from: q.from, to: q.to },
+      after: {
+        format: q.format,
+        rows: table.rows.length,
+        from: q.from,
+        to: q.to,
+        // so the audit log shows who took customer names and phone numbers, and when
+        personalData: kind === 'pelanggan' || (kind === 'log-penjualan' && user.role === 'MANAGER'),
+      },
     });
     const stamp = `${q.from}_${q.to}`;
     if (bytes) {
@@ -52,7 +60,7 @@ export const GET = route(
         response: new Response(bytes as BodyInit, {
           headers: {
             'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'content-disposition': `attachment; filename="retail-tracker-${kind}_${stamp}.xlsx"`,
+            'content-disposition': `attachment; filename="tractivity-${kind}_${stamp}.xlsx"`,
           },
         }),
       };
@@ -62,7 +70,7 @@ export const GET = route(
       response: new Response(toCsv(table), {
         headers: {
           'content-type': 'text/csv; charset=utf-8',
-          'content-disposition': `attachment; filename="retail-tracker-${kind}_${stamp}.csv"`,
+          'content-disposition': `attachment; filename="tractivity-${kind}_${stamp}.csv"`,
         },
       }),
     };

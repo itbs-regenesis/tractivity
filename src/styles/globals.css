@@ -14,6 +14,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
@@ -191,6 +192,64 @@
 }
 .page-enter {
   animation: page-in var(--duration-base) var(--ease-out) both;
+}
+
+/* The children of a .rise-list rise in one after the other (first eight only, 45 ms apart). The end state
+   is "transform: none", never translateY(0), so nothing is left as a containing block for the
+   fixed bars; the elements do not wait for scripts. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-list > * {
+  animation: rise-in var(--duration-slow) var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 45ms);
+}
+.rise-list > :nth-child(1) {
+  --i: 0;
+}
+.rise-list > :nth-child(2) {
+  --i: 1;
+}
+.rise-list > :nth-child(3) {
+  --i: 2;
+}
+.rise-list > :nth-child(4) {
+  --i: 3;
+}
+.rise-list > :nth-child(5) {
+  --i: 4;
+}
+.rise-list > :nth-child(6) {
+  --i: 5;
+}
+.rise-list > :nth-child(7) {
+  --i: 6;
+}
+.rise-list > :nth-child(n + 8) {
+  --i: 7;
+}
+
+/* The company logo comes in two colors; the stylesheet shows the one that fits the theme */
+.brand-logo {
+  display: block;
+  max-width: none;
+  object-fit: contain;
+}
+.brand-logo-dark {
+  display: none;
+}
+:root[data-theme="dark"] .brand-logo-light {
+  display: none;
+}
+:root[data-theme="dark"] .brand-logo-dark {
+  display: block;
 }
 
 /* Switching between light and dark: for a moment every color property of every element

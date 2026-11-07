@@ -14,10 +14,23 @@ export type OpenPayload = {
   clientTime: string;
   counts: Array<{ productId: string; qty: number }>;
 };
+/** What the BA asked about the customer: the name and number, or that they declined. */
+export type CustomerPayload = { declined: true } | { name: string; phone: string };
 export type SalePayload = {
   clientUuid: string;
   clientTime: string;
+  /** Absent on requests queued before the customer step existed. */
+  customer?: CustomerPayload;
   items: Array<{ productId: string; qty: number }>;
+};
+export type TrafficPayload = {
+  clientUuid: string;
+  clientTime: string;
+  visitors: number;
+  approached: number;
+  browsing: number;
+  storeUriageTransactions: number | null;
+  note?: string;
 };
 export type ClosePayload = {
   /** The real id when the work day is known to the server, else the id of the pending open. */
@@ -40,6 +53,7 @@ type Base = {
 export type OutboxItem =
   | (Base & { kind: 'open'; payload: OpenPayload })
   | (Base & { kind: 'sale'; payload: SalePayload })
+  | (Base & { kind: 'traffic'; payload: TrafficPayload })
   | (Base & { kind: 'close'; payload: ClosePayload });
 
 export type OutboxStorage = {
@@ -56,7 +70,7 @@ export type Sender = (
   shiftId: string | null,
 ) => Promise<{ shiftId?: string; saleId?: string }>;
 
-const KIND_ORDER = { open: 0, sale: 1, close: 2 } as const;
+const KIND_ORDER = { open: 0, sale: 1, traffic: 1, close: 2 } as const;
 
 /** Oldest first; at the same moment an open goes before sales and a close goes last. */
 export function inSendOrder(items: readonly OutboxItem[]): OutboxItem[] {

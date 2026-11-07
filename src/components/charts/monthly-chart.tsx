@@ -45,7 +45,7 @@ export default function MonthlyChart({
           />
           <Bar
             dataKey="perDay"
-            fill="var(--primary)"
+            fill="var(--primary-text)"
             radius={[10, 10, 4, 4]}
             isAnimationActive={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
             animationDuration={400}

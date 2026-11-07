@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { openDayViaApi, startAs } from './auth-helpers';
 import { CSRF_HEADER, ORIGIN } from './env';
 import { expect, test } from './fixtures';
+import { skipCustomer } from './ui-helpers';
 
 // Both tests use the same BA and the same work day, so they run in order and count relative to
 // what was already recorded.
@@ -31,6 +32,7 @@ test.describe('offline and a flaky network', () => {
     await startAs(page, info, 'baOffline');
     await openDayViaApi(page.request);
     await page.goto('/ba/jual');
+    await skipCustomer(page);
     // the product list is loaded, and so cached, before the signal goes
     await expect(page.getByRole('button', { name: /^Tambah / }).first()).toBeVisible();
     await expect(page.getByLabel('Semua tersimpan')).toBeVisible();
@@ -67,6 +69,7 @@ test.describe('offline and a flaky network', () => {
     });
 
     await page.goto('/ba/jual');
+    await skipCustomer(page);
     await addFirstProduct(page, 1);
     await page.getByRole('button', { name: 'Simpan transaksi' }).click();
     await expect(page.getByText('Tersimpan di perangkat')).toBeVisible();

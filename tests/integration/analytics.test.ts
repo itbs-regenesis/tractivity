@@ -382,6 +382,9 @@ describe('exports', () => {
       'Qty',
       'Status',
       'Alasan batal',
+      // the metadata of every sale (D103); an SPV gets no customer columns
+      'Diambil (jam perangkat, WIB)',
+      'Dicatat oleh',
     ]);
     // one row per item, voided ones included and marked
     const rows = sheet.rowCount - 1;

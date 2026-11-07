@@ -1,6 +1,6 @@
-# Retail Tracker
+# Tractivity
 
-_Uriage Retail Productivity Tracker._ Productivity measurement app for the Uriage Brand Ambassadors (BA) working at Guardian outlets in
+_Regenesis Retail Productivity Tracker._ Productivity measurement app for the Uriage Brand Ambassadors (BA) working at Guardian outlets in
 Indonesia. A BA counts opening stock, records each customer purchase and counts closing stock on a
 tablet; Managers and SPVs see live results against KPI targets and verify the month against the
 Guardian sales report. It is not a point of sale: no prices, promotions, orders, returns or stock

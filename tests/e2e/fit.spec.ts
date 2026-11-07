@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { ensureDayOpen, startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
+import { setScheme } from './ui-helpers';
 
 // Two safety nets for the layout, run on every page at several screen sizes:
 //  1. the sticky budget: what stays on screen while scrolling (bars, filter row) may cover at most
@@ -25,6 +26,7 @@ type Entry = { path: string; account: 'baView' | 'baCount' | 'manager' | 'spv'; 
 const BA_PAGES: Entry[] = [
   { path: '/ba', account: 'baView', day: true },
   { path: '/ba/jual', account: 'baView', day: true },
+  { path: '/ba/traffic', account: 'baView', day: true },
   { path: '/ba/performa', account: 'baView', day: true },
   { path: '/ba/riwayat', account: 'baView', day: true },
   { path: '/ba/akun', account: 'baView', day: true },
@@ -33,6 +35,10 @@ const DASH_PAGES: Entry[] = [
   '/dasbor',
   '/dasbor/capaian',
   '/dasbor/penjualan',
+  '/dasbor/traffic',
+  '/dasbor/stok-toko',
+  '/dasbor/stok-toko/cek',
+  '/dasbor/ekspor',
   '/dasbor/perhatian',
   '/dasbor/verifikasi',
   '/dasbor/kpi',
@@ -44,9 +50,15 @@ const DASH_PAGES: Entry[] = [
   '/dasbor/akun',
 ].map((path) => ({ path, account: 'manager' as const }));
 
-async function open(page: Page, entry: Entry, info: Parameters<typeof startAs>[1]) {
+async function open(
+  page: Page,
+  entry: Entry,
+  info: Parameters<typeof startAs>[1],
+  scheme: 'light' | 'dark' = 'light',
+) {
   await page.context().clearCookies();
   await startAs(page, info, entry.account);
+  await setScheme(page, scheme);
   if (entry.day) await ensureDayOpen(page.request);
   await page.goto(entry.path);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -257,11 +269,11 @@ test.describe('collision detector', () => {
       }, info) => {
         test.skip(info.project.name !== 'desktop', 'sizes are set by the test');
         test.setTimeout(240_000);
-        await page.emulateMedia({ colorScheme: scheme });
+        await setScheme(page, scheme);
         await page.setViewportSize({ width: size.width, height: size.height });
         const found: string[] = [];
         for (const entry of [...BA_PAGES, ...DASH_PAGES]) {
-          await open(page, entry, info);
+          await open(page, entry, info, scheme);
           for (const problem of await findCollisions(page)) {
             found.push(`${entry.path}: ${problem}`);
           }

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
+import { skipCustomer } from './ui-helpers';
 
 // A counter can be empty because Guardian has not restocked, so 0 is a real count. The day must
 // start (and end) with some or all products at 0, and 0 must look different from "not counted".
@@ -59,6 +60,7 @@ test.describe('opening the day with stock 0', () => {
 
     // selling is still allowed for a product that opened at 0, and the list says so
     await page.goto('/ba/jual');
+    await skipCustomer(page);
     await expect(page.getByText('Stok awal 0')).toHaveCount(30);
     await page
       .getByRole('button', { name: /^Tambah / })

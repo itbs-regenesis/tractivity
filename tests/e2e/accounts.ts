@@ -34,6 +34,8 @@ export function accountsFor(project: Project) {
     baQueue: `e2e-ba-queue-${project}`,
     /** Gets switched off from the Pengguna page. */
     baDeact: `e2e-ba-deact-${project}`,
+    /** Records the customer of a sale and Data Traffic (field data). */
+    baField: `e2e-ba-field-${project}`,
     /** Dashboards, injected session. */
     manager: `e2e-mgr-${project}`,
     spv: `e2e-spv-${project}`,

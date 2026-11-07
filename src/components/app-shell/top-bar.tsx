@@ -3,6 +3,7 @@
 import { UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { BrandLockup } from '@/components/brand/brand-lockup';
 import { Button } from '@/components/ui/button';
 import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
@@ -74,7 +75,7 @@ export function TopBar({ theme, badge, accountHref }: Props) {
         hidden && '-translate-y-full',
       )}
     >
-      <span className="text-lg font-bold tracking-tight text-primary">{id.app.name}</span>
+      <BrandLockup size="md" />
       <div className="flex items-center gap-1">
         {badge}
         {accountHref && (

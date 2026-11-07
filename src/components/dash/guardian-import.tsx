@@ -633,7 +633,7 @@ export function GuardianImport({
                   </ul>
                   {done.length > 0 ? (
                     <details>
-                      <summary className="cursor-pointer text-sm text-primary">
+                      <summary className="cursor-pointer text-sm text-primary-text">
                         {t.dash.verify.matched}
                       </summary>
                       <ul className="mt-2 grid gap-2">

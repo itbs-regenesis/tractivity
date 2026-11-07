@@ -11,12 +11,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useId, useMemo, useState } from 'react';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { useSync } from '@/components/sync/sync-provider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Sheet,
   SheetContent,
@@ -25,6 +26,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
+import { judgeCustomer } from '@/domain/customer';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { ProductDto } from '@/lib/api-schemas';
@@ -32,6 +34,7 @@ import { newClientUuid } from '@/lib/client-uuid';
 import { formatNumber } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
+import type { CustomerPayload } from '@/lib/offline/outbox';
 import { cn } from '@/lib/utils';
 import { QtyStepper } from './qty-stepper';
 import { StickyAction } from './sticky-action';
@@ -44,6 +47,7 @@ type Saved = {
   saleId: string | null;
   queued: boolean;
   savedAt: number;
+  customerName: string | null;
   lines: Array<{ name: string; qty: number }>;
 };
 
@@ -64,6 +68,14 @@ export function SellScreen() {
   const [saved, setSaved] = useState<Saved | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [cancelNote, setCancelNote] = useState<string | null>(null);
+  // The customer is asked first (D99). null = not asked yet for this sale; the BA either fills the
+  // name and number or skips, and only then picks products.
+  const [customer, setCustomer] = useState<CustomerPayload | null>(null);
+  const [nameText, setNameText] = useState('');
+  const [phoneText, setPhoneText] = useState('');
+  const [fieldError, setFieldError] = useState<{ name?: string; phone?: string }>({});
+  const nameId = useId();
+  const phoneId = useId();
 
   useEffect(() => {
     if (!saved) return;
@@ -127,8 +139,39 @@ export function SellScreen() {
       return next;
     });
 
+  function submitCustomer(event: FormEvent) {
+    event.preventDefault();
+    const verdict = judgeCustomer({ name: nameText, phone: phoneText });
+    if (!verdict.ok) {
+      setFieldError({
+        [verdict.problem.field]:
+          verdict.problem.field === 'phone'
+            ? t.ba.sell.customer.phoneInvalid
+            : verdict.problem.message === 'too_long'
+              ? t.ba.sell.customer.nameLong
+              : t.ba.sell.customer.nameShort,
+      });
+      return;
+    }
+    if (verdict.record.declined) return;
+    setFieldError({});
+    setCustomer({ name: verdict.record.name, phone: verdict.record.phone });
+  }
+
+  function skipCustomer() {
+    setFieldError({});
+    setCustomer({ declined: true });
+  }
+
+  function resetCustomer() {
+    setCustomer(null);
+    setNameText('');
+    setPhoneText('');
+    setFieldError({});
+  }
+
   async function save() {
-    if (lines.length === 0 || busy) return;
+    if (lines.length === 0 || busy || !customer) return;
     setBusy(true);
     setError(null);
     const clientUuid = newClientUuid();
@@ -138,6 +181,7 @@ export function SellScreen() {
       payload: {
         clientUuid,
         clientTime: new Date().toISOString(),
+        customer,
         items: lines.map((l) => ({ productId: l.productId, qty: l.qty })),
       },
     });
@@ -151,11 +195,13 @@ export function SellScreen() {
       saleId: outcome.state === 'sent' ? (outcome.saleId ?? null) : null,
       queued: outcome.state === 'queued',
       savedAt: Date.now(),
+      customerName: 'name' in customer ? customer.name : null,
       lines: lines.map((l) => ({ name: l.product?.name ?? '', qty: l.qty })),
     });
     setBasket({});
     setViewing(false);
     setCancelNote(null);
+    resetCustomer();
   }
 
   async function cancelSaved() {
@@ -195,6 +241,11 @@ export function SellScreen() {
           </span>
           <h1 className="text-2xl font-bold text-success">{t.ba.sell.savedTitle}</h1>
           {saved.queued ? <p className="text-sm text-foreground">{t.ba.sell.savedQueued}</p> : null}
+          <p className="text-sm text-muted-foreground">
+            {saved.customerName
+              ? fill(t.ba.sell.customer.savedFor, { name: saved.customerName })
+              : t.ba.sell.customer.skipped}
+          </p>
           <ul className="grid gap-1 text-sm text-foreground">
             {saved.lines.map((l) => (
               <li key={l.name} className="num">
@@ -223,11 +274,97 @@ export function SellScreen() {
     );
   }
 
+  if (!customer) {
+    return (
+      <form onSubmit={submitCustomer} className="grid gap-5" noValidate>
+        {cancelNote ? (
+          <p role="status" className="rounded-lg bg-info-soft px-3 py-2 text-sm text-info">
+            {cancelNote}
+          </p>
+        ) : null}
+        <header className="grid gap-1">
+          <h1 className="text-2xl font-bold tracking-tight">{t.ba.sell.customer.title}</h1>
+          <p className="text-sm text-muted-foreground">{shift.outletName}</p>
+        </header>
+        <div className="grid gap-4 rounded-[var(--radius-card)] bg-card p-5 clay-flat">
+          <div className="grid gap-1.5">
+            <Label htmlFor={nameId}>{t.ba.sell.customer.name}</Label>
+            <Input
+              id={nameId}
+              value={nameText}
+              onChange={(e) => setNameText(e.target.value)}
+              placeholder={t.ba.sell.customer.namePlaceholder}
+              autoComplete="off"
+              autoCapitalize="words"
+              maxLength={80}
+              aria-invalid={fieldError.name ? true : undefined}
+              aria-describedby={fieldError.name ? `${nameId}-e` : undefined}
+            />
+            {fieldError.name ? (
+              <p id={`${nameId}-e`} role="alert" className="text-sm text-danger">
+                {fieldError.name}
+              </p>
+            ) : null}
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={phoneId}>{t.ba.sell.customer.phone}</Label>
+            <Input
+              id={phoneId}
+              value={phoneText}
+              onChange={(e) => setPhoneText(e.target.value)}
+              placeholder={t.ba.sell.customer.phonePlaceholder}
+              type="tel"
+              inputMode="tel"
+              autoComplete="off"
+              maxLength={24}
+              aria-invalid={fieldError.phone ? true : undefined}
+              aria-describedby={fieldError.phone ? `${phoneId}-e` : undefined}
+            />
+            {fieldError.phone ? (
+              <p id={`${phoneId}-e`} role="alert" className="text-sm text-danger">
+                {fieldError.phone}
+              </p>
+            ) : null}
+          </div>
+          <p className="text-xs text-muted-foreground">{t.ba.sell.customer.hint}</p>
+        </div>
+        <div className="grid gap-3">
+          <Button
+            type="submit"
+            size="lg"
+            className="h-14 text-base"
+            disabled={!nameText.trim() || !phoneText.trim()}
+          >
+            {t.ba.sell.customer.next}
+          </Button>
+          <Button type="button" variant="outline" size="lg" onClick={skipCustomer}>
+            {t.ba.sell.customer.skip}
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">{t.ba.sell.customer.privacy}</p>
+        </div>
+      </form>
+    );
+  }
+
   return (
     <div className="grid gap-4 pb-32">
       <header className="grid gap-1">
         <h1 className="text-2xl font-bold tracking-tight">{t.ba.sell.title}</h1>
         <p className="text-sm text-muted-foreground">{shift.outletName}</p>
+        <p className="flex items-center gap-2 text-sm">
+          <span className="min-w-0 truncate font-medium">
+            {'name' in customer
+              ? fill(t.ba.sell.customer.for, { name: customer.name })
+              : t.ba.sell.customer.skipped}
+          </span>
+          <button
+            type="button"
+            onClick={resetCustomer}
+            className="min-h-12 shrink-0 px-2 text-sm font-medium text-primary-text"
+          >
+            {t.ba.sell.customer.change}
+          </button>
+        </p>
       </header>
       {cancelNote ? (
         <p role="status" className="rounded-lg bg-info-soft px-3 py-2 text-sm text-info">
@@ -287,7 +424,7 @@ export function SellScreen() {
                     onClick={() => setQty(product.id, qty + 1)}
                     className="min-h-12 min-w-0 flex-1 text-left"
                   >
-                    <span className="block text-xs font-semibold tracking-wide text-primary">
+                    <span className="block text-xs font-semibold tracking-wide text-primary-text">
                       {product.range}
                     </span>
                     <span className="block text-sm leading-snug font-medium">{product.name}</span>

@@ -24,7 +24,7 @@ test.describe('trusted device', () => {
     // the first time: password, code, and the box to remember this browser
     await password(page, username);
     await page.getByLabel('Kode').fill(currentCode());
-    const remember = page.getByLabel(/Ingat perangkat ini selama \d+ hari/);
+    const remember = page.getByLabel(/Ingat perangkat ini \d+ hari/);
     await expect(remember).not.toBeChecked();
     await remember.check();
     await page.getByRole('button', { name: 'Verifikasi' }).click();
@@ -84,6 +84,6 @@ test.describe('handing over an account', () => {
     expect(copied).toContain(`Nama pengguna: ${username}`);
     expect(copied).toMatch(/Kata sandi sementara: \S+/);
     expect(copied).toContain('/login');
-    expect(copied).toContain('Retail Tracker');
+    expect(copied).toContain('Tractivity');
   });
 });

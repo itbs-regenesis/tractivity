@@ -1,6 +1,7 @@
 import { expectNoA11yViolations } from './a11y';
 import { ensureDayOpen, startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
+import { setScheme } from './ui-helpers';
 
 const SCHEMES = ['light', 'dark'] as const;
 
@@ -8,6 +9,10 @@ const DASH_PAGES = [
   '/dasbor',
   '/dasbor/capaian',
   '/dasbor/penjualan',
+  '/dasbor/traffic',
+  '/dasbor/stok-toko',
+  '/dasbor/stok-toko/cek',
+  '/dasbor/ekspor',
   '/dasbor/perhatian',
   '/dasbor/verifikasi',
   '/dasbor/kpi',
@@ -22,7 +27,7 @@ const DASH_PAGES = [
 for (const scheme of SCHEMES) {
   test.describe(`accessibility, ${scheme} theme`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      await setScheme(page, scheme);
     });
 
     test('the sign in page', async ({ page }) => {
@@ -34,7 +39,14 @@ for (const scheme of SCHEMES) {
     test('the BA screens', async ({ page }, info) => {
       await startAs(page, info, 'baView');
       await ensureDayOpen(page.request);
-      for (const path of ['/ba', '/ba/jual', '/ba/performa', '/ba/riwayat', '/ba/akun']) {
+      for (const path of [
+        '/ba',
+        '/ba/jual',
+        '/ba/traffic',
+        '/ba/performa',
+        '/ba/riwayat',
+        '/ba/akun',
+      ]) {
         await page.goto(path);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
@@ -71,7 +83,7 @@ for (const scheme of SCHEMES) {
 for (const scheme of SCHEMES) {
   test.describe(`accessibility of overlays, ${scheme} theme`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      await setScheme(page, scheme);
     });
 
     test('the confirm dialog and a toast', async ({ page, context }, info) => {
@@ -94,19 +106,17 @@ for (const scheme of SCHEMES) {
       await context.setOffline(false);
     });
 
-    test('the filter panel and the Lainnya menu', async ({ page }, info) => {
+    test('the filters and the Lainnya menu', async ({ page }, info) => {
       await startAs(page, info, 'manager');
       await page.goto('/dasbor');
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await page
-        .getByRole('region', { name: 'Saring data' })
-        .getByRole('button', { name: /^Filter/ })
-        .click();
-      await expect(page.getByRole('dialog')).toBeVisible();
-      await page.waitForTimeout(400);
-      await expectNoA11yViolations(page, `filter panel (${scheme})`);
-      await page.keyboard.press('Escape');
-      await expect(page.getByRole('dialog')).toHaveCount(0);
+      // the filters are in the page itself (D96): open them on a phone, scan them where they are
+      const filters = page.getByRole('region', { name: 'Saring data' });
+      if (info.project.name === 'mobile') {
+        await filters.getByRole('button', { name: /^Filter/ }).click();
+      }
+      await expect(filters.getByLabel('Wilayah')).toBeVisible();
+      await expectNoA11yViolations(page, `filters (${scheme})`);
 
       if (info.project.name === 'mobile') {
         await page.getByRole('button', { name: 'Lainnya' }).click();

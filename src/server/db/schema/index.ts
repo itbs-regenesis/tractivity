@@ -1,5 +1,6 @@
 export * from './anomalies';
 export * from './catalog';
+export * from './field';
 export * from './identity';
 export * from './kpi';
 export * from './org';

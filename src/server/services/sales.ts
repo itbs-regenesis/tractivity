@@ -13,15 +13,21 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
+import {
+  type CustomerInput,
+  type CustomerRecord,
+  judgeCustomer,
+  maskPhone,
+} from '@/domain/customer';
 import { businessDateOf, startOfBusinessDate } from '@/domain/dates';
 import { AppError } from '@/domain/errors';
 import { judgeVoid, mergeSaleLines, resolveOccurredAt } from '@/domain/shift';
-import type { SaleDto, SaleLine } from '@/lib/api-schemas-work';
+import type { CustomerDto, SaleDto, SaleLine } from '@/lib/api-schemas-work';
 import { type RequestContext, writeAudit } from '../audit/audit';
 import type { Db, Tx } from '../db/client';
 import { PG_UNIQUE_VIOLATION, pgCode } from '../db/errors';
 import { newId } from '../db/ids';
-import { outlets, products, saleItems, sales, shifts, users } from '../db/schema';
+import { outlets, products, saleCustomers, saleItems, sales, shifts, users } from '../db/schema';
 import { decodeCursor, encodeCursor } from '../http/cursor';
 import { getSettings } from './settings';
 import { safeRecompute } from './shifts';
@@ -31,8 +37,23 @@ const baUser = alias(users, 'ba_user');
 const voider = alias(users, 'voider');
 const creator = alias(users, 'creator');
 
+/** What this person may read of a sale's customer (see customerDto). */
+function customerFor(
+  actor: Actor,
+  row: { declined: boolean | null; name: string | null; phone: string | null } | null,
+): CustomerDto {
+  if (!row) return { status: 'NONE', name: null, phone: null };
+  if (row.declined) return { status: 'DECLINED', name: null, phone: null };
+  if (actor.role === 'MANAGER') return { status: 'RECORDED', name: row.name, phone: row.phone };
+  if (actor.role === 'BA') {
+    return { status: 'RECORDED', name: row.name, phone: row.phone ? maskPhone(row.phone) : null };
+  }
+  return { status: 'RECORDED', name: null, phone: null };
+}
+
 async function toSaleDtos(
   db: Db | Tx,
+  actor: Actor,
   condition: SQL | undefined,
   limit?: number,
   order = true,
@@ -44,12 +65,17 @@ async function toSaleDtos(
       outletName: outlets.name,
       voiderName: voider.fullName,
       creatorName: creator.fullName,
+      customerDeclined: saleCustomers.declined,
+      customerName: saleCustomers.name,
+      customerPhone: saleCustomers.phone,
+      customerSaleId: saleCustomers.saleId,
     })
     .from(sales)
     .innerJoin(baUser, eq(baUser.id, sales.baId))
     .innerJoin(outlets, eq(outlets.id, sales.outletId))
     .innerJoin(creator, eq(creator.id, sales.createdBy))
     .leftJoin(voider, eq(voider.id, sales.voidedBy))
+    .leftJoin(saleCustomers, eq(saleCustomers.saleId, sales.id))
     .where(condition);
   const rows = await (order ? query.orderBy(desc(sales.serverTime), desc(sales.id)) : query).limit(
     limit ?? 1000,
@@ -79,7 +105,8 @@ async function toSaleDtos(
     bySale.set(item.saleId, list);
   }
 
-  return rows.map(({ sale, baName, outletName, voiderName, creatorName }) => {
+  return rows.map((row) => {
+    const { sale, baName, outletName, voiderName, creatorName } = row;
     const lines = (bySale.get(sale.id) ?? []).map(({ saleId: _saleId, ...line }) => line);
     return {
       id: sale.id,
@@ -98,14 +125,36 @@ async function toSaleDtos(
       voidedByName: voiderName,
       correctedFrom: sale.correctedFrom,
       createdByName: creatorName,
+      customer: customerFor(
+        actor,
+        row.customerSaleId
+          ? {
+              declined: row.customerDeclined,
+              name: row.customerName,
+              phone: row.customerPhone,
+            }
+          : null,
+      ),
     };
   });
 }
 
 export async function getSale(db: Db, actor: Actor, id: string): Promise<SaleDto> {
-  const [dto] = await toSaleDtos(db, eq(sales.id, id), 1);
+  const [dto] = await toSaleDtos(db, actor, eq(sales.id, id), 1);
   if (!dto || (actor.role === 'BA' && dto.baId !== actor.id)) throw new AppError('NOT_FOUND');
   return dto;
+}
+
+/** Cleans the customer entry of a request, or refuses it naming the field. */
+function checkCustomer(input: CustomerInput | undefined): CustomerRecord | null {
+  if (!input) return null;
+  const verdict = judgeCustomer(input);
+  if (!verdict.ok) {
+    throw new AppError('VALIDATION_FAILED', {
+      fields: [{ path: `customer.${verdict.problem.field}`, message: verdict.problem.message }],
+    });
+  }
+  return verdict.record;
 }
 
 /** Merges repeated products and checks they exist, are active and within the quantity limit. */
@@ -143,6 +192,7 @@ async function insertSale(
     occurredAt: Date;
     createdBy: string;
     correctedFrom?: string;
+    customer?: CustomerRecord | null;
   },
 ): Promise<string> {
   const id = newId();
@@ -165,6 +215,15 @@ async function insertSale(
     .values(
       input.lines.map((l) => ({ id: newId(), saleId: id, productId: l.productId, qty: l.qty })),
     );
+  if (input.customer) {
+    await tx.insert(saleCustomers).values({
+      saleId: id,
+      declined: input.customer.declined,
+      name: input.customer.declined ? null : input.customer.name,
+      phone: input.customer.declined ? null : input.customer.phone,
+      recordedAt: input.serverTime,
+    });
+  }
   return id;
 }
 
@@ -177,7 +236,12 @@ export async function createSale(
   db: Db,
   context: RequestContext,
   actor: Actor,
-  input: { clientUuid: string; clientTime?: Date | undefined; items: SaleLine[] },
+  input: {
+    clientUuid: string;
+    clientTime?: Date | undefined;
+    customer?: CustomerInput | undefined;
+    items: SaleLine[];
+  },
   now: Date,
 ): Promise<SaleDto> {
   const [dupe] = await db
@@ -190,6 +254,7 @@ export async function createSale(
   }
 
   const settings = await getSettings(db);
+  const customer = checkCustomer(input.customer);
   const { occurredAt } = resolveOccurredAt(input.clientTime ?? null, now);
   const date = businessDateOf(occurredAt);
 
@@ -211,12 +276,18 @@ export async function createSale(
         clientTime: input.clientTime ?? null,
         occurredAt,
         createdBy: actor.id,
+        customer,
       });
       await writeAudit(tx, context, {
         action: 'sale.created',
         entityType: 'sale',
         entityId: id,
-        after: { shiftId: shift.id, units: lines.reduce((s, l) => s + l.qty, 0) },
+        // the phone number never goes into the audit log, only whether a customer was recorded
+        after: {
+          shiftId: shift.id,
+          units: lines.reduce((s, l) => s + l.qty, 0),
+          customer: customer ? (customer.declined ? 'declined' : 'recorded') : 'none',
+        },
       });
       return { id, shiftId: shift.id };
     });
@@ -246,10 +317,16 @@ export async function createSaleForShift(
   db: Db,
   context: RequestContext,
   actor: Actor,
-  input: { shiftId: string; items: SaleLine[]; reason: string },
+  input: {
+    shiftId: string;
+    items: SaleLine[];
+    reason: string;
+    customer?: CustomerInput | undefined;
+  },
   now: Date,
 ): Promise<SaleDto> {
   const settings = await getSettings(db);
+  const customer = checkCustomer(input.customer);
   const id = await db.transaction(async (tx) => {
     const [shift] = await tx.select().from(shifts).where(eq(shifts.id, input.shiftId)).for('share');
     if (!shift) throw new AppError('NOT_FOUND');
@@ -262,6 +339,7 @@ export async function createSaleForShift(
       clientTime: null,
       occurredAt: managerEventTime(shift.businessDate, now),
       createdBy: actor.id,
+      customer,
     });
     await writeAudit(tx, context, {
       action: 'sale.created_by_manager',
@@ -349,6 +427,16 @@ export async function correctSale(
     const [shift] = await tx.select().from(shifts).where(eq(shifts.id, sale.shiftId));
     if (!shift) throw new AppError('NOT_FOUND');
     const lines = await checkLines(tx, input.items, settings.max_sale_item_qty);
+    // the replacement keeps the customer of the original: the person did not change
+    const [original] = await tx
+      .select()
+      .from(saleCustomers)
+      .where(eq(saleCustomers.saleId, saleId));
+    const customer: CustomerRecord | null = original
+      ? original.declined || !original.name || !original.phone
+        ? { declined: true }
+        : { declined: false, name: original.name, phone: original.phone }
+      : null;
 
     await tx
       .update(sales)
@@ -363,6 +451,7 @@ export async function correctSale(
       occurredAt: sale.occurredAt,
       createdBy: actor.id,
       correctedFrom: saleId,
+      customer,
     });
     await writeAudit(tx, context, {
       action: 'sale.corrected',
@@ -401,6 +490,13 @@ export type SalesLogRow = {
   qty: number;
   voided: boolean;
   voidReason: string | null;
+  /** When the device saw the sale (ISO), when the server stored it is serverTime. */
+  clientTime: string | null;
+  createdByName: string;
+  /** NONE for sales from before the customer step or entered by a Manager without it. */
+  customerStatus: 'RECORDED' | 'DECLINED' | 'NONE';
+  customerName: string | null;
+  customerPhone: string | null;
 };
 
 /** Most lines one download may hold. A year of this team's sales is about a third of it. */
@@ -430,12 +526,20 @@ export async function salesLogRows(
       qty: saleItems.qty,
       voidedAt: sales.voidedAt,
       voidReason: sales.voidReason,
+      clientTime: sales.clientTime,
+      createdByName: creator.fullName,
+      customerSaleId: saleCustomers.saleId,
+      customerDeclined: saleCustomers.declined,
+      customerName: saleCustomers.name,
+      customerPhone: saleCustomers.phone,
     })
     .from(saleItems)
     .innerJoin(sales, eq(sales.id, saleItems.saleId))
     .innerJoin(baUser, eq(baUser.id, sales.baId))
     .innerJoin(outlets, eq(outlets.id, sales.outletId))
     .innerJoin(products, eq(products.id, saleItems.productId))
+    .innerJoin(creator, eq(creator.id, sales.createdBy))
+    .leftJoin(saleCustomers, eq(saleCustomers.saleId, sales.id))
     .where(and(...conditions))
     .orderBy(desc(sales.serverTime), desc(sales.id), asc(products.sortOrder))
     .limit(MAX_SALES_LOG_ROWS + 1);
@@ -453,6 +557,11 @@ export async function salesLogRows(
     qty: r.qty,
     voided: r.voidedAt !== null,
     voidReason: r.voidReason,
+    clientTime: r.clientTime ? r.clientTime.toISOString() : null,
+    createdByName: r.createdByName,
+    customerStatus: !r.customerSaleId ? 'NONE' : r.customerDeclined ? 'DECLINED' : 'RECORDED',
+    customerName: r.customerName,
+    customerPhone: r.customerPhone,
   }));
 }
 
@@ -477,7 +586,7 @@ export async function listSales(
     );
     if (after) conditions.push(after);
   }
-  const rows = await toSaleDtos(db, and(...conditions), filters.limit + 1);
+  const rows = await toSaleDtos(db, filters.actor, and(...conditions), filters.limit + 1);
   const hasMore = rows.length > filters.limit;
   const pageRows = hasMore ? rows.slice(0, filters.limit) : rows;
   const last = pageRows[pageRows.length - 1];

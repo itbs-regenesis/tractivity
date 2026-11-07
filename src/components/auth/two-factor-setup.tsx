@@ -55,8 +55,8 @@ export function RecoveryCodes({
   return (
     <div className="grid gap-4">
       <div className="grid gap-2 print:hidden">
-        <h2 className="text-lg font-semibold">{t.twoFactor.saveTitle}</h2>
-        <p className="text-sm text-muted-foreground">{t.twoFactor.saveBody}</p>
+        <h2 className="text-base font-semibold">{t.twoFactor.saveTitle}</h2>
+        <p className="text-xs leading-relaxed text-muted-foreground">{t.twoFactor.saveBody}</p>
       </div>
       <div className="print-area grid gap-2">
         <p className="hidden font-semibold print:block">
@@ -154,8 +154,9 @@ function StepIndicator({ step }: { step: Step }) {
           );
         })}
       </ol>
-      <p className="text-sm text-muted-foreground">
-        {fill(t.twoFactor.stepOf, { n: index + 1, total: STEPS.length })}
+      <p className="text-xs text-muted-foreground">
+        {fill(t.twoFactor.stepOf, { n: index + 1, total: STEPS.length })} ·{' '}
+        {t.twoFactor.steps[step]}
       </p>
     </div>
   );
@@ -208,8 +209,8 @@ export function TwoFactorSetup({ username }: { username: string }) {
 
   const heading = (title: string, body: string) => (
     <div className="grid gap-2">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="text-sm text-muted-foreground">{body}</p>
+      <h2 className="text-base font-semibold">{title}</h2>
+      <p className="text-xs leading-relaxed text-muted-foreground">{body}</p>
     </div>
   );
 
@@ -229,7 +230,9 @@ export function TwoFactorSetup({ username }: { username: string }) {
     content = (
       <div className="grid gap-5">
         {heading(t.twoFactor.installTitle, t.twoFactor.installBody)}
-        <p className="rounded-2xl bg-card clay-flat p-4 text-sm">{t.twoFactor.installApps}</p>
+        <p className="rounded-2xl bg-muted px-4 py-3 text-xs text-muted-foreground">
+          {t.twoFactor.installApps}
+        </p>
         <Button size="lg" onClick={() => setStep('scan')}>
           {t.twoFactor.installDone}
         </Button>

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { accountFor, openDayViaApi, startAs } from './auth-helpers';
 import { CSRF_HEADER, ORIGIN } from './env';
 import { expect, test } from './fixtures';
-import { dialog, loginViaForm } from './ui-helpers';
+import { dialog, loginViaForm, skipCustomer } from './ui-helpers';
 
 // Every important action asks first, says what will happen, and uses a specific verb. Quick
 // reversible things use a toast with a way back. Nothing here is a browser dialog.
@@ -16,7 +16,7 @@ test.describe('signing out', () => {
     await out.click();
     await expect(dialog(page)).toBeVisible();
     await expect(
-      dialog(page).getByRole('heading', { name: 'Keluar dari Retail Tracker?' }),
+      dialog(page).getByRole('heading', { name: 'Keluar dari Tractivity?' }),
     ).toBeVisible();
     await expect(dialog(page)).toContainText('Kamu perlu masuk lagi');
     // the safe choice has the focus, and Esc is a cancel
@@ -39,6 +39,7 @@ test.describe('signing out', () => {
     // the answer to the first sale never arrives, so it stays in the queue of the device
     await page.route('**/api/v1/sales', (route) => route.abort('internetdisconnected'));
     await page.goto('/ba/jual');
+    await skipCustomer(page);
     await page
       .getByRole('button', { name: /^Tambah / })
       .first()

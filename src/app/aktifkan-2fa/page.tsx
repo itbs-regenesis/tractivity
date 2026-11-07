@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { AuthShell } from '@/components/auth/auth-shell';
 import { TwoFactorSetup } from '@/components/auth/two-factor-setup';
 import { id as t } from '@/lib/i18n/id';
 import { getCurrentUser, homeFor } from '@/server/auth/current-user';
+import { getTheme } from '@/server/theme';
 
 export const metadata: Metadata = { title: t.twoFactor.title };
 
@@ -14,16 +16,8 @@ export default async function EnableTwoFactorPage() {
   if (!user.needsTotpSetup) redirect(homeFor(user.role));
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-6 py-12">
-      <div className="grid gap-2">
-        <div className="grid gap-0.5">
-          <p className="text-2xl font-bold tracking-tight text-primary">{t.app.name}</p>
-          <p className="text-sm text-muted-foreground">{t.app.tagline}</p>
-        </div>
-        <h1 className="text-xl font-semibold">{t.twoFactor.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.twoFactor.intro}</p>
-      </div>
+    <AuthShell theme={await getTheme()} title={t.twoFactor.title} hint={t.twoFactor.intro}>
       <TwoFactorSetup username={user.username} />
-    </main>
+    </AuthShell>
   );
 }

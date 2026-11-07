@@ -1,0 +1,116 @@
+/**
+ * Field data rules: the Data Traffic funnel and the low stock reading of a stock visit.
+ * Pure functions; the services feed them rows and the screens show what they return.
+ */
+
+export type TrafficFigures = {
+  visitors: number;
+  approached: number;
+  browsing: number;
+};
+
+export type TrafficProblem = 'approached_over_visitors' | 'browsing_over_visitors';
+
+/**
+ * The numbers must make sense together: nobody can be approached, or look around the counter,
+ * without having come into the shop. Returns the first thing that does not add up.
+ */
+export function trafficProblem(figures: TrafficFigures): TrafficProblem | null {
+  if (figures.approached > figures.visitors) return 'approached_over_visitors';
+  if (figures.browsing > figures.visitors) return 'browsing_over_visitors';
+  return null;
+}
+
+export type FunnelDay = {
+  /** The newest figures of the day, null when the BA has not entered any. */
+  current: (TrafficFigures & { storeUriageTransactions: number | null }) | null;
+  /** Uriage purchases in the BA's sales log, not voided. */
+  uriageTransactions: number;
+};
+
+export type Funnel = {
+  visitors: number;
+  approached: number;
+  browsing: number;
+  bought: number;
+  approachRate: number | null;
+  browsingRate: number | null;
+  buyingRate: number | null;
+  daysReported: number;
+  daysMissing: number;
+};
+
+/** Percentage with one decimal; null when there is nothing to divide by. */
+export function rate(part: number, whole: number): number | null {
+  if (whole <= 0) return null;
+  return Math.round((part / whole) * 1000) / 10;
+}
+
+/**
+ * Adds up work days into one funnel: visitors, approached, looked around, bought. Days without
+ * numbers do not count towards the visitors (they would make the rates look worse than the
+ * truth), but their number is reported so the gap is visible. Purchases are counted only on days
+ * that have numbers, so every step of the funnel covers the same days.
+ */
+export function buildFunnel(days: readonly FunnelDay[]): Funnel {
+  let visitors = 0;
+  let approached = 0;
+  let browsing = 0;
+  let bought = 0;
+  let daysReported = 0;
+  for (const day of days) {
+    if (!day.current) continue;
+    daysReported += 1;
+    visitors += day.current.visitors;
+    approached += day.current.approached;
+    browsing += day.current.browsing;
+    bought += day.uriageTransactions;
+  }
+  return {
+    visitors,
+    approached,
+    browsing,
+    bought,
+    approachRate: rate(approached, visitors),
+    browsingRate: rate(browsing, visitors),
+    buyingRate: rate(bought, visitors),
+    daysReported,
+    daysMissing: days.length - daysReported,
+  };
+}
+
+export type StockWatchStatus = 'RESTOCK' | 'LOW' | 'OK' | 'STALE' | 'NONE';
+
+/**
+ * How a shop looks on the Manager's watch list, from its newest stock visit:
+ *   RESTOCK  the supervisor advised restocking (the green light to go back to Guardian);
+ *   LOW      at least one product is at or below the low level;
+ *   STALE    the newest visit is older than the limit, so the picture may be out of date;
+ *   NONE     never visited;
+ *   OK       counted lately and nothing is low.
+ * Restock wins over low, and either of them wins over stale: a shop that is running out matters
+ * more than the age of the count.
+ */
+export function stockWatchStatus(
+  visit: { restockAdvised: boolean; lowCount: number } | null,
+  daysSince: number | null,
+  staleDays: number,
+): StockWatchStatus {
+  if (!visit) return 'NONE';
+  if (visit.restockAdvised) return 'RESTOCK';
+  if (visit.lowCount > 0) return 'LOW';
+  if (daysSince !== null && daysSince > staleDays) return 'STALE';
+  return 'OK';
+}
+
+/** A shelf count is low when it is at or below the level. */
+export function isLowStock(qty: number, lowLevel: number): boolean {
+  return qty <= lowLevel;
+}
+
+/** Whole days between two business dates, never negative. */
+export function daysBetween(from: string, to: string): number {
+  const a = Date.parse(`${from}T00:00:00Z`);
+  const b = Date.parse(`${to}T00:00:00Z`);
+  return Math.max(0, Math.round((b - a) / 86_400_000));
+}

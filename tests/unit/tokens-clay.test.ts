@@ -5,16 +5,10 @@ describe('clay shadow tokens', () => {
   const tokens = loadClayTokens();
 
   for (const name of CLAY_TOKENS) {
-    it(`--${name} exists in the light theme and in both dark blocks`, () => {
+    it(`--${name} exists in the light theme and in the dark theme`, () => {
       const value = tokens.get(name);
       expect(value?.light, 'light').toBeTruthy();
-      expect(value?.system, 'dark by system choice').toBeTruthy();
-      expect(value?.dark, 'dark forced').toBeTruthy();
-    });
-
-    it(`--${name} is the same in the system dark block and the forced dark block`, () => {
-      const value = tokens.get(name);
-      expect(value?.system).toBe(value?.dark);
+      expect(value?.dark, 'dark').toBeTruthy();
     });
 
     it(`--${name} differs between light and dark (dark uses deeper shadows and a fainter highlight)`, () => {
@@ -22,8 +16,8 @@ describe('clay shadow tokens', () => {
       expect(value?.light).not.toBe(value?.dark);
     });
 
-    it(`--${name} is built from blue tinted or white layers, never from pure black shadows in light`, () => {
-      // black only appears in the dark theme; the light theme tints shadows blue
+    it(`--${name} is built from green tinted or white layers, never from pure black shadows in light`, () => {
+      // black only appears in the dark theme; the light theme tints shadows green
       expect(tokens.get(name)?.light).not.toMatch(/rgb\(0 0 0/);
     });
   }

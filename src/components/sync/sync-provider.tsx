@@ -26,6 +26,7 @@ import {
 type NewItem =
   | Omit<Extract<OutboxItem, { kind: 'open' }>, 'status' | 'createdAt' | 'userId'>
   | Omit<Extract<OutboxItem, { kind: 'sale' }>, 'status' | 'createdAt' | 'userId'>
+  | Omit<Extract<OutboxItem, { kind: 'traffic' }>, 'status' | 'createdAt' | 'userId'>
   | Omit<Extract<OutboxItem, { kind: 'close' }>, 'status' | 'createdAt' | 'userId'>;
 
 export type EnqueueOutcome =
@@ -90,6 +91,9 @@ const sender: Sender = async (item, shiftId) => {
       const sale = await api<{ id: string }>('POST', '/sales', { body: item.payload });
       return { saleId: sale.id };
     }
+    case 'traffic':
+      await api('POST', '/traffic', { body: item.payload });
+      return {};
     case 'close':
       await api('POST', '/shifts/close', {
         body: { shiftId, clientTime: item.payload.clientTime, counts: item.payload.counts },

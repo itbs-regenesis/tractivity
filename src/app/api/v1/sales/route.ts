@@ -48,6 +48,7 @@ export const POST = route(
       {
         clientUuid: body.clientUuid,
         clientTime: body.clientTime ? new Date(body.clientTime) : undefined,
+        customer: body.customer,
         items: body.items,
       },
       now,

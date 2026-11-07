@@ -1,6 +1,13 @@
 'use client';
 
-import { ChevronRight, ClipboardCheck, MapPinOff, ShoppingBasket, Sunrise } from 'lucide-react';
+import {
+  ChevronRight,
+  ClipboardCheck,
+  MapPinOff,
+  ShoppingBasket,
+  Sunrise,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { KpiItemCard, ScoreHeader } from '@/components/kpi/kpi-progress';
@@ -10,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
+import type { TrafficTodayDto } from '@/lib/api-schemas-field';
 import type { PerformanceDto } from '@/lib/api-schemas-kpi';
 import { formatBusinessDate, formatNumber, formatTime } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
@@ -41,6 +49,7 @@ function Stat({ label, value }: { label: string; value: number }) {
 export function TodayScreen({ fullName }: { fullName: string }) {
   const { status, today, offline, reload } = useToday();
   const [performance, setPerformance] = useState<PerformanceDto | null>(null);
+  const [traffic, setTraffic] = useState<TrafficTodayDto | null>(null);
 
   const shiftOpen = today?.shift?.status === 'OPEN';
   // biome-ignore lint/correctness/useExhaustiveDependencies: reload the figures after every sale
@@ -50,6 +59,13 @@ export function TodayScreen({ fullName }: { fullName: string }) {
       .then(setPerformance)
       .catch(() => setPerformance(null));
   }, [today?.shift?.id, today?.units, today?.shift]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the traffic card follows the work day
+  useEffect(() => {
+    if (!today?.shift || isLocalShift(today.shift)) return;
+    api<TrafficTodayDto>('GET', '/traffic/today')
+      .then(setTraffic)
+      .catch(() => setTraffic(null));
+  }, [today?.shift?.id]);
 
   if (status === 'loading') return <Loading />;
   if (status === 'error' || !today) {
@@ -145,6 +161,27 @@ export function TodayScreen({ fullName }: { fullName: string }) {
                   {t.ba.today.sell}
                 </Link>
               </Button>
+              <Link
+                href="/ba/traffic"
+                className="flex min-h-16 items-center gap-3 rounded-2xl bg-card px-4 py-3 clay-flat clay-interactive"
+              >
+                <Users className="size-6 shrink-0 text-primary-text" aria-hidden="true" />
+                <span className="grid min-w-0 flex-1">
+                  <span className="font-semibold">{t.ba.traffic.card}</span>
+                  <span className="num truncate text-xs text-muted-foreground">
+                    {traffic?.current
+                      ? fill(t.ba.traffic.cardFilled, {
+                          visitors: formatNumber(traffic.current.visitors),
+                          approached: formatNumber(traffic.current.approached),
+                        })
+                      : t.ba.traffic.cardEmpty}
+                  </span>
+                </span>
+                <ChevronRight
+                  className="size-5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </Link>
               <Button asChild size="lg" variant="outline">
                 <Link href="/ba/selesai">
                   <ClipboardCheck className="size-5" aria-hidden="true" />
@@ -167,7 +204,7 @@ export function TodayScreen({ fullName }: { fullName: string }) {
               </h2>
               <Link
                 href="/ba/performa"
-                className="inline-flex min-h-12 items-center gap-1 text-sm font-medium text-primary"
+                className="inline-flex min-h-12 items-center gap-1 text-sm font-medium text-primary-text"
               >
                 {t.ba.today.seeAll}
                 <ChevronRight className="size-4" aria-hidden="true" />

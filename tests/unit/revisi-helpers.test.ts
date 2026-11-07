@@ -9,16 +9,13 @@ describe('themeCookie', () => {
     expect(themeCookie('light', true)).toContain('; secure');
   });
 
-  it('removes the cookie for "system"', () => {
-    expect(themeCookie('system', false)).toBe('theme=; path=/; samesite=lax; max-age=0');
-  });
-
-  it('cycles system, light, dark and ignores junk', () => {
-    expect(nextTheme('system')).toBe('light');
+  it('has two themes only and a first visit is light, even for the retired "system" value', () => {
     expect(nextTheme('light')).toBe('dark');
-    expect(nextTheme('dark')).toBe('system');
-    expect(parseTheme('blue')).toBe('system');
-    expect(parseTheme(undefined)).toBe('system');
+    expect(nextTheme('dark')).toBe('light');
+    expect(parseTheme('dark')).toBe('dark');
+    expect(parseTheme('blue')).toBe('light');
+    expect(parseTheme('system')).toBe('light');
+    expect(parseTheme(undefined)).toBe('light');
   });
 });
 

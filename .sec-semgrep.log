@@ -1,0 +1,15 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 368 files tracked by git with 693 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>       8     368          Community     693                                                                
+  ts               87     362                                                                                           
+  js               81       2                                                                                           
+  bash              1       1                                                                                           
+                                                                                                                        
+time="2026-11-07T20:27:47+07:00" level=error msg="error waiting for container: unexpected EOF"

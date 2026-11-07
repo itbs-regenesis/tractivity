@@ -1,6 +1,7 @@
 import { UserRound } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { BrandLockup } from '@/components/brand/brand-lockup';
 import { Button } from '@/components/ui/button';
 import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
@@ -32,9 +33,8 @@ export function DashShell({
       </a>
 
       <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card lg:flex print:hidden">
-        <div className="grid gap-0.5 px-6 py-5">
-          <span className="text-lg font-bold tracking-tight text-primary">{id.app.name}</span>
-          <span className="text-xs text-muted-foreground">{id.app.tagline}</span>
+        <div className="px-5 py-5">
+          <BrandLockup size="md" subtitle />
         </div>
         <SideNav variant={variant} />
       </aside>

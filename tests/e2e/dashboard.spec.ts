@@ -49,26 +49,29 @@ test.describe('dashboard for the Manager', () => {
     await expect(page.locator('svg.recharts-surface').first()).toBeVisible();
   });
 
-  test('the attainment table lists BAs with a score and a status that is not only color', async ({
+  test('the attainment cards list BAs with a score and a status that is not only color', async ({
     page,
   }, info) => {
     await startAs(page, info, 'manager');
     await page.goto('/dasbor/capaian');
-    const rows = page.locator('tbody tr');
-    await expect(rows.first()).toBeVisible();
-    expect(await rows.count()).toBeGreaterThanOrEqual(10);
+    const cards = page.getByRole('listitem').filter({ has: page.getByRole('progressbar') });
+    await expect(cards.first()).toBeVisible();
+    expect(await cards.count()).toBeGreaterThanOrEqual(10);
     // each status pill carries a word and an icon, never color alone
     await expect(
       page
-        .getByText(/^(Merah|Kuning|Hijau)$/)
+        .getByText(/^(Perlu dikejar|Hampir|Tercapai|Merah|Kuning|Hijau)$/)
         .filter({ visible: true })
         .first(),
     ).toBeVisible();
+    // the lowest score comes first by default, and the order can be changed
+    await page.getByLabel('Urutkan').selectOption('name');
+    await expect(cards.first()).toBeVisible();
   });
 
   test('tables sort when a header is pressed', async ({ page }, info) => {
     await startAs(page, info, 'manager');
-    await page.goto('/dasbor/capaian');
+    await page.goto('/dasbor/penjualan?p=month');
     const header = page.getByRole('columnheader').first();
     await expect(header).toBeVisible();
     const sorter = header.getByRole('button');

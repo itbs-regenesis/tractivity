@@ -74,7 +74,7 @@ export function CountList({
             <div className="-mx-4 flex items-center justify-between bg-background px-4 py-2">
               <h2
                 id={`range-${group.range}`}
-                className="text-sm font-bold tracking-wide text-primary"
+                className="text-sm font-bold tracking-wide text-primary-text"
               >
                 {group.range}
               </h2>

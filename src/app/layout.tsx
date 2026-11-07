@@ -29,10 +29,6 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: BRAND.backgroundLight },
-    { media: '(prefers-color-scheme: dark)', color: BRAND.backgroundDark },
-  ],
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -40,7 +36,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const nonce = (await headers()).get('x-nonce') ?? '';
 
   return (
-    <html lang="id" data-theme={theme === 'system' ? undefined : theme}>
+    <html lang="id" data-theme={theme}>
+      <head>
+        <meta
+          name="theme-color"
+          content={theme === 'dark' ? BRAND.backgroundDark : BRAND.backgroundLight}
+        />
+      </head>
       <body>
         <NonceBridge nonce={nonce} />
         {/* cacheOnNavigation and reloadOnOnline stay off: the first would store authenticated

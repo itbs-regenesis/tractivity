@@ -104,7 +104,7 @@ export function AuditScreen() {
                   cell: (r) =>
                     r.before || r.after ? (
                       <details>
-                        <summary className="cursor-pointer text-xs text-primary">
+                        <summary className="cursor-pointer text-xs text-primary-text">
                           {t.dash.audit.showDetail}
                         </summary>
                         <pre className="mt-1 max-w-xl overflow-x-auto rounded bg-muted p-2 text-xs">

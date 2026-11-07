@@ -44,3 +44,16 @@ Thumbs.db
 
 # load test sessions (live tokens of a throwaway database)
 .load/
+
+# design skill used for UIUX review (a tool, not app source) and its working output
+taste-skill/
+.taste-skill/
+.dev-server.log
+.playwright-mcp/
+shot-*.png
+.tmp-*
+.verify.log
+.e2e.log
+.e2e2.log
+.build.log
+.sec-*.log

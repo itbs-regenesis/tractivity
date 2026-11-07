@@ -3,6 +3,7 @@
 import { Check, Copy } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
+import { BrandLockup } from '@/components/brand/brand-lockup';
 import { ClayScene, type SceneKind } from '@/components/illustrations/clay-scene';
 import { Button } from '@/components/ui/button';
 import { id as t } from '@/lib/i18n/id';
@@ -98,7 +99,11 @@ export function ErrorPanel({
   );
 
   return page ? (
-    <main id="main" className="flex min-h-dvh items-center px-4 py-10">
+    <main
+      id="main"
+      className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10"
+    >
+      <BrandLockup size="md" align="center" />
       {card}
     </main>
   ) : (

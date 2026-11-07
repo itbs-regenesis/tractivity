@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { AuthShell } from '@/components/auth/auth-shell';
 import { ChangePasswordForm } from '@/components/auth/change-password-form';
 import { id as t } from '@/lib/i18n/id';
 import { getCurrentUser } from '@/server/auth/current-user';
+import { getTheme } from '@/server/theme';
 
 export const metadata: Metadata = { title: t.auth.changeTitle };
 
@@ -12,18 +14,12 @@ export default async function ChangePasswordPage() {
   if (!user) redirect('/login');
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-6 py-12">
-      <div className="grid gap-2">
-        <div className="grid gap-0.5">
-          <p className="text-2xl font-bold tracking-tight text-primary">{t.app.name}</p>
-          <p className="text-sm text-muted-foreground">{t.app.tagline}</p>
-        </div>
-        <h1 className="text-xl font-semibold">{t.auth.changeTitle}</h1>
-        <p className="text-sm text-muted-foreground">
-          {user.mustChangePassword ? t.auth.changeIntro : t.auth.changeIntroVoluntary}
-        </p>
-      </div>
+    <AuthShell
+      theme={await getTheme()}
+      title={t.auth.changeTitle}
+      hint={user.mustChangePassword ? t.auth.changeIntro : t.auth.changeIntroVoluntary}
+    >
       <ChangePasswordForm forced={user.mustChangePassword} />
-    </main>
+    </AuthShell>
   );
 }

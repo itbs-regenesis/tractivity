@@ -1,4 +1,5 @@
 import type { ErrorCode } from '@/domain/errors';
+import { BRAND } from '@/lib/brand';
 import { idBa } from './id-ba';
 import { idConfirm } from './id-confirm';
 
@@ -8,11 +9,10 @@ import { idConfirm } from './id-confirm';
  */
 export const id = {
   app: {
-    name: 'Retail Tracker',
-    shortName: 'Retail Tracker',
-    tagline: 'Uriage Retail Productivity Tracker',
-    description:
-      'Uriage Retail Productivity Tracker: pantau produktivitas Brand Ambassador Uriage di outlet Guardian.',
+    name: BRAND.name,
+    shortName: BRAND.name,
+    tagline: BRAND.subtitle,
+    description: `${BRAND.name}, ${BRAND.subtitle}: pantau produktivitas Brand Ambassador Uriage di outlet Guardian.`,
   },
 
   errorPages: {
@@ -103,6 +103,7 @@ export const id = {
       label: 'Navigasi utama',
       today: 'Hari Ini',
       sell: 'Jual',
+      traffic: 'Traffic',
       performance: 'Performa',
       history: 'Riwayat',
       account: 'Akun',
@@ -112,6 +113,9 @@ export const id = {
       overview: 'Ringkasan',
       attainment: 'Capaian',
       sales: 'Penjualan',
+      traffic: 'Data traffic',
+      stock: 'Stok toko',
+      export: 'Ekspor data',
       attention: 'Perlu dilihat',
       attentionShort: 'Perhatian',
       verify: 'Verifikasi',
@@ -128,9 +132,10 @@ export const id = {
 
   theme: {
     label: 'Tema tampilan',
-    system: 'Ikuti sistem',
     light: 'Terang',
     dark: 'Gelap',
+    toLight: 'Pakai tampilan terang',
+    toDark: 'Pakai tampilan gelap',
   },
 
   offline: {
@@ -183,7 +188,6 @@ export const id = {
 
   auth: {
     loginTitle: 'Masuk',
-    loginHint: 'Masuk dengan akun dari atasan kamu. Bisa memakai nama pengguna atau email.',
     username: 'Nama pengguna atau email',
     password: 'Kata sandi',
     showPassword: 'Tampilkan kata sandi',
@@ -193,14 +197,14 @@ export const id = {
     logout: 'Keluar',
     loggingOut: 'Keluar...',
     codeTitle: 'Verifikasi dua langkah',
-    codeHint: 'Masukkan 6 angka dari aplikasi autentikator, atau satu kode pemulihan.',
+    codeHint: '6 angka dari aplikasi autentikator, atau satu kode pemulihan.',
     code: 'Kode',
     codeSubmit: 'Verifikasi',
-    rememberDevice: 'Ingat perangkat ini selama {n} hari',
-    rememberDeviceHint: 'Jangan dicentang di perangkat yang dipakai bersama.',
+    rememberDevice: 'Ingat perangkat ini {n} hari',
+    rememberDeviceHint: 'Jangan dicentang di perangkat bersama.',
     changeTitle: 'Ganti kata sandi',
-    changeIntro: 'Demi keamanan, buat kata sandi baru sebelum melanjutkan.',
-    changeIntroVoluntary: 'Perangkat lain akan otomatis keluar setelah kata sandi diganti.',
+    changeIntro: 'Buat kata sandi baru sebelum melanjutkan.',
+    changeIntroVoluntary: 'Perangkat lain otomatis keluar setelah kata sandi diganti.',
     currentPassword: 'Kata sandi saat ini',
     newPassword: 'Kata sandi baru',
     confirmPassword: 'Ulangi kata sandi baru',
@@ -220,10 +224,9 @@ export const id = {
 
   twoFactor: {
     title: 'Aktifkan verifikasi dua langkah',
-    intro:
-      'Akun Manager dan SPV wajib memakai verifikasi dua langkah. Pasang aplikasi autentikator (misalnya Google Authenticator), lalu pindai kode ini.',
+    intro: 'Wajib untuk akun Manager dan SPV. Selesai dalam 4 langkah.',
     scan: 'Pindai kode QR',
-    manual: 'Atau ketik kunci ini di aplikasi:',
+    manual: 'Tidak bisa memindai? Ketik kunci ini:',
     enter: 'Masukkan 6 angka yang tampil di aplikasi',
     confirm: 'Aktifkan',
     activated: 'Verifikasi dua langkah aktif.',
@@ -246,23 +249,20 @@ export const id = {
       save: 'Simpan kode pemulihan',
     },
     installTitle: 'Pasang aplikasi autentikator',
-    installBody:
-      'Buka toko aplikasi di ponsel, lalu pasang salah satu aplikasi autentikator. Aplikasinya gratis dan bekerja tanpa sinyal.',
+    installBody: 'Pasang aplikasi autentikator di ponsel. Gratis dan jalan tanpa sinyal.',
     installApps: 'Contoh: Google Authenticator, Microsoft Authenticator, Authy.',
     installDone: 'Aplikasi sudah terpasang',
     scanTitle: 'Pindai kode QR',
-    scanBody:
-      'Di aplikasi, pilih tambah akun lalu pindai kode ini. Bila tidak bisa memindai, ketik kunci di bawahnya.',
+    scanBody: 'Di aplikasi, pilih tambah akun lalu pindai kode ini.',
     copyKey: 'Salin kunci',
     keyCopied: 'Kunci tersalin',
     scanDone: 'Sudah terpindai',
     verifyTitle: 'Masukkan kode dari aplikasi',
-    verifyBody:
-      'Aplikasi menampilkan 6 angka yang berganti tiap 30 detik. Ketik angka yang tampil sekarang.',
+    verifyBody: 'Ketik 6 angka yang tampil sekarang. Angkanya berganti tiap 30 detik.',
     back: 'Kembali',
     saveTitle: 'Simpan kode pemulihan',
     saveBody:
-      'Kode ini dipakai bila ponsel hilang atau rusak. Tiap kode hanya berlaku sekali dan tidak akan ditampilkan lagi. Simpan di tempat aman, bukan di ponsel yang sama.',
+      'Dipakai bila ponsel hilang. Tiap kode berlaku sekali dan tidak ditampilkan lagi. Simpan di tempat aman.',
     copyCodes: 'Salin',
     downloadCodes: 'Unduh',
     printCodes: 'Cetak',

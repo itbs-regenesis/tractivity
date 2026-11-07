@@ -236,6 +236,8 @@ describe('settings', () => {
       hours_start: '08:00',
       hours_end: '22:00',
       outlier_sd: 2.5,
+      low_stock_units: 3,
+      stock_visit_stale_days: 14,
     });
   });
 

@@ -70,7 +70,7 @@ export function LoginForm() {
     <form onSubmit={submit} className="grid gap-5">
       {needCode ? (
         <div className="grid gap-2">
-          <p className="text-sm text-muted-foreground">{t.auth.codeHint}</p>
+          <p className="text-xs text-muted-foreground">{t.auth.codeHint}</p>
           <Label htmlFor={codeId}>{t.auth.code}</Label>
           <Input
             id={codeId}

@@ -33,7 +33,7 @@ type Props<T> = {
 const STICKY_HEAD =
   'max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:max-w-[10.5rem] max-sm:bg-muted';
 const STICKY_CELL =
-  'max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:max-w-[10.5rem] max-sm:bg-card max-sm:[box-shadow:6px_0_8px_-6px_rgb(66_86_150/0.25)]';
+  'max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:max-w-[10.5rem] max-sm:bg-card max-sm:[box-shadow:6px_0_8px_-6px_rgb(36_92_76/0.25)]';
 
 export function SortableTable<T>({
   caption,

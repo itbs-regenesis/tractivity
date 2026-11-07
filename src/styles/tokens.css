@@ -1,37 +1,42 @@
 /*
  * Design tokens. A rebrand is a change to this file only.
  *
- * Every color has a light value (in :root) and a dark value (the dark blocks below). The scheme
- * follows the system by default and is forced by data-theme="light" or data-theme="dark" on <html>.
+ * Two themes only: light (the default, in :root) and dark (:root[data-theme="dark"]). The server
+ * writes data-theme on <html> from the "theme" cookie and falls back to light, so a first visit is
+ * always light whatever the device prefers. There is no "follow the system" mode.
  * Plain custom properties, not light-dark(): the company tablets run a Chrome of unknown age.
  * Names follow the shadcn/ui convention so the component kit works unchanged.
+ * Brand: Regenesis green #17A57F is --primary, the fill of buttons, chips and marks. White on that
+ * green is only 3.1:1, so text ON it is the deep green --primary-foreground, and green TEXT on a
+ * light surface is the darker --primary-text (both reach AA).
  * Style: claymorphism. Soft, thick surfaces with layered shadows (--clay-*), very round corners,
- * calm pastel blues. The shape is never the only sign of a boundary: inputs and secondary buttons
+ * calm mint surfaces. The shape is never the only sign of a boundary: inputs and secondary buttons
  * keep a 1 px border (--input) that reaches 3:1.
- * Contrast is enforced by tests/unit/tokens-contrast.test.ts (WCAG AA); the shadow tokens and the
- * equality of the two dark blocks by tests/unit/tokens-clay.test.ts.
+ * Contrast is enforced by tests/unit/tokens-contrast.test.ts (WCAG AA); the shadow tokens by
+ * tests/unit/tokens-clay.test.ts.
  */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Surfaces and text: a cool canvas with raised clay cards, deep blue ink */
-  --background: #e9eef8;
-  --foreground: #1e2a47;
-  --card: #f5f7fd;
-  --card-foreground: #1e2a47;
-  --popover: #f5f7fd;
-  --popover-foreground: #1e2a47;
-  --muted: #dce3f3;
-  --muted-foreground: #54617f;
+  /* Surfaces and text: a mint canvas with raised clay cards, deep green ink */
+  --background: #e6f2ee;
+  --foreground: #10302a;
+  --card: #f3faf7;
+  --card-foreground: #10302a;
+  --popover: #f3faf7;
+  --popover-foreground: #10302a;
+  --muted: #d6e8e1;
+  --muted-foreground: #4e6a60;
 
-  /* One accent: blue (primary). Teal (accent-foreground) is for icons and small highlights */
-  --primary: #3b5bcc;
-  --primary-foreground: #ffffff;
-  --secondary: #dde5f8;
-  --secondary-foreground: #2a3a78;
-  --accent: #d4f0ec;
-  --accent-foreground: #17756c;
+  /* One accent: the brand green. --primary fills, --primary-text is green as text */
+  --primary: #17a57f;
+  --primary-foreground: #04231b;
+  --primary-text: #0c6e53;
+  --secondary: #d0e9df;
+  --secondary-foreground: #0c4a3a;
+  --accent: #e3f4ec;
+  --accent-foreground: #0a6650;
 
   /* Warm highlight, used sparingly for emphasis and gentle alerts */
   --warm: #9a4f10;
@@ -44,8 +49,8 @@
   --warning-soft: #fff0cc;
   --danger: #b83a4b;
   --danger-soft: #fce3e7;
-  --info: #2459a8;
-  --info-soft: #ddeafb;
+  --info: #1f6478;
+  --info-soft: #d9edf2;
 
   /* Destructive actions use the danger color */
   --destructive: var(--danger);
@@ -53,9 +58,9 @@
 
   /* Lines. --input and --ring must reach 3:1 against the surfaces (non text contrast).
      --border is only a soft divider, never the sole sign of a control. */
-  --border: #c5cee6;
-  --input: #7281a8;
-  --ring: #3b5bcc;
+  --border: #bcd8cd;
+  --input: #6a8f83;
+  --ring: #0f8566;
 
   /* Shape: cards are the roundest, controls a little less, chips and pills are full */
   --radius: 1.25rem;
@@ -70,32 +75,32 @@
     "Helvetica Neue", Arial, sans-serif;
 
   /* Elevation of overlays (sheets, dialogs, popovers) */
-  --shadow-color: rgb(46 64 128 / 0.16);
+  --shadow-color: rgb(28 78 64 / 0.16);
   --shadow-sm: 0 1px 2px var(--shadow-color);
   --shadow-md: 0 4px 12px var(--shadow-color);
   --shadow-lg: 0 12px 32px var(--shadow-color);
 
-  /* Clay surfaces: an outer shadow tinted blue (never black) down and to the right, a white
+  /* Clay surfaces: an outer shadow tinted green (never black) down and to the right, a white
      highlight up and to the left, a thin inner light on the top left edge and a thin inner shade
      on the bottom right edge. Hover and press are cross faded with a pseudo element so only
      opacity and transform ever animate. */
   --clay-raised:
-    7px 9px 20px rgb(66 86 150 / 0.2), -6px -6px 14px rgb(255 255 255 / 0.85),
-    inset 2px 2px 4px rgb(255 255 255 / 0.9), inset -3px -3px 6px rgb(92 108 168 / 0.12);
+    7px 9px 20px rgb(36 92 76 / 0.2), -6px -6px 14px rgb(255 255 255 / 0.85),
+    inset 2px 2px 4px rgb(255 255 255 / 0.9), inset -3px -3px 6px rgb(60 120 100 / 0.12);
   --clay-raised-hover:
-    10px 14px 28px rgb(66 86 150 / 0.26), -6px -6px 14px rgb(255 255 255 / 0.9),
-    inset 2px 2px 4px rgb(255 255 255 / 0.95), inset -3px -3px 6px rgb(92 108 168 / 0.14);
+    10px 14px 28px rgb(36 92 76 / 0.26), -6px -6px 14px rgb(255 255 255 / 0.9),
+    inset 2px 2px 4px rgb(255 255 255 / 0.95), inset -3px -3px 6px rgb(60 120 100 / 0.14);
   --clay-pressed:
-    2px 3px 6px rgb(66 86 150 / 0.18), -1px -1px 3px rgb(255 255 255 / 0.7),
-    inset 3px 3px 7px rgb(92 108 168 / 0.26), inset -2px -2px 5px rgb(255 255 255 / 0.8);
-  --clay-inset: inset 3px 3px 7px rgb(92 108 168 / 0.2), inset -3px -3px 6px rgb(255 255 255 / 0.9);
+    2px 3px 6px rgb(36 92 76 / 0.18), -1px -1px 3px rgb(255 255 255 / 0.7),
+    inset 3px 3px 7px rgb(60 120 100 / 0.26), inset -2px -2px 5px rgb(255 255 255 / 0.8);
+  --clay-inset: inset 3px 3px 7px rgb(60 120 100 / 0.2), inset -3px -3px 6px rgb(255 255 255 / 0.9);
   --clay-flat:
-    3px 4px 10px rgb(66 86 150 / 0.13), -3px -3px 8px rgb(255 255 255 / 0.7),
+    3px 4px 10px rgb(36 92 76 / 0.13), -3px -3px 8px rgb(255 255 255 / 0.7),
     inset 1px 1px 2px rgb(255 255 255 / 0.8);
 
   /* Shadow of the bars that stay on screen (top bar above content, bottom bars below it) */
-  --bar-shadow-up: 0 -8px 22px rgb(66 86 150 / 0.14);
-  --bar-shadow-down: 0 6px 16px rgb(66 86 150 / 0.1);
+  --bar-shadow-up: 0 -8px 22px rgb(36 92 76 / 0.14);
+  --bar-shadow-down: 0 6px 16px rgb(36 92 76 / 0.1);
 
   /* Space taken at the bottom of a phone screen by the bars that stay there. Toasts sit above it;
      the action bar of BA screens raises it while it is on screen. */
@@ -112,77 +117,23 @@
   --duration-slow: 300ms;
 }
 
-/* Dark values: the system asks for dark and the user did not force light. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --background: #151b2e;
-    --foreground: #e8ecf8;
-    --card: #1f2742;
-    --card-foreground: #e8ecf8;
-    --popover: #1f2742;
-    --popover-foreground: #e8ecf8;
-    --muted: #262f4f;
-    --muted-foreground: #a5b0ce;
-    --primary: #8ea6ff;
-    --primary-foreground: #10183a;
-    --secondary: #2b3664;
-    --secondary-foreground: #d6ddff;
-    --accent: #1b3b3e;
-    --accent-foreground: #6fd6c8;
-    --warm: #f0a269;
-    --warm-soft: #3f2a1c;
-    --success: #7fdba6;
-    --success-soft: #173b2b;
-    --warning: #f2c46b;
-    --warning-soft: #443414;
-    --danger: #ff9aa8;
-    --danger-soft: #4a1f29;
-    --info: #8dbbff;
-    --info-soft: #1b3358;
-    --destructive-foreground: #2a0a12;
-    --border: #323c5e;
-    --input: #6c7aa3;
-    --ring: #8ea6ff;
-    --shadow-color: rgb(4 8 24 / 0.55);
-    --clay-raised:
-      7px 9px 20px rgb(6 10 28 / 0.55), -5px -5px 12px rgb(255 255 255 / 0.05),
-      inset 2px 2px 4px rgb(255 255 255 / 0.07), inset -3px -3px 6px rgb(0 0 0 / 0.3);
-    --clay-raised-hover:
-      10px 14px 28px rgb(6 10 28 / 0.65), -5px -5px 12px rgb(255 255 255 / 0.07),
-      inset 2px 2px 4px rgb(255 255 255 / 0.09), inset -3px -3px 6px rgb(0 0 0 / 0.32);
-    --clay-pressed:
-      2px 3px 6px rgb(6 10 28 / 0.5), -1px -1px 3px rgb(255 255 255 / 0.04),
-      inset 3px 3px 7px rgb(0 0 0 / 0.42), inset -2px -2px 5px rgb(255 255 255 / 0.05);
-    --clay-inset: inset 3px 3px 7px rgb(0 0 0 / 0.4), inset -3px -3px 6px rgb(255 255 255 / 0.05);
-    --clay-flat:
-      3px 4px 10px rgb(6 10 28 / 0.45), -2px -2px 6px rgb(255 255 255 / 0.04),
-      inset 1px 1px 2px rgb(255 255 255 / 0.06);
-    --bar-shadow-up: 0 -8px 22px rgb(4 8 24 / 0.5);
-    --bar-shadow-down: 0 6px 16px rgb(4 8 24 / 0.45);
-  }
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #151b2e;
-  --foreground: #e8ecf8;
-  --card: #1f2742;
-  --card-foreground: #e8ecf8;
-  --popover: #1f2742;
-  --popover-foreground: #e8ecf8;
-  --muted: #262f4f;
-  --muted-foreground: #a5b0ce;
-  --primary: #8ea6ff;
-  --primary-foreground: #10183a;
-  --secondary: #2b3664;
-  --secondary-foreground: #d6ddff;
-  --accent: #1b3b3e;
-  --accent-foreground: #6fd6c8;
+  --background: #0e1815;
+  --foreground: #e6f2ee;
+  --card: #16241f;
+  --card-foreground: #e6f2ee;
+  --popover: #16241f;
+  --popover-foreground: #e6f2ee;
+  --muted: #1d2f29;
+  --muted-foreground: #a3bbb2;
+  --primary: #2ec9a0;
+  --primary-foreground: #03241b;
+  --primary-text: #4fdcb4;
+  --secondary: #1f3a32;
+  --secondary-foreground: #cdeee3;
+  --accent: #183a31;
+  --accent-foreground: #7ee3c4;
   --warm: #f0a269;
   --warm-soft: #3f2a1c;
   --success: #7fdba6;
@@ -191,26 +142,26 @@
   --warning-soft: #443414;
   --danger: #ff9aa8;
   --danger-soft: #4a1f29;
-  --info: #8dbbff;
-  --info-soft: #1b3358;
+  --info: #7fd0e6;
+  --info-soft: #16343d;
   --destructive-foreground: #2a0a12;
-  --border: #323c5e;
-  --input: #6c7aa3;
-  --ring: #8ea6ff;
-  --shadow-color: rgb(4 8 24 / 0.55);
+  --border: #2a4038;
+  --input: #6f9488;
+  --ring: #2ec9a0;
+  --shadow-color: rgb(1 10 7 / 0.55);
   --clay-raised:
-    7px 9px 20px rgb(6 10 28 / 0.55), -5px -5px 12px rgb(255 255 255 / 0.05),
+    7px 9px 20px rgb(2 12 9 / 0.55), -5px -5px 12px rgb(255 255 255 / 0.05),
     inset 2px 2px 4px rgb(255 255 255 / 0.07), inset -3px -3px 6px rgb(0 0 0 / 0.3);
   --clay-raised-hover:
-    10px 14px 28px rgb(6 10 28 / 0.65), -5px -5px 12px rgb(255 255 255 / 0.07),
+    10px 14px 28px rgb(2 12 9 / 0.65), -5px -5px 12px rgb(255 255 255 / 0.07),
     inset 2px 2px 4px rgb(255 255 255 / 0.09), inset -3px -3px 6px rgb(0 0 0 / 0.32);
   --clay-pressed:
-    2px 3px 6px rgb(6 10 28 / 0.5), -1px -1px 3px rgb(255 255 255 / 0.04),
+    2px 3px 6px rgb(2 12 9 / 0.5), -1px -1px 3px rgb(255 255 255 / 0.04),
     inset 3px 3px 7px rgb(0 0 0 / 0.42), inset -2px -2px 5px rgb(255 255 255 / 0.05);
   --clay-inset: inset 3px 3px 7px rgb(0 0 0 / 0.4), inset -3px -3px 6px rgb(255 255 255 / 0.05);
   --clay-flat:
-    3px 4px 10px rgb(6 10 28 / 0.45), -2px -2px 6px rgb(255 255 255 / 0.04),
+    3px 4px 10px rgb(2 12 9 / 0.45), -2px -2px 6px rgb(255 255 255 / 0.04),
     inset 1px 1px 2px rgb(255 255 255 / 0.06);
-  --bar-shadow-up: 0 -8px 22px rgb(4 8 24 / 0.5);
-  --bar-shadow-down: 0 6px 16px rgb(4 8 24 / 0.45);
+  --bar-shadow-up: 0 -8px 22px rgb(1 10 7 / 0.5);
+  --bar-shadow-down: 0 6px 16px rgb(1 10 7 / 0.45);
 }

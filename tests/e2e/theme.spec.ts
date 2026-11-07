@@ -9,13 +9,25 @@ import { expect, test } from './fixtures';
 const toggle = (page: import('@playwright/test').Page) =>
   page.getByRole('button', { name: /^Tema tampilan/ });
 const themeOf = (page: import('@playwright/test').Page) =>
-  page.evaluate(() => document.documentElement.dataset.theme ?? 'system');
+  page.evaluate(() => document.documentElement.dataset.theme ?? 'none');
 
 test.describe('theme switch', () => {
   // The long task check is a timing test: when four browsers share one CPU a task can be stretched.
   test.describe.configure({ retries: 2 });
 
-  test('cycles system, light, dark without reloading the page or calling the server', async ({
+  test('a first visit is light, even on a device that prefers dark', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/login');
+    expect(await themeOf(page)).toBe('light');
+    const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(background).toBe('rgb(230, 242, 238)'); // BRAND.backgroundLight
+    const bar = await page.evaluate(() =>
+      (document.querySelector('meta[name="theme-color"]') as HTMLMetaElement).content.toLowerCase(),
+    );
+    expect(bar).toBe(BRAND.backgroundLight);
+  });
+
+  test('there are two themes: light and dark switch without reloading the page or calling the server', async ({
     page,
   }, info) => {
     await startAs(page, info, 'baView');
@@ -27,9 +39,7 @@ test.describe('theme switch', () => {
     const requests: string[] = [];
     page.on('request', (r) => requests.push(`${r.method()} ${new URL(r.url()).pathname}`));
 
-    expect(await themeOf(page)).toBe('system');
-    await toggle(page).click();
-    await expect.poll(() => themeOf(page)).toBe('light');
+    expect(await themeOf(page)).toBe('light');
     await toggle(page).click();
     await expect.poll(() => themeOf(page)).toBe('dark');
 
@@ -45,16 +55,28 @@ test.describe('theme switch', () => {
     );
     expect(colors.every((c) => c === BRAND.backgroundDark)).toBe(true);
 
-    // back to the system choice restores the original tags
+    // and back: there is no third state
     await toggle(page).click();
-    await expect.poll(() => themeOf(page)).toBe('system');
+    await expect.poll(() => themeOf(page)).toBe('light');
     const restored = await page.evaluate(() =>
       [...document.querySelectorAll('meta[name="theme-color"]')].map((m) =>
         (m as HTMLMetaElement).content.toLowerCase(),
       ),
     );
-    expect(restored).toContain(BRAND.backgroundLight);
-    expect(restored).toContain(BRAND.backgroundDark);
+    expect(restored.every((c) => c === BRAND.backgroundLight)).toBe(true);
+  });
+
+  test('the logo follows the theme: green on light, white on dark', async ({ page }) => {
+    await page.goto('/login');
+    const shown = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLImageElement>('img.brand-logo')]
+          .filter((img) => getComputedStyle(img).display !== 'none')
+          .map((img) => img.getAttribute('src')),
+      );
+    expect(await shown()).toEqual(['/icons/logo-green.png']);
+    await toggle(page).click();
+    await expect.poll(shown).toEqual(['/icons/logo-white.png']);
   });
 
   test('the choice is remembered and drawn by the server on the next visit, so there is no flash', async ({
@@ -62,7 +84,6 @@ test.describe('theme switch', () => {
   }, info) => {
     await startAs(page, info, 'baView');
     await page.goto('/ba');
-    await toggle(page).click(); // light
     await toggle(page).click(); // dark
     await expect.poll(() => themeOf(page)).toBe('dark');
 
@@ -78,7 +99,7 @@ test.describe('theme switch', () => {
     await startAs(page, info, 'baView');
     await page.goto('/ba');
     await toggle(page).click();
-    await expect.poll(() => themeOf(page)).toBe('light');
+    await expect.poll(() => themeOf(page)).toBe('dark');
     expect(await page.evaluate(() => document.documentElement.className)).not.toContain(
       'theme-changing',
     );
@@ -107,7 +128,7 @@ test.describe('theme switch', () => {
     // 100 ms, and no single switch may freeze the page for a quarter of a second.
     const worst: number[] = [];
     let seen = 0;
-    for (const target of ['light', 'dark', 'system', 'light']) {
+    for (const target of ['dark', 'light', 'dark', 'light']) {
       await toggle(page).click();
       await expect.poll(() => themeOf(page)).toBe(target);
       await page.waitForTimeout(700);

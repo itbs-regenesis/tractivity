@@ -37,60 +37,60 @@ test.describe('the Lainnya menu (phone and tablet)', () => {
   });
 });
 
-test.describe('the filter row (Manager)', () => {
-  test('is one compact line with chips and a Filter button, and applies from a sheet or popover', async ({
-    page,
-  }, info) => {
+test.describe('the filters (Manager)', () => {
+  test('are in the page, not in a floating window, and apply at once', async ({ page }, info) => {
     await startAs(page, info, 'manager');
     await page.goto('/dasbor');
-    const row = page.getByRole('region', { name: 'Saring data' });
-    await expect(row).toBeVisible();
-    for (const chip of ['Bulan ini', 'Semua wilayah', 'Semua outlet', 'Semua BA']) {
-      await expect(row.getByText(chip, { exact: true })).toBeVisible();
+    const filters = page.getByRole('region', { name: 'Saring data' });
+    await expect(filters).toBeVisible();
+    // on a phone one button opens the fields in place
+    if (info.project.name === 'mobile') {
+      await filters.getByRole('button', { name: /^Filter/ }).click();
     }
-    const box = await row.boundingBox();
-    expect(box?.height ?? 999, 'the row is a single line').toBeLessThanOrEqual(64);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(filters.getByRole('button', { name: 'Bulan ini' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
-    await row.getByRole('button', { name: /^Filter/ }).click();
-    const panel = dialog(page);
-    await expect(panel).toBeVisible();
-    await panel.getByLabel('Wilayah').selectOption({ index: 1 });
-    const regionName = await panel.getByLabel('Wilayah').locator('option:checked').textContent();
-    await panel.getByRole('button', { name: 'Terapkan' }).click();
-    await expect(dialog(page)).toHaveCount(0);
-
-    // it is in the address, shows as a chip and is counted on the button
+    await filters.getByLabel('Wilayah').selectOption({ index: 1 });
+    // applied without any "Terapkan" button, it is in the address and survives a reload
     await expect(page).toHaveURL(/region=/);
-    await expect(row.getByText(regionName ?? '', { exact: true })).toBeVisible();
-    await expect(row.getByRole('button', { name: /1 filter aktif/ })).toBeVisible();
-
-    // and survives a reload
+    await expect(filters.getByRole('button', { name: 'Terapkan' })).toHaveCount(0);
+    const regionName = await filters.getByLabel('Wilayah').locator('option:checked').textContent();
     await page.reload();
+    if (info.project.name === 'mobile') {
+      await page
+        .getByRole('region', { name: 'Saring data' })
+        .getByRole('button', { name: /^Filter/ })
+        .click();
+    }
     await expect(
-      page.getByRole('region', { name: 'Saring data' }).getByText(regionName ?? ''),
-    ).toBeVisible();
+      page.getByRole('region', { name: 'Saring data' }).getByLabel('Wilayah'),
+    ).toHaveValue(/.+/);
+    expect(regionName).toBeTruthy();
 
     await page
       .getByRole('region', { name: 'Saring data' })
-      .getByRole('button', { name: /^Filter/ })
+      .getByRole('button', { name: 'Atur ulang' })
       .click();
-    await dialog(page).getByRole('button', { name: 'Atur ulang' }).click();
-    await expect(dialog(page)).toHaveCount(0);
     await expect(page).not.toHaveURL(/region=/);
-    await expect(row.getByText('Semua wilayah', { exact: true })).toBeVisible();
   });
 
-  test('Esc closes the panel and focus goes back to the button', async ({ page }, info) => {
+  test('stay where they are when the page scrolls: nothing floats', async ({ page }, info) => {
     await startAs(page, info, 'manager');
     await page.goto('/dasbor/penjualan');
-    const button = page
-      .getByRole('region', { name: 'Saring data' })
-      .getByRole('button', { name: /^Filter/ });
-    await button.click();
-    await expect(dialog(page)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(dialog(page)).toHaveCount(0);
-    await expect(button).toBeFocused();
+    const filters = page.getByRole('region', { name: 'Saring data' });
+    await expect(filters).toBeVisible();
+    const position = await filters.evaluate((el) => getComputedStyle(el).position);
+    expect(position).toBe('static');
+    const before = await filters.evaluate((el) => el.getBoundingClientRect().top);
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await page.waitForTimeout(250);
+    const after = await filters.evaluate((el) => el.getBoundingClientRect().top);
+    // it moved up with the page (or the page is too short to scroll): it never stays pinned
+    expect(after).toBeLessThanOrEqual(before);
+    if ((await page.evaluate(() => window.scrollY)) > 100) expect(after).toBeLessThan(before - 50);
   });
 });
 

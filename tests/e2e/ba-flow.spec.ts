@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
+import { skipCustomer } from './ui-helpers';
 
 // One BA works through a whole day, so these steps share state and run in order.
 test.describe.configure({ mode: 'serial' });
@@ -54,6 +55,7 @@ test.describe('a BA works one whole day', () => {
   test('a sale takes seconds and can be cancelled right after', async ({ page }, info) => {
     await startAs(page, info, 'baFlow');
     await page.goto('/ba/jual');
+    await skipCustomer(page);
 
     // a product tapped twice makes a line of 2
     await page
@@ -73,7 +75,8 @@ test.describe('a BA works one whole day', () => {
     await page.getByRole('button', { name: 'Batalkan' }).click();
     await expect(page.getByText('Transaksi dibatalkan.')).toBeVisible();
 
-    // the list is back, ready for the next customer
+    // the question about the next customer is back, then the list
+    await skipCustomer(page);
     await page
       .getByRole('button', { name: `Tambah ${product}` })
       .first()

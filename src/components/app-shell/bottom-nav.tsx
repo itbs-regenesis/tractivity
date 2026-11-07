@@ -71,7 +71,7 @@ export function BottomNav({ variant, className }: Props) {
                 aria-current={index === activeIndex ? 'page' : undefined}
                 className={cn(
                   ENTRY,
-                  index === activeIndex ? 'text-primary' : 'text-muted-foreground',
+                  index === activeIndex ? 'text-primary-text' : 'text-muted-foreground',
                 )}
               >
                 <Icon className="size-6" aria-hidden="true" />
@@ -84,7 +84,10 @@ export function BottomNav({ variant, className }: Props) {
           <li className="flex flex-1">
             <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
               <SheetTrigger
-                className={cn(ENTRY, overflowActive ? 'text-primary' : 'text-muted-foreground')}
+                className={cn(
+                  ENTRY,
+                  overflowActive ? 'text-primary-text' : 'text-muted-foreground',
+                )}
               >
                 <Ellipsis className="size-6" aria-hidden="true" />
                 <span>{id.nav.dash.more}</span>
@@ -103,7 +106,7 @@ export function BottomNav({ variant, className }: Props) {
                           href={item.href}
                           onClick={() => setMoreOpen(false)}
                           aria-current={isActivePath(pathname, item, homeHref) ? 'page' : undefined}
-                          className="flex min-h-12 items-center gap-3 rounded-2xl px-3 text-base transition-colors duration-150 hover:bg-secondary aria-[current=page]:bg-secondary aria-[current=page]:text-primary"
+                          className="flex min-h-12 items-center gap-3 rounded-2xl px-3 text-base transition-colors duration-150 hover:bg-secondary aria-[current=page]:bg-secondary aria-[current=page]:text-primary-text"
                         >
                           <Icon className="size-5" aria-hidden="true" />
                           {item.label}

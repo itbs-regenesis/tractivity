@@ -1,3 +1,5 @@
+import { BRAND } from '@/lib/brand';
+
 /**
  * Text of every "are you sure?" dialog and of the toasts that follow. Each dialog says what will
  * happen in a sentence or two and uses a specific verb on its button, never "OK". Dashboard texts
@@ -12,7 +14,7 @@ export const idConfirm = {
   },
 
   signOut: {
-    title: 'Keluar dari Retail Tracker?',
+    title: `Keluar dari ${BRAND.name}?`,
     body: 'Anda perlu masuk lagi untuk memakai aplikasi ini.',
     bodyBa: 'Kamu perlu masuk lagi untuk memakai aplikasi ini.',
     confirm: 'Ya, keluar',

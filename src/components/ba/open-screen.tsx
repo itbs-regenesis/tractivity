@@ -164,7 +164,7 @@ export function OpenScreen() {
                     </span>
                   </span>
                   {selected ? (
-                    <CircleCheck className="size-5 text-primary" aria-hidden="true" />
+                    <CircleCheck className="size-5 text-primary-text" aria-hidden="true" />
                   ) : null}
                 </label>
               );

@@ -31,22 +31,46 @@ export async function purgeDummy(
         union select id::text from targets where is_dummy
         union select id::text from sales where is_dummy
         union select id::text from shifts where is_dummy
+        union select id::text from traffic_reports where is_dummy
+        union select id::text from stock_visits where is_dummy
         union select id::text from anomaly_flags where is_dummy
         union select id::text from guardian_reports where is_dummy`;
 
-      await count('anomaly_flags', tx`delete from anomaly_flags where is_dummy`);
+      // flags computed later for a demo BA (a recompute after the seed) are not marked, but belong to it
+      await count(
+        'anomaly_flags',
+        tx`delete from anomaly_flags where is_dummy or ba_id in (select id from dummy_users)`,
+      );
       await tx`delete from reconciliation_results where report_id in (select id from guardian_reports where is_dummy)`;
       await tx`delete from guardian_report_rows where report_id in (select id from guardian_reports where is_dummy)`;
       await count('guardian_reports', tx`delete from guardian_reports where is_dummy`);
       await tx`delete from name_aliases where created_by in (select id from dummy_users)`;
       await tx`delete from import_templates where created_by in (select id from dummy_users)`;
 
-      await tx`delete from sale_items where sale_id in (select id from sales where is_dummy)`;
+      // work done by a demo account counts as demo data even when a row was not marked (a sale
+      // typed in by hand while trying the app out)
+      await tx`create temporary table dummy_shifts on commit drop as
+        select id from shifts where is_dummy or ba_id in (select id from dummy_users)`;
+      await tx`create temporary table dummy_sales on commit drop as
+        select id from sales where is_dummy or ba_id in (select id from dummy_users)
+          or shift_id in (select id from dummy_shifts)`;
+      await tx`delete from sale_customers where sale_id in (select id from dummy_sales)`;
+      await tx`delete from sale_items where sale_id in (select id from dummy_sales)`;
       // a corrected sale points at its original, so the replacements go first
-      await tx`delete from sales where is_dummy and corrected_from is not null`;
-      await count('sales', tx`delete from sales where is_dummy`);
-      await tx`delete from stock_counts where shift_id in (select id from shifts where is_dummy)`;
-      await count('shifts', tx`delete from shifts where is_dummy`);
+      await tx`delete from sales where id in (select id from dummy_sales) and corrected_from is not null`;
+      await count('sales', tx`delete from sales where id in (select id from dummy_sales)`);
+      await tx`delete from stock_counts where shift_id in (select id from dummy_shifts)`;
+      await count(
+        'traffic_reports',
+        tx`delete from traffic_reports where is_dummy or shift_id in (select id from dummy_shifts)`,
+      );
+      await tx`delete from stock_visit_items where visit_id in
+        (select id from stock_visits where is_dummy or visited_by in (select id from dummy_users))`;
+      await count(
+        'stock_visits',
+        tx`delete from stock_visits where is_dummy or visited_by in (select id from dummy_users)`,
+      );
+      await count('shifts', tx`delete from shifts where id in (select id from dummy_shifts)`);
       await count('non_working_days', tx`delete from non_working_days where is_dummy`);
       await count('targets', tx`delete from targets where is_dummy`);
       await count('kpi_definitions', tx`delete from kpi_definitions where is_dummy`);

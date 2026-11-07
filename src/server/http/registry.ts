@@ -31,6 +31,7 @@ import * as authSessions from '@/app/api/v1/auth/sessions/route';
 import * as authTrustedDevicesId from '@/app/api/v1/auth/trusted-devices/[id]/route';
 import * as authTrustedDevices from '@/app/api/v1/auth/trusted-devices/route';
 import * as exportsKind from '@/app/api/v1/exports/[kind]/route';
+import * as exportsAll from '@/app/api/v1/exports/all/route';
 import * as guardianRatios from '@/app/api/v1/guardian/ratios/route';
 import * as guardianReconciliation from '@/app/api/v1/guardian/reconciliation/route';
 import * as guardianReportsIdFinalize from '@/app/api/v1/guardian/reports/[id]/finalize/route';
@@ -70,10 +71,17 @@ import * as shiftsClose from '@/app/api/v1/shifts/close/route';
 import * as shiftsOpen from '@/app/api/v1/shifts/open/route';
 import * as shiftsOpeningSuggestion from '@/app/api/v1/shifts/opening-suggestion/route';
 import * as shifts from '@/app/api/v1/shifts/route';
+import * as stockVisitsId from '@/app/api/v1/stock-visits/[id]/route';
+import * as stockVisitsLast from '@/app/api/v1/stock-visits/last/route';
+import * as stockVisits from '@/app/api/v1/stock-visits/route';
+import * as stockVisitsWatch from '@/app/api/v1/stock-visits/watch/route';
 import * as targetsIdDeactivate from '@/app/api/v1/targets/[id]/deactivate/route';
 import * as targetsId from '@/app/api/v1/targets/[id]/route';
 import * as targets from '@/app/api/v1/targets/route';
 import * as today from '@/app/api/v1/today/route';
+import * as trafficIdRevisions from '@/app/api/v1/traffic/[id]/revisions/route';
+import * as traffic from '@/app/api/v1/traffic/route';
+import * as trafficToday from '@/app/api/v1/traffic/today/route';
 import * as usersIdReset2fa from '@/app/api/v1/users/[id]/reset-2fa/route';
 import * as usersIdResetPassword from '@/app/api/v1/users/[id]/reset-password/route';
 import * as usersId from '@/app/api/v1/users/[id]/route';
@@ -115,6 +123,7 @@ const MODULES: Array<Record<string, unknown>> = [
   authTrustedDevices,
   authTrustedDevicesId,
   exportsKind,
+  exportsAll,
   guardianRatios,
   guardianReconciliation,
   guardianReports,
@@ -154,10 +163,17 @@ const MODULES: Array<Record<string, unknown>> = [
   shiftsClose,
   shiftsOpen,
   shiftsOpeningSuggestion,
+  stockVisits,
+  stockVisitsId,
+  stockVisitsLast,
+  stockVisitsWatch,
   targets,
   targetsId,
   targetsIdDeactivate,
   today,
+  traffic,
+  trafficIdRevisions,
+  trafficToday,
   users,
   usersId,
   usersIdReset2fa,
