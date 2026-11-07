@@ -528,3 +528,85 @@ halaman BA paling banyak 15 persen di atas baseline (230.069 byte). Setelah taha
 teks dasbor; layar dasbor memakai `idStaff` (`id` ditambah `dash`, `src/lib/i18n/id-staff.ts`). Dua kamus kecil
 yang dipakai bersama (`conflict`, `validation`) pindah ke `id`. Hasil: 225.336 byte (+12,6 persen). Menambah
 teks dasbor tidak lagi menambah beban BA; teks baru yang dipakai BA masuk ke `id`, `id-ba` atau `id-confirm`.
+
+## Revisi 2: Tractivity (pilot test)
+
+**D95. Nama produk Tractivity, subjudul Regenesis Retail Productivity Tracker.** Menggantikan D69. Nama ditulis
+satu kali di `src/lib/brand.ts` (`BRAND.name`, `BRAND.subtitle`); kamus teks, manifes, penerbit TOTP, judul
+OpenAPI, nama berkas ekspor (`tractivity-...`) dan dialog keluar membacanya dari sana, dan aturan `old-app-name`
+di `pnpm check:rules` kini menolak nama lama ("Retail Tracker", "Uriage Retail", `retail-tracker`) di `src/` dan
+`tests/`. Nama internal tidak berubah (basis data `uriage`, peran, layanan Compose, header `X-Requested-With:
+uriage-ba`, awalan kuki): mengubahnya merusak instalasi dan tidak menguntungkan siapa pun. Penerbit TOTP berubah:
+akun 2FA yang sudah terdaftar tetap bekerja (kuncinya sama), hanya namanya di aplikasi autentikator tetap yang
+lama sampai didaftarkan ulang. Halaman masuk menampilkan logo dan nama sejajar dan di tengah (`BrandLockup`),
+dengan subjudul kecil di bawahnya.
+
+**D96. Dua tema, terang sebagai bawaan; filter dasbor tidak melayang.** Mode "ikuti sistem" dihapus. Kuki `theme`
+yang berisi `system` atau yang tidak dikenal dibaca sebagai terang, server selalu menulis `data-theme`, dan blok
+`prefers-color-scheme` di `tokens.css` dihapus: kunjungan pertama selalu terang, apa pun pilihan perangkat. Tombol
+tema bergantian terang dan gelap. Baris filter dasbor tidak lagi `sticky` dan tidak lagi membuka jendela mengambang
+(popover atau lembar bawah): bidangnya tampil langsung di halaman dan ikut bergulir. Di layar lebar semua bidang
+terlihat; di ponsel satu tombol "Filter" membuka dan menutup bidang yang sama di tempat (mendorong halaman ke bawah,
+bukan lapisan). Perubahan berlaku seketika, tanpa tombol "Terapkan".
+
+**D97. Hijau perusahaan #17A57F dengan kontras AA.** `--primary` adalah #17A57F persis (isi tombol, chip, tanda).
+Putih di atasnya hanya 3,1:1, jadi teks DI ATAS hijau memakai hijau tua `--primary-foreground` (#04231B, 5,3:1) dan
+teks hijau DI ATAS permukaan terang memakai `--primary-text` (#0C6E53, 4,9 sampai 5,9:1). Tautan, judul merek,
+navigasi aktif dan grafik memakai `--primary-text`. Biru di mana pun diganti hijau; "info" kini biru kehijauan.
+Tema gelap: hijau lebih terang (#2EC9A0) di atas permukaan hijau gelap netral. `tokens-contrast` menguji semua
+pasangan di kedua tema. Teks pendamping (`--muted-foreground`) dibuat lebih abu-abu selama masih 4,5:1.
+
+**D98. Logo perusahaan.** `public/icons/logo-green.png` dipakai di tema terang dan `logo-white.png` di tema gelap
+(dua gambar, stylesheet menampilkan yang cocok: tanpa kedipan, tanpa skrip). Ikon aplikasi (PWA, favicon, Apple)
+memakai burung dari logo, dipotong oleh `pnpm icons:generate`, putih di atas ubin hijau. Folder yang dipakai
+`public/icons/` (bukan `public/icon/`).
+
+**D99. Data pelanggan pada penjualan.** Tabel baru `sale_customers` (satu baris per penjualan baru, hanya tambah):
+nama dan nomor HP, atau `declined` (pelanggan tidak berkenan). Penjualan lama dan yang dimasukkan Manager tanpa data
+itu tidak punya baris (status NONE). Alasan tabel terpisah: tabel `sales` tidak boleh berubah selain kolom
+pembatalan, dan data pribadi lebih mudah dibatasi dan diaudit bila terpisah. Alur BA: tiap transaksi baru
+menanyakan pelanggan dulu (nama dan HP, atau "Lewati, pelanggan tidak berkenan"), baru produk. Nomor dinormalkan di
+server menjadi `+62...` (`src/domain/customer.ts`); nama dan nomor wajib berpasangan, salah satu saja ditolak. Hak
+baca: Manager melihat nama dan nomor; BA melihat nama dan nomor yang disamarkan untuk penjualannya sendiri; SPV
+hanya tahu ada atau tidaknya. Nama dan nomor tidak pernah masuk log audit (hanya `recorded`, `declined` atau
+`none`). Koreksi penjualan oleh Manager memindahkan pelanggan ke penjualan pengganti. Ekspor `pelanggan` hanya untuk
+Manager dan tercatat dengan penanda `personalData`. Rumus di nama dinetralkan di berkas ekspor.
+
+**D100. Data Traffic.** Tabel `traffic_reports`, hanya tambah, satu baris per penyimpanan (revisi) per hari kerja:
+orang yang datang ke toko, di-approach, melihat-lihat di counter Uriage, transaksi Uriage menurut kasir (boleh
+kosong) dan catatan. Angka adalah total berjalan yang boleh BA perbarui sepanjang hari; revisi terbaru yang berlaku
+dan yang lama tetap sebagai jejak. Aturan: di-approach dan melihat-lihat tidak boleh melebihi yang datang.
+"Transaksi Uriage" dihitung dari catatan penjualan BA saat dibaca, tidak disimpan, supaya tidak menyimpang dari
+penjualan; selisihnya dengan angka kasir ditandai di dasbor. Corong (datang, di-approach, melihat-lihat, membeli)
+dihitung hanya atas hari yang diisi, dan jumlah hari kerja yang belum diisi dilaporkan. BA mengisi di `/ba/traffic`
+(bisa offline lewat antrean yang sama); Manager dan SPV membaca di `/dasbor/traffic`. Koreksi oleh Manager belum
+ada (bukan permintaan).
+
+**D101. Cek stok toko oleh SPV.** Tabel `stock_visits` dan `stock_visit_items`, hanya tambah. SPV (atau Manager)
+memilih toko, menghitung stok rak untuk produk yang dihitung saja, dan boleh mencentang "sarankan restock ke
+Guardian" (lampu hijau untuk Manager). Ini pembacaan, bukan manajemen stok: tidak ada yang ditambah atau dikurangi.
+Batas "menipis" adalah pengaturan `low_stock_units` (bawaan 3) dan nilainya disimpan bersama kunjungan, jadi
+mengubah pengaturan tidak menulis ulang sejarah. Status toko di dasbor: RESTOCK (disarankan), LOW (ada produk
+menipis), STALE (hitungan lebih tua dari `stock_visit_stale_days`, bawaan 14), NONE (belum pernah), OK; yang perlu
+tindakan di atas, dan Ringkasan Manager menampilkan toko yang perlu restock. SPV membutuhkan sinyal untuk menyimpan
+(isian tetap di layar bila gagal); antrean offline hanya untuk BA.
+
+**D102. Ekspor lengkap untuk Manager.** `/dasbor/ekspor`: satu berkas Excel berisi semua data (satu lembar per
+jenis), atau tiap jenis sebagai Excel atau CSV. Harian, per periode: log penjualan (kini dengan jam diambil,
+pencatat dan, untuk Manager, pelanggan), pelanggan, data traffic (semua revisi), stok toko, hari kerja, stok harian
+BA, peringkat, log audit. Penuh: pengguna (tanpa kata sandi atau kunci), outlet, produk, KPI, target. Hanya Manager:
+pelanggan, pengguna, outlet, produk, KPI, target, log audit dan berkas "semua". SPV boleh data lapangan dan log
+penjualan tanpa pelanggan. Setiap unduhan tercatat (jenis, jumlah baris, periode), tidak isinya.
+
+**D103. Metadata tiap catatan.** Setiap catatan lapangan membawa dua jam dan pelakunya: `captured_at` (kapan dilihat
+atau dihitung, jam perangkat yang dibatasi server; di luar batas wajar jam server dipakai), `recorded_at` (kapan
+server menyimpan, resmi), `recorded_by`, `client_uuid` (percobaan ulang tidak menggandakan) dan `late` (tiba lebih
+lambat dari `late_sync_minutes`, misalnya dari tablet yang sempat offline). Penjualan memakai `client_time` dan
+`server_time` yang sudah ada. Dasbor dan ekspor menampilkan keduanya.
+
+**D104. Desain mengikuti taste-skill untuk layar aplikasi, dengan satu pengecualian yang disengaja.** Dipakai:
+angka besar sebagai tipe bukan ubin berikon, status = warna + ikon + kata, nol dicetak sebagai nol dan nilai hilang
+sebagai strip, angka rata kanan dengan angka tabular, keadaan kosong, memuat dan galat di dalam blok, hijau hanya
+pada data dan aksi. Tidak dipakai: aturan "tanpa bayangan" dan "tanpa gradien" skill itu, karena bahasa desain
+claymorphism disetujui pemilik (Revisi 1) dan hanya warnanya yang diminta berubah. Folder `taste-skill/` masuk
+`.gitignore` (alat, bukan kode aplikasi).

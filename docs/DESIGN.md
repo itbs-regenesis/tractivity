@@ -1,4 +1,4 @@
-# Design system (Retail Tracker)
+# Design system (Tractivity)
 
 Calm, soft and trustworthy. A BA with one hand at a counter should record a customer in under 20
 seconds; a Manager or SPV should grasp the team's situation in 5 seconds. Since Revision 1 the look
@@ -159,3 +159,25 @@ as a table ("Lihat sebagai tabel"), so nothing depends on color or hover.
 - `pnpm tools:shots`, `pnpm tools:perf`: screenshots and performance numbers, before and after
   (`docs/revisi-1/`); `NETWORK=fast3g` slows the network too. The BA home page may carry at most 15 percent
   more JavaScript than before the redesign (230,069 bytes); it is 225,336 (D94).
+
+
+## Revisi 2: hijau perusahaan, dua tema (D95 sampai D98, D104)
+
+- **Dua tema**: terang (bawaan, selalu pada kunjungan pertama) dan gelap. Tidak ada "ikuti sistem".
+  `tokens.css` hanya punya blok `:root` dan `:root[data-theme="dark"]`.
+- **Aksen**: `--primary` `#17A57F` (isi tombol, chip, tanda). Teks DI ATAS hijau memakai `--primary-foreground`
+  `#04231B` (5,3:1; putih hanya 3,1:1). Teks hijau DI ATAS permukaan memakai `--primary-text` `#0C6E53`
+  (4,9 sampai 5,9:1 di tema terang) atau `#4FDCB4` (tema gelap). Dasar gelap `#0E1815`, kartu `#16241F`,
+  hijau gelap netral, tanpa biru. Kedua pasangan diuji di `tokens-contrast.test.ts`.
+- **Logo**: `BrandLockup` (logo dan nama sejajar, di tengah pada halaman masuk) dengan `logo-green.png` di tema
+  terang dan `logo-white.png` di tema gelap. Ikon aplikasi: burung dari logo putih di atas ubin hijau.
+- **Teks bantu**: satu baris abu-abu kecil (`text-xs text-muted-foreground`), tidak lebih. Halaman masuk dan
+  pendaftaran 2FA hanya memuat judul, bidang, tombol dan satu baris bantuan.
+- **Gerak**: halaman muncul dengan fade, daftar naik satu per satu (`rise-list`, 45 ms, delapan pertama), tautan
+  dan tombol berubah warna lembut, tema berganti dengan View Transition, semuanya mati dengan
+  `prefers-reduced-motion`. Setiap layar punya kerangka memuat (skeleton) sebelum datanya datang.
+- **Filter dasbor**: di dalam halaman, tidak melayang dan tidak `sticky` (D96).
+- **KPI dan skor**: angka besar sebagai tipe, status = warna + ikon + kata, batas merah dan hijau ditandai pada
+  jalur skor (`ScoreHero`), baris KPI ringkas dengan bilah (`KpiRow`). Capaian per BA di dasbor berupa kartu
+  (inisial, skor, bilah, KPI yang dibuka) dengan ringkasan hijau, kuning dan merah.
+- **Pengecualian dari taste-skill**: claymorphism dipertahankan (bayangan dan lekuk), lihat D104.

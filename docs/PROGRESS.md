@@ -135,3 +135,22 @@ pengimpor yang tahan berkas berantakan (D88), hari yang lupa ditutup dan "Tutup 
 outlet bawaan diuji. **Kualitas antarmuka**: detektor tabrakan juga pada tema gelap, tes papan ketik,
 `prefers-reduced-motion`, emulasi jaringan lambat pada `tools:perf`. Belum diuji: Cloudflare Tunnel atau
 Caddy sungguhan, tablet BA sungguhan, dan pindai QR dengan aplikasi autentikator sungguhan.
+
+
+## Revisi 2: Tractivity, persiapan pilot test (D95 sampai D104)
+
+Setelah demo ke Manager dan SPV. **Merek dan tampilan**: nama Tractivity (satu sumber, aturan `check:rules`),
+logo perusahaan hijau dan putih, ikon PWA dari burung logo, hijau #17A57F dengan kontras AA (teks di atas hijau
+memakai hijau tua), dua tema dengan terang sebagai bawaan, halaman masuk dan 2FA diringkas, gerak halus dan
+skeleton, filter dasbor di dalam halaman (tidak melayang). **Fitur**: nama dan HP pelanggan pada penjualan (boleh
+dilewati, hanya Manager membaca nomor, tidak masuk log audit), Data Traffic oleh BA (revisi, dengan jam diambil
+dan dicatat) dan dasbor corong untuk Manager dan SPV, cek stok toko oleh SPV dengan status restock di dasbor
+Manager, layar Performa BA dan Capaian dirancang ulang, ekspor lengkap Manager (Excel satu berkas 16 lembar atau
+per jenis, hanya Manager untuk data pribadi). **Data**: empat tabel hanya tambah (migrasi 0004), metadata
+`captured_at`, `recorded_at`, `recorded_by`, `late` pada tiap catatan lapangan, antrean offline BA membawa
+pelanggan dan Data Traffic. **Pengujian**: 26 tes integrasi lapangan, 8 tes ekspor, tes tahan tanggal untuk data
+contoh (14 hari berturut-turut; menemukan dan memperbaiki tanda anomali contoh yang hilang pada hari tertentu),
+tes e2e baru untuk alur pelanggan, traffic, stok dan ekspor, serta penyesuaian tes lama (dua tema, filter di
+halaman, kartu capaian). `lint.mjs --app` taste-skill: 0 FAIL. gitleaks bersih. Belum dijalankan: Strix (butuh
+kunci LLM dan keputusan pemilik), Semgrep, Trivy, ZAP, Schemathesis dan uji beban untuk rute baru. Rincian:
+`docs/REPORT_REVISI_2.md`.

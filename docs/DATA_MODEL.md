@@ -1,7 +1,7 @@
 # Data model
 
 PostgreSQL 18, schema in `src/server/db/schema/*.ts` (Drizzle, snake_case columns), migrations in
-`drizzle/` (generated SQL plus two hand written files). Time is stored as `timestamptz` (UTC);
+`drizzle/` (generated SQL plus hand written triggers and privileges, latest `0004_field_data.sql`). Time is stored as `timestamptz` (UTC);
 business days are `date` columns computed in Asia/Jakarta. Primary keys are UUIDv7 made in the app.
 Rows created by `pnpm seed:dummy` carry `is_dummy = true`.
 
@@ -20,6 +20,9 @@ Rows created by `pnpm seed:dummy` carry `is_dummy = true`.
 | `stock_counts` | Opening (`BUKA`) and closing (`TUTUP`) count per shift and product | Primary key `(shift_id, kind, product_id)`; never deleted |
 | `sales` | One customer purchase | Unique `client_uuid` (a retry returns the first result); `server_time` (authoritative), `client_time`, `occurred_at`, `business_date`; immutable except `voided_at`, `voided_by`, `void_reason` (trigger); `corrected_from` for a Manager correction |
 | `sale_items` | Lines of a sale | Append only; `qty > 0`; `serial` reserved for later verification |
+| `sale_customers` | The customer of a new sale (D99) | One row per sale: name and phone (`+62...`) or `declined`; shape CHECK; append only; the Manager reads the number, the BA a masked one, the SPV only the status; never in the audit log |
+| `traffic_reports` | Data Traffic of a work day (D100) | One row per save (`revision`), newest is current; visitors, approached, browsing, shop counted Uriage purchases; `captured_at`, `recorded_at`, `recorded_by`, `late`, `client_uuid`; append only |
+| `stock_visits`, `stock_visit_items` | A supervisor's shelf count of one shop (D101) | Per product counted; `restock_advised`, `low_level` kept with the visit, `captured_at`, `recorded_at`, `late`; append only; a reading, never stock management |
 | `kpi_definitions` | KPI versions | `series_id` groups versions; `valid_from` inclusive, `valid_to` exclusive and null while open; versions of one series never overlap (exclusion constraint) |
 | `targets` | Target versions | Scope ALL, OUTLET, BA or BA_OUTLET; `weight`, `cap_pct`, `proportional`; optional date range; same version rule |
 | `non_working_days` | Days off per BA | Unique `(ba_id, business_date)` |
@@ -32,7 +35,7 @@ Rows created by `pnpm seed:dummy` carry `is_dummy = true`.
 
 ## Rules the database enforces
 
-- **Append only:** `audit_log` and `sale_items` reject UPDATE, DELETE and TRUNCATE (privilege removed
+- **Append only:** `audit_log`, `sale_items`, `sale_customers`, `traffic_reports`, `stock_visits` and `stock_visit_items` reject UPDATE, DELETE and TRUNCATE (privilege removed
   from the application role in `0002_privileges.sql`, and triggers as a second layer).
 - **A sale only changes by being voided**, once, with its three void fields together (trigger and
   CHECK). Shifts and stock counts are never deleted.
@@ -45,6 +48,20 @@ Rows created by `pnpm seed:dummy` carry `is_dummy = true`.
   master data are deactivated instead. Only `ba_regions` may be deleted (a BA changing region).
 - The demo data purge (`pnpm purge:dummy`) runs as the schema owner and announces itself to the
   triggers with `app.allow_purge`; the application role cannot do that (it has no DELETE).
+
+## Data flow of the field data (D99 to D103)
+
+```
+BA tablet ---- sale + customer ---------> POST /sales ---------> sales, sale_items, sale_customers, audit_log
+          \--- Data Traffic (revision) --> POST /traffic -------> traffic_reports, audit_log
+SPV phone ---- shelf counts + advice ----> POST /stock-visits --> stock_visits, stock_visit_items, audit_log
+Manager ------ read ---------------------> /traffic, /stock-visits/watch, /sales, /exports/*
+```
+
+Each write is one transaction with its audit record, idempotent on `client_uuid`, and carries the
+time it was seen (`captured_at`, device time kept within a day of the server) and the time the server
+stored it (`recorded_at`, authoritative). The BA outbox (IndexedDB) holds offline sales and Data
+Traffic and sends them in order, so a record that waited for a signal arrives with `late = true`.
 
 ## Roles
 

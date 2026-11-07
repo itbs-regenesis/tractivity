@@ -1,6 +1,6 @@
-# Panduan pengguna Retail Tracker
+# Panduan pengguna Tractivity
 
-Retail Tracker (Uriage Retail Productivity Tracker) mengukur produktivitas Brand Ambassador Uriage di outlet Guardian.
+Tractivity (Regenesis Retail Productivity Tracker) mengukur produktivitas Brand Ambassador Uriage di outlet Guardian.
 
 Dua halaman, masing-masing muat dicetak satu lembar A4: halaman 1 untuk BA, halaman 2 untuk
 Manager dan SPV.
@@ -133,3 +133,37 @@ Hak ini ditegakkan di server; tombol yang bukan hakmu memang tidak ditampilkan.
   dari CSV. **Pengaturan**: ambang warna (merah di bawah 70, hijau dari 100), batas input, jendela batal
   5 menit, lama ingat perangkat 2FA (0 = mati), selisih cocok-otomatis Guardian, ambang anomali.
   **Log audit**: siapa mengubah apa dan kapan; tidak bisa diubah atau dihapus.
+
+
+## Fitur baru untuk pilot test
+
+### BA: mencatat pelanggan, lalu produk
+1. Buka **Jual**. Layar pertama menanyakan **nama dan nomor HP pelanggan**.
+2. Isi keduanya lalu ketuk **Lanjut pilih produk**. Nomor boleh ditulis 0812 3456 7890, +62 812 ... atau 62812 ...
+3. Kalau pelanggan **tidak berkenan**, ketuk **Lewati, pelanggan tidak berkenan**. Transaksi tetap dicatat.
+4. Pilih produk dan jumlahnya, lalu **Simpan transaksi**. Di atas daftar produk ada nama pelanggan dan tombol **Ubah**.
+Hanya Manager yang bisa membaca nomor HP. Kamu melihat nama dan nomor yang disamarkan di riwayatmu.
+
+### BA: Data traffic
+Buka **Traffic** (atau kartu Data traffic di Hari Ini). Isi: orang yang datang ke toko, yang kamu approach, yang
+melihat-lihat di counter Uriage, dan (kalau bisa dibaca dari kasir) transaksi Uriage menurut toko. Angka boleh
+diperbarui sepanjang hari: tiap simpan menjadi satu versi baru. Jumlah transaksi Uriage dihitung otomatis dari
+catatan penjualanmu. Tanpa sinyal, data tersimpan di tablet dan terkirim sendiri.
+
+### SPV: cek stok toko
+1. Buka **Stok toko**, ketuk **Cek stok toko**.
+2. Pilih toko. Isi sisa stok di rak **hanya untuk produk yang kamu hitung**. Di samping tiap produk ada angka hitungan terakhir.
+3. Centang **Sarankan restock ke Guardian** kalau stok toko menipis dan perlu diminta ke Guardian. Tambahkan catatan bila perlu.
+4. **Simpan hitungan**. Manager langsung melihatnya. Butuh sinyal; kalau gagal, isianmu tetap di layar.
+
+### Manager: Data traffic, Stok toko, Ekspor
+- **Data traffic**: corong dari datang, di-approach, melihat-lihat sampai membeli, lalu rincian per hari kerja per BA.
+  Selisih antara angka kasir dan catatan BA ditandai. **Versi** membuka riwayat isian (siapa, kapan diambil, kapan dicatat).
+- **Stok toko**: toko yang perlu restock dan yang menipis ada di paling atas, juga di Ringkasan. Batas "menipis"
+  diatur di Pengaturan.
+- **Ekspor data**: unduh semua data dalam satu berkas Excel, atau tiap jenis sebagai Excel atau CSV. Data pelanggan
+  dan akun hanya untuk Manager, dan setiap unduhan tercatat di log audit.
+
+### Tampilan
+Aplikasi selalu dibuka dengan tampilan **terang**. Tombol bulan atau matahari di pojok atas bergantian ke tampilan gelap.
+Filter di dasbor tampil langsung di halaman dan ikut bergulir; perubahannya berlaku seketika.
