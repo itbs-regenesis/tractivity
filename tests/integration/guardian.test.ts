@@ -40,7 +40,7 @@ async function upload(cookie: string, month: string, fileName: string, bytes: Ui
         cookie,
         origin: APP_URL,
         host: 'app.test',
-        'x-requested-with': 'uriage-ba',
+        'x-requested-with': 'tractivity',
         'x-forwarded-for': freshIp(),
         'content-type': 'application/octet-stream',
         'x-file-name': encodeURIComponent(fileName),

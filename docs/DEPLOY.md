@@ -288,6 +288,37 @@ lalu akun itu mendaftar 2FA lagi saat masuk.
 Semua data di aplikasi yang baru dipasang kosong. **Jangan** menjalankan `seed:dummy` di server ini
 (skrip menolak berjalan di lingkungan produksi, termasuk di dalam Docker).
 
+### Cara cepat untuk pilot: satu perintah (`pilot:init`)
+
+Untuk pilot, semuanya dimuat sekaligus dari berkas Excel pemilik (lembar `COVERAGE BA`), lewat pengimpor
+dan layanan yang sama dengan layar, sehingga tercatat di *Log audit*: 31 SKU dan pengaturan bawaan, wilayah
+dan outlet, akun BA, Manager (Ari Sulistianti) dan SPV (nama sementara "John Doe"; ganti di halaman
+*Pengguna* setelah nama aslinya diketahui). Penjualan tetap kosong. Langkah 8 (membuat Manager pertama)
+tidak perlu lagi, karena Manager dibuat di sini. Basis data harus **tanpa data demo**: perintah menolak
+berjalan bila ada.
+
+```bash
+# 1. salin berkas Excel ke server (jangan masuk git) dan buat folder untuk kata sandi sementara
+mkdir -p secrets
+# 2. periksa dulu: hanya menampilkan rencana, tidak menyimpan apa pun
+dc run --rm -v "$PWD/Database BA URIAGE AND STORE.xlsx:/tmp/toko.xlsx:ro" tools \
+  node_modules/.bin/tsx scripts/pilot-init.ts --master /tmp/toko.xlsx
+# 3. simpan; kata sandi sementara tampil sekali dan ditulis ke secrets/akun-pilot.csv
+dc run --rm -v "$PWD/Database BA URIAGE AND STORE.xlsx:/tmp/toko.xlsx:ro" -v "$PWD/secrets:/tmp/secrets" tools \
+  node_modules/.bin/tsx scripts/pilot-init.ts --master /tmp/toko.xlsx --apply --credentials-out /tmp/secrets/akun-pilot.csv
+```
+
+Pilihan: `--manager "Nama"` dan `--spv "Nama"` mengganti nama bawaan. Perintah aman diulang: yang sudah ada
+dibiarkan, hanya akun baru yang mendapat kata sandi sementara. Bagikan kata sandi ke tiap orang, lalu **hapus
+`secrets/akun-pilot.csv` dan berkas Excel dari server**. Saat masuk pertama, tiap orang mengganti kata sandi;
+Manager dan SPV lalu memasang 2FA (lihat bagian 8). Di mesin pengembang: `pnpm db:reset` lalu
+`pnpm pilot:init -- --master "Database BA URIAGE AND STORE.xlsx" --apply --credentials-out secrets/akun-pilot.csv`.
+
+KPI dan target **tidak** diisi oleh perintah ini: itu keputusan Manager (langkah 6 di bawah). Sampai ada,
+halaman Capaian kosong dan Ringkasan menampilkan panel *Langkah awal* yang mengingatkannya.
+
+### Langkah demi langkah lewat layar (alternatif)
+
 Masuk sebagai Manager, lalu berurutan:
 
 1. **Pengaturan**: periksa ambang warna, batas input dan jam wajar. Nilai bawaan sudah masuk akal.
@@ -325,7 +356,7 @@ Setiap tahap bisa diperiksa dulu ("Periksa") sebelum disimpan, dan semua perubah
 
 ### Cadangan otomatis
 
-Layanan `backup` membuat satu berkas `uriage_TAHUNBULANTANGGAL_JAMMENITDETIK.dump` setiap hari
+Layanan `backup` membuat satu berkas `tractivity_TAHUNBULANTANGGAL_JAMMENITDETIK.dump` setiap hari
 pukul 02.00 WIB (ubah dengan `BACKUP_HOUR`) di folder `backups/` pada server, dan menghapus berkas
 yang lebih tua dari 14 hari (`BACKUP_KEEP_DAYS`). Berkas hanya disimpan bila bisa dibaca kembali,
 dan berkas lama hanya dihapus setelah cadangan baru berhasil.

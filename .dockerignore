@@ -15,3 +15,10 @@ secrets
 docs
 .vscode
 .idea
+# real data and trial leftovers in the repo root never go into an image layer (the build stage copies
+# the whole context): the owner's Excel files, credential lists, downloads and screenshots
+*.xlsx
+*.csv
+kredensial*
+shot-*.png
+.tmp-*

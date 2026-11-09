@@ -3,7 +3,7 @@
   "info": {
     "title": "Tractivity API",
     "version": "1",
-    "description": "Generated from the Zod schemas in src/lib/api-schemas.ts. Mutations need the headers Origin (the app origin) and X-Requested-With: uriage-ba. Run `pnpm docs:openapi` after changing an endpoint."
+    "description": "Generated from the Zod schemas in src/lib/api-schemas.ts. Mutations need the headers Origin (the app origin) and X-Requested-With: tractivity. Run `pnpm docs:openapi` after changing an endpoint."
   },
   "servers": [
     {
@@ -15,7 +15,7 @@
       "session": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "uriage_session"
+        "name": "tractivity_session"
       }
     }
   },

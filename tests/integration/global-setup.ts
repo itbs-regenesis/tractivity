@@ -20,7 +20,7 @@ declare module 'vitest' {
   }
 }
 
-const APP_DB = 'uriage_test';
+const APP_DB = 'tractivity_test';
 const PASSWORDS = { admin: 'admin_test', app: 'app_test', migrator: 'migrator_test' };
 
 async function waitUntilConnectable(url: string): Promise<void> {
@@ -76,8 +76,8 @@ export default async function setup(project: TestProject) {
     `postgres://${user}:${password}@${host}:${port}/${db}`;
 
   const urls: DbUrls = {
-    app: url('uriage_app', PASSWORDS.app, APP_DB),
-    migrator: url('uriage_migrator', PASSWORDS.migrator, APP_DB),
+    app: url('tractivity_app', PASSWORDS.app, APP_DB),
+    migrator: url('tractivity_migrator', PASSWORDS.migrator, APP_DB),
     admin: url('postgres', PASSWORDS.admin, 'postgres'),
     host,
     port,

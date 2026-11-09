@@ -283,7 +283,7 @@ describe('sessions', () => {
     const second = await call('POST', '/auth/login', {
       body: { username: user.username, password: PASSWORD },
       ip: freshIp(),
-      headers: { cookie: 'uriage_session=tokenyangdipasangpenyerang' },
+      headers: { cookie: 'tractivity_session=tokenyangdipasangpenyerang' },
     });
     expect(first.cookie).toBeTruthy();
     expect(second.cookie).toBeTruthy();

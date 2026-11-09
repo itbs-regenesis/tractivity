@@ -9,7 +9,7 @@ set -euo pipefail
 dir="${BACKUP_DIR:-/backups}"
 keep="${BACKUP_KEEP_DAYS:-14}"
 stamp="$(date +%Y%m%d_%H%M%S)"
-file="${dir}/uriage_${stamp}.dump"
+file="${dir}/tractivity_${stamp}.dump"
 partial="${file}.partial"
 
 mkdir -p "$dir"
@@ -21,5 +21,6 @@ pg_restore --list "$partial" > /dev/null
 mv "$partial" "$file"
 trap - EXIT
 
-find "$dir" -maxdepth 1 -name 'uriage_*.dump' -type f -mtime "+${keep}" -delete
+# files made before the rename (uriage_*) are pruned by the same rule
+find "$dir" -maxdepth 1 \( -name 'tractivity_*.dump' -o -name 'uriage_*.dump' \) -type f -mtime "+${keep}" -delete
 echo "backup ok: ${file} ($(du -h "$file" | cut -f1)), kept for ${keep} days"

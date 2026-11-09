@@ -47,9 +47,9 @@ describe('every endpoint, every kind of caller', () => {
       expect(anonymous.status).toBe(401);
       expect(anonymous.body.code).toBe('UNAUTHENTICATED');
       for (const cookie of [
-        'uriage_session=not-a-real-token',
-        'uriage_session=',
-        `uriage_session=${'a'.repeat(500)}`,
+        'tractivity_session=not-a-real-token',
+        'tractivity_session=',
+        `tractivity_session=${'a'.repeat(500)}`,
       ]) {
         expect((await probe(spec, cookie)).status, cookie.slice(0, 30)).toBe(401);
       }
