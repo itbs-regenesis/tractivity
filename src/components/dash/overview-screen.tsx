@@ -42,6 +42,7 @@ import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { usePoll } from '@/lib/use-poll';
 import { cn } from '@/lib/utils';
+import type { SetupStatus } from '@/server/services/setup';
 import { AnomalyLine } from './anomaly-line';
 import { FilterBar } from './filter-bar';
 import { BarList, changePct, EmptyLine, Panel, StatCard } from './panels';
@@ -286,11 +287,12 @@ function AttentionPanel() {
 export function OverviewScreen({
   today,
   canExport,
-  isManager,
+  setup,
 }: {
   today: BusinessDate;
   canExport: boolean;
-  isManager: boolean;
+  /** The checklist for the Manager; null for the SPV, who cannot act on it. */
+  setup: SetupStatus | null;
 }) {
   const { filters, update } = useFilters(today, 'month');
   const query = filterQuery(filters);
@@ -373,7 +375,7 @@ export function OverviewScreen({
 
       <FilterBar filters={filters} onChange={update} defaultPreset="month" />
 
-      {isManager ? <SetupPanel /> : null}
+      {setup ? <SetupPanel status={setup} /> : null}
 
       <section aria-label={t.dash.overview.title} className="grid gap-4">
         {overview.status === 'loading' ? <StatsSkeleton count={5} className={STATS_GRID} /> : null}
@@ -402,7 +404,8 @@ export function OverviewScreen({
               />
               <StatCard
                 label={t.dash.overview.perTransaction}
-                value={formatDecimal(o.unitsPerTransaction)}
+                // an average of nothing is a missing value, shown as a dash, never as 0,0
+                value={o.transactions === 0 ? '-' : formatDecimal(o.unitsPerTransaction)}
               />
               <StatCard
                 label={t.dash.overview.activeDays}
@@ -412,7 +415,7 @@ export function OverviewScreen({
               />
               <StatCard
                 label={t.dash.overview.perActiveDay}
-                value={formatDecimal(o.unitsPerActiveDay)}
+                value={o.activeDays === 0 ? '-' : formatDecimal(o.unitsPerActiveDay)}
               />
             </div>
             <ul

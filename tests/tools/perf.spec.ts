@@ -126,7 +126,7 @@ async function scenario(
   for (const step of steps) {
     const before = Date.now();
     await page.getByRole('link', { name: step.click, exact: true }).first().click();
-    await page.getByRole('heading', { level: 1, name: step.heading }).waitFor();
+    await page.getByRole('heading', { level: 1, name: step.heading }).waitFor({ timeout: 30_000 });
     const ms = Date.now() - before;
     await page.waitForTimeout(600);
     const p = await probe(page);
@@ -161,7 +161,8 @@ test('performance numbers', async ({ browser }) => {
     '/ba',
     /Halo/,
     [
-      { label: 'Jual', click: 'Jual', heading: /Catat penjualan/ },
+      // the sale screen opens with the question about the customer (D99)
+      { label: 'Jual', click: 'Jual', heading: /Siapa pelanggannya|Catat penjualan/ },
       { label: 'Performa', click: 'Performa', heading: /Performa saya/ },
       { label: 'Riwayat', click: 'Riwayat', heading: /Riwayat/ },
       { label: 'Akun', click: 'Akun', heading: /Akun/ },

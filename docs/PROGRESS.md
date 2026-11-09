@@ -154,3 +154,19 @@ tes e2e baru untuk alur pelanggan, traffic, stok dan ekspor, serta penyesuaian t
 halaman, kartu capaian). `lint.mjs --app` taste-skill: 0 FAIL. gitleaks bersih. Belum dijalankan: Strix (butuh
 kunci LLM dan keputusan pemilik), Semgrep, Trivy, ZAP, Schemathesis dan uji beban untuk rute baru. Rincian:
 `docs/REPORT_REVISI_2.md`.
+
+
+## Revisi 3: pilot dengan data nyata (D105 sampai D119)
+
+Satu hari sebelum pilot dengan pengguna sungguhan. **Data**: `pnpm pilot:init` memuat 31 SKU, 18 wilayah, 73 outlet,
+4 BA, Manager Ari Sulistianti dan SPV "John Doe" dari berkas Excel pemilik tanpa data demo (penjualan, KPI dan target
+kosong); basis data pengembangan direset; kata sandi sementara ke `secrets/` (diabaikan git). **Nama**: semua nama
+internal menjadi tractivity (basis data, peran, Docker, cookie, header, cadangan, penerbit autentikator). **Tampilan**:
+Fredoka dan Quicksand, satu sistem warna mint dengan kontras teruji di dua tema, dropdown dan kalender buatan sendiri,
+tabel 20 baris, kerangka berbentuk isi, bilah progres, `PageHeader` dan `Section` di semua halaman, kontrol dashboard
+satu tinggi, kotak centang seragam, logo hanya burung dan nama, dashboard tanpa header di laptop (sakelar tema di
+bawah logo, menu aksi baris tabel), grafik garis lurus dengan periode berjalan putus-putus, corong Data Traffic
+bernama. **Fitur**: Ctrl K, halaman Bantuan, panel Langkah awal, Excel baku dengan lembar Info, kepala cetak.
+**Pengujian**: 440 unit, 984 integrasi, 246 e2e lulus (ponsel dan desktop), tes tautan dan kontrol baru, alur akun nyata
+di peramban. Belum dijalankan: Strix, Semgrep, Trivy, ZAP, Schemathesis, uji beban baru, tablet dan Tunnel sungguhan.
+Rincian: `docs/REPORT_REVISI_3.md`.

@@ -2,7 +2,7 @@ Fonts in this folder (self hosted, no CDN):
 
 - Fredoka (headings): fredoka-latin-wght.woff2
 - Quicksand (text): quicksand-latin-wght.woff2
-- Montserrat, digits only (tabular figures): montserrat-latin-wght.woff2
+- Montserrat, digits only (tabular figures): montserrat-digits-wght.woff2 (the digits 0 to 9 only, a subset of Montserrat Variable)
 
 All three are licensed under the SIL Open Font License 1.1. Their copyright lines and the license text follow.
 

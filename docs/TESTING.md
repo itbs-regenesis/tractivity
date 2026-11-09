@@ -8,9 +8,9 @@ aturan atau basis data kerentanannya sendiri). Hasil disimpan di `docs/reports/`
 
 | Perintah | Isi | Butuh |
 |---|---|---|
-| `pnpm check:rules` | Daftar "jangan lakukan" dari CLAUDE.md sebagai pemindaian teks (tanda pisah panjang, dialog bawaan peramban, CDN, `dangerouslySetInnerHTML`, membaca header alamat klien di luar `client-ip.ts`, nama lama) | tidak ada |
+| `pnpm check:rules` | Daftar "jangan lakukan" dari CLAUDE.md sebagai pemindaian teks (tanda pisah panjang, dialog bawaan peramban, `<select>` dan input tanggal bawaan peramban, CDN, `dangerouslySetInnerHTML`, membaca header alamat klien di luar `client-ip.ts`, nama lama) | tidak ada |
 | `pnpm lint`, `pnpm typecheck` | Biome, `tsc --noEmit` | tidak ada |
-| `pnpm test:unit` | Logika murni: mesin KPI, anomali, aturan hari kerja, pencocokan nama dan pembaca laporan Guardian (termasuk kumpulan uji emas dan berkas berantakan), token desain (kontras dan clay), alamat klien, keamanan unggahan | tidak ada |
+| `pnpm test:unit` | Logika murni: mesin KPI, anomali, aturan hari kerja, pencocokan nama dan pembaca laporan Guardian (termasuk kumpulan uji emas dan berkas berantakan), token desain (kontras dan clay), kalender, format berkas Excel baku, alamat klien, keamanan unggahan | tidak ada |
 | `pnpm test:integration` | Layanan dan API nyata di PostgreSQL 18 (Testcontainers): matriks otorisasi tiap rute, aturan kerja, ekspor, Guardian, keamanan, pembatas laju, perangkat tepercaya, hari yang terlewat | Docker |
 | `pnpm verify` | Semua di atas ditambah build produksi | Docker |
 | `pnpm test:e2e` atau `pnpm verify:e2e` | Playwright pada build produksi, proyek `mobile` dan `desktop`, basis data sendiri `tractivity_e2e` | Docker (PostgreSQL dev menyala: `pnpm dev:up`) |
@@ -35,6 +35,12 @@ mengujinya untuk setiap peran (daftar rute dibuat oleh `pnpm registry:generate`)
 - `theme.spec.ts`: ganti tema tanpa muat ulang dan tanpa long task di atas 100 ms pada CPU 4x lebih lambat.
 - `security.spec.ts`: header keamanan dan CSP (nonce berubah tiap permintaan), `no-store` untuk yang
   berautentikasi, teks bebas tidak pernah jalan sebagai skrip, penolakan penulisan lintas asal.
+- `controls.spec.ts` (Revisi 3): dropdown (daftar, papan ketik, Esc), kalender (pilih hari, Esc), chip periode,
+  halaman 20 baris dengan kontrol halaman, rangka dashboard (tanpa header di laptop, sakelar tema di bawah logo,
+  hanya tombol tema di ponsel), Ctrl K dan halaman Bantuan.
+- `links.spec.ts` (Revisi 3): membuka setiap halaman setiap peran, mengikuti setiap tautan di dalamnya, menolak
+  tautan yang galat, menuju "#", keluar aplikasi atau membuka tab baru tanpa `rel="noopener"`, dan membuktikan menu
+  tiap peran tidak menawarkan halaman terlarang.
 - Setiap tes gagal bila ada galat konsol, pelanggaran CSP atau permintaan ke asal selain milik sendiri.
 
 ## 3. Keamanan

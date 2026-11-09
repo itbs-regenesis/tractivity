@@ -3,16 +3,15 @@ import { OverviewScreen } from '@/components/dash/overview-screen';
 import { businessDateOf } from '@/domain/dates';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { requireUser } from '@/server/auth/current-user';
+import { getDb } from '@/server/db/client';
+import { getSetupStatus } from '@/server/services/setup';
 
 export const metadata: Metadata = { title: t.dash.overview.title };
 
 export default async function Page() {
   const user = await requireUser(['MANAGER', 'SPV']);
-  return (
-    <OverviewScreen
-      today={businessDateOf(new Date())}
-      canExport
-      isManager={user.role === 'MANAGER'}
-    />
-  );
+  const now = new Date();
+  // the checklist is for the Manager only, and is worked out here so it is in the first HTML
+  const setup = user.role === 'MANAGER' ? await getSetupStatus(getDb(), now) : null;
+  return <OverviewScreen today={businessDateOf(now)} canExport setup={setup} />;
 }

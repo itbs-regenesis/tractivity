@@ -3,8 +3,9 @@
  * needs nothing more. Three faces, each with one job:
  *   Fredoka    headings, the name, big figures: a rounded face that matches the clay shapes
  *   Quicksand  all running text, labels and controls
- *   Tractivity Figures  the digits 0 to 9 only, taken from Montserrat. Fredoka and Quicksand have no
- *              tabular figures (a "1" is much narrower than a "0", tests/unit/fonts.test.ts), so
+ *   Tractivity Figures  the digits 0 to 9 only, taken from Montserrat and cut down to those ten glyphs
+ *              (9 KB instead of 38 KB; the wght axis and the tnum feature are kept). Fredoka and
+ *              Quicksand have no tabular figures (a "1" is much narrower than a "0", tests/unit/fonts.test.ts), so
  *              numbers in tables and counters use these digits and stay in line (D106).
  * The weight ranges are clamped on purpose: text asked for 400 is drawn at 500, because Quicksand
  * is too thin below that at small sizes, and Fredoka never goes above 600 (700 looks like a
@@ -37,6 +38,6 @@
   font-style: normal;
   font-display: swap;
   font-weight: 500 700;
-  src: url("/fonts/montserrat-latin-wght.woff2") format("woff2");
+  src: url("/fonts/montserrat-digits-wght.woff2") format("woff2");
   unicode-range: U+0030-0039;
 }

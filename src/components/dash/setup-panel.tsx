@@ -1,48 +1,25 @@
-'use client';
-
 import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-import { api } from '@/lib/api-client';
-import type { UserDto } from '@/lib/api-schemas';
-import type { KpiDto } from '@/lib/api-schemas-kpi';
 import { fill } from '@/lib/i18n/fill';
 import { idStaff as t } from '@/lib/i18n/id-staff';
-import { useAsync } from '@/lib/use-async';
 import { cn } from '@/lib/utils';
+import type { SetupStatus } from '@/server/services/setup';
 
 type Step = { key: string; done: boolean; title: string; detail: string; href: string };
 
 /**
  * "Langkah awal" (D115): what the Manager still has to do before the numbers on this page mean
- * anything, worked out from the data itself: KPIs with a target (without them the Capaian page has
- * nothing to score), every BA signed in once, and a first sale. It disappears by itself when all
- * three are done, so a running installation never sees it. Manager only: the SPV cannot fix any of
- * the three.
+ * anything, worked out from the data itself on the server (services/setup.ts): KPIs with a target
+ * (without them the Capaian page has nothing to score), every BA signed in once, and a first sale.
+ * It disappears by itself when all three are done, so a running installation never sees it. Manager
+ * only: the SPV cannot fix any of the three. It has no state and fetches nothing.
  */
-export function SetupPanel() {
-  const kpis = useAsync(() => api<{ items: KpiDto[] }>('GET', '/kpis'), []);
-  const bas = useAsync(
-    () => api<{ items: UserDto[] }>('GET', '/users', { query: { limit: 100, role: 'BA' } }),
-    [],
-  );
-  // any sale at all, of any day: one row is enough to know
-  const sales = useAsync(
-    () => api<{ items: unknown[] }>('GET', '/sales', { query: { limit: 1 } }),
-    [],
-  );
-
-  if (kpis.status === 'loading' || bas.status === 'loading' || sales.status === 'loading') {
-    return <Skeleton className="h-36 w-full rounded-[var(--radius-card)]" />;
-  }
-  // a failure here must not push an error onto the page: the panel is a help, not data
-  if (kpis.status !== 'ready' || bas.status !== 'ready' || sales.status !== 'ready') return null;
-  const firstSale = sales.data.items.length > 0;
-
-  const withTarget = kpis.data.items.filter((kpi) => kpi.isActive && kpi.targets.length > 0).length;
-  const accounts = bas.data.items.filter((user) => user.isActive);
-  const signedIn = accounts.filter((user) => user.lastLoginAt !== null).length;
+export function SetupPanel({ status }: { status: SetupStatus }) {
+  const withTarget = status.kpisWithTarget;
+  const accounts = status.activeBas;
+  const signedIn = status.signedInBas;
+  const firstSale = status.hasSales;
 
   const steps: Step[] = [
     {
@@ -57,9 +34,9 @@ export function SetupPanel() {
     },
     {
       key: 'ba',
-      done: accounts.length > 0 && signedIn === accounts.length,
+      done: accounts > 0 && signedIn === accounts,
       title: t.dash.overview.setup.ba,
-      detail: fill(t.dash.overview.setup.baProgress, { n: signedIn, total: accounts.length }),
+      detail: fill(t.dash.overview.setup.baProgress, { n: signedIn, total: accounts }),
       href: '/dasbor/pengguna',
     },
     {

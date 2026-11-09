@@ -629,7 +629,7 @@ Quicksand dan Poppins tidak punya angka tabular (diukur di Chromium: lebar angka
 Quicksand dipilih atas Poppins dan Montserrat karena bentuknya yang bulat cocok dengan claymorphism. Berkas ada di
 `public/fonts` (tanpa CDN, lisensi OFL di `LICENSES.txt`), dimuat dengan `preload` dan cache setahun. Satu skala ukuran
 (`globals.css`, `@theme`): tidak ada teks di bawah 13 px, tinggi baris tanpa satuan. Bobot dijepit di `fonts.css` supaya
-tidak ada bold palsu. Cara mengubah: `src/styles/fonts.css`, `tokens.css` (`--font-*`) dan `public/fonts`.
+tidak ada bold palsu. Digit Montserrat dipotong menjadi sepuluh glyph (9 KB dari 38 KB; sumbu bobot dan fitur `tnum` tetap, diperiksa lebar angkanya) dan ikut di-preload (`tests/unit/fonts.test.ts` menjaga berkas, ukuran dan preload). Cara mengubah: `src/styles/fonts.css`, `tokens.css` (`--font-*`) dan `public/fonts`.
 
 **D107. Sistem warna satu keluarga.** Satu keluarga netral berwarna mint; hijau merek `#17A57F` hanya sebagai isi
 (tombol, chip, penanda aktif), teks di atas hijau memakai `--primary-foreground`, teks hijau di permukaan memakai
@@ -688,8 +688,8 @@ Setiap grafik punya tabel tersembunyi untuk pembaca layar. Animasi masuk lewat C
 tidak tampak di bawah CSP ketat pada peramban tanpa kepala).
 
 **D115. Panel "Langkah awal" di Ringkasan.** Hanya untuk Manager, dan hilang sendiri bila semua selesai: KPI aktif dengan
-target (tanpa itu Capaian tidak punya yang dinilai), semua BA sudah pernah masuk, dan penjualan pertama. Dihitung dari
-data (`/kpis`, `/users`, `/sales?limit=1`); bila salah satu gagal dimuat panelnya diam, tidak menampilkan galat.
+target (tanpa itu Capaian tidak punya yang dinilai), semua BA sudah pernah masuk, dan penjualan pertama. Dihitung di server saat halaman dibuat (`services/setup.ts`, diuji di `setup-status.test.ts`) sehingga ada di HTML pertama:
+tanpa permintaan tambahan dan tanpa halaman yang bergeser.
 
 **D116. Data nyata untuk pilot, tanpa demo.** `pnpm pilot:init` memuat 31 SKU dan pengaturan bawaan, wilayah dan outlet
 dari lembar "COVERAGE BA" berkas Excel pemilik, akun BA, serta Manager dan SPV, memakai pengimpor dan layanan yang sama
@@ -716,3 +716,9 @@ berfilter, format angka per kolom (bilangan bulat `#,##0`, pecahan `#,##0.0`), l
 lembar beserta jumlah baris). Lembar Info di urutan terakhir pada berkas tunggal (data tetap lembar pertama) dan di
 urutan pertama pada "semua data". Nama berkas seragam `tractivity-<jenis>_<dari>_<sampai>.xlsx`. CSV tetap murni data
 (UTF-8 dengan BOM). Cetak dari layar memakai kepala cetak yang sama (D112).
+
+**D120. Kecepatan.** Yang dilakukan: huruf lokal dengan preload dan cache setahun, digit dipotong, grafik dimuat malas
+dan tidak dimuat sama sekali bila belum ada data, kerangka berbentuk isi (tanpa pergeseran), panel Langkah awal dari
+server, tabel dipagi 20 baris. Yang tidak: cache "basi lalu segarkan" untuk data dasbor (perlu kunci permintaan yang
+jelas di `useAsync`; ditunda sampai ada keluhan nyata). Anggaran JavaScript halaman Hari Ini BA tetap 230.069 B (D94);
+angka dan perbandingan ada di `docs/REPORT_REVISI_3.md`.
