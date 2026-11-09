@@ -63,9 +63,9 @@ mengganti kata sandi lalu mulai hari kerja dan mencatat penjualan; Manager dan S
 | Lapisan | Hasil |
 |---|---|
 | `pnpm verify` | lulus seluruhnya: pemeriksa aturan, lint Biome (498 berkas), typecheck, build produksi |
-| Unit | 440 lulus (33 berkas): termasuk format Excel baku, kalender, aturan pemindaian baru, kontras token |
-| Integrasi (PostgreSQL 18, Testcontainers) | 984 lulus (18 berkas): termasuk matriks otorisasi tiap rute dan ekspor |
-| E2E Playwright (ponsel dan desktop, build produksi) | 246 lulus, 0 gagal, 26 dilewati sesuai rancangan (tes yang hanya untuk satu proyek), 2 tes waktu tema lulus pada percobaan ulang (bagian 6) |
+| Unit | 446 lulus (34 berkas): termasuk format Excel baku, kalender, aturan pemindaian baru, kontras token |
+| Integrasi (PostgreSQL 18, Testcontainers) | 984 lulus (18 berkas) pada `pnpm verify`, ditambah 1 tes baru (status Langkah awal) yang lulus sendiri: termasuk matriks otorisasi tiap rute dan ekspor |
+| E2E Playwright (ponsel dan desktop, build produksi) | 246 lulus pada putaran penuh (0 gagal), lalu 63 lulus pada putaran ulang spec yang terdampak setelah perubahan terakhir, 26 dilewati sesuai rancangan (tes yang hanya untuk satu proyek), 2 tes waktu tema lulus pada percobaan ulang (bagian 6) |
 | Alur nyata di peramban sungguhan (server pengembangan, data nyata) | BA: masuk dengan kata sandi sementara, wajib ganti, mulai hari kerja (31 produk), 2 penjualan. Manager dan SPV: ganti kata sandi, 2FA dengan kode TOTP, kode pemulihan, masuk Ringkasan. Tanpa galat konsol. Basis data lalu direset lagi ke keadaan awal. |
 
 Putaran e2e pertama menemukan 14 kegagalan yang semuanya diperbaiki: layar 320 px menggulir ke samping dan bilah bawah

@@ -167,6 +167,6 @@ tabel 20 baris, kerangka berbentuk isi, bilah progres, `PageHeader` dan `Section
 satu tinggi, kotak centang seragam, logo hanya burung dan nama, dashboard tanpa header di laptop (sakelar tema di
 bawah logo, menu aksi baris tabel), grafik garis lurus dengan periode berjalan putus-putus, corong Data Traffic
 bernama. **Fitur**: Ctrl K, halaman Bantuan, panel Langkah awal, Excel baku dengan lembar Info, kepala cetak.
-**Pengujian**: 440 unit, 984 integrasi, 246 e2e lulus (ponsel dan desktop), tes tautan dan kontrol baru, alur akun nyata
+**Pengujian**: 446 unit, 985 integrasi, 246 e2e lulus (ponsel dan desktop), tes tautan dan kontrol baru, alur akun nyata
 di peramban. Belum dijalankan: Strix, Semgrep, Trivy, ZAP, Schemathesis, uji beban baru, tablet dan Tunnel sungguhan.
 Rincian: `docs/REPORT_REVISI_3.md`.
