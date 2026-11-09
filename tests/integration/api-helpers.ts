@@ -29,7 +29,7 @@ export type ApiResponse = {
   // biome-ignore lint/suspicious/noExplicitAny: tests read fields of decoded JSON of many shapes
   body: any;
   headers: Headers;
-  /** The session cookie to send back ("uriage_session=..."), set by sign in. */
+  /** The session cookie to send back ("tractivity_session=..."), set by sign in. */
   cookie: string | null;
   setCookies: string[];
 };
@@ -76,7 +76,7 @@ export async function call(
   if (options.csrf !== false) {
     headers.set('origin', APP_URL);
     headers.set('host', 'app.test');
-    headers.set('x-requested-with', 'uriage-ba');
+    headers.set('x-requested-with', 'tractivity');
   }
   // caller supplied headers win, so a test can forge an Origin or Host
   for (const [name, value] of Object.entries(options.headers ?? {})) headers.set(name, value);
@@ -96,7 +96,7 @@ export async function call(
   const text = await response.text();
   const setCookies = response.headers.getSetCookie();
   const session = setCookies.find(
-    (c) => c.startsWith('uriage_session=') && !c.includes('Max-Age=0'),
+    (c) => c.startsWith('tractivity_session=') && !c.includes('Max-Age=0'),
   );
   return {
     status: response.status,
@@ -165,7 +165,7 @@ export async function sessionCookie(db: Db, user: Pick<TestUser, 'id'>): Promise
     ip: null,
     now: new Date(),
   });
-  return `uriage_session=${token}`;
+  return `tractivity_session=${token}`;
 }
 
 /**

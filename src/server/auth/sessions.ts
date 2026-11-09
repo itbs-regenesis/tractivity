@@ -5,7 +5,7 @@ import type { Db, Tx } from '../db/client';
 import { newId } from '../db/ids';
 import { sessions, users } from '../db/schema';
 
-export const SESSION_COOKIE = 'uriage_session';
+export const SESSION_COOKIE = 'tractivity_session';
 const DAY = 24 * 60 * 60 * 1000;
 /** Rolling idle limit: a device unused this long is signed out. */
 export const SESSION_IDLE_MS = 30 * DAY;

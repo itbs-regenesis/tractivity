@@ -1,4 +1,4 @@
-const KEY = 'uriage:leaving';
+const KEY = 'tractivity:leaving';
 
 /** Remember that the next trip to the sign in page is wanted (a sign out, or "Masuk lagi"). */
 export function markLeaving(): void {

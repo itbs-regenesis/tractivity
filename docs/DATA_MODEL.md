@@ -67,8 +67,8 @@ Traffic and sends them in order, so a record that waited for a signal arrives wi
 
 | Role | Used by | May |
 |---|---|---|
-| `uriage_app` | The running app | Read and write data, within the limits above. No DDL |
-| `uriage_migrator` | Migrations, backups | Owns the schema; used by the one shot migrate step and `pg_dump` |
+| `tractivity_app` | The running app | Read and write data, within the limits above. No DDL |
+| `tractivity_migrator` | Migrations, backups | Owns the schema; used by the one shot migrate step and `pg_dump` |
 
 ## Time
 

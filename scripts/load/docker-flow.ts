@@ -24,7 +24,7 @@ async function call(
     method,
     headers: {
       origin: base,
-      'x-requested-with': 'uriage-ba',
+      'x-requested-with': 'tractivity',
       ...(options.cookie ? { cookie: options.cookie } : {}),
       ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
     },
@@ -40,7 +40,7 @@ async function call(
   }
   const set = response.headers
     .getSetCookie()
-    .find((c) => c.startsWith('uriage_session=') && !c.includes('Max-Age=0'));
+    .find((c) => c.startsWith('tractivity_session=') && !c.includes('Max-Age=0'));
   return { status: response.status, body, cookie: set ? (set.split(';')[0] ?? null) : null, text };
 }
 

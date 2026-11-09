@@ -6,7 +6,7 @@ import { trustedDevices } from '../db/schema';
 import { hashToken, newToken } from './sessions';
 
 /** The cookie that holds the token of a trusted browser. It outlives the session on purpose. */
-export const DEVICE_COOKIE = 'uriage_device';
+export const DEVICE_COOKIE = 'tractivity_device';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type TrustedDeviceInfo = {

@@ -1,6 +1,6 @@
 # Development database only. The app runs on the host with `next dev`.
 # Production uses docker/compose.yml (added in the deployment phase).
-name: uriage-dev
+name: tractivity-dev
 
 services:
   db:
@@ -11,23 +11,23 @@ services:
       POSTGRES_PASSWORD: postgres_dev
       POSTGRES_DB: postgres
       # Consumed by docker/db/init/01-roles.sh
-      APP_DB_NAME: uriage
-      APP_DB_PASSWORD: uriage_app_dev
-      MIGRATOR_DB_PASSWORD: uriage_migrator_dev
+      APP_DB_NAME: tractivity
+      APP_DB_PASSWORD: tractivity_app_dev
+      MIGRATOR_DB_PASSWORD: tractivity_migrator_dev
     ports:
       # Bound to localhost only: the dev database must not be reachable from the network.
       - "127.0.0.1:5432:5432"
     volumes:
       # PostgreSQL 18 images keep data in a versioned subdirectory of /var/lib/postgresql,
       # so the volume is mounted one level up (not at .../data as in older majors).
-      - uriage-dev-pgdata:/var/lib/postgresql
+      - tractivity-dev-pgdata:/var/lib/postgresql
       - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d uriage"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tractivity"]
       interval: 3s
       timeout: 3s
       retries: 20
       start_period: 5s
 
 volumes:
-  uriage-dev-pgdata:
+  tractivity-dev-pgdata:

@@ -89,21 +89,21 @@ Pilih salah satu.
 **Dari git** (bila kode ada di GitHub atau server git lain):
 
 ```bash
-git clone <ALAMAT-REPOSITORI> uriage-ba
-cd uriage-ba
+git clone <ALAMAT-REPOSITORI> tractivity
+cd tractivity
 ```
 
 **Dari komputer Anda** (tanpa git), ke server:
 
 ```bash
 # di komputer Anda, di folder proyek: buat arsip tanpa folder besar
-tar --exclude=node_modules --exclude=.next --exclude=.git -czf uriage-ba.tgz .
-scp uriage-ba.tgz USER@SERVER:~/
+tar --exclude=node_modules --exclude=.next --exclude=.git -czf tractivity.tgz .
+scp tractivity.tgz USER@SERVER:~/
 # di server:
-mkdir uriage-ba && tar -xzf uriage-ba.tgz -C uriage-ba && cd uriage-ba
+mkdir tractivity && tar -xzf tractivity.tgz -C tractivity && cd tractivity
 ```
 
-Semua perintah berikutnya dijalankan **dari folder `uriage-ba`** (akar repositori).
+Semua perintah berikutnya dijalankan **dari folder `tractivity`** (akar repositori).
 
 Supaya perintah lebih pendek, tambahkan alias sekali saja:
 
@@ -193,7 +193,7 @@ persis sama.
 1. Dasbor Cloudflare, menu **Zero Trust** (bisa juga ada di *Networking* lalu *Tunnels*). Bila
    diminta nama tim, isi bebas. Paket gratis cukup; Cloudflare kadang meminta metode pembayaran
    hanya untuk verifikasi.
-2. *Networks*, *Tunnels*, **Create a tunnel**, pilih **Cloudflared**, beri nama `uriage-ba`, simpan.
+2. *Networks*, *Tunnels*, **Create a tunnel**, pilih **Cloudflared**, beri nama `tractivity`, simpan.
 3. Di layar *Install and run connectors* pilih tab **Docker**. Anda akan melihat perintah yang
    berisi `--token eyJ...`. **Salin hanya teks token** (mulai dari `eyJ` sampai akhir), jangan
    jalankan perintah itu.
@@ -341,7 +341,7 @@ ls -lh backups/
 mesinnya rusak. Contoh sederhana, dari komputer lain tiap hari:
 
 ```bash
-rsync -av USER@SERVER:~/uriage-ba/backups/ ~/cadangan-uriage/
+rsync -av USER@SERVER:~/tractivity/backups/ ~/cadangan-uriage/
 ```
 
 Atau sinkronkan ke penyimpanan awan dengan `rclone`. Berkas cadangan berisi data penjualan: simpan
@@ -355,7 +355,7 @@ dihapus.
 
 ```bash
 dc exec backup /ops/backup.sh                     # pastikan ada cadangan
-bash docker/ops/restore-test.sh backups/uriage_20261027_020000.dump   # ganti nama berkasnya
+bash docker/ops/restore-test.sh backups/tractivity_20261027_020000.dump   # ganti nama berkasnya
 ```
 
 Hasil yang benar: tabel jumlah baris (`users`, `shifts`, `sales`, `sale_items`, `audit_log`) lalu
@@ -366,7 +366,7 @@ Hasil yang benar: tabel jumlah baris (`users`, `shifts`, `sales`, `sale_items`, 
 Hanya bila data rusak atau mesin diganti. **Perintah ini mengganti seluruh basis data.**
 
 ```bash
-bash docker/ops/restore.sh backups/uriage_20261027_020000.dump
+bash docker/ops/restore.sh backups/tractivity_20261027_020000.dump
 ```
 
 Skrip meminta Anda mengetik `RESTORE`, menghentikan aplikasi, membuat basis data baru, memulihkan
@@ -407,8 +407,8 @@ df -h /                            # sisa disk (cadangan dan basis data tumbuh)
 
 - Hanya SSH yang terbuka (dengan Tunnel). Gunakan kunci SSH, matikan login kata sandi bila bisa.
 - `.env` hanya bisa dibaca pemiliknya (`chmod 600`). Jangan kirim lewat obrolan atau surel.
-- Aplikasi memakai dua peran basis data: `uriage_app` (tanpa hak mengubah skema, tanpa hak
-  mengubah atau menghapus riwayat) dan `uriage_migrator` (hanya untuk migrasi dan cadangan).
+- Aplikasi memakai dua peran basis data: `tractivity_app` (tanpa hak mengubah skema, tanpa hak
+  mengubah atau menghapus riwayat) dan `tractivity_migrator` (hanya untuk migrasi dan cadangan).
 - Manager dan SPV wajib 2FA. Kata sandi minimal 10 karakter, akun terkunci sementara setelah lima
   kali salah.
 - **Perangkat tepercaya** (Pengaturan > Keamanan > "Ingat perangkat selama"): Manager dan SPV bisa
@@ -428,8 +428,8 @@ df -h /                            # sisa disk (cadangan dan basis data tumbuh)
 - **Mengganti kata sandi basis data**: ubah di `.env`, lalu di dalam PostgreSQL:
 
   ```bash
-  dc exec db psql -U postgres -c "ALTER ROLE uriage_app PASSWORD 'KATA-SANDI-BARU'"
-  dc exec db psql -U postgres -c "ALTER ROLE uriage_migrator PASSWORD 'KATA-SANDI-BARU'"
+  dc exec db psql -U postgres -c "ALTER ROLE tractivity_app PASSWORD 'KATA-SANDI-BARU'"
+  dc exec db psql -U postgres -c "ALTER ROLE tractivity_migrator PASSWORD 'KATA-SANDI-BARU'"
   dc up -d
   ```
 

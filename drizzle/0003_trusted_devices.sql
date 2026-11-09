@@ -14,4 +14,4 @@ ALTER TABLE "trusted_devices" ADD CONSTRAINT "trusted_devices_user_id_users_id_f
 CREATE UNIQUE INDEX "trusted_devices_token_hash_key" ON "trusted_devices" USING btree ("token_hash");--> statement-breakpoint
 CREATE INDEX "trusted_devices_user_idx" ON "trusted_devices" USING btree ("user_id");--> statement-breakpoint
 -- A trusted device is switched off with revoked_at, never deleted (same rule as sessions).
-REVOKE DELETE, TRUNCATE ON TABLE "trusted_devices" FROM uriage_app;
+REVOKE DELETE, TRUNCATE ON TABLE "trusted_devices" FROM tractivity_app;

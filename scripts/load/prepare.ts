@@ -1,4 +1,4 @@
-// Builds the database for the load and speed tests: "uriage_load" on the development PostgreSQL,
+// Builds the database for the load and speed tests: "tractivity_load" on the development PostgreSQL,
 // with a year of demo history (365 days by default), and writes ready made sessions for the demo
 // accounts to .load/sessions.json so a test can skip signing in (and the two factor code).
 //   pnpm load:prepare [-- --days 365]
@@ -12,12 +12,12 @@ import { runMigrations } from '../../src/server/db/migrate';
 import { users } from '../../src/server/db/schema';
 import { seedDummy } from '../../src/server/seed/dummy';
 
-const DB = 'uriage_load';
+const DB = 'tractivity_load';
 const host = process.env.E2E_DB_HOST ?? '127.0.0.1:5432';
 const admin = process.env.E2E_ADMIN_URL ?? `postgres://postgres:postgres_dev@${host}/postgres`;
 const adminInside = admin.replace(/\/[^/]*$/, `/${DB}`);
-const appUrl = `postgres://uriage_app:uriage_app_dev@${host}/${DB}`;
-const migratorUrl = `postgres://uriage_migrator:uriage_migrator_dev@${host}/${DB}`;
+const appUrl = `postgres://tractivity_app:tractivity_app_dev@${host}/${DB}`;
+const migratorUrl = `postgres://tractivity_migrator:tractivity_migrator_dev@${host}/${DB}`;
 
 for (const url of [admin, appUrl, migratorUrl]) {
   if (!['localhost', '127.0.0.1', '::1', '[::1]'].includes(new URL(url).hostname)) {
@@ -31,9 +31,9 @@ if (!Number.isInteger(days) || days < 1 || days > 1500) throw new Error('--days:
 const root = postgres(admin, { max: 1, onnotice: () => {} });
 try {
   await root.unsafe(`DROP DATABASE IF EXISTS ${DB} WITH (FORCE)`);
-  await root.unsafe(`CREATE DATABASE ${DB} OWNER uriage_migrator`);
+  await root.unsafe(`CREATE DATABASE ${DB} OWNER tractivity_migrator`);
   await root.unsafe(`REVOKE ALL ON DATABASE ${DB} FROM PUBLIC`);
-  await root.unsafe(`GRANT CONNECT ON DATABASE ${DB} TO uriage_app`);
+  await root.unsafe(`GRANT CONNECT ON DATABASE ${DB} TO tractivity_app`);
 } finally {
   await root.end({ timeout: 5 });
 }

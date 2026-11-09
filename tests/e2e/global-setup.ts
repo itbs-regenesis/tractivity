@@ -30,9 +30,9 @@ async function rebuildDatabase(): Promise<void> {
   const admin = postgres(ADMIN_URL, { max: 1, onnotice: () => {} });
   try {
     await admin.unsafe(`DROP DATABASE IF EXISTS ${E2E_DB} WITH (FORCE)`);
-    await admin.unsafe(`CREATE DATABASE ${E2E_DB} OWNER uriage_migrator`);
+    await admin.unsafe(`CREATE DATABASE ${E2E_DB} OWNER tractivity_migrator`);
     await admin.unsafe(`REVOKE ALL ON DATABASE ${E2E_DB} FROM PUBLIC`);
-    await admin.unsafe(`GRANT CONNECT ON DATABASE ${E2E_DB} TO uriage_app`);
+    await admin.unsafe(`GRANT CONNECT ON DATABASE ${E2E_DB} TO tractivity_app`);
   } finally {
     await admin.end({ timeout: 5 });
   }

@@ -10,7 +10,7 @@ cadangan harian yang diuji pulihnya (`docs/DEPLOY.md`). Keputusan dan alasannya:
 ## 1. Seberapa jauh satu proses bisa
 
 Diukur 29 Oktober 2026 pada laptop pengembangan (aplikasi, PostgreSQL, dan k6 di mesin yang sama, jadi
-angka ini lebih buruk daripada server khusus), build produksi, basis data `uriage_load` berisi setahun
+angka ini lebih buruk daripada server khusus), build produksi, basis data `tractivity_load` berisi setahun
 data contoh (365 hari, 3.110 hari kerja, 22.863 transaksi). Data mentah ada di `docs/reports/load/`.
 
 | Skenario | Beban | p95 tulis penjualan | p95 layar Hari Ini | p95 dasbor | p95 ekspor 30 hari | Galat |

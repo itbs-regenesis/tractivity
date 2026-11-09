@@ -1,5 +1,5 @@
 -- Query plans of the heaviest dashboard and export queries on a year of data (pnpm load:prepare).
---   docker exec -i uriage-dev-db-1 psql -U postgres -d uriage_load -f - < scripts/load/explain.sql
+--   docker exec -i tractivity-dev-db-1 psql -U postgres -d tractivity_load -f - < scripts/load/explain.sql
 -- Written by hand to match what src/server/services/analytics.ts, sales.ts and exports.ts ask.
 \set ON_ERROR_STOP on
 \pset pager off

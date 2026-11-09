@@ -7,7 +7,7 @@
  * storage), so the app still works online; it just cannot queue.
  */
 
-const DB_NAME = 'uriage-ba';
+const DB_NAME = 'tractivity';
 const DB_VERSION = 1;
 export const OUTBOX = 'outbox';
 export const CACHE = 'cache';

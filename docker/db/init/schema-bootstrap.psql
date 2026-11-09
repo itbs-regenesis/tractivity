@@ -1,5 +1,5 @@
 -- Schema level setup for the application database. Idempotent. Run as the database owner
--- (uriage_migrator) or a superuser, inside the application database.
+-- (tractivity_migrator) or a superuser, inside the application database.
 --
 -- Single source for two callers:
 --   docker/db/init/01-roles.sh   on the first start of an empty data directory
@@ -9,12 +9,12 @@
 
 -- Only the owner may create objects in the public schema.
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-GRANT USAGE ON SCHEMA public TO uriage_app;
-GRANT ALL ON SCHEMA public TO uriage_migrator;
+GRANT USAGE ON SCHEMA public TO tractivity_app;
+GRANT ALL ON SCHEMA public TO tractivity_migrator;
 
 -- Tables created later by the migrator are usable by the app role by default. Migrations narrow
 -- this for append only tables (drizzle/0002_privileges.sql).
-ALTER DEFAULT PRIVILEGES FOR ROLE uriage_migrator IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO uriage_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE uriage_migrator IN SCHEMA public
-  GRANT USAGE, SELECT ON SEQUENCES TO uriage_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE tractivity_migrator IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO tractivity_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE tractivity_migrator IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO tractivity_app;

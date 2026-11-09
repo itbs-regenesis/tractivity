@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** Sent on window when the server answers 429, so one place can tell the person. */
-export const RATE_LIMITED_EVENT = 'uriage:rate-limited';
+export const RATE_LIMITED_EVENT = 'tractivity:rate-limited';
 
 let until = 0;
 const listeners = new Set<() => void>();

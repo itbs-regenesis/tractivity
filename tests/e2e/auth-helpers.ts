@@ -15,7 +15,7 @@ export async function signInAs(context: BrowserContext, username: string): Promi
   const sessions = JSON.parse(process.env.E2E_SESSIONS ?? '{}') as Record<string, string>;
   const token = sessions[username];
   if (!token) throw new Error(`no ready made session for ${username}`);
-  await context.addCookies([{ name: 'uriage_session', value: token, url: ORIGIN }]);
+  await context.addCookies([{ name: 'tractivity_session', value: token, url: ORIGIN }]);
 }
 
 /** Starts a test already signed in as one of this project's accounts. */
@@ -29,7 +29,7 @@ export async function startAs(page: Page, testInfo: TestInfo, key: AccountKey): 
 export const currentCode = (stepsAhead = 0): string =>
   totpAt(DUMMY_TOTP_SECRET, Date.now() + stepsAhead * 30_000);
 
-const writeHeaders = { origin: ORIGIN, 'x-requested-with': 'uriage-ba' };
+const writeHeaders = { origin: ORIGIN, 'x-requested-with': 'tractivity' };
 
 /**
  * Starts the BA's work day through the API (the UI path has its own test): counts every product

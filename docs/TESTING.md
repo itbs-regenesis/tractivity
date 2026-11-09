@@ -13,7 +13,7 @@ aturan atau basis data kerentanannya sendiri). Hasil disimpan di `docs/reports/`
 | `pnpm test:unit` | Logika murni: mesin KPI, anomali, aturan hari kerja, pencocokan nama dan pembaca laporan Guardian (termasuk kumpulan uji emas dan berkas berantakan), token desain (kontras dan clay), alamat klien, keamanan unggahan | tidak ada |
 | `pnpm test:integration` | Layanan dan API nyata di PostgreSQL 18 (Testcontainers): matriks otorisasi tiap rute, aturan kerja, ekspor, Guardian, keamanan, pembatas laju, perangkat tepercaya, hari yang terlewat | Docker |
 | `pnpm verify` | Semua di atas ditambah build produksi | Docker |
-| `pnpm test:e2e` atau `pnpm verify:e2e` | Playwright pada build produksi, proyek `mobile` dan `desktop`, basis data sendiri `uriage_e2e` | Docker (PostgreSQL dev menyala: `pnpm dev:up`) |
+| `pnpm test:e2e` atau `pnpm verify:e2e` | Playwright pada build produksi, proyek `mobile` dan `desktop`, basis data sendiri `tractivity_e2e` | Docker (PostgreSQL dev menyala: `pnpm dev:up`) |
 | `pnpm tools:shots`, `pnpm tools:perf` | Tangkapan layar dan angka kecepatan (bukan tes lulus/gagal). `NETWORK=fast3g` dan `CPU_THROTTLE=4` memperlambat jaringan dan CPU. Jangan jalankan bersamaan dengan e2e | build produksi |
 
 Satu syarat tes baru: kalau sebuah rute ditambah, `tests/integration/authorization.test.ts` otomatis
@@ -64,17 +64,17 @@ pnpm security:schemathesis # fuzzing API dari docs/openapi.json
 ```
 
 ZAP dan Schemathesis MENYERANG aplikasi: hanya jalankan terhadap server uji di port 3200 dan basis data
-`uriage_load` (lihat bagian 4), tidak pernah terhadap server sungguhan. Server uji dijalankan dengan
+`tractivity_load` (lihat bagian 4), tidak pernah terhadap server sungguhan. Server uji dijalankan dengan
 `RATE_LIMIT_FACTOR=1000` supaya pembatas laju tidak menjawab 429 pada hampir semua serangan.
 
 ## 4. Beban dan ketahanan
 
 ```
-pnpm load:prepare              # membuat basis data uriage_load: 365 hari data contoh dan sesi siap pakai
+pnpm load:prepare              # membuat basis data tractivity_load: 365 hari data contoh dan sesi siap pakai
 bash scripts/load/serve.sh     # build produksi di :3200 (APP_URL=http://host.docker.internal:3200, RUNTIME_STATS=on)
 node scripts/load/probe.mjs    # waktu tiap endpoint satu per satu
 bash scripts/load/run.sh normal|peak|spike|soak   # k6 di Docker + cuplikan memori, event loop, koneksi
-docker exec -i uriage-dev-db-1 psql -U postgres -d uriage_load -f - < scripts/load/explain.sql
+docker exec -i tractivity-dev-db-1 psql -U postgres -d tractivity_load -f - < scripts/load/explain.sql
 node scripts/load/chaos.mjs    # kontainer app dibatasi 640 MB / 1,5 CPU; DB dimatikan, app dimatikan paksa, SIGTERM
 ```
 

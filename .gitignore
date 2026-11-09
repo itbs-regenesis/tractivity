@@ -1,59 +1,55 @@
-# dependencies
-node_modules/
 
-# build output
-.next/
-out/
-dist/
-coverage/
-*.tsbuildinfo
-next-env.d.ts
-
-# test output
-playwright-report/
-test-results/
-blob-report/
-
-# environment and secrets (never commit)
-.env
-.env.*
 !.env.example
 !.env.production.example
-secrets/
-*.pem
-*.key
-
+!.vscode/extensions.json
+# OS and editors
+# build output
+# dependencies
+# design skill used for UIUX review (a tool, not app source) and its working output
+# environment and secrets (never commit)
 # generated service worker (built from src/app/sw.ts)
+# load test sessions (live tokens of a throwaway database)
+# local data
+# test output
+*.dump
+*.key
+*.pem
+*.sql.gz
+*.tsbuildinfo
+.DS_Store
+.build.log
+.dev-server.log
+.e2e.log
+.e2e2.log
+.env
+.env.*
+.idea/
+.load/
+.next/
+.playwright-mcp/
+.sec-*.log
+.taste-skill/
+.tmp-*
+.tmp-shots/
+.verify.log
+.vscode/*
+Database BA*.xlsx
+List toko*.xlsx
+Thumbs.db
+backups/
+blob-report/
+coverage/
+dist/
+kredensial*.csv
+next-env.d.ts
+node_modules/
+out/
+playwright-report/
 public/sw.js
 public/sw.js.map
 public/swe-worker-*.js
-
-# local data
-List toko*.xlsx
-kredensial*.csv
-backups/
-*.dump
-*.sql.gz
-
-# OS and editors
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/*
-!.vscode/extensions.json
-
-# load test sessions (live tokens of a throwaway database)
-.load/
-
-# design skill used for UIUX review (a tool, not app source) and its working output
-taste-skill/
-.taste-skill/
-.dev-server.log
-.playwright-mcp/
+secrets/
 shot-*.png
-.tmp-*
-.verify.log
-.e2e.log
-.e2e2.log
-.build.log
-.sec-*.log
+taste-skill/
+test-results/
+tractivity-*.xlsx

@@ -1,5 +1,5 @@
 // Chaos checks against the production image running in Docker with its resource limits, on the
-// "uriage_load" database of the development PostgreSQL (pnpm load:prepare). It stops and kills
+// "tractivity_load" database of the development PostgreSQL (pnpm load:prepare). It stops and kills
 // things on purpose, so it only touches containers named below.
 //   node scripts/load/chaos.mjs
 // Prints one PASS/FAIL line per check and writes the same to docs/reports/load/chaos.txt.
@@ -7,12 +7,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const DB_CONTAINER = 'uriage-dev-db-1';
-const APP = 'uriage-chaos-app';
+const DB_CONTAINER = 'tractivity-dev-db-1';
+const APP = 'tractivity-chaos-app';
 const PORT = 3300;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
-const IMAGE = process.env.CHAOS_IMAGE ?? 'uriage-ba:chaos';
+const IMAGE = process.env.CHAOS_IMAGE ?? 'tractivity:chaos';
 const sessions = JSON.parse(readFileSync('.load/sessions.json', 'utf8'));
 const results = [];
 
@@ -22,7 +22,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const psql = (sql) =>
   execFileSync(
     'docker',
-    ['exec', DB_CONTAINER, 'psql', '-U', 'postgres', '-d', 'uriage_load', '-tA', '-c', sql],
+    ['exec', DB_CONTAINER, 'psql', '-U', 'postgres', '-d', 'tractivity_load', '-tA', '-c', sql],
     { encoding: 'utf8' },
   ).trim();
 
@@ -37,9 +37,9 @@ async function call(path, { user = 'ba01', method = 'GET', body, timeout = 5000 
       method,
       signal: AbortSignal.timeout(timeout),
       headers: {
-        cookie: `uriage_session=${sessions[user]}`,
+        cookie: `tractivity_session=${sessions[user]}`,
         origin: ORIGIN,
-        'x-requested-with': 'uriage-ba',
+        'x-requested-with': 'tractivity',
         ...(body ? { 'content-type': 'application/json' } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -87,7 +87,7 @@ function startApp() {
     '-e',
     'APP_SECRET=load-test-secret-not-for-real-use-0123456789abcdef',
     '-e',
-    'DATABASE_URL=postgres://uriage_app:uriage_app_dev@host.docker.internal:5432/uriage_load',
+    'DATABASE_URL=postgres://tractivity_app:tractivity_app_dev@host.docker.internal:5432/tractivity_load',
     '-e',
     'TRUSTED_PROXY=none',
     '-e',
@@ -169,7 +169,7 @@ async function main() {
     `status ${saleDown.status}`,
   );
   const page = await fetch(`${BASE}/ba`, {
-    headers: { cookie: `uriage_session=${sessions.ba01}` },
+    headers: { cookie: `tractivity_session=${sessions.ba01}` },
     redirect: 'manual',
   }).catch(() => null);
   const pageText = page ? await page.text() : '';

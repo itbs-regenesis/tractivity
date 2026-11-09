@@ -24,13 +24,13 @@ const login = (body: Record<string, unknown>, ip = freshIp()) =>
 
 describe('sign in', () => {
   it('works with the username or the email, in any letter case', async () => {
-    const email = `ana${Math.random().toString(36).slice(2, 8)}@uriage.test`;
+    const email = `ana${Math.random().toString(36).slice(2, 8)}@tractivity.test`;
     const user = await makeUser(db, { role: 'BA', email });
     for (const who of [user.username, user.username.toUpperCase(), email, email.toUpperCase()]) {
       const response = await login({ username: who, password: PASSWORD });
       expect(response.status, who).toBe(200);
       expect(response.body).toMatchObject({ id: user.id, role: 'BA', needsTotpSetup: false });
-      expect(response.cookie).toMatch(/^uriage_session=/);
+      expect(response.cookie).toMatch(/^tractivity_session=/);
     }
   });
 

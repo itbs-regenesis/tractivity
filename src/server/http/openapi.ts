@@ -122,12 +122,12 @@ export function buildOpenApi(): Record<string, unknown> {
       title: `${BRAND.name} API`,
       version: '1',
       description:
-        'Generated from the Zod schemas in src/lib/api-schemas.ts. Mutations need the headers Origin (the app origin) and X-Requested-With: uriage-ba. Run `pnpm docs:openapi` after changing an endpoint.',
+        'Generated from the Zod schemas in src/lib/api-schemas.ts. Mutations need the headers Origin (the app origin) and X-Requested-With: tractivity. Run `pnpm docs:openapi` after changing an endpoint.',
     },
     servers: [{ url: '/' }],
     components: {
       securitySchemes: {
-        session: { type: 'apiKey', in: 'cookie', name: 'uriage_session' },
+        session: { type: 'apiKey', in: 'cookie', name: 'tractivity_session' },
       },
     },
     paths,

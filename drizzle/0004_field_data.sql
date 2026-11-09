@@ -87,7 +87,7 @@ CREATE INDEX "traffic_reports_ba_date_idx" ON "traffic_reports" USING btree ("ba
 -- purge of demo data may delete, as for sales (it sets app.allow_purge in its own transaction).
 REVOKE UPDATE, DELETE, TRUNCATE ON TABLE
   "sale_customers", "traffic_reports", "stock_visits", "stock_visit_items"
-FROM uriage_app;--> statement-breakpoint
+FROM tractivity_app;--> statement-breakpoint
 
 CREATE TRIGGER "sale_customers_append_only"
   BEFORE UPDATE OR DELETE ON "sale_customers"

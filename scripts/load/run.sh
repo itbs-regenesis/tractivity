@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs one k6 scenario in Docker against the app on :3200 and samples the server meanwhile.
 #   bash scripts/load/run.sh normal|peak|spike|soak
-# The app must run on the "uriage_load" database with APP_URL=http://host.docker.internal:3200 and
+# The app must run on the "tractivity_load" database with APP_URL=http://host.docker.internal:3200 and
 # RUNTIME_STATS=on (see docs/TESTING.md). Results go to docs/reports/load/.
 set -u
 scenario="${1:-normal}"

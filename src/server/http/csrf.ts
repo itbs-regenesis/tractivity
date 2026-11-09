@@ -4,7 +4,7 @@
  * header must be present (a cross site form cannot set it without a CORS preflight).
  */
 export const CSRF_HEADER = 'x-requested-with';
-export const CSRF_HEADER_VALUE = 'uriage-ba';
+export const CSRF_HEADER_VALUE = 'tractivity';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 

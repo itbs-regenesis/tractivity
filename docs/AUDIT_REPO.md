@@ -18,7 +18,7 @@ Tumpukan lama sehat dan sesuai kebutuhan, jadi tidak diganti (alasan di `DECISIO
 |---|---|---|
 | Next.js (App Router, `output: standalone`) + React | 16.4 / 19.3 | `proxy.ts` untuk CSP bernonce |
 | TypeScript | 6.0.3 | tipe ketat |
-| PostgreSQL + Drizzle ORM + postgres.js | 18 / 0.45 | migrasi SQL, peran `uriage_app` dan `uriage_migrator` |
+| PostgreSQL + Drizzle ORM + postgres.js | 18 / 0.45 | migrasi SQL, peran `tractivity_app` dan `tractivity_migrator` |
 | Zod | 4.x | skema API menjadi sumber OpenAPI |
 | Tailwind 4 + Radix (shadcn) | 4.3 | token desain di `src/styles/tokens.css` |
 | Serwist (`@serwist/turbopack`) | 9.5 | service worker tanpa cache halaman berautentikasi |

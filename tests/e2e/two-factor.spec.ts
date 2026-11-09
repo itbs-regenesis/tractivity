@@ -55,7 +55,7 @@ test.describe('trusted device', () => {
     await page.getByRole('button', { name: 'Verifikasi' }).click();
     await expect(page).toHaveURL(/\/dasbor$/);
     const cookies = await page.context().cookies();
-    expect(cookies.some((c) => c.name === 'uriage_device')).toBe(false);
+    expect(cookies.some((c) => c.name === 'tractivity_device')).toBe(false);
   });
 });
 

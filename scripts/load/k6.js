@@ -1,7 +1,7 @@
 // k6 load test for the app at the scale it has: about 13 people. Runs in Docker, nothing is sent
 // anywhere but the server under test:
 //   pnpm load:prepare
-//   (start the app on the "uriage_load" database, see docs/TESTING.md)
+//   (start the app on the "tractivity_load" database, see docs/TESTING.md)
 //   docker run --rm -v "$PWD:/work" -e SCENARIO=normal -e BASE_URL=http://host.docker.internal:3200 \
 //     grafana/k6 run /work/scripts/load/k6.js
 // SCENARIO: normal (10 BAs recording sales, 3 dashboards polling every 15 s), peak (five times that),
@@ -84,9 +84,9 @@ function uuid() {
 }
 
 const headersFor = (user, json) => ({
-  Cookie: `uriage_session=${SESSIONS[user]}`,
+  Cookie: `tractivity_session=${SESSIONS[user]}`,
   Origin: BASE,
-  'X-Requested-With': 'uriage-ba',
+  'X-Requested-With': 'tractivity',
   ...(json ? { 'Content-Type': 'application/json' } : {}),
 });
 

@@ -46,7 +46,7 @@ for (const [name, user, path] of calls) {
   for (let i = 0; i < many; i++) {
     const started = performance.now();
     const response = await fetch(`${base}/api/v1${path}`, {
-      headers: { cookie: `uriage_session=${sessions[user]}`, 'x-requested-with': 'uriage-ba' },
+      headers: { cookie: `tractivity_session=${sessions[user]}`, 'x-requested-with': 'tractivity' },
     });
     await response.arrayBuffer();
     times.push(performance.now() - started);

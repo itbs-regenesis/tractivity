@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { APP_DB_URL, E2E_APP_SECRET, E2E_PORT, ORIGIN } from './tests/e2e/env';
 
 // Tests run against the production standalone build. Run `pnpm build` first (pnpm verify:e2e does).
-// The database is a separate one ("uriage_e2e") rebuilt by tests/e2e/global-setup.ts.
+// The database is a separate one ("tractivity_e2e") rebuilt by tests/e2e/global-setup.ts.
 export default defineConfig({
   testDir: 'tests/e2e',
   globalSetup: './tests/e2e/global-setup.ts',

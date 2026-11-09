@@ -1,13 +1,13 @@
--- Least privilege for the application role (uriage_app). Tables created by the migrator already
--- grant SELECT, INSERT, UPDATE, DELETE to uriage_app through the default privileges set by
+-- Least privilege for the application role (tractivity_app). Tables created by the migrator already
+-- grant SELECT, INSERT, UPDATE, DELETE to tractivity_app through the default privileges set by
 -- docker/db/init/schema-bootstrap.psql. This migration narrows that, and lets the application
 -- read the migration history for /api/ready.
 
-GRANT USAGE ON SCHEMA drizzle TO uriage_app;--> statement-breakpoint
-GRANT SELECT ON TABLE drizzle.__drizzle_migrations TO uriage_app;--> statement-breakpoint
+GRANT USAGE ON SCHEMA drizzle TO tractivity_app;--> statement-breakpoint
+GRANT SELECT ON TABLE drizzle.__drizzle_migrations TO tractivity_app;--> statement-breakpoint
 
 -- Append only: INSERT and SELECT only.
-REVOKE UPDATE, DELETE, TRUNCATE ON TABLE "audit_log", "sale_items" FROM uriage_app;--> statement-breakpoint
+REVOKE UPDATE, DELETE, TRUNCATE ON TABLE "audit_log", "sale_items" FROM tractivity_app;--> statement-breakpoint
 
 -- Nothing the business keeps is ever deleted by the application: sales and stock are voided or
 -- corrected, accounts are deactivated, KPIs and targets are versioned. What stays deletable is
@@ -27,7 +27,7 @@ REVOKE DELETE, TRUNCATE ON TABLE
   "anomaly_flags",
   "guardian_reports",
   "app_settings"
-FROM uriage_app;--> statement-breakpoint
+FROM tractivity_app;--> statement-breakpoint
 
 REVOKE TRUNCATE ON TABLE
   "login_attempts",
@@ -37,4 +37,4 @@ REVOKE TRUNCATE ON TABLE
   "name_aliases",
   "import_templates",
   "non_working_days"
-FROM uriage_app;
+FROM tractivity_app;

@@ -4,7 +4,7 @@ import { startAs } from './auth-helpers';
 import { ORIGIN } from './env';
 import { expect, test } from './fixtures';
 
-const write = { origin: ORIGIN, 'x-requested-with': 'uriage-ba' };
+const write = { origin: ORIGIN, 'x-requested-with': 'tractivity' };
 
 test.describe('security headers', () => {
   test('pages and the API carry the headers the policy needs, and nothing signed in is cached', async ({
@@ -131,7 +131,7 @@ test.describe('the API refuses what a browser form would not send', () => {
     });
     expect(plain.status()).toBe(403);
     const foreign = await page.request.post('/api/v1/regions', {
-      headers: { origin: 'https://evil.example', 'x-requested-with': 'uriage-ba' },
+      headers: { origin: 'https://evil.example', 'x-requested-with': 'tractivity' },
       data: { name: 'Dari situs lain' },
     });
     expect(foreign.status()).toBe(403);
