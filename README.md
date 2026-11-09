@@ -15,6 +15,7 @@ documents.
 | `docs/DEPLOY.md` | Putting it on a server (Indonesian, step by step) |
 | `docs/PANDUAN_PENGGUNA.md` | Teaching BA, Manager and SPV (Indonesian, one page each) |
 | `docs/REPORT_MVP.md` | What is finished, decided, limited, and what is next |
+| `docs/REPORT_REVISI_3.md` | The pilot readiness round: what changed, what was tested, what was not |
 | `docs/DECISIONS.md` | Why things are the way they are, and how to change them |
 | `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, `docs/DESIGN.md`, `docs/DEPENDENCIES.md` | Working on the code |
 
@@ -37,9 +38,22 @@ password and the two factor secret for the staff accounts are printed by `pnpm s
 `src/server/seed/dummy.ts`). They are for development only and `pnpm purge:dummy` removes exactly
 that data. `pnpm dev:down` stops the database.
 
-Real data goes in through the app (Data master, Pengguna: CSV import), see `docs/DEPLOY.md` section 9.
-The first Manager of a real server is made with `pnpm manager:create` (or the Docker command in the
-same document).
+### Real data for the pilot
+
+Demo data and real data never share a database. To start the pilot with the owner's real data
+(31 SKUs, regions, outlets, the BA accounts, the Manager and the SPV; no sales):
+
+```bash
+pnpm db:reset        # empty database (development) or use a new one; it refuses to load next to demo data
+pnpm pilot:init -- --master "Database BA URIAGE AND STORE.xlsx"        # check only, saves nothing
+pnpm pilot:init -- --master "Database BA URIAGE AND STORE.xlsx" --apply --credentials-out secrets/akun-pilot.csv
+```
+
+The temporary passwords are printed once and written to `secrets/` (git ignored); hand them out and
+delete the file. The Excel file is real data and is git ignored too. On a server the same command runs
+in the `tools` container, see `docs/DEPLOY.md` section 9. Other real data goes in through the app (Data
+master, Pengguna: CSV import). The first Manager of a real server can also be made with
+`pnpm manager:create`.
 
 ## Check it
 
@@ -49,7 +63,7 @@ pnpm verify:e2e      # build, then Playwright (phone and desktop) on the product
 ```
 
 First time only: `pnpm exec playwright install chromium`. The end to end run rebuilds its own database
-(`uriage_e2e`) on the development PostgreSQL and never touches the demo data.
+(`tractivity_e2e`) on the development PostgreSQL and never touches the demo data.
 
 Useful: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm test:integration`, `pnpm test:e2e`,
 `pnpm db:reset` (rebuild the local database), `pnpm docs:openapi`, `pnpm registry:generate`,

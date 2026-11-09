@@ -46,7 +46,12 @@ const DASH_NAV: NavItem[] = [
   { href: '/dasbor', label: id.nav.dash.overview, icon: LayoutDashboard },
   { href: '/dasbor/capaian', label: id.nav.dash.attainment, icon: Target },
   { href: '/dasbor/penjualan', label: id.nav.dash.sales, icon: Receipt },
-  { href: '/dasbor/traffic', label: id.nav.dash.traffic, icon: Footprints },
+  {
+    href: '/dasbor/traffic',
+    label: id.nav.dash.traffic,
+    short: id.nav.dash.trafficShort,
+    icon: Footprints,
+  },
   { href: '/dasbor/stok-toko', label: id.nav.dash.stock, icon: Store },
   {
     href: '/dasbor/perhatian',

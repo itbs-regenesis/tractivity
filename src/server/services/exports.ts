@@ -109,16 +109,135 @@ export function toCsv(table: Table): string {
 }
 
 /**
+ * Who made the file, when, and for which period: written on an "Info" sheet so a file that is
+ * forwarded or found months later still says where it came from (D119).
+ */
+export type ExportInfo = {
+  generatedAt: Date;
+  /** The person's name and role, for example "Ari Sulistianti (Manager)". */
+  generatedBy: string;
+  /** The period of the daily data; omitted for files that do not depend on one. */
+  from?: string;
+  to?: string;
+};
+
+/** Brand green fill with the dark brand ink on top (white on this green is only 3.1:1). */
+const HEADER_FILL = 'FF17A57F';
+const HEADER_INK = 'FF04231B';
+const BORDER = { style: 'thin', color: { argb: 'FF0B6A50' } } as const;
+
+/** A column of whole numbers reads "1,234"; one with fractions "12.5"; text stays as it is. */
+function numberFormat(rows: readonly Cell[][], index: number): string | undefined {
+  let numeric = false;
+  let whole = true;
+  for (const row of rows.slice(0, 500)) {
+    const value = row[index];
+    if (typeof value !== 'number') continue;
+    numeric = true;
+    if (!Number.isInteger(value)) whole = false;
+  }
+  return !numeric ? undefined : whole ? '#,##0' : '#,##0.0';
+}
+
+/** The standard data sheet: styled and frozen header, a filter on every column, sized columns. */
+async function writeTable(
+  workbook: ExcelJS.stream.xlsx.WorkbookWriter,
+  name: string,
+  table: Table,
+) {
+  const sheet = workbook.addWorksheet(name, {
+    views: [{ state: 'frozen', ySplit: 1 }],
+    properties: { defaultRowHeight: 18 },
+  });
+  sheet.columns = table.headers.map((header, index) => {
+    const widest = Math.max(
+      header.length,
+      ...table.rows.slice(0, 200).map((r) => String(r[index] ?? '').length),
+    );
+    const format = numberFormat(table.rows, index);
+    return {
+      header,
+      width: Math.min(48, Math.max(10, widest + 2)),
+      ...(format ? { style: { numFmt: format } } : {}),
+    };
+  });
+  const head = sheet.getRow(1);
+  head.height = 24;
+  head.font = { bold: true, color: { argb: HEADER_INK } };
+  head.eachCell((cell) => {
+    cell.font = { bold: true, color: { argb: HEADER_INK } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: HEADER_FILL } };
+    cell.alignment = { vertical: 'middle', wrapText: true };
+    cell.border = { bottom: BORDER };
+  });
+  head.commit();
+  sheet.autoFilter = {
+    from: { row: 1, column: 1 },
+    to: { row: 1, column: Math.max(1, table.headers.length) },
+  };
+  for (const row of table.rows) sheet.addRow(row.map(safe)).commit();
+  await sheet.commit();
+}
+
+/** The "Info" sheet: the app, who and when, the period, and what is in the file. */
+async function writeInfo(
+  workbook: ExcelJS.stream.xlsx.WorkbookWriter,
+  info: ExportInfo,
+  contents: ReadonlyArray<{ name: string; rows: number }>,
+) {
+  const x = idExport.info;
+  const sheet = workbook.addWorksheet(x.sheet, { properties: { defaultRowHeight: 18 } });
+  sheet.columns = [{ width: 24 }, { width: 52 }, { width: 14 }];
+  const line = (label: string, value: string, bold = false) => {
+    const row = sheet.addRow([label, value]);
+    row.getCell(1).font = { bold: true };
+    if (bold) row.getCell(2).font = { bold: true, size: 14 };
+    row.commit();
+  };
+  line(x.app, 'Tractivity', true);
+  line('', 'Regenesis Retail Productivity Tracker');
+  sheet.addRow([]).commit();
+  line(x.generatedAt, `${wib(info.generatedAt)} WIB`);
+  line(x.generatedBy, info.generatedBy);
+  if (info.from && info.to) line(x.period, `${info.from} ${x.until} ${info.to}`);
+  line(x.timezone, 'Asia/Jakarta (WIB)');
+  line(x.note, x.noteText);
+  sheet.addRow([]).commit();
+  const head = sheet.addRow([x.contents, x.rows]);
+  head.eachCell((cell) => {
+    cell.font = { bold: true, color: { argb: HEADER_INK } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: HEADER_FILL } };
+  });
+  head.commit();
+  for (const item of contents) {
+    const row = sheet.addRow([item.name, item.rows]);
+    row.getCell(2).numFmt = '#,##0';
+    row.getCell(2).alignment = { horizontal: 'left' };
+    row.commit();
+  }
+  await sheet.commit();
+}
+
+/**
  * An Excel file written row by row (ExcelJS streaming writer): each row is compressed and let go as
  * soon as it is added, so a year of sales needs a few megabytes, not the hundreds that a whole
  * in-memory workbook needs (four such downloads at once ran a 384 MB heap out of memory).
+ * With `info` the file also gets an Info sheet, after the data of a single table.
  */
-export async function toXlsx(table: Table): Promise<Uint8Array> {
-  return toXlsxBook([table]);
+export async function toXlsx(table: Table, info?: ExportInfo): Promise<Uint8Array> {
+  return toXlsxBook([table], info, 'after');
 }
 
-/** One Excel file with a sheet per table (names are cut to 31 characters and made unique). */
-export async function toXlsxBook(tables: readonly Table[]): Promise<Uint8Array> {
+/**
+ * One Excel file with a sheet per table (names are cut to 31 characters and made unique). With
+ * `info` the Info sheet comes first for the whole workbook (a cover that lists every sheet) and
+ * last for a single table (so the data is still the first sheet).
+ */
+export async function toXlsxBook(
+  tables: readonly Table[],
+  info?: ExportInfo,
+  infoPlace: 'before' | 'after' = 'before',
+): Promise<Uint8Array> {
   const out = new PassThrough();
   const chunks: Buffer[] = [];
   out.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -132,24 +251,23 @@ export async function toXlsxBook(tables: readonly Table[]): Promise<Uint8Array> 
     useSharedStrings: false,
     useStyles: true,
   });
-  const used = new Set<string>();
-  for (const table of tables) {
+  workbook.creator = 'Tractivity';
+  workbook.lastModifiedBy = 'Tractivity';
+  workbook.created = info?.generatedAt ?? new Date();
+  workbook.modified = workbook.created;
+
+  const used = new Set<string>([idExport.info.sheet.toLowerCase()]);
+  const named = tables.map((table) => {
     let name = table.name.slice(0, 31);
     for (let n = 2; used.has(name.toLowerCase()); n++) name = `${table.name.slice(0, 28)} ${n}`;
     used.add(name.toLowerCase());
-    const sheet = workbook.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }] });
-    sheet.columns = table.headers.map((header, index) => {
-      const widest = Math.max(
-        header.length,
-        ...table.rows.slice(0, 200).map((r) => String(r[index] ?? '').length),
-      );
-      return { header, width: Math.min(48, Math.max(10, widest + 2)) };
-    });
-    sheet.getRow(1).font = { bold: true };
-    sheet.getRow(1).commit();
-    for (const row of table.rows) sheet.addRow(row.map(safe)).commit();
-    await sheet.commit();
-  }
+    return { name, table };
+  });
+  const contents = named.map(({ name, table }) => ({ name, rows: table.rows.length }));
+
+  if (info && infoPlace === 'before') await writeInfo(workbook, info, contents);
+  for (const { name, table } of named) await writeTable(workbook, name, table);
+  if (info && infoPlace === 'after') await writeInfo(workbook, info, contents);
   await workbook.commit();
   await finished;
   return new Uint8Array(Buffer.concat(chunks));

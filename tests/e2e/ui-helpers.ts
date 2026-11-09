@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { E2E_PASSWORD } from './accounts';
 
@@ -29,4 +29,55 @@ export async function setScheme(page: Page, scheme: 'light' | 'dark') {
  */
 export async function skipCustomer(page: Page) {
   await page.getByRole('button', { name: 'Lewati, pelanggan tidak berkenan' }).click();
+}
+
+/**
+ * Chooses an option of the app's dropdown the way a person does: open it, pick a row from the
+ * list. The dropdown is a combobox (a button with role combobox) that opens a listbox: a popover
+ * on a wide screen, a sheet from the bottom on a phone. `option` is the text of the row, or its
+ * position (0 is the first row, usually "all"). Returns the text of the chosen row.
+ */
+export async function pickOption(
+  page: Page,
+  field: Locator,
+  option: string | RegExp | { index: number },
+): Promise<string> {
+  await field.click();
+  const list = page.getByRole('listbox');
+  await expect(list).toBeVisible();
+  const row =
+    typeof option === 'object' && 'index' in option
+      ? list.getByRole('option').nth(option.index)
+      : list.getByRole('option', { name: option });
+  const text = ((await row.textContent()) ?? '').trim();
+  await row.click();
+  await expect(list).toBeHidden();
+  return text;
+}
+
+/**
+ * Chooses a month in the app's month field ("2026-11"): open the calendar, walk to the right year
+ * with the year arrows when it is another one, press the month.
+ */
+export async function chooseMonth(page: Page, field: Locator, month: string): Promise<void> {
+  await field.click();
+  const target = page.locator(`[data-month="${month}"]`);
+  const year = Number(month.slice(0, 4));
+  for (let step = 0; step < 6 && !(await target.isVisible()); step++) {
+    const shown = Number(
+      ((await page.locator('[data-month]').first().getAttribute('data-month')) ?? month).slice(
+        0,
+        4,
+      ),
+    );
+    await page
+      .getByRole('button', { name: shown < year ? 'Tahun berikutnya' : 'Tahun sebelumnya' })
+      .click();
+  }
+  await target.click();
+}
+
+/** The text of the row the dropdown currently shows (what a person reads on the button). */
+export async function shownOption(field: Locator): Promise<string> {
+  return ((await field.textContent()) ?? '').trim();
 }

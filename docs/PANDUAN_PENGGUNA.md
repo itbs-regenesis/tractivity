@@ -165,5 +165,19 @@ catatan penjualanmu. Tanpa sinyal, data tersimpan di tablet dan terkirim sendiri
   dan akun hanya untuk Manager, dan setiap unduhan tercatat di log audit.
 
 ### Tampilan
-Aplikasi selalu dibuka dengan tampilan **terang**. Tombol bulan atau matahari di pojok atas bergantian ke tampilan gelap.
-Filter di dasbor tampil langsung di halaman dan ikut bergulir; perubahannya berlaku seketika.
+Aplikasi selalu dibuka dengan tampilan **terang**. Di ponsel dan tablet, tombol bulan atau matahari di pojok atas
+bergantian ke tampilan gelap. Di laptop (Manager dan SPV) tidak ada bilah di atas: sakelar **Mode gelap** ada tepat
+di bawah logo di menu kiri, dan **Akun** ada di daftar menu itu. Filter di dasbor tampil langsung di halaman;
+perubahannya berlaku seketika.
+
+### Baru di Revisi 3
+- **Pilihan dan tanggal**: daftar pilihan (wilayah, outlet, BA) membuka daftar yang bisa dicari bila panjang; di
+  ponsel ia muncul dari bawah. Tanggal dipilih dari kalender (Senin di awal pekan), tidak perlu diketik.
+- **20 baris per halaman**: tabel panjang memakai nomor halaman di bawahnya. Pada Penjualan, Log audit dan Perlu dilihat,
+  **Muat lebih banyak** mengambil data lama; halaman tetap 20 baris.
+- **Cari halaman** (laptop): tekan **Ctrl K**, ketik sebagian nama halaman (misalnya "kpi"), lalu Enter.
+- **Bantuan**: halaman **Akun** punya tautan **Bantuan dan pertanyaan umum** (untuk BA dan untuk Manager atau SPV).
+- **Langkah awal** (Manager): di Ringkasan muncul daftar singkat selama KPI dan target belum dibuat, belum semua BA
+  masuk, atau belum ada penjualan. Daftarnya hilang sendiri bila semuanya selesai.
+- **Excel yang seragam**: setiap berkas Excel punya kepala hijau, filter dan lembar **Info** (siapa yang membuat, kapan,
+  dan periode datanya). Cetak dari layar (Ctrl P) memuat nama pencetak dan waktunya.

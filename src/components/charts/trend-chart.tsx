@@ -15,7 +15,7 @@ import { addDays, type BusinessDate } from '@/domain/dates';
 import type { TrendPointDto } from '@/lib/api-schemas-dash';
 import { formatBusinessDate, formatMonth, formatNumber } from '@/lib/format';
 import { idStaff as t } from '@/lib/i18n/id-staff';
-import { AXIS_TICK, CHART, ChartData, ChartTooltip, useChartMotion } from './chart-kit';
+import { AXIS_TICK, CHART, ChartData, ChartTooltip } from './chart-kit';
 
 type Grain = 'day' | 'week' | 'month';
 
@@ -48,7 +48,6 @@ export default function TrendChart({
   today: BusinessDate;
 }) {
   const gradientId = useId();
-  const { animate } = useChartMotion();
 
   const rows = points.map((p) => ({
     name: label(p.bucket, grain),
@@ -66,7 +65,7 @@ export default function TrendChart({
 
   return (
     <>
-      <div className="h-64 w-full sm:h-72" role="img" aria-label={unitsLabel}>
+      <div className="data-in h-64 w-full sm:h-72" role="img" aria-label={unitsLabel}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
             <defs>
@@ -116,9 +115,7 @@ export default function TrendChart({
               }
               activeDot={{ r: 5.5, strokeWidth: 2, fill: CHART.line, stroke: 'var(--card)' }}
               connectNulls={false}
-              isAnimationActive={animate}
-              animationDuration={450}
-              animationEasing="ease-out"
+              isAnimationActive={false}
             />
             <Line
               type="linear"

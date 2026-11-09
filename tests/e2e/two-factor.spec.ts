@@ -70,7 +70,8 @@ test.describe('handing over an account', () => {
     await page.goto('/dasbor/pengguna');
     await page.getByPlaceholder('Cari nama atau pengguna').fill(username);
     const row = page.getByRole('row').filter({ hasText: username });
-    await row.getByRole('button', { name: 'Reset kata sandi' }).click();
+    await row.getByRole('button', { name: /^Aksi lain untuk/ }).click();
+    await page.getByRole('menuitem', { name: 'Reset kata sandi' }).click();
     await page
       .getByRole('dialog')
       .getByRole('button', { name: 'Reset kata sandi', exact: true })

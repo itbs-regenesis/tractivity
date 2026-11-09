@@ -34,9 +34,9 @@ type Props<T> = {
 
 /** On a phone the first column (the name) stays put while the other columns scroll under it. */
 const STICKY_HEAD =
-  'max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:max-w-[10.5rem] max-sm:bg-muted';
+  'max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:min-w-[8.5rem] max-sm:max-w-[10.5rem] max-sm:bg-muted';
 const STICKY_CELL =
-  'max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:max-w-[10.5rem] max-sm:bg-card max-sm:[box-shadow:6px_0_8px_-6px_rgb(36_92_76/0.25)]';
+  'max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:min-w-[8.5rem] max-sm:max-w-[10.5rem] max-sm:bg-card max-sm:[box-shadow:6px_0_8px_-6px_rgb(36_92_76/0.25)]';
 
 /**
  * A table whose columns sort on click and that shows 20 rows a page (D110). The sort covers every

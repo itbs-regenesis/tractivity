@@ -610,3 +610,109 @@ sebagai strip, angka rata kanan dengan angka tabular, keadaan kosong, memuat dan
 pada data dan aksi. Tidak dipakai: aturan "tanpa bayangan" dan "tanpa gradien" skill itu, karena bahasa desain
 claymorphism disetujui pemilik (Revisi 1) dan hanya warnanya yang diminta berubah. Folder `taste-skill/` masuk
 `.gitignore` (alat, bukan kode aplikasi).
+
+## Revisi 3: persiapan pilot dengan data nyata (D105 sampai D119)
+
+**D105. Nama internal distandarkan ke tractivity.** Basis data `tractivity`, peran `tractivity_app` dan
+`tractivity_migrator`, proyek Compose `tractivity`, gambar `tractivity` dan `tractivity-tools`, cookie
+`tractivity_session`, header `X-Requested-With: tractivity`, nama IndexedDB `tractivity` dan penerbit
+aplikasi autentikator "Tractivity". Alasan: pemilik meminta nama aplikasi seragam di mana pun orang atau perangkat
+melihatnya (Docker, autentikator, log). Yang sengaja tidak diubah: label kripto `uriage-seal-v1` (mengubahnya membuat
+data tersegel tidak terbaca) dan istilah produk Uriage. Akibat: sesi lama tidak berlaku dan instalasi lama harus
+dibuat ulang (pilot belum punya data nyata, jadi tidak ada yang hilang). Cara mengubah: pencarian dan penggantian di
+`docker/`, `drizzle/0002` sampai `0004`, `src/server/auth/sessions.ts`, `src/server/http/csrf.ts`,
+`src/lib/api-client.ts`, `src/lib/offline/idb.ts` dan `tests/`; `pnpm check:rules` menolak nama lama.
+
+**D106. Huruf: Fredoka, Quicksand dan angka Montserrat.** Judul, merek dan angka besar memakai Fredoka; teks memakai
+Quicksand; angka dalam kolom memakai digit Montserrat (`Tractivity Figures`, `unicode-range` 0-9) karena Fredoka,
+Quicksand dan Poppins tidak punya angka tabular (diukur di Chromium: lebar angka berbeda-beda). Pasangan Fredoka dan
+Quicksand dipilih atas Poppins dan Montserrat karena bentuknya yang bulat cocok dengan claymorphism. Berkas ada di
+`public/fonts` (tanpa CDN, lisensi OFL di `LICENSES.txt`), dimuat dengan `preload` dan cache setahun. Satu skala ukuran
+(`globals.css`, `@theme`): tidak ada teks di bawah 13 px, tinggi baris tanpa satuan. Bobot dijepit di `fonts.css` supaya
+tidak ada bold palsu. Cara mengubah: `src/styles/fonts.css`, `tokens.css` (`--font-*`) dan `public/fonts`.
+
+**D107. Sistem warna satu keluarga.** Satu keluarga netral berwarna mint; hijau merek `#17A57F` hanya sebagai isi
+(tombol, chip, penanda aktif), teks di atas hijau memakai `--primary-foreground`, teks hijau di permukaan memakai
+`--primary-text` (putih di atas hijau hanya 3,1:1). `--secondary` adalah warna terpilih, `--accent` hover netral, sukses
+dari keluarga merek, peringatan kuning tua, bahaya mawar, info teal dingin, plus token grafik (`--chart-*`). Tema gelap
+hanya di bawah `:root[data-theme="dark"]`. Kontras diuji untuk setiap pasangan di kedua tema
+(`tests/unit/tokens-contrast.test.ts`, `brand.test.ts`). Cara mengubah: hanya `src/styles/tokens.css`, lalu jalankan
+pengujian kontras.
+
+**D108. Dropdown dan pemilih tanggal buatan sendiri.** `Dropdown` (combobox dengan listbox, popover di laptop, lembar
+dari bawah di ponsel, kotak cari mulai 8 pilihan) menggantikan `<select>` bawaan peramban; `NativeSelect` tetap sebagai
+alias supaya layar lama tidak perlu ditulis ulang. `DateField` membuka kalender (Senin awal pekan, bulan dan tahun,
+batas min dan maks, tombol hari ini dan hapus) dengan hitungan tanggal berbasis teks (tanpa zona waktu perangkat).
+Alasan: kontrol bawaan terasa kaku dan tidak seragam di tablet Android. Tidak ada pustaka baru.
+
+**D109. Pengalaman memuat.** Kerangka (skeleton) berbentuk seperti isi sebenarnya (kartu angka, tabel, grafik, daftar,
+formulir) sehingga halaman tidak bergeser saat data tiba; bilah progres tipis di atas layar yang mengikuti permintaan
+yang sedang berjalan (muncul setelah 350 ms supaya jawaban cepat tidak berkedip); tombol dengan `loading` menampilkan
+pemintal dan menahan tekan kedua; `useAsync` punya `pollMs` untuk muat ulang diam-diam. Gerak dihentikan bila pengguna
+memilih mengurangi gerak. Cara mengubah: `src/components/states/skeletons.tsx`, `feedback/top-progress.tsx`.
+
+**D110. Paginasi 20 baris.** Semua tabel dan daftar panjang menampilkan paling banyak 20 baris per halaman
+(`PAGE_SIZE`). Semua tabel memakai `SortableTable`, yang mengurutkan seluruh baris yang sudah dimuat lalu memagi
+di klien; daftar dari server (penjualan, log audit, Perlu dilihat) dimuat bertahap dengan tombol "Muat lebih banyak"
+ke tabel yang sama, jadi layar tetap menampilkan 20 baris dan jumlah halaman bertambah. Berganti halaman kembali ke
+atas tabel; urutan baru kembali ke halaman 1.
+
+**D111. Logo: hanya burung phoenix dan nama Tractivity.** Tulisan Regenesis dibuang dari logo. Burung digambar sebagai
+topeng CSS dari satu berkas (`/icons/mark-white.png`), jadi warnanya mengikuti tema (hijau merek di terang, hijau lebih
+muda di gelap) dan selalu sama dengan nama di sebelahnya; tingginya 1,6 kali tinggi huruf di setiap layar. Anak judul
+"Regenesis Retail Productivity Tracker" ada di bawah logo di sidebar dan halaman masuk. Nama datang dari satu tempat
+(`src/lib/brand.ts`).
+
+**D112. Rangka dashboard tanpa header di laptop.** Permintaan pemilik: header dibuang di laptop; sakelar tema dan akses
+akun pindah ke sidebar. Pemilik menulis "sidebar kanan", sedangkan sidebar yang ada ada di kiri: dipakai sidebar yang
+ada. Sakelar "Mode gelap" tepat di bawah logo, lalu tombol "Cari halaman" (Ctrl K, D116), menu (yang sudah memuat
+"Akun") dan nama serta peran orang yang masuk di dasar sidebar. Di ponsel, header hanya memuat logo dan tombol tema
+(tanpa tombol akun; Akun ada di menu bawah). Aksi baris tabel yang banyak dipindah ke menu "aksi lain" (`RowActions`)
+agar kolom tidak melebar. Tabel memakai lebar layar (bukan `min-w-max`) dan menggulir hanya bila ponsel terlalu sempit.
+Cetak: bilah, filter dan tombol tersembunyi (`data-no-print`), kartu tanpa bayangan, kepala cetak berisi logo, nama
+pencetak dan waktu (`PrintHeader`); kode pemulihan 2FA dicetak sendiri (`body.printing-codes`).
+
+**D113. Kit tata letak.** Setiap halaman memakai `PageHeader` (judul, satu baris bantuan, catatan, aksi utama di kanan)
+dan kartu berjudul memakai `Section` atau `Panel` dengan judul sebagai heading sungguhan di dalam kartu; `fieldset`
+dengan `legend` di tepi kartu (yang tampak terpotong di Pengaturan) dihapus. Kontrol dashboard satu tinggi di mana pun
+(44 px untuk isian, dropdown, tanggal dan tombol; 48 px untuk tombol besar) sehingga chip, dropdown dan tombol sejajar.
+Kotak centang dan radio satu tampilan global (20 px, garis 3:1, hijau merek saat aktif). Cara mengubah: `src/components/layout`
+dan blok `dash-dense` di `globals.css`.
+
+**D114. Visualisasi data.** Grafik tren memakai garis lurus (hitungan harian bukan kurva yang dihaluskan) dengan isian
+lembut; hari, minggu atau bulan yang masih berjalan digambar putus-putus dengan titik kosong dan tooltip "Masih
+berjalan" sehingga setengah hari tidak tampak seperti anjlok. Grafik rata-rata bulanan menyorot bulan terbaru, memberi
+nilai di atas batang dan mulai satu bulan sebelum penjualan pertama; tanpa data muncul keadaan kosong. Corong Data
+Traffic ditulis sebagai empat baris bernama dengan batang sebanding (bukan empat ubin dan empat batang tanpa nama).
+Setiap grafik punya tabel tersembunyi untuk pembaca layar. Animasi masuk lewat CSS, bukan animasi JS Recharts (yang
+tidak tampak di bawah CSP ketat pada peramban tanpa kepala).
+
+**D115. Panel "Langkah awal" di Ringkasan.** Hanya untuk Manager, dan hilang sendiri bila semua selesai: KPI aktif dengan
+target (tanpa itu Capaian tidak punya yang dinilai), semua BA sudah pernah masuk, dan penjualan pertama. Dihitung dari
+data (`/kpis`, `/users`, `/sales?limit=1`); bila salah satu gagal dimuat panelnya diam, tidak menampilkan galat.
+
+**D116. Data nyata untuk pilot, tanpa demo.** `pnpm pilot:init` memuat 31 SKU dan pengaturan bawaan, wilayah dan outlet
+dari lembar "COVERAGE BA" berkas Excel pemilik, akun BA, serta Manager dan SPV, memakai pengimpor dan layanan yang sama
+dengan layar (jadi tercatat di log audit), dan menolak berjalan di basis data yang memuat data demo. Tanpa `--apply`
+hanya memeriksa. Kata sandi sementara dicetak sekali dan ditulis ke berkas yang ditentukan (`secrets/`, diabaikan git);
+tiap orang menggantinya saat masuk pertama, Manager dan SPV lalu memasang 2FA. Isi pilot: 4 BA (Nino, Desi, Syafika
+Yahya, Bobi Sakadewo), Manager Ari Sulistianti, SPV "John Doe" (nama sementara karena nama aslinya belum diketahui;
+ubah di halaman Pengguna), 18 wilayah, 73 outlet (enam baris area daring dilewati). Penjualan kosong. KPI dan target
+sengaja tidak diisi: itu keputusan bisnis Manager, bukan tebakan kami (lihat D115). Berkas Excel dan berkas kata sandi
+tidak masuk git.
+
+**D117. Menu perintah dan halaman Bantuan.** Ctrl K (Cmd K di Mac) membuka pencarian halaman dan tindakan "ganti tema"
+di dashboard; hanya jalan pintas ke yang sudah ada di menu, tidak mengubah data. Halaman Bantuan (`/ba/bantuan`,
+`/dasbor/bantuan`) berisi tanya jawab yang membuka di tempat (`<details>`, tanpa skrip) untuk BA (kamu) dan untuk
+Manager atau SPV (Anda), ditautkan dari halaman Akun. Isinya di `src/lib/i18n/id-help.ts`; ubah di sana bila layar berubah.
+
+**D118. Uji tautan.** `tests/e2e/links.spec.ts` membuka setiap halaman setiap peran, mengikuti setiap tautan di
+dalamnya dan gagal bila ada yang menjawab galat, menuju "#", keluar dari aplikasi, atau membuka tab baru tanpa
+`rel="noopener"`; juga membuktikan menu tiap peran tidak menawarkan halaman yang tidak boleh dibukanya.
+
+**D119. Format laporan baku.** Setiap berkas Excel: kepala berwarna hijau merek dengan tinta gelap, dibekukan dan
+berfilter, format angka per kolom (bilangan bulat `#,##0`, pecahan `#,##0.0`), lebar kolom otomatis, properti berkas
+(pembuat Tractivity), dan lembar "Info" (aplikasi, dibuat pada dan oleh siapa, periode data, zona waktu, catatan, daftar
+lembar beserta jumlah baris). Lembar Info di urutan terakhir pada berkas tunggal (data tetap lembar pertama) dan di
+urutan pertama pada "semua data". Nama berkas seragam `tractivity-<jenis>_<dari>_<sampai>.xlsx`. CSV tetap murni data
+(UTF-8 dengan BOM). Cetak dari layar memakai kepala cetak yang sama (D112).

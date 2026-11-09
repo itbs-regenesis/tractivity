@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { AppError } from '@/domain/errors';
 import { analyticsQuery } from '@/lib/api-schemas-dash';
+import { id as t } from '@/lib/i18n/id';
 import { writeAudit } from '@/server/audit/audit';
 import { route } from '@/server/http/api';
 import { Gate } from '@/server/http/gate';
@@ -11,6 +12,7 @@ import {
   type ExportKind,
   toCsv,
   toXlsx,
+  WHOLE_EXPORTS,
 } from '@/server/services/exports';
 
 /** Two files are built at a time and three more wait; the rest are told to try again. */
@@ -32,13 +34,19 @@ export const GET = route(
     query,
     response: z.unknown(),
   },
-  async ({ db, user, params: p, query: q, context }) => {
+  async ({ db, user, params: p, query: q, context, now }) => {
     const kind: ExportKind = p.kind;
     if (q.format !== 'csv' && q.format !== 'xlsx') throw new AppError('VALIDATION_FAILED');
     // the table and the file it becomes are what take memory: only a few are made at once
     const { table, bytes } = await building.run(async () => {
       const built = await buildTable(db, user, kind, q);
-      return { table: built, bytes: q.format === 'xlsx' ? await toXlsx(built) : null };
+      const info = {
+        generatedAt: now,
+        generatedBy: `${user.fullName} (${t.account.role[user.role]})`,
+        // master data and accounts are always whole: no period to print
+        ...(WHOLE_EXPORTS.includes(kind) ? {} : { from: q.from, to: q.to }),
+      };
+      return { table: built, bytes: q.format === 'xlsx' ? await toXlsx(built, info) : null };
     });
     await writeAudit(db, context, {
       action: 'export.downloaded',

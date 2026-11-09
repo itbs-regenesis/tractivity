@@ -22,6 +22,7 @@ const DASH_PAGES = [
   '/dasbor/pengaturan',
   '/dasbor/audit',
   '/dasbor/akun',
+  '/dasbor/bantuan',
 ];
 
 for (const scheme of SCHEMES) {
@@ -46,6 +47,7 @@ for (const scheme of SCHEMES) {
         '/ba/performa',
         '/ba/riwayat',
         '/ba/akun',
+        '/ba/bantuan',
       ]) {
         await page.goto(path);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

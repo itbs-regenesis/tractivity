@@ -1,7 +1,7 @@
 import { expectNoA11yViolations } from './a11y';
 import { startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
-import { dialog } from './ui-helpers';
+import { dialog, pickOption } from './ui-helpers';
 
 // The menu behind "Lainnya", the compact filter row, and the friendly error pages.
 
@@ -53,11 +53,10 @@ test.describe('the filters (Manager)', () => {
       'true',
     );
 
-    await filters.getByLabel('Wilayah').selectOption({ index: 1 });
+    const regionName = await pickOption(page, filters.getByLabel('Wilayah'), { index: 1 });
     // applied without any "Terapkan" button, it is in the address and survives a reload
     await expect(page).toHaveURL(/region=/);
     await expect(filters.getByRole('button', { name: 'Terapkan' })).toHaveCount(0);
-    const regionName = await filters.getByLabel('Wilayah').locator('option:checked').textContent();
     await page.reload();
     if (info.project.name === 'mobile') {
       await page
@@ -65,10 +64,11 @@ test.describe('the filters (Manager)', () => {
         .getByRole('button', { name: /^Filter/ })
         .click();
     }
+    // the dropdown shows the region that was chosen before the reload
+    expect(regionName).toBeTruthy();
     await expect(
       page.getByRole('region', { name: 'Saring data' }).getByLabel('Wilayah'),
-    ).toHaveValue(/.+/);
-    expect(regionName).toBeTruthy();
+    ).toHaveText(regionName);
 
     await page
       .getByRole('region', { name: 'Saring data' })

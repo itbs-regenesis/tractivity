@@ -1,6 +1,6 @@
 import { openDayViaApi, startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
-import { skipCustomer } from './ui-helpers';
+import { pickOption, skipCustomer } from './ui-helpers';
 
 // One BA records a customer and Data Traffic; then the Manager reads both on the dashboard and the
 // SPV counts the stock of a shop. The steps share state, so they run in order.
@@ -121,11 +121,11 @@ test.describe('customer, Data Traffic and stock visits', () => {
     const save = page.getByRole('button', { name: 'Simpan hitungan' });
     await expect(save).toBeDisabled();
     const shop = page.getByLabel('Toko');
-    const options = shop.locator('option');
-    const optionCount = await options.count();
-    expect(optionCount).toBeGreaterThan(1);
-    const shopName = (await options.nth(1).textContent()) ?? '';
-    await shop.selectOption({ index: 1 });
+    // the list has the placeholder first, then the shops
+    await shop.click();
+    expect(await page.getByRole('listbox').getByRole('option').count()).toBeGreaterThan(1);
+    await page.keyboard.press('Escape');
+    const shopName = await pickOption(page, shop, { index: 1 });
     await expect(save).toBeDisabled(); // nothing counted yet
 
     // count two products: one almost out (1), one fine (9)

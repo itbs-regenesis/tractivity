@@ -101,6 +101,20 @@ const RULES: Rule[] = [
     exclude: ['src/lib/format.ts'],
   },
   {
+    id: 'no-native-select',
+    message:
+      'No browser <select>: use Dropdown (components/ui/dropdown) so every list looks and behaves the same, with a sheet on phones (D108).',
+    pattern: /<select[\s>]/,
+    scope: ['src/'],
+  },
+  {
+    id: 'no-native-date-input',
+    message:
+      'No browser date input: use DateField (components/ui/date-field), the calendar that matches the app and the Asia/Jakarta business date (D108).',
+    pattern: /type=["'](date|month|datetime-local|week)["']/,
+    scope: ['src/'],
+  },
+  {
     id: 'no-external-saas',
     message: 'Data stays on the company server. No third party hosts, fonts or analytics.',
     pattern: new RegExp(EXTERNAL_HOSTS.map((host) => host.replaceAll('.', '\\.')).join('|')),

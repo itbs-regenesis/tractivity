@@ -45,6 +45,7 @@ import { cn } from '@/lib/utils';
 import { AnomalyLine } from './anomaly-line';
 import { FilterBar } from './filter-bar';
 import { BarList, changePct, EmptyLine, Panel, StatCard } from './panels';
+import { SetupPanel } from './setup-panel';
 import { SortableTable } from './sortable-table';
 import { StatusTag } from './stock-screen';
 import { filterQuery, useFilters } from './use-filters';
@@ -80,23 +81,28 @@ function ExportMenu({
   return (
     <Menu>
       <MenuTrigger asChild>
-        <Button variant="outline" loading={busy}>
-          <Download className="size-4" aria-hidden="true" />
-          {t.dash.overview.export}
-          <ChevronDown className="size-4" aria-hidden="true" />
+        <Button variant="outline" loading={busy} disabled={cooldown > 0}>
+          {cooldown > 0 ? (
+            fill(t.common.waitSeconds, { n: cooldown })
+          ) : (
+            <>
+              <Download className="size-4" aria-hidden="true" />
+              {t.dash.overview.export}
+              <ChevronDown className="size-4" aria-hidden="true" />
+            </>
+          )}
         </Button>
       </MenuTrigger>
       <MenuContent>
-        {cooldown > 0 ? <MenuLabel>{fill(t.common.waitSeconds, { n: cooldown })}</MenuLabel> : null}
         {EXPORTS.map(([kind, label], index) => (
           <Fragment key={kind}>
             {index > 0 ? <MenuSeparator /> : null}
             <MenuLabel>{label}</MenuLabel>
-            <MenuItem disabled={cooldown > 0} onSelect={() => onDownload(kind, 'xlsx')}>
+            <MenuItem onSelect={() => onDownload(kind, 'xlsx')}>
               <FileSpreadsheet aria-hidden="true" />
               Excel
             </MenuItem>
-            <MenuItem disabled={cooldown > 0} onSelect={() => onDownload(kind, 'csv')}>
+            <MenuItem onSelect={() => onDownload(kind, 'csv')}>
               <FileText aria-hidden="true" />
               CSV
             </MenuItem>
@@ -277,7 +283,15 @@ function AttentionPanel() {
   );
 }
 
-export function OverviewScreen({ today, canExport }: { today: BusinessDate; canExport: boolean }) {
+export function OverviewScreen({
+  today,
+  canExport,
+  isManager,
+}: {
+  today: BusinessDate;
+  canExport: boolean;
+  isManager: boolean;
+}) {
   const { filters, update } = useFilters(today, 'month');
   const query = filterQuery(filters);
   const key = JSON.stringify(query);
@@ -359,6 +373,8 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
 
       <FilterBar filters={filters} onChange={update} defaultPreset="month" />
 
+      {isManager ? <SetupPanel /> : null}
+
       <section aria-label={t.dash.overview.title} className="grid gap-4">
         {overview.status === 'loading' ? <StatsSkeleton count={5} className={STATS_GRID} /> : null}
         {overview.status === 'error' ? (
@@ -405,7 +421,10 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
             >
               {o.months.map((m) => (
                 <li key={m.month}>
-                  <Badge variant={m.status === 'FINAL' ? 'default' : 'outline'}>
+                  <Badge
+                    variant={m.status === 'FINAL' ? 'default' : 'outline'}
+                    className="h-auto max-w-full shrink whitespace-normal py-1 text-left"
+                  >
                     {formatMonth(m.month)}:{' '}
                     {m.status === 'FINAL'
                       ? t.dash.overview.monthFinal
@@ -558,7 +577,11 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
             onRetry={monthly.reload}
           >
             {monthly.status === 'ready' ? (
-              <MonthlyChart points={monthly.data.items} label={t.dash.overview.perActiveDay} />
+              monthly.data.items.some((point) => point.unitsPerActiveDay > 0) ? (
+                <MonthlyChart points={monthly.data.items} label={t.dash.overview.perActiveDay} />
+              ) : (
+                <EmptyLine title={t.dash.overview.empty} hint={t.dash.overview.emptyHint} />
+              )
             ) : null}
           </Panel>
 

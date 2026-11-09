@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { isActivePath, NAV_VARIANTS, type NavVariant } from './nav-config';
 
 const ENTRY =
-  'relative z-10 flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-xs leading-tight font-medium transition-colors duration-200';
+  'relative z-10 flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[clamp(0.7rem,3.6vw,0.8125rem)] leading-tight font-medium whitespace-nowrap transition-colors duration-200';
 
 type Props = {
   variant: NavVariant;

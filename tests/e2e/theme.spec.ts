@@ -20,7 +20,7 @@ test.describe('theme switch', () => {
     await page.goto('/login');
     expect(await themeOf(page)).toBe('light');
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(background).toBe('rgb(230, 242, 238)'); // BRAND.backgroundLight
+    expect(background).toBe('rgb(232, 241, 237)'); // BRAND.backgroundLight (#e8f1ed)
     const bar = await page.evaluate(() =>
       (document.querySelector('meta[name="theme-color"]') as HTMLMetaElement).content.toLowerCase(),
     );
@@ -66,17 +66,21 @@ test.describe('theme switch', () => {
     expect(restored.every((c) => c === BRAND.backgroundLight)).toBe(true);
   });
 
-  test('the logo follows the theme: green on light, white on dark', async ({ page }) => {
+  test('the logo follows the theme: one phoenix file drawn in the brand green of each theme', async ({
+    page,
+  }) => {
     await page.goto('/login');
-    const shown = () =>
-      page.evaluate(() =>
-        [...document.querySelectorAll<HTMLImageElement>('img.brand-logo')]
-          .filter((img) => getComputedStyle(img).display !== 'none')
-          .map((img) => img.getAttribute('src')),
-      );
-    expect(await shown()).toEqual(['/icons/logo-green.png']);
+    const markColor = () =>
+      page.evaluate(() => {
+        const mark = document.querySelector('.brand-mark');
+        return mark ? getComputedStyle(mark).backgroundColor : null;
+      });
+    // --primary of the light theme (#17a57f), then of the dark theme (#2ec9a0)
+    expect(await markColor()).toBe('rgb(23, 165, 127)');
     await toggle(page).click();
-    await expect.poll(shown).toEqual(['/icons/logo-white.png']);
+    await expect.poll(markColor).toBe('rgb(46, 201, 160)');
+    // the name beside it is spelled the same on every page and is real text
+    await expect(page.getByText(BRAND.name, { exact: true }).first()).toBeVisible();
   });
 
   test('the choice is remembered and drawn by the server on the next visit, so there is no flash', async ({

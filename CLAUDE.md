@@ -1,8 +1,8 @@
 # CLAUDE.md: Tractivity (Regenesis Retail Productivity Tracker), BA productivity PWA
 
 The product name seen by users is **Tractivity**, subtitle **Regenesis Retail Productivity Tracker**
-(D95, written once in `src/lib/brand.ts`; `pnpm check:rules` rejects the old names). Internal names stay as they were (database `uriage`, roles `uriage_app` and `uriage_migrator`,
-Compose services, header `X-Requested-With: uriage-ba`, package name, cookie prefix): changing them
+(D95, written once in `src/lib/brand.ts`; `pnpm check:rules` rejects the old names). Internal names stay as they were (database `uriage`, roles `tractivity_app` and `tractivity_migrator`,
+Compose services, header `X-Requested-With: tractivity`, package name, cookie prefix): changing them
 breaks installs and helps nobody.
 
 Read this first. It survives context resets. The owner's full prompt is saved verbatim in
@@ -81,6 +81,12 @@ a 403 at the API; `tests/integration/authorization-matrix.test.ts` proves it for
   its serializers): pass ISO text with a cast, or use Drizzle.
 - Two themes only, light by default (D96); brand green `#17A57F` (D97): text ON the green is
   `--primary-foreground`, green text on a surface is `--primary-text` (white on the green fails AA).
+- Type and controls (D106 to D113): Fredoka for titles and figures, Quicksand for text, Montserrat digits for
+  tabular numerals, all from `public/fonts` (no CDN). Never a browser `<select>` or date input (`check:rules`
+  enforces it): use `Dropdown` and `DateField`. Every page title is `PageHeader`, every titled card `Section` or
+  `Panel` (a real heading inside the card, never a `legend` on its edge), tables are `SortableTable` (20 rows a
+  page), loading is a shaped skeleton (`components/states/skeletons.tsx`) and a `Button loading`. The dashboard has
+  no top bar on a laptop: the theme switch and "Cari halaman" (Ctrl K) sit under the logo in the sidebar.
 - Strict CSP with a per request nonce (`src/proxy.ts`). Client components must not receive
   functions or components as props from server components (resolve icons by key).
 - UI: touch targets at least 48px, tabular numerals for numbers, light and dark theme from
@@ -101,7 +107,7 @@ memory for any library API or version.
 |---|---|
 | `pnpm dev:up` / `pnpm dev:down` | Start dev PostgreSQL (Docker) and `next dev` / stop the dev database |
 | `pnpm verify` | check:rules + Biome + `tsc --noEmit` + unit + integration tests (Docker) + production build |
-| `pnpm verify:e2e` | Build, then Playwright (phone and desktop) against the standalone server and its own database `uriage_e2e` (rebuilt each run on the dev PostgreSQL, which must be up) |
+| `pnpm verify:e2e` | Build, then Playwright (phone and desktop) against the standalone server and its own database `tractivity_e2e` (rebuilt each run on the dev PostgreSQL, which must be up) |
 | `pnpm test:unit` / `pnpm test:integration` / `pnpm test:e2e` | The three test layers |
 | `pnpm check:rules` | Scan for the never do list (`scripts/check-rules.ts`) |
 | `pnpm db:generate` | Generate the next migration from schema changes (hand written SQL: `--custom`) |
@@ -109,14 +115,16 @@ memory for any library API or version.
 | `pnpm db:seed` | Load the 31 SKUs and default settings (idempotent) |
 | `pnpm seed:dummy` / `pnpm purge:dummy` | Load or remove demo users, outlets and 90 days of history (`is_dummy`) |
 | `pnpm manager:create` / `pnpm user:reset-2fa` | First Manager account / clear a user's 2FA (server CLI) |
+| `pnpm pilot:init -- --master "<file>.xlsx" [--apply] [--credentials-out secrets/akun-pilot.csv]` | Load the REAL pilot data (31 SKUs, regions, outlets, BA accounts, Manager and SPV); check only without `--apply`; refuses a database with demo data (D116) |
 | `pnpm anomalies:run` | Recompute anomaly flags now |
 | `pnpm docs:openapi` | Regenerate `docs/openapi.json` |
-| `pnpm load:prepare` | Throwaway database `uriage_load` with a year of demo data and ready sessions (load tests, scanners; see `docs/TESTING.md`) |
+| `pnpm load:prepare` | Throwaway database `tractivity_load` with a year of demo data and ready sessions (load tests, scanners; see `docs/TESTING.md`) |
 | `pnpm security:audit\|gitleaks\|semgrep\|trivy\|zap\|schemathesis` | Local security scans (Docker); results in `docs/reports/`, summary `docs/reports/SECURITY_REPORT.md` |
 | `pnpm tools:shots` / `pnpm tools:perf` | Screenshots and speed numbers (not pass/fail), `docs/revisi-1/` |
 | `docker compose --env-file .env -f docker/compose.yml up -d --build` | The production stack (see `docs/DEPLOY.md`); ops scripts in `docker/ops` (backup, restore, restore test, update) |
 
 A pre commit hook runs lint, typecheck and unit tests. Never skip it.
+On this Windows machine call `pnpm` directly (it resolves to the pinned 12.10.1); `corepack pnpm` breaks scripts that call `pnpm` inside, such as `verify:e2e`.
 On Windows, Git Bash rewrites arguments that start with `/`; use `MSYS_NO_PATHCONV=1`.
 
 ## 7. Never do
@@ -151,7 +159,11 @@ Current status: stages 0 to 6 are done. Revision 1 (decisions D68 to D94, report
 `docs/REPORT_REVISI_1.md`) added the claymorphism design, dialogs and toasts, responsive pages, real use 2FA, and
 a test, security and resilience round. Revision 2 ("Tractivity", decisions D95 to D104, report
 `docs/REPORT_REVISI_2.md`) is the preparation for the pilot test: new name and logo, green brand, light default,
-customer capture on sales, Data Traffic, SPV stock visits, full Manager export; see `docs/PROGRESS.md`. What is
+customer capture on sales, Data Traffic, SPV stock visits, full Manager export; see `docs/PROGRESS.md`.
+Revision 3 (decisions D105 to D119, report `docs/REPORT_REVISI_3.md`) readies the pilot with REAL data: internal
+names standardized to tractivity, Fredoka and Quicksand, one colour system, new dropdown and date picker, 20 row
+pagination, skeletons and a top progress bar, no dashboard header on a laptop, redesigned charts, `pilot:init`
+(real users, 73 outlets, 31 SKUs, no sales), a standard report format, a help page and a command menu. What is
 finished, decided, limited and left to do is in `docs/REPORT_MVP.md`; per stage notes in
 `docs/PROGRESS.md`. Lessons worth remembering: layout and accessibility bugs only showed up in the
 end to end layer (`tests/e2e/layout.spec.ts`, `a11y.spec.ts`), and the restore script's step order

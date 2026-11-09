@@ -30,6 +30,7 @@ const BA_PAGES: Entry[] = [
   { path: '/ba/performa', account: 'baView', day: true },
   { path: '/ba/riwayat', account: 'baView', day: true },
   { path: '/ba/akun', account: 'baView', day: true },
+  { path: '/ba/bantuan', account: 'baView', day: true },
 ];
 const DASH_PAGES: Entry[] = [
   '/dasbor',
@@ -48,6 +49,7 @@ const DASH_PAGES: Entry[] = [
   '/dasbor/pengaturan',
   '/dasbor/audit',
   '/dasbor/akun',
+  '/dasbor/bantuan',
 ].map((path) => ({ path, account: 'manager' as const }));
 
 async function open(

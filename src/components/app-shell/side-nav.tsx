@@ -5,9 +5,9 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { isActivePath, NAV_VARIANTS, type NavVariant } from './nav-config';
 
-// Pointer sized rows (40px) so the whole menu fits a 900px laptop screen, 44px when there is room.
+// Pointer sized rows (38px) so the whole menu fits a 900px laptop screen, 44px when there is room.
 const ENTRY =
-  'group relative flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-bold transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [@media(min-height:980px)]:min-h-11';
+  'group relative flex min-h-[2.375rem] items-center gap-3 rounded-xl px-3 text-sm font-bold transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [@media(min-height:1000px)]:min-h-11';
 
 export function SideNav({ variant }: { variant: NavVariant }) {
   const { label, homeHref, items } = NAV_VARIANTS[variant];

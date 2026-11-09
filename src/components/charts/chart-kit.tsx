@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
 
 /** The axis text of every chart: the theme's axis colour, never smaller than 12 px. */
 export const AXIS_TICK = { fill: 'var(--chart-axis)', fontSize: 12 } as const;
@@ -13,18 +12,6 @@ export const CHART = {
   attention: 'var(--chart-3)',
   grid: 'var(--chart-grid)',
 } as const;
-
-/** The entry animation is skipped when the person asked for less motion. */
-export function useChartMotion(): { animate: boolean } {
-  return useMemo(
-    () => ({
-      animate:
-        typeof window !== 'undefined' &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    }),
-    [],
-  );
-}
 
 type TooltipRow = { name: string; value: number; isOpen?: boolean };
 

@@ -14,7 +14,7 @@ import {
 import type { MonthlyAverageDto } from '@/lib/api-schemas-dash';
 import { formatDecimal, formatMonth } from '@/lib/format';
 import { idStaff as t } from '@/lib/i18n/id-staff';
-import { AXIS_TICK, CHART, ChartData, ChartTooltip, useChartMotion } from './chart-kit';
+import { AXIS_TICK, CHART, ChartData, ChartTooltip } from './chart-kit';
 
 /**
  * Units per active work day, one bar per month (D114). The latest month is the full brand colour
@@ -28,17 +28,21 @@ export default function MonthlyChart({
   points: MonthlyAverageDto[];
   label: string;
 }) {
-  const { animate } = useChartMotion();
-  const data = points.map((p) => ({
+  const all = points.map((p) => ({
     name: formatMonth(p.month).replace(/ \d{2}(\d{2})$/, ' $1'),
     value: Math.floor(p.unitsPerActiveDay * 10 + 1e-9) / 10,
   }));
+  // The API gives a full year. Months before the first sale are only empty room, so the chart
+  // starts one month before the first month that has data (a new install shows one or two bars,
+  // not thirteen slots with a single bar at the right edge).
+  const first = all.findIndex((row) => row.value > 0);
+  const data = first > 0 ? all.slice(first - 1) : all;
   const labelled = data.length <= 13;
   const latest = data.length - 1;
 
   return (
     <>
-      <div className="h-64 w-full sm:h-72" role="img" aria-label={label}>
+      <div className="data-in h-64 w-full sm:h-72" role="img" aria-label={label}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 22, right: 12, bottom: 0, left: 0 }}>
             <CartesianGrid stroke={CHART.grid} strokeDasharray="4 4" vertical={false} />
@@ -70,14 +74,7 @@ export default function MonthlyChart({
                 />
               )}
             />
-            <Bar
-              dataKey="value"
-              radius={[10, 10, 4, 4]}
-              maxBarSize={44}
-              isAnimationActive={animate}
-              animationDuration={450}
-              animationEasing="ease-out"
-            >
+            <Bar dataKey="value" radius={[10, 10, 4, 4]} maxBarSize={44} isAnimationActive={false}>
               {data.map((row, index) => (
                 <Cell key={row.name} fill={index === latest ? CHART.line : CHART.quiet} />
               ))}

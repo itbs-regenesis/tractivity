@@ -97,7 +97,20 @@ export function RecoveryCodes({
           <Download className="size-4" aria-hidden="true" />
           {t.twoFactor.downloadCodes}
         </Button>
-        <Button type="button" variant="outline" onClick={() => window.print()}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            // only the codes are printed, not the rest of the page (globals.css, printing-codes)
+            document.body.classList.add('printing-codes');
+            window.addEventListener(
+              'afterprint',
+              () => document.body.classList.remove('printing-codes'),
+              { once: true },
+            );
+            window.print();
+          }}
+        >
           <Printer className="size-4" aria-hidden="true" />
           {t.twoFactor.printCodes}
         </Button>

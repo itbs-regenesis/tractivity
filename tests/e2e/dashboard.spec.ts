@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { accountFor, openDayViaApi, signInAs, startAs } from './auth-helpers';
 import { CSRF_HEADER, ORIGIN } from './env';
 import { expect, test } from './fixtures';
+import { pickOption } from './ui-helpers';
 
 /** The last 20 days, as the query the export routes need. */
 const RANGE = (() => {
@@ -65,7 +66,7 @@ test.describe('dashboard for the Manager', () => {
         .first(),
     ).toBeVisible();
     // the lowest score comes first by default, and the order can be changed
-    await page.getByLabel('Urutkan').selectOption('name');
+    await pickOption(page, page.getByLabel('Urutkan'), 'Nama BA');
     await expect(cards.first()).toBeVisible();
   });
 

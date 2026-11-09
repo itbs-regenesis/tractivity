@@ -40,8 +40,8 @@ test.describe('too many requests', () => {
     await page.route('**/api/v1/exports/**', (route) => route.fulfill(refusal(5)));
     await page.goto('/dasbor');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await page.getByText('Ekspor', { exact: true }).first().click();
-    await page.getByRole('button', { name: 'CSV' }).first().click();
+    await page.getByRole('button', { name: /^Ekspor/ }).click();
+    await page.getByRole('menuitem', { name: 'CSV' }).first().click();
     await expect(page.getByRole('region', { name: 'Pemberitahuan' })).toContainText(
       /Coba lagi dalam \d+ detik/,
     );

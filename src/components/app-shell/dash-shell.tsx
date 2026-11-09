@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { BrandLockup } from '@/components/brand/brand-lockup';
+import { PrintHeader } from '@/components/dash/print-header';
 import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
 import { BottomNav } from './bottom-nav';
+import { CommandMenu } from './command-menu';
 import type { NavVariant } from './nav-config';
 import { ShellMarker } from './shell-marker';
 import { SideNav } from './side-nav';
@@ -40,9 +42,10 @@ export function DashShell({
         data-no-print
         className="sticky top-0 hidden h-dvh flex-col border-r bg-card lg:flex print:hidden"
       >
-        <div className="grid gap-3 px-4 pt-5 pb-3">
+        <div className="grid gap-2.5 px-4 pt-5 pb-3">
           <BrandLockup size="md" subtitle className="px-1" />
           <ThemeToggle initial={theme} variant="switch" />
+          <CommandMenu variant={variant} />
         </div>
         <SideNav variant={variant} />
         <div className="border-t px-5 py-3">
@@ -56,6 +59,7 @@ export function DashShell({
           <TopBar theme={theme} />
         </div>
         <main id="main" className="dash-dense flex-1 p-4 pb-28 lg:p-8">
+          <PrintHeader person={`${person.name} (${id.account.role[person.role]})`} />
           {children}
         </main>
       </div>

@@ -2,8 +2,9 @@
 
 Calm, soft and trustworthy. A BA with one hand at a counter should record a customer in under 20
 seconds; a Manager or SPV should grasp the team's situation in 5 seconds. Since Revision 1 the look
-is **claymorphism**: thick, soft surfaces with layered shadows, very round corners and calm pastel
-blues. It is a style for the surfaces, not decoration: dense data stays flat.
+is **claymorphism**: thick, soft surfaces with layered shadows and very round corners, in one mint
+tinted family with the Regenesis green as the only accent (Revision 2 and 3). It is a style for the
+surfaces, not decoration: dense data stays flat.
 
 ## Tokens
 
@@ -12,21 +13,23 @@ All visual values live in `src/styles/tokens.css`. A rebrand is a change to that
 browser theme color); `tests/unit/brand.test.ts` fails if they drift. The app icon is drawn by
 `src/lib/brand-icon.ts` (`pnpm icons:generate`, D70).
 
-Each color has a light value in `:root` and a dark value in two matching blocks: one under
-`@media (prefers-color-scheme: dark)` (the system choice) and one for `data-theme="dark"` (forced).
+Each color has a light value in `:root` and a dark value in `:root[data-theme="dark"]` (two themes
+only; the server writes `data-theme` from the `theme` cookie and a first visit is always light, D95).
 Plain custom properties, not `light-dark()`, because the company tablets run a Chrome of unknown
-age (D6). Token names follow shadcn/ui so the component kit works unchanged.
+age (D6). Token names follow shadcn/ui so the component kit works unchanged. The colour rules are in
+the header of `tokens.css` (D107): one rule per role, so nothing clashes.
 
 | Group | Tokens (light / dark) |
 |---|---|
-| Canvas and surfaces | `background` `#e9eef8` / `#151b2e`, `card` and `popover` `#f5f7fd` / `#1f2742`, `muted` (sunken) |
-| Text | `foreground` `#1e2a47` / `#e8ecf8`, `muted-foreground` `#54617f` / `#a5b0ce` |
-| The one accent | `primary` `#3b5bcc` / `#8ea6ff` (slightly darker than the first proposal so it reaches 4.5:1 on the `secondary` pill), `secondary`; teal (`accent-foreground`) only for small icons and highlights |
-| Status only | `success`, `warning`, `danger`, `info`, each with a `-soft` background; `warm` for rare emphasis |
-| Lines | `input` `#7281a8` / `#6c7aa3` and `ring` reach 3:1 and mark every control; `border` is a soft divider that is never the only sign of a control |
+| Canvas and surfaces | `background` `#e8f1ed` / `#0e1815`, `card` `#f6fbf8` / `#16231e`, `popover` `#fbfefc` / `#1b2b25`, `muted` (wells and tracks) `#dce8e2` |
+| Text | `foreground` `#10302a`, `muted-foreground` `#4b665d` (4.5:1 or more on every surface) |
+| The one accent | `primary` `#17a57f` / `#2ec9a0` fills only; text ON it is `primary-foreground` `#04231b`; green TEXT on a surface is `primary-text` `#0b6a50` / `#4fdcb4`; `secondary` is the tint of a selected thing, `accent` the neutral tint of a hovered thing |
+| Status | `success` (the brand family), `warning` amber, `danger` rose, `info` cool teal, each with a `-soft` background and an AA text colour; never the only sign (icon and word too) |
+| Charts | `chart-1` data, `chart-2` comparison, `chart-3` attention, `chart-grid`, `chart-axis` |
+| Lines | `input` `#668c7e` / `#6f9488` and `ring` reach 3:1 and mark every control; `border` is a soft divider that is never the only sign of a control |
 | Shape | `--radius` 20 px (controls), `--radius-card` 26 px (cards, sheets, dialogs), chips and pills fully round |
 | Clay | `--clay-raised`, `--clay-raised-hover`, `--clay-pressed`, `--clay-inset`, `--clay-flat`, and `--bar-shadow-up` and `--bar-shadow-down` for the bars that stay on screen |
-| Motion | `--ease-out`, `--duration-fast` 150 ms, `--duration-base` 220 ms, `--duration-slow` 300 ms |
+| Motion | `--ease-out`, `--ease-in-out`, `--duration-fast` 150 ms, `--duration-base` 220 ms, `--duration-slow` 300 ms |
 
 Checks: `tests/unit/tokens-contrast.test.ts` (4.5:1 for text pairs, 3:1 for control borders and
 focus rings, both themes), `tests/unit/tokens-clay.test.ts` (every clay token exists in the light
@@ -54,10 +57,17 @@ and the highlight is only about 6 percent white.
 - Shape is never the only boundary: inputs, selects and secondary buttons also have a 1 px
   `--input` border.
 
-## Typography
+## Typography (D106)
 
-Plus Jakarta Sans (variable, self hosted via Fontsource, Latin subset). Money and counters use the
-`num` class (tabular numerals) so digits do not jitter.
+Fredoka (variable, weights 500 to 600) for titles, the brand name and big figures; Quicksand
+(variable, 500 to 700) for text; the digits 0 to 9 of Montserrat (a `Tractivity Figures` face with
+`unicode-range`) for numbers that line up in columns, because none of the three families has tabular
+figures (measured in Chromium). Files are in `public/fonts` (SIL OFL, `LICENSES.txt`), preloaded and
+cached for a year; no CDN. `font-synthesis-weight: none` and clamped weights in `fonts.css` mean a
+weight the font does not have is never faked into a smeared bold. One scale (`globals.css`,
+`@theme`): 13, 15, 16, 18, 21, 26, 32, 40, 48 px with unitless line heights; nothing is drawn under
+13 px. Headings are balanced over their lines (`text-wrap: balance`), paragraphs `pretty`. Classes:
+`num` (tabular figures), `figure` (a big standalone number in the display face).
 
 ## Motion
 
@@ -92,31 +102,45 @@ a clock, and the chart tile on the sign in page. No image files, so nothing for 
 
 ## Components
 
-`src/components/ui/` is the shadcn/ui kit (button, input, label, card, badge, sheet, dialog, tabs,
-skeleton, select, switch), adapted: default control height 48 px (`h-12`), `lg` 56 px, `sm` and
-`xs` for dense desktop tables only; destructive uses `destructive-foreground` on `danger`; bottom
-sheets round their top corners and respect the safe area. App pieces: `components/app-shell/`
-(`BaShell`, `DashShell`, `BottomNav`, `SideNav`, `TopBar`, `ThemeToggle`), `components/states/`
-(`EmptyState`, `ErrorState`, `PageSkeleton`). Status is always a color AND an icon AND a word
-(`components/kpi/status-pill.tsx`).
+`src/components/ui/` is the shadcn/ui kit adapted, plus the pieces Revision 3 added: `Dropdown`
+(combobox with a listbox, a sheet on phones, search from 8 options; `NativeSelect` is an alias) and
+`DateField` (calendar, Monday first) which replace the browser's select and date input (the
+`check:rules` scan rejects those), `Menu` (a menu of actions), `RowActions` (a row's main action and a
+"more" menu), `Segmented` (chips or a track of exclusive choices), `Pagination` (20 rows a page) and
+`Button` with `loading`. Default control height 48 px (`h-12`), `lg` 56 px; in the dashboard fields,
+selects, dates and buttons are 44 px everywhere (48 px for `lg`) so a row of chips, a dropdown and a
+button line up (`dash-dense`, D113). Checkboxes and radios have one global look (20 px, 3:1 border,
+brand green when on). Layout kit `components/layout/`: `PageHeader` (title, one line of help, a note,
+the main actions on the right) and `Section` and `FieldRow` (a card with a heading inside it, never a
+`legend` on its edge). App pieces: `components/app-shell/` (`BaShell`, `DashShell`, `BottomNav`,
+`SideNav`, `TopBar`, `ThemeToggle`, `CommandMenu`), `components/states/` (`EmptyState`, `ErrorState`,
+`PageSkeleton`, and the shaped skeletons in `skeletons.tsx`), `components/feedback/top-progress.tsx`.
+Status is always a color AND an icon AND a word (`components/kpi/status-pill.tsx`).
 
 ## Layout rules
 
 - BA: single column, bottom navigation (Hari Ini, Jual, Performa, Riwayat, Akun), one primary
   action per screen in a bar above it (thumb zone). Count lists group the 31 products by range.
-- Manager and SPV (`/dasbor`): sidebar from the `lg` breakpoint; on phones and tablets a bottom bar
-  with four destinations and a "Lainnya" sheet (it closes after a choice, on any route change and
-  on Esc).
+- Manager and SPV (`/dasbor`): from the `lg` breakpoint a sidebar and no top bar at all (D112): the logo
+  with its subtitle, the "Mode gelap" switch right under it, "Cari halaman" (Ctrl K), the menu (with
+  Akun) and who is signed in. On phones and tablets a top bar with the logo and the theme button only, and
+  a bottom bar with four destinations and a "Lainnya" sheet (it closes after a choice, on any route
+  change and on Esc).
 - Wide tables scroll inside their own focusable region (`ScrollRegion`); the page itself never
   scrolls sideways. Grid items may shrink below their content (`.grid > *` in `globals.css`), which
   keeps 320 px phones inside the width.
 - Every list has a loading skeleton, an empty state with a next step, and an error state with retry.
 - Microcopy: friendly and concise Indonesian; "kamu" for BA, neutral form for supervisors.
 
-## Charts
+## Charts (D114)
 
-Recharts, themed from tokens, loaded lazily and only on the dashboard. Every chart can also be read
-as a table ("Lihat sebagai tabel"), so nothing depends on color or hover.
+Recharts, themed from the `--chart-*` tokens, loaded lazily and only on the dashboard. Straight lines
+between points (a day's count is a count; a smoothed curve would invent values), a soft fade under
+the line, and the day, week or month that is still running drawn dashed with a hollow point and a
+"Masih berjalan" note in the tooltip. Bar charts mark the latest bar and print each value on it. A
+chart that has no data is an empty state, not an empty plot. Every chart has an invisible table for a
+screen reader beside it. The Data Traffic funnel is four named rows with proportional bars. The entry
+animation is CSS (`data-in`), not Recharts' own, and stops with reduced motion.
 
 ## Dialogs, toasts, the filter row and the error pages (Revision 1)
 
@@ -181,3 +205,21 @@ as a table ("Lihat sebagai tabel"), so nothing depends on color or hover.
   jalur skor (`ScoreHero`), baris KPI ringkas dengan bilah (`KpiRow`). Capaian per BA di dasbor berupa kartu
   (inisial, skor, bilah, KPI yang dibuka) dengan ringkasan hijau, kuning dan merah.
 - **Pengecualian dari taste-skill**: claymorphism dipertahankan (bayangan dan lekuk), lihat D104.
+
+
+## Revisi 3: pilot dengan data nyata (D105 sampai D119)
+
+- **Satu sistem**: huruf (D106), warna (D107), kontrol (D108, D113), pemuatan (D109), halaman 20 baris
+  (D110), logo topeng satu berkas (D111), rangka dashboard tanpa header di laptop (D112), grafik (D114).
+- **Logo**: `BrandMark` (burung, topeng CSS dari `/icons/mark-white.png`, warna `--primary`) dan nama
+  `Tractivity` dalam Fredoka berwarna `--primary-text`, sejajar; tinggi burung 1,6 kali huruf di setiap
+  ukuran (`BrandLockup`, ukuran `md` dan `lg`). Tidak ada tulisan Regenesis.
+- **Gerak**: halaman masuk dengan fade dan naik sedikit (`page-enter`), daftar bergulir bertahap
+  (`rise-list`), data baru memudar masuk (`data-in`), tekan mengecil sedikit, hover menggeser ikon,
+  kotak centang memunculkan tandanya, `<details>` memutar panah, tema berganti dengan View Transitions bila
+  ada. Semuanya mati dengan `prefers-reduced-motion`.
+- **Pemuatan**: bilah progres di atas layar, kerangka berbentuk isi sebenarnya, tombol dengan pemintal.
+- **Aksesibilitas**: setiap kontrol baru diuji axe di dua tema (`a11y.spec.ts`), dropdown dan menu perintah
+  adalah combobox dengan listbox, menu aksi memakai Radix, tabel grafik tersembunyi, target sentuh BA tetap 48 px.
+- **Cetak dan laporan**: kepala cetak, kartu tanpa bayangan, kode pemulihan dicetak sendiri; Excel dengan
+  kepala hijau dan lembar Info (D119).

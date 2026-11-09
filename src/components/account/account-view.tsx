@@ -1,3 +1,5 @@
+import { BookOpen, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 import { DevicesList } from '@/components/account/devices-list';
 import { SignOutButton } from '@/components/account/sign-out-button';
 import { TrustedDevicesList } from '@/components/account/trusted-devices-list';
@@ -7,6 +9,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { isStaffRole } from '@/domain/enums';
 import { id as t } from '@/lib/i18n/id';
+import { idHelp } from '@/lib/i18n/id-help';
 import type { SessionUser } from '@/server/auth/sessions';
 
 /** The account screen shared by BA, SPV and Manager. */
@@ -30,6 +33,23 @@ export function AccountView({ user }: { user: SessionUser }) {
           </dl>
         </CardContent>
       </Card>
+
+      <Link
+        href={user.role === 'BA' ? '/ba/bantuan' : '/dasbor/bantuan'}
+        className="group flex min-h-16 items-center gap-4 rounded-[var(--radius-card)] bg-card px-5 py-3 clay-flat clay-interactive outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary-text">
+          <BookOpen className="size-5" aria-hidden="true" />
+        </span>
+        <span className="grid min-w-0 flex-1 gap-0.5">
+          <span className="text-base font-bold">{idHelp.open}</span>
+          <span className="text-sm text-muted-foreground">{idHelp.openHint}</span>
+        </span>
+        <ChevronRight
+          className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
+      </Link>
 
       {isStaffRole(user.role) ? (
         <Card>

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { accountFor, openDayViaApi, startAs } from './auth-helpers';
 import { CSRF_HEADER, ORIGIN } from './env';
 import { expect, test } from './fixtures';
-import { dialog, loginViaForm, skipCustomer } from './ui-helpers';
+import { chooseMonth, dialog, loginViaForm, skipCustomer } from './ui-helpers';
 
 // Every important action asks first, says what will happen, and uses a specific verb. Quick
 // reversible things use a toast with a way back. Nothing here is a browser dialog.
@@ -221,7 +221,9 @@ test.describe('accounts (Manager)', () => {
     await page.getByLabel('Cari nama atau pengguna').fill(username);
     const row = page.getByRole('row').filter({ hasText: username });
     await expect(row).toBeVisible();
-    await row.getByRole('button', { name: 'Nonaktifkan' }).click();
+    // the account's actions: Ubah is on the row, the rest are in its "more" menu
+    await row.getByRole('button', { name: /^Aksi lain untuk/ }).click();
+    await page.getByRole('menuitem', { name: 'Nonaktifkan' }).click();
 
     const ask = page.getByRole('dialog');
     await expect(ask.getByRole('heading', { name: /^Nonaktifkan akun / })).toBeVisible();
@@ -229,7 +231,8 @@ test.describe('accounts (Manager)', () => {
     await ask.getByRole('button', { name: 'Batal' }).click();
     await expect(row.getByText('Aktif', { exact: true })).toBeVisible();
 
-    await row.getByRole('button', { name: 'Nonaktifkan' }).click();
+    await row.getByRole('button', { name: /^Aksi lain untuk/ }).click();
+    await page.getByRole('menuitem', { name: 'Nonaktifkan' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Ya, nonaktifkan' }).click();
     await expect(row.getByText('Nonaktif', { exact: true })).toBeVisible();
   });
@@ -252,7 +255,11 @@ test.describe('days off (Manager)', () => {
     expect(made.ok()).toBe(true);
 
     await page.goto('/dasbor/hari-libur');
-    await page.getByLabel(/^Bulan/).fill(day.slice(0, 7));
+    // the page opens on this month; only a mark that falls in another month needs the month field
+    const shown = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 7);
+    if (day.slice(0, 7) !== shown) {
+      await chooseMonth(page, page.getByLabel(/^Bulan/), day.slice(0, 7));
+    }
     const row = page.getByRole('row').filter({ hasText: reason });
     await expect(row).toBeVisible();
     await row.getByRole('button', { name: /Hapus tanda/ }).click();

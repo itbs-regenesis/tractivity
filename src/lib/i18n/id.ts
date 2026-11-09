@@ -120,6 +120,7 @@ export const id = {
       stock: 'Stok toko',
       export: 'Ekspor data',
       attention: 'Perlu dilihat',
+      trafficShort: 'Traffic',
       attentionShort: 'Perhatian',
       verify: 'Verifikasi',
       kpi: 'KPI dan target',
@@ -140,7 +141,6 @@ export const id = {
     next: 'Berikutnya',
     pageOf: 'Halaman {page} dari {count}',
     goTo: 'Ke halaman {page}',
-    cursorPage: 'Halaman {page}, {count} data',
   },
 
   theme: {
@@ -150,6 +150,22 @@ export const id = {
     switchLabel: 'Mode gelap',
     toLight: 'Pakai tampilan terang',
     toDark: 'Pakai tampilan gelap',
+  },
+
+  print: {
+    printedBy: 'Dicetak oleh {name}, {time}',
+  },
+
+  commands: {
+    open: 'Cari halaman',
+    shortcut: 'Ctrl K',
+    title: 'Cari halaman atau perintah',
+    placeholder: 'Ketik nama halaman, misalnya Capaian',
+    hint: 'Panah atas dan bawah untuk memilih, Enter untuk membuka, Esc untuk menutup.',
+    empty: 'Tidak ada yang cocok.',
+    pages: 'Halaman',
+    actions: 'Tampilan',
+    toggleTheme: 'Ganti tema terang atau gelap',
   },
 
   offline: {

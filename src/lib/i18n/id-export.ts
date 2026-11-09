@@ -4,6 +4,21 @@
  * allows and are unique.
  */
 export const idExport = {
+  /** The Info sheet of every Excel file (D119). */
+  info: {
+    sheet: 'Info',
+    app: 'Aplikasi',
+    generatedAt: 'Dibuat pada',
+    generatedBy: 'Dibuat oleh',
+    period: 'Periode data',
+    until: 'sampai',
+    timezone: 'Zona waktu',
+    note: 'Catatan',
+    noteText:
+      'Hari kerja yang belum selesai bersifat sementara. Angka penjualan adalah catatan BA; verifikasi Guardian membatasi klaim, tidak membuktikannya.',
+    contents: 'Isi berkas (lembar)',
+    rows: 'Jumlah baris',
+  },
   names: {
     traffic: 'Data traffic',
     stockVisits: 'Stok toko (SPV)',

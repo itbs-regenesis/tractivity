@@ -594,6 +594,12 @@ h4,
   [data-slot="skeleton"] {
     display: none;
   }
+  /* the mark is a coloured box with a mask: browsers drop backgrounds when printing unless asked */
+  .brand-mark {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    --brand-mark-color: #0b6a50;
+  }
   a {
     color: inherit;
     text-decoration: none;

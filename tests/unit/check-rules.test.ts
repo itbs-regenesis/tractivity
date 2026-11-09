@@ -51,6 +51,20 @@ describe('check-rules', () => {
     expect(rules('docs/SPEC.md', 'jangan membangun fitur promo, diskon, harga')).toEqual([]);
   });
 
+  it('keeps the browser select and date inputs out of the screens (D108)', () => {
+    expect(rules('src/components/x.tsx', '<select value={a}>')).toEqual(['no-native-select']);
+    expect(rules('src/components/x.tsx', '<input type="date" />')).toEqual([
+      'no-native-date-input',
+    ]);
+    expect(rules('src/components/x.tsx', '<input type="month" />')).toEqual([
+      'no-native-date-input',
+    ]);
+    // the controls that replace them, and text that merely mentions them, are fine
+    expect(rules('src/components/x.tsx', '<Dropdown value={a} />')).toEqual([]);
+    expect(rules('src/components/x.tsx', '<DateField value={a} />')).toEqual([]);
+    expect(rules('docs/DECISIONS.md', 'ganti <select> dan type="date"')).toEqual([]);
+  });
+
   it('flags third party hosts', () => {
     expect(rules('src/a.css', "@import url('https://fonts.googleapis.com/css2');")).toEqual([
       'no-external-saas',
