@@ -56,7 +56,7 @@
         "noLabelWithoutControl": {
           "level": "error",
           "options": {
-            "inputComponents": ["Input", "NativeSelect", "Textarea"],
+            "inputComponents": ["Input", "NativeSelect", "Dropdown", "DateField", "Textarea"],
             "labelComponents": [],
             "labelAttributes": []
           }

@@ -12,6 +12,6 @@ export const BRAND = {
   primary: '#17a57f',
   /** Text on the green: white would only reach 3.1:1, this deep green reaches AA. */
   primaryForeground: '#04231b',
-  backgroundLight: '#e6f2ee',
+  backgroundLight: '#e8f1ed',
   backgroundDark: '#0e1815',
 } as const;

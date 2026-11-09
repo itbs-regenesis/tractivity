@@ -3,6 +3,7 @@
  * with the server's Indonesian message, and returns decoded JSON. Imports no Zod, so it adds
  * almost nothing to the page weight.
  */
+import { beginActivity } from './activity';
 import { startCooldown } from './cooldown';
 
 export class ApiError extends Error {
@@ -30,7 +31,7 @@ function noteRateLimit(
 }
 
 /** Sent on window when a request learns that the session has ended (the dialog listens). */
-export const SESSION_EXPIRED_EVENT = 'uriage:session-expired';
+export const SESSION_EXPIRED_EVENT = 'tractivity:session-expired';
 
 function announceSessionEnd(status: number, code: string | undefined): void {
   if (status === 401 && code === 'UNAUTHENTICATED' && typeof window !== 'undefined') {
@@ -50,21 +51,25 @@ export async function api<T>(
   const qs = params.size > 0 ? `?${params.toString()}` : '';
 
   let response: Response;
+  const end = beginActivity();
+  let text: string;
   try {
     response = await fetch(`/api/v1${path}${qs}`, {
       method,
       credentials: 'same-origin',
       headers: {
-        'x-requested-with': 'uriage-ba',
+        'x-requested-with': 'tractivity',
         ...(options.body !== undefined && { 'content-type': 'application/json' }),
       },
       ...(options.body !== undefined && { body: JSON.stringify(options.body) }),
     });
+    text = await response.text();
   } catch {
     throw new ApiError(0, 'NETWORK', '', {});
+  } finally {
+    end();
   }
 
-  const text = await response.text();
   const data: unknown = text ? JSON.parse(text) : null;
   if (!response.ok) {
     const e = (data ?? {}) as {
@@ -101,6 +106,15 @@ export async function apiAll<T>(path: string, query: Query = {}): Promise<T[]> {
 
 /** Uploads a file as the raw request body (the Guardian report). The file name travels in a header. */
 export async function apiUpload<T>(path: string, file: File, query: Query = {}): Promise<T> {
+  const end = beginActivity();
+  try {
+    return await uploadFile<T>(path, file, query);
+  } finally {
+    end();
+  }
+}
+
+async function uploadFile<T>(path: string, file: File, query: Query): Promise<T> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== '') params.set(key, String(value));
@@ -111,7 +125,7 @@ export async function apiUpload<T>(path: string, file: File, query: Query = {}):
       method: 'POST',
       credentials: 'same-origin',
       headers: {
-        'x-requested-with': 'uriage-ba',
+        'x-requested-with': 'tractivity',
         'content-type': 'application/octet-stream',
         'x-file-name': encodeURIComponent(file.name),
       },
@@ -146,6 +160,15 @@ export async function apiUpload<T>(path: string, file: File, query: Query = {}):
  * saves the file under the name the server suggested.
  */
 export async function apiDownload(path: string, query: Query = {}): Promise<void> {
+  const end = beginActivity();
+  try {
+    await downloadFile(path, query);
+  } finally {
+    end();
+  }
+}
+
+async function downloadFile(path: string, query: Query): Promise<void> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== '') params.set(key, String(value));
@@ -154,7 +177,7 @@ export async function apiDownload(path: string, query: Query = {}): Promise<void
   try {
     response = await fetch(`/api/v1${path}?${params.toString()}`, {
       credentials: 'same-origin',
-      headers: { 'x-requested-with': 'uriage-ba' },
+      headers: { 'x-requested-with': 'tractivity' },
     });
   } catch {
     throw new ApiError(0, 'NETWORK', '', {});

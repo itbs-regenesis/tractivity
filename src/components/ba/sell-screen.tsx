@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { type FormEvent, useEffect, useId, useMemo, useState } from 'react';
+import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { useSync } from '@/components/sync/sync-provider';
@@ -282,10 +283,7 @@ export function SellScreen() {
             {cancelNote}
           </p>
         ) : null}
-        <header className="grid gap-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t.ba.sell.customer.title}</h1>
-          <p className="text-sm text-muted-foreground">{shift.outletName}</p>
-        </header>
+        <PageHeader title={t.ba.sell.customer.title} description={shift.outletName} />
         <div className="grid gap-4 rounded-[var(--radius-card)] bg-card p-5 clay-flat">
           <div className="grid gap-1.5">
             <Label htmlFor={nameId}>{t.ba.sell.customer.name}</Label>
@@ -348,24 +346,26 @@ export function SellScreen() {
 
   return (
     <div className="grid gap-4 pb-32">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{t.ba.sell.title}</h1>
-        <p className="text-sm text-muted-foreground">{shift.outletName}</p>
-        <p className="flex items-center gap-2 text-sm">
-          <span className="min-w-0 truncate font-medium">
-            {'name' in customer
-              ? fill(t.ba.sell.customer.for, { name: customer.name })
-              : t.ba.sell.customer.skipped}
+      <PageHeader
+        title={t.ba.sell.title}
+        description={shift.outletName}
+        note={
+          <span className="flex items-center gap-2">
+            <span className="min-w-0 truncate font-bold text-foreground">
+              {'name' in customer
+                ? fill(t.ba.sell.customer.for, { name: customer.name })
+                : t.ba.sell.customer.skipped}
+            </span>
+            <button
+              type="button"
+              onClick={resetCustomer}
+              className="min-h-12 shrink-0 rounded-lg px-2 text-sm font-bold text-primary-text transition-colors hover:bg-accent"
+            >
+              {t.ba.sell.customer.change}
+            </button>
           </span>
-          <button
-            type="button"
-            onClick={resetCustomer}
-            className="min-h-12 shrink-0 px-2 text-sm font-medium text-primary-text"
-          >
-            {t.ba.sell.customer.change}
-          </button>
-        </p>
-      </header>
+        }
+      />
       {cancelNote ? (
         <p role="status" className="rounded-lg bg-info-soft px-3 py-2 text-sm text-info">
           {cancelNote}

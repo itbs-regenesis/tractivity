@@ -1,5 +1,17 @@
 /** Text for the Manager and SPV screens. Neutral form. */
 export const idDash = {
+  calendar: {
+    pickDate: 'Pilih tanggal',
+    pickMonth: 'Pilih bulan',
+    prevMonth: 'Bulan sebelumnya',
+    nextMonth: 'Bulan berikutnya',
+    prevYear: 'Tahun sebelumnya',
+    nextYear: 'Tahun berikutnya',
+    today: 'Hari ini',
+    thisMonth: 'Bulan ini',
+    clear: 'Hapus',
+  },
+
   filters: {
     label: 'Saring data',
     period: 'Periode',
@@ -43,6 +55,8 @@ export const idDash = {
     monthStatusLabel: 'Status data bulanan',
     loadFailed: 'Ringkasan belum bisa dimuat.',
     trend: 'Tren penjualan (unit)',
+    period: 'Periode',
+    running: 'Masih berjalan, angkanya belum final',
     grain: { day: 'Harian', week: 'Mingguan', month: 'Bulanan' },
     baRanking: 'Peringkat BA (unit terjual)',
     outletRanking: 'Peringkat outlet (unit terjual)',
@@ -516,6 +530,7 @@ export const idDash = {
     never: 'Belum pernah',
     mustChange: 'Wajib ganti sandi',
     resetPassword: 'Reset kata sandi',
+    moreActions: 'Aksi lain untuk {name}',
     resetTitle: 'Reset kata sandi {name}?',
     resetHint:
       'Kata sandi sementara dibuat dan semua perangkat akun ini keluar. Kata sandi tampil sekali.',

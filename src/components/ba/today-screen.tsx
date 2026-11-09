@@ -11,6 +11,7 @@ import {
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { KpiItemCard, ScoreHeader } from '@/components/kpi/kpi-progress';
+import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Button } from '@/components/ui/button';
@@ -74,12 +75,10 @@ export function TodayScreen({ fullName }: { fullName: string }) {
 
   const firstName = fullName.split(' ')[0] ?? fullName;
   const greeting = (
-    <header className="grid gap-1">
-      <h1 className="text-2xl font-bold tracking-tight">
-        {fill(t.ba.today.greeting, { name: firstName })}
-      </h1>
-      <p className="text-sm text-muted-foreground">{formatBusinessDate(today.businessDate)}</p>
-    </header>
+    <PageHeader
+      title={fill(t.ba.today.greeting, { name: firstName })}
+      description={formatBusinessDate(today.businessDate)}
+    />
   );
 
   if (!today.region) {

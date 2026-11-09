@@ -1,8 +1,5 @@
-import { UserRound } from 'lucide-react';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BrandLockup } from '@/components/brand/brand-lockup';
-import { Button } from '@/components/ui/button';
 import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
 import { BottomNav } from './bottom-nav';
@@ -12,14 +9,21 @@ import { SideNav } from './side-nav';
 import { ThemeToggle } from './theme-toggle';
 import { TopBar } from './top-bar';
 
-/** Manager and SPV shell: sidebar on wide screens, bottom navigation with an overflow sheet below. */
+/**
+ * Manager and SPV shell. On a laptop there is no top bar at all (D112): the sidebar carries the
+ * logo, the light/dark switch right under it, the menu (which has "Akun") and who is signed in.
+ * On a phone or tablet the top bar holds the logo and the theme button only, and the bottom
+ * navigation holds the menu, with an overflow sheet.
+ */
 export function DashShell({
   theme,
   variant,
+  person,
   children,
 }: {
   theme: Theme;
   variant: Exclude<NavVariant, 'ba'>;
+  person: { name: string; role: 'MANAGER' | 'SPV' };
   children: ReactNode;
 }) {
   return (
@@ -32,26 +36,24 @@ export function DashShell({
         {id.common.skipToContent}
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card lg:flex print:hidden">
-        <div className="px-5 py-5">
-          <BrandLockup size="md" subtitle />
+      <aside
+        data-no-print
+        className="sticky top-0 hidden h-dvh flex-col border-r bg-card lg:flex print:hidden"
+      >
+        <div className="grid gap-3 px-4 pt-5 pb-3">
+          <BrandLockup size="md" subtitle className="px-1" />
+          <ThemeToggle initial={theme} variant="switch" />
         </div>
         <SideNav variant={variant} />
+        <div className="border-t px-5 py-3">
+          <p className="truncate text-sm font-bold text-foreground">{person.name}</p>
+          <p className="text-xs text-muted-foreground">{id.account.role[person.role]}</p>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <div className="lg:hidden print:hidden">
-          <TopBar theme={theme} accountHref="/dasbor/akun" />
-        </div>
-        <div className="hidden justify-end border-b px-6 py-2 lg:flex print:hidden">
-          <div className="flex items-center">
-            <Button asChild variant="ghost" size="icon">
-              <Link href="/dasbor/akun" aria-label={id.account.title}>
-                <UserRound className="size-5" aria-hidden="true" />
-              </Link>
-            </Button>
-            <ThemeToggle initial={theme} />
-          </div>
+        <div className="lg:hidden print:hidden" data-no-print>
+          <TopBar theme={theme} />
         </div>
         <main id="main" className="dash-dense flex-1 p-4 pb-28 lg:p-8">
           {children}

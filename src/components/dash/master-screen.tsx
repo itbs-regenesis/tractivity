@@ -3,6 +3,7 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useConfirm } from '@/components/feedback/feedback-provider';
+import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -120,7 +121,6 @@ function RegionsTab() {
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input
             type="checkbox"
-            className="size-4"
             checked={inactive}
             onChange={(e) => setInactive(e.target.checked)}
           />
@@ -282,7 +282,6 @@ function OutletsTab() {
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
               type="checkbox"
-              className="size-4"
               checked={inactive}
               onChange={(e) => setInactive(e.target.checked)}
             />
@@ -500,7 +499,6 @@ function ProductsTab() {
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
               type="checkbox"
-              className="size-4"
               checked={inactive}
               onChange={(e) => setInactive(e.target.checked)}
             />
@@ -673,8 +671,8 @@ function ProductsTab() {
 
 export function MasterScreen() {
   return (
-    <div className="grid gap-4">
-      <h1 className="text-2xl font-bold tracking-tight">{t.dash.master.title}</h1>
+    <div className="grid gap-6">
+      <PageHeader title={t.dash.master.title} />
       <Tabs defaultValue="regions">
         <TabsList>
           <TabsTrigger value="regions">{t.dash.master.regions}</TabsTrigger>

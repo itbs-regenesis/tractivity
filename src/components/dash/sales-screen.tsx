@@ -2,6 +2,7 @@
 
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -333,10 +334,7 @@ export function SalesScreen({ today, isManager }: { today: BusinessDate; isManag
 
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{t.dash.sales.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.dash.sales.hint}</p>
-      </header>
+      <PageHeader title={t.dash.sales.title} description={t.dash.sales.hint} />
       <FilterBar filters={filters} onChange={update} defaultPreset="today" />
       {notice ? (
         <p role="status" className="rounded-lg bg-success-soft px-3 py-2 text-sm text-success">
@@ -356,7 +354,6 @@ export function SalesScreen({ today, isManager }: { today: BusinessDate; isManag
               type="checkbox"
               checked={showVoided}
               onChange={(e) => setShowVoided(e.target.checked)}
-              className="size-4"
             />
             {t.dash.sales.showVoided}
           </label>

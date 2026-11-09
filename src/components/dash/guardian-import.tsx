@@ -6,6 +6,7 @@ import { useConfirm } from '@/components/feedback/feedback-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { ScrollRegion } from '@/components/ui/scroll-region';
@@ -348,11 +349,7 @@ export function GuardianImport({
             <div className="grid gap-3 sm:grid-cols-[12rem_1fr_auto] sm:items-end">
               <label className="grid gap-1 text-xs font-medium text-muted-foreground">
                 {t.dash.verify.month}
-                <Input
-                  type="month"
-                  value={month}
-                  onChange={(e) => e.target.value && setMonth(e.target.value)}
-                />
+                <DateField mode="month" value={month} onValueChange={(v) => v && setMonth(v)} />
               </label>
               <label
                 htmlFor={fileId}
@@ -511,7 +508,7 @@ export function GuardianImport({
             <label className="flex min-h-11 items-start gap-3 text-sm">
               <input
                 type="checkbox"
-                className="mt-0.5 size-5 shrink-0"
+                className="mt-0.5 shrink-0"
                 checked={stage.mapping.fillDownOutlet === true}
                 onChange={(e) =>
                   setStage({

@@ -26,7 +26,7 @@ describe('logger', () => {
     const { stream, lines } = capture();
     createLogger('info', stream).info({ requestId: 'abc' }, 'hello');
     const [line] = lines();
-    expect(line).toMatchObject({ level: 'info', service: 'uriage-sales', requestId: 'abc' });
+    expect(line).toMatchObject({ level: 'info', service: 'tractivity', requestId: 'abc' });
     expect(line?.msg).toBe('hello');
   });
 

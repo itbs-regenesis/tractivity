@@ -3,14 +3,47 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ErrorState } from '@/components/states/error-state';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChartSkeleton, ListSkeleton, TableSkeleton } from '@/components/states/skeletons';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatPct } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { cn } from '@/lib/utils';
 
-/** A titled card that shows a skeleton while loading and an error with a retry when it fails. */
+/** The loading shape of a panel: the one that looks like what is about to arrive. */
+export type PanelSkeleton = 'lines' | 'bars' | 'chart' | 'table' | 'list';
+
+function PanelLoading({ shape }: { shape: PanelSkeleton }) {
+  if (shape === 'chart') return <ChartSkeleton />;
+  if (shape === 'table')
+    return <TableSkeleton rows={5} columns={4} className="bg-transparent shadow-none" />;
+  if (shape === 'list') return <ListSkeleton rows={3} />;
+  if (shape === 'bars') {
+    return (
+      <div className="grid gap-3.5" role="status" aria-busy="true" aria-label={t.common.loading}>
+        {[88, 70, 56, 40].map((width) => (
+          <div key={width} className="grid gap-1.5">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-2 rounded-full" style={{ width: `${width}%` }} />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-2" role="status" aria-busy="true" aria-label={t.common.loading}>
+      <Skeleton className="h-6 w-full" />
+      <Skeleton className="h-6 w-5/6" />
+      <Skeleton className="h-6 w-4/6" />
+    </div>
+  );
+}
+
+/**
+ * A titled card that shows a skeleton while loading and an error with a retry when it fails. The
+ * title is a real heading, so a screen reader can jump from card to card.
+ */
 export function Panel({
   title,
   action,
@@ -19,6 +52,7 @@ export function Panel({
   children,
   className,
   errorTitle,
+  skeleton = 'lines',
 }: {
   title: string;
   action?: ReactNode;
@@ -27,20 +61,17 @@ export function Panel({
   children: ReactNode;
   className?: string;
   errorTitle?: string;
+  skeleton?: PanelSkeleton;
 }) {
   return (
     <Card className={cn('gap-4 py-5', className)}>
       <CardHeader className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5">
-        <CardTitle className="text-base">{title}</CardTitle>
+        <h2 className="text-base leading-snug">{title}</h2>
         {action ? <div className="max-w-full">{action}</div> : null}
       </CardHeader>
       <CardContent className="px-5">
         {status === 'loading' ? (
-          <div className="grid gap-2" role="status" aria-busy="true" aria-label={t.common.loading}>
-            <Skeleton className="h-6 w-full" />
-            <Skeleton className="h-6 w-5/6" />
-            <Skeleton className="h-6 w-4/6" />
-          </div>
+          <PanelLoading shape={skeleton} />
         ) : status === 'error' ? (
           <ErrorState {...(errorTitle && { title: errorTitle })} {...(onRetry && { onRetry })} />
         ) : (

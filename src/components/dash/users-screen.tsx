@@ -3,6 +3,7 @@
 import { Check, Copy, Plus, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useConfirm } from '@/components/feedback/feedback-provider';
+import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +17,7 @@ import {
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { RowActions } from '@/components/ui/row-actions';
 import { USER_ROLES, type UserRole } from '@/domain/enums';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
@@ -245,28 +247,26 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
   const roleOptions = isManager ? USER_ROLES : (['BA'] as const);
   return (
     <div className="grid gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid gap-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t.dash.users.title}</h1>
-          {!isManager ? (
-            <p className="text-sm text-muted-foreground">{t.dash.users.spvNote}</p>
-          ) : null}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {isManager ? (
-            <CsvImportButton
-              endpoint="/users/import"
-              columns="username, full_name, region, email, phone"
-              title={t.dash.users.importBa}
-              onDone={list.reload}
-            />
-          ) : null}
-          <Button onClick={() => openForm(null)}>
-            <Plus className="size-4" aria-hidden="true" />
-            {t.dash.users.create}
-          </Button>
-        </div>
-      </header>
+      <PageHeader
+        title={t.dash.users.title}
+        note={!isManager ? t.dash.users.spvNote : null}
+        actions={
+          <>
+            {isManager ? (
+              <CsvImportButton
+                endpoint="/users/import"
+                columns="username, full_name, region, email, phone"
+                title={t.dash.users.importBa}
+                onDone={list.reload}
+              />
+            ) : null}
+            <Button onClick={() => openForm(null)}>
+              <Plus className="size-4" aria-hidden="true" />
+              {t.dash.users.create}
+            </Button>
+          </>
+        }
+      />
       {notice ? (
         <p role="status" className="rounded-lg bg-success-soft px-3 py-2 text-sm text-success">
           {notice}
@@ -402,37 +402,34 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
                 key: 'actions',
                 header: t.common.actions,
                 cell: (u) => (
-                  <span className="flex flex-wrap gap-1">
-                    <Button size="sm" variant="outline" onClick={() => openForm(u)}>
-                      {t.common.edit}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setEdit({ kind: 'reset', user: u })}
-                    >
-                      {t.dash.users.resetPassword}
-                    </Button>
-                    {isManager && u.role !== 'BA' ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setEdit({ kind: 'reset2fa', user: u })}
-                      >
-                        {t.dash.users.resetTwoFactor}
-                      </Button>
-                    ) : null}
-                    {u.id !== me ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={busy}
-                        onClick={() => void toggleActive(u)}
-                      >
-                        {u.isActive ? t.dash.users.deactivate : t.dash.users.activate}
-                      </Button>
-                    ) : null}
-                  </span>
+                  <RowActions
+                    primary={{ label: t.common.edit, onSelect: () => openForm(u) }}
+                    moreLabel={fill(t.dash.users.moreActions, { name: u.fullName })}
+                    more={[
+                      {
+                        label: t.dash.users.resetPassword,
+                        onSelect: () => setEdit({ kind: 'reset', user: u }),
+                      },
+                      ...(isManager && u.role !== 'BA'
+                        ? [
+                            {
+                              label: t.dash.users.resetTwoFactor,
+                              onSelect: () => setEdit({ kind: 'reset2fa', user: u }),
+                            },
+                          ]
+                        : []),
+                      ...(u.id !== me
+                        ? [
+                            {
+                              label: u.isActive ? t.dash.users.deactivate : t.dash.users.activate,
+                              disabled: busy,
+                              ...(u.isActive ? { tone: 'danger' as const } : {}),
+                              onSelect: () => void toggleActive(u),
+                            },
+                          ]
+                        : []),
+                    ]}
+                  />
                 ),
               },
             ]}

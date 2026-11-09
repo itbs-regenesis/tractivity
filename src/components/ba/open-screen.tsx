@@ -3,6 +3,7 @@
 import { CircleCheck, Store } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { useSync } from '@/components/sync/sync-provider';
@@ -125,10 +126,7 @@ export function OpenScreen() {
   if (step === 'outlet') {
     return (
       <div className="grid gap-5 pb-24">
-        <header className="grid gap-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t.ba.open.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.ba.open.outletHint}</p>
-        </header>
+        <PageHeader title={t.ba.open.title} description={t.ba.open.outletHint} />
         {today.outlets.length === 0 ? (
           <EmptyState icon={Store} title={t.ba.open.noOutlets} body={t.ba.open.noOutletsHint} />
         ) : (
@@ -148,7 +146,7 @@ export function OpenScreen() {
                   <input
                     type="radio"
                     name="outlet"
-                    className="size-5 accent-[var(--primary)]"
+                    className="accent-[var(--primary)]"
                     checked={selected}
                     disabled={outlet.takenByOther}
                     onChange={() => setOutletId(outlet.id)}
@@ -183,11 +181,15 @@ export function OpenScreen() {
   const outletName = today.outlets.find((o) => o.id === outletId)?.name ?? '';
   return (
     <div className="grid gap-4 pb-32">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{t.ba.open.title}</h1>
-        <p className="text-sm font-medium">{outletName}</p>
-        <p className="text-sm text-muted-foreground">{t.ba.open.countHint}</p>
-      </header>
+      <PageHeader
+        title={t.ba.open.title}
+        description={
+          <>
+            <span className="block font-bold text-foreground">{outletName}</span>
+            {t.ba.open.countHint}
+          </>
+        }
+      />
       {note ? (
         <p role="status" className="rounded-lg bg-info-soft px-3 py-2 text-sm text-info">
           {note}

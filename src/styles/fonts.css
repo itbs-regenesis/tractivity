@@ -1,0 +1,42 @@
+/*
+ * Fonts. Self hosted from /public/fonts (no CDN, see LICENSES.txt there), Latin only: Indonesian
+ * needs nothing more. Three faces, each with one job:
+ *   Fredoka    headings, the name, big figures: a rounded face that matches the clay shapes
+ *   Quicksand  all running text, labels and controls
+ *   Tractivity Figures  the digits 0 to 9 only, taken from Montserrat. Fredoka and Quicksand have no
+ *              tabular figures (a "1" is much narrower than a "0", tests/unit/fonts.test.ts), so
+ *              numbers in tables and counters use these digits and stay in line (D106).
+ * The weight ranges are clamped on purpose: text asked for 400 is drawn at 500, because Quicksand
+ * is too thin below that at small sizes, and Fredoka never goes above 600 (700 looks like a
+ * sticker). A font file asked for a weight outside its range is clamped to the range.
+ */
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500 600;
+  src: url("/fonts/fredoka-latin-wght.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Quicksand";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500 700;
+  src: url("/fonts/quicksand-latin-wght.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Tractivity Figures";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500 700;
+  src: url("/fonts/montserrat-latin-wght.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+}

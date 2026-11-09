@@ -3,7 +3,9 @@
 import { Trash2 } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
 import { useConfirm, useToast } from '@/components/feedback/feedback-provider';
+import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { type BusinessDate, lastDayOf, monthOfDate } from '@/domain/dates';
@@ -98,13 +100,11 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
 
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{t.dash.daysOff.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.dash.daysOff.hint}</p>
-        {!isManager ? (
-          <p className="text-sm text-muted-foreground">{t.dash.daysOff.viewOnly}</p>
-        ) : null}
-      </header>
+      <PageHeader
+        title={t.dash.daysOff.title}
+        description={t.dash.daysOff.hint}
+        note={!isManager ? t.dash.daysOff.viewOnly : null}
+      />
 
       {isManager ? (
         <form onSubmit={submit} className="grid gap-4 rounded-2xl bg-card clay-flat p-4">
@@ -114,7 +114,6 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
             <label className="flex min-h-11 items-center gap-2 text-sm">
               <input
                 type="checkbox"
-                className="size-4"
                 checked={picked.length === baList.length && baList.length > 0}
                 onChange={(e) => setPicked(e.target.checked ? baList.map((b) => b.id) : [])}
               />
@@ -128,7 +127,6 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
                 >
                   <input
                     type="checkbox"
-                    className="size-4"
                     checked={picked.includes(b.id)}
                     onChange={(e) =>
                       setPicked(
@@ -144,21 +142,11 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1 text-sm font-medium">
               {t.dash.daysOff.from}
-              <Input
-                type="date"
-                value={rangeFrom}
-                onChange={(e) => setRangeFrom(e.target.value)}
-                required
-              />
+              <DateField value={rangeFrom} onValueChange={setRangeFrom} />
             </label>
             <label className="grid gap-1 text-sm font-medium">
               {t.dash.daysOff.to}
-              <Input
-                type="date"
-                value={rangeTo}
-                onChange={(e) => setRangeTo(e.target.value)}
-                required
-              />
+              <DateField value={rangeTo} onValueChange={setRangeTo} />
             </label>
             <label className="grid gap-1 text-sm font-medium">
               {t.dash.daysOff.reason}
@@ -192,11 +180,11 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
       <div className="grid grid-cols-2 gap-3">
         <label htmlFor={monthId} className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.daysOff.month}
-          <Input
+          <DateField
+            mode="month"
             id={monthId}
-            type="month"
             value={month}
-            onChange={(e) => e.target.value && setMonth(e.target.value as typeof month)}
+            onValueChange={(v) => v && setMonth(v as typeof month)}
           />
         </label>
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">

@@ -1,14 +1,24 @@
 'use client';
 
-import { Download } from 'lucide-react';
+import { ChevronDown, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useToast } from '@/components/feedback/feedback-provider';
+import { PageHeader } from '@/components/layout/page-header';
+import { ChartSkeleton, StatsSkeleton } from '@/components/states/skeletons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuSeparator,
+  MenuTrigger,
+} from '@/components/ui/menu';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Segmented } from '@/components/ui/segmented';
 import type { BusinessDate } from '@/domain/dates';
 import { api, apiDownload } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
@@ -31,6 +41,7 @@ import { fill } from '@/lib/i18n/fill';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { usePoll } from '@/lib/use-poll';
+import { cn } from '@/lib/utils';
 import { AnomalyLine } from './anomaly-line';
 import { FilterBar } from './filter-bar';
 import { BarList, changePct, EmptyLine, Panel, StatCard } from './panels';
@@ -40,12 +51,61 @@ import { filterQuery, useFilters } from './use-filters';
 
 const TrendChart = dynamic(() => import('@/components/charts/trend-chart'), {
   ssr: false,
-  loading: () => <Skeleton className="h-64 w-full" />,
+  loading: () => <ChartSkeleton />,
 });
 const MonthlyChart = dynamic(() => import('@/components/charts/monthly-chart'), {
   ssr: false,
-  loading: () => <Skeleton className="h-64 w-full" />,
+  loading: () => <ChartSkeleton />,
 });
+
+const STATS_GRID =
+  'grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2';
+
+const EXPORTS = [
+  ['ranking-ba', t.dash.overview.exportRankingBa],
+  ['ranking-outlet', t.dash.overview.exportRankingOutlet],
+  ['log-penjualan', t.dash.overview.exportSalesLog],
+] as const;
+
+/** The three ranking and log files, each as Excel or CSV, in a proper menu (D112). */
+function ExportMenu({
+  busy,
+  cooldown,
+  onDownload,
+}: {
+  busy: boolean;
+  cooldown: number;
+  onDownload: (kind: string, format: 'csv' | 'xlsx') => void;
+}) {
+  return (
+    <Menu>
+      <MenuTrigger asChild>
+        <Button variant="outline" loading={busy}>
+          <Download className="size-4" aria-hidden="true" />
+          {t.dash.overview.export}
+          <ChevronDown className="size-4" aria-hidden="true" />
+        </Button>
+      </MenuTrigger>
+      <MenuContent>
+        {cooldown > 0 ? <MenuLabel>{fill(t.common.waitSeconds, { n: cooldown })}</MenuLabel> : null}
+        {EXPORTS.map(([kind, label], index) => (
+          <Fragment key={kind}>
+            {index > 0 ? <MenuSeparator /> : null}
+            <MenuLabel>{label}</MenuLabel>
+            <MenuItem disabled={cooldown > 0} onSelect={() => onDownload(kind, 'xlsx')}>
+              <FileSpreadsheet aria-hidden="true" />
+              Excel
+            </MenuItem>
+            <MenuItem disabled={cooldown > 0} onSelect={() => onDownload(kind, 'csv')}>
+              <FileText aria-hidden="true" />
+              CSV
+            </MenuItem>
+          </Fragment>
+        ))}
+      </MenuContent>
+    </Menu>
+  );
+}
 
 function LivePanel() {
   const live = usePoll(() => api<LiveDto>('GET', '/analytics/live'), 15_000, []);
@@ -288,64 +348,19 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
   const empty = o !== null && o.units === 0 && o.activeDays === 0;
   return (
     <div className="grid gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{t.dash.overview.title}</h1>
-        {canExport ? (
-          <details className="relative">
-            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-2xl border border-input bg-card px-4 text-sm font-medium clay-flat clay-interactive">
-              <Download className="size-4" aria-hidden="true" />
-              {t.dash.overview.export}
-            </summary>
-            <ul className="absolute right-0 z-30 mt-1 grid min-w-60 gap-1 rounded-lg border bg-popover p-2 shadow-md">
-              {[
-                ['ranking-ba', t.dash.overview.exportRankingBa],
-                ['ranking-outlet', t.dash.overview.exportRankingOutlet],
-                ['log-penjualan', t.dash.overview.exportSalesLog],
-              ].map(([kind, label]) => (
-                <li key={kind} className="grid gap-1">
-                  <span className="px-2 pt-1 text-xs font-semibold text-muted-foreground">
-                    {label}
-                  </span>
-                  <div className="flex gap-1">
-                    {(['csv', 'xlsx'] as const).map((format) => (
-                      <Button
-                        key={format}
-                        variant="ghost"
-                        size="sm"
-                        className="flex-1"
-                        disabled={downloading || cooldown > 0}
-                        onClick={() => void download(kind as string, format)}
-                      >
-                        {cooldown > 0
-                          ? fill(t.common.waitSeconds, { n: cooldown })
-                          : format === 'csv'
-                            ? 'CSV'
-                            : 'Excel'}
-                      </Button>
-                    ))}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
-      </header>
+      <PageHeader
+        title={t.dash.overview.title}
+        actions={
+          canExport ? (
+            <ExportMenu busy={downloading} cooldown={cooldown} onDownload={download} />
+          ) : null
+        }
+      />
 
       <FilterBar filters={filters} onChange={update} defaultPreset="month" />
 
       <section aria-label={t.dash.overview.title} className="grid gap-4">
-        {overview.status === 'loading' ? (
-          <div
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2"
-            role="status"
-            aria-busy="true"
-            aria-label={t.common.loading}
-          >
-            {[0, 1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-28 rounded-xl" />
-            ))}
-          </div>
-        ) : null}
+        {overview.status === 'loading' ? <StatsSkeleton count={5} className={STATS_GRID} /> : null}
         {overview.status === 'error' ? (
           <Panel
             title={t.dash.overview.title}
@@ -358,7 +373,7 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
         ) : null}
         {o ? (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
+            <div className={cn('grid', STATS_GRID)}>
               <StatCard
                 label={t.dash.overview.units}
                 value={formatNumber(o.units)}
@@ -408,22 +423,19 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
           <Panel
             title={t.dash.overview.trend}
             status={trend.status}
+            skeleton="chart"
             onRetry={trend.reload}
             action={
-              <fieldset className="flex gap-1">
-                <legend className="sr-only">{t.dash.overview.trend}</legend>
-                {(['day', 'week', 'month'] as const).map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    aria-pressed={grain === g}
-                    onClick={() => setGrain(g)}
-                    className={`min-h-9 rounded-full border px-3 text-xs font-medium ${grain === g ? 'border-primary bg-primary text-primary-foreground' : 'bg-card'}`}
-                  >
-                    {t.dash.overview.grain[g]}
-                  </button>
-                ))}
-              </fieldset>
+              <Segmented
+                variant="track"
+                label={t.dash.overview.trend}
+                value={grain}
+                onChange={setGrain}
+                options={(['day', 'week', 'month'] as const).map((g) => ({
+                  value: g,
+                  label: t.dash.overview.grain[g],
+                }))}
+              />
             }
           >
             {trend.status === 'ready' ? (
@@ -434,13 +446,19 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
                   points={trend.data.items}
                   grain={grain}
                   unitsLabel={t.dash.overview.units}
+                  today={today}
                 />
               )
             ) : null}
           </Panel>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Panel title={t.dash.overview.baRanking} status={bas.status} onRetry={bas.reload}>
+            <Panel
+              title={t.dash.overview.baRanking}
+              status={bas.status}
+              skeleton="bars"
+              onRetry={bas.reload}
+            >
               {bas.status === 'ready' ? (
                 <BarList
                   rows={bas.data.items.slice(0, 10).map((r) => ({
@@ -457,6 +475,7 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
             <Panel
               title={t.dash.overview.outletRanking}
               status={outlets.status}
+              skeleton="bars"
               onRetry={outlets.reload}
             >
               {outlets.status === 'ready' ? (
@@ -475,6 +494,7 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
             <Panel
               title={t.dash.overview.topProducts}
               status={products.status}
+              skeleton="bars"
               onRetry={products.reload}
             >
               {products.status === 'ready' ? (
@@ -493,6 +513,7 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
             <Panel
               title={t.dash.overview.topProductsOutlet}
               status={outletProducts.status}
+              skeleton="bars"
               onRetry={outletProducts.reload}
               action={
                 <NativeSelect
@@ -533,6 +554,7 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
           <Panel
             title={t.dash.overview.monthlyAverage}
             status={monthly.status}
+            skeleton="chart"
             onRetry={monthly.reload}
           >
             {monthly.status === 'ready' ? (
@@ -543,6 +565,7 @@ export function OverviewScreen({ today, canExport }: { today: BusinessDate; canE
           <Panel
             title={t.dash.overview.regionRanking}
             status={regions.status}
+            skeleton="table"
             onRetry={regions.reload}
           >
             {regions.status === 'ready' ? (

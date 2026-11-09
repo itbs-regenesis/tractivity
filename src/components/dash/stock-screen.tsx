@@ -3,6 +3,7 @@
 import { AlertTriangle, Check, Clock, HelpCircle, PackageSearch, TrendingDown } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -201,20 +202,18 @@ export function StockScreen({ isManager }: { isManager: boolean }) {
 
   return (
     <div className="grid gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid gap-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t.dash.stock.title}</h1>
-          <p className="text-sm text-muted-foreground">
-            {isManager ? t.dash.stock.hint : t.dash.stock.hintSpv}
-          </p>
-        </div>
-        <Button asChild size="lg">
-          <Link href="/dasbor/stok-toko/cek">
-            <PackageSearch className="size-5" aria-hidden="true" />
-            {t.dash.stock.newCheck}
-          </Link>
-        </Button>
-      </header>
+      <PageHeader
+        title={t.dash.stock.title}
+        description={isManager ? t.dash.stock.hint : t.dash.stock.hintSpv}
+        actions={
+          <Button asChild size="lg">
+            <Link href="/dasbor/stok-toko/cek">
+              <PackageSearch className="size-5" aria-hidden="true" />
+              {t.dash.stock.newCheck}
+            </Link>
+          </Button>
+        }
+      />
 
       <Tabs defaultValue="watch">
         <TabsList className="w-full sm:w-fit">

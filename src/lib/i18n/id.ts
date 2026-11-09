@@ -58,6 +58,9 @@ export const id = {
   },
 
   common: {
+    choose: 'Pilih',
+    searchOptions: 'Cari',
+    noOptions: 'Tidak ada yang cocok.',
     close: 'Tutup',
     cancel: 'Batal',
     save: 'Simpan',
@@ -130,10 +133,21 @@ export const id = {
     },
   },
 
+  pagination: {
+    label: 'Halaman data',
+    range: 'Menampilkan {from} sampai {to} dari {total}',
+    previous: 'Sebelumnya',
+    next: 'Berikutnya',
+    pageOf: 'Halaman {page} dari {count}',
+    goTo: 'Ke halaman {page}',
+    cursorPage: 'Halaman {page}, {count} data',
+  },
+
   theme: {
     label: 'Tema tampilan',
     light: 'Terang',
     dark: 'Gelap',
+    switchLabel: 'Mode gelap',
     toLight: 'Pakai tampilan terang',
     toDark: 'Pakai tampilan gelap',
   },

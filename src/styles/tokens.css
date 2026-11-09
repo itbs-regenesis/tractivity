@@ -6,51 +6,61 @@
  * always light whatever the device prefers. There is no "follow the system" mode.
  * Plain custom properties, not light-dark(): the company tablets run a Chrome of unknown age.
  * Names follow the shadcn/ui convention so the component kit works unchanged.
- * Brand: Regenesis green #17A57F is --primary, the fill of buttons, chips and marks. White on that
- * green is only 3.1:1, so text ON it is the deep green --primary-foreground, and green TEXT on a
- * light surface is the darker --primary-text (both reach AA).
- * Style: claymorphism. Soft, thick surfaces with layered shadows (--clay-*), very round corners,
- * calm mint surfaces. The shape is never the only sign of a boundary: inputs and secondary buttons
- * keep a 1 px border (--input) that reaches 3:1.
- * Contrast is enforced by tests/unit/tokens-contrast.test.ts (WCAG AA); the shadow tokens by
- * tests/unit/tokens-clay.test.ts.
+ *
+ * The colour system (D107), one rule per role, so nothing clashes:
+ *   neutrals   one mint tinted grey family. Four steps: background < card < popover (overlays), and
+ *              muted for wells and tracks. Text is --foreground, or --muted-foreground for help.
+ *   brand      Regenesis green #17A57F. --primary FILLS (buttons, chips, the active mark). White on
+ *              it is only 3.1:1, so text ON it is --primary-foreground and green TEXT is
+ *              --primary-text. --secondary is the brand tint of a selected thing, --accent the
+ *              neutral tint of a hovered thing: selected and hovered never look the same.
+ *   status     success is the brand family (green means "good" everywhere); warning is amber,
+ *              danger is rose, info is a cool teal grey. Each has a soft background and an AA text
+ *              colour for it. Status is never the only sign: it comes with an icon and a word.
+ *   charts     --chart-1 (data) is the brand, --chart-2 (comparison) a quiet grey green, --chart-3
+ *              amber for what needs a look. One hue per chart.
+ * Style: claymorphism. Soft, thick surfaces with layered shadows (--clay-*), very round corners.
+ * The shape is never the only sign of a boundary: inputs and secondary buttons keep a 1 px border
+ * (--input) that reaches 3:1.
+ * Contrast is enforced by tests/unit/tokens-contrast.test.ts (WCAG AA, every pair that is used);
+ * the shadow tokens by tests/unit/tokens-clay.test.ts.
  */
 
 :root {
   color-scheme: light;
 
-  /* Surfaces and text: a mint canvas with raised clay cards, deep green ink */
-  --background: #e6f2ee;
+  /* Neutrals */
+  --background: #e8f1ed;
   --foreground: #10302a;
-  --card: #f3faf7;
+  --card: #f6fbf8;
   --card-foreground: #10302a;
-  --popover: #f3faf7;
+  --popover: #fbfefc;
   --popover-foreground: #10302a;
-  --muted: #d6e8e1;
-  --muted-foreground: #4e6a60;
+  --muted: #dce8e2;
+  --muted-foreground: #4b665d;
 
-  /* One accent: the brand green. --primary fills, --primary-text is green as text */
+  /* Brand green: --primary fills, --primary-text is green as text */
   --primary: #17a57f;
   --primary-foreground: #04231b;
-  --primary-text: #0c6e53;
-  --secondary: #d0e9df;
-  --secondary-foreground: #0c4a3a;
-  --accent: #e3f4ec;
-  --accent-foreground: #0a6650;
+  --primary-text: #0b6a50;
+  /* selected = brand tint, hovered = neutral tint */
+  --secondary: #cfebdf;
+  --secondary-foreground: #0a4a39;
+  --accent: #e0ebe6;
+  --accent-foreground: #10302a;
 
-  /* Warm highlight, used sparingly for emphasis and gentle alerts */
-  --warm: #9a4f10;
-  --warm-soft: #fbe7d8;
-
-  /* Semantic colors: only for status. Each has a soft background and an AA text color for it */
-  --success: #1f7a4d;
-  --success-soft: #ddf3e6;
-  --warning: #8a5a00;
-  --warning-soft: #fff0cc;
-  --danger: #b83a4b;
-  --danger-soft: #fce3e7;
-  --info: #1f6478;
-  --info-soft: #d9edf2;
+  /* Status: each has a soft background and an AA text colour for it */
+  --success: #0b6a50;
+  --success-soft: #d3efe3;
+  --warning: #7a4f00;
+  --warning-soft: #fdefc8;
+  --danger: #b0364a;
+  --danger-soft: #fbe1e5;
+  --info: #245f73;
+  --info-soft: #d8ebf1;
+  /* A fourth tint, only for telling people apart (initials), never for status */
+  --warm: #8a4a12;
+  --warm-soft: #fbe3d0;
 
   /* Destructive actions use the danger color */
   --destructive: var(--danger);
@@ -58,21 +68,33 @@
 
   /* Lines. --input and --ring must reach 3:1 against the surfaces (non text contrast).
      --border is only a soft divider, never the sole sign of a control. */
-  --border: #bcd8cd;
-  --input: #6a8f83;
+  --border: #c2d8ce;
+  --input: #668c7e;
   --ring: #0f8566;
+
+  /* Charts: data, comparison, attention; grid and axis text */
+  --chart-1: #0b6a50;
+  --chart-2: #7d9a8f;
+  --chart-3: #b7791f;
+  --chart-grid: #cfe0d8;
+  --chart-axis: #4b665d;
 
   /* Shape: cards are the roundest, controls a little less, chips and pills are full */
   --radius: 1.25rem;
   --radius-card: 1.625rem;
+  --radius-control: 1rem;
 
   /* Touch target: at least 48px for anything a thumb must hit */
   --tap: 3rem;
 
-  /* Type */
+  /* Type. Fredoka for headings, Quicksand for text, Montserrat digits for tabular figures
+     (src/styles/fonts.css). The fallbacks are the system faces for the time the files load. */
   --font-sans:
-    "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+    "Quicksand", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-display:
+    "Fredoka", "Quicksand", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-figures: "Tractivity Figures", "Quicksand", ui-sans-serif, system-ui, sans-serif;
 
   /* Elevation of overlays (sheets, dialogs, popovers) */
   --shadow-color: rgb(28 78 64 / 0.16);
@@ -112,6 +134,7 @@
 
   /* Motion. Reduced motion is handled in globals.css */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --duration-fast: 150ms;
   --duration-base: 220ms;
   --duration-slow: 300ms;
@@ -121,33 +144,38 @@
   color-scheme: dark;
   --background: #0e1815;
   --foreground: #e6f2ee;
-  --card: #16241f;
+  --card: #16231e;
   --card-foreground: #e6f2ee;
-  --popover: #16241f;
+  --popover: #1b2b25;
   --popover-foreground: #e6f2ee;
-  --muted: #1d2f29;
+  --muted: #1e2f29;
   --muted-foreground: #a3bbb2;
   --primary: #2ec9a0;
   --primary-foreground: #03241b;
   --primary-text: #4fdcb4;
-  --secondary: #1f3a32;
+  --secondary: #1f3a31;
   --secondary-foreground: #cdeee3;
-  --accent: #183a31;
-  --accent-foreground: #7ee3c4;
-  --warm: #f0a269;
-  --warm-soft: #3f2a1c;
-  --success: #7fdba6;
-  --success-soft: #173b2b;
+  --accent: #1d2d27;
+  --accent-foreground: #e6f2ee;
+  --success: #4fdcb4;
+  --success-soft: #173a2e;
   --warning: #f2c46b;
   --warning-soft: #443414;
   --danger: #ff9aa8;
   --danger-soft: #4a1f29;
   --info: #7fd0e6;
   --info-soft: #16343d;
+  --warm: #f0a269;
+  --warm-soft: #3f2a1c;
   --destructive-foreground: #2a0a12;
-  --border: #2a4038;
+  --border: #2a3f37;
   --input: #6f9488;
   --ring: #2ec9a0;
+  --chart-1: #4fdcb4;
+  --chart-2: #6f8a80;
+  --chart-3: #f2c46b;
+  --chart-grid: #263a33;
+  --chart-axis: #a3bbb2;
   --shadow-color: rgb(1 10 7 / 0.55);
   --clay-raised:
     7px 9px 20px rgb(2 12 9 / 0.55), -5px -5px 12px rgb(255 255 255 / 0.05),

@@ -3,8 +3,9 @@
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { NativeSelect } from '@/components/ui/native-select';
+import { Segmented } from '@/components/ui/segmented';
 import { PERIOD_PRESETS, type PeriodPreset } from '@/domain/period';
 import { api } from '@/lib/api-client';
 import type { OutletDto, RegionDto, UserDto } from '@/lib/api-schemas';
@@ -86,7 +87,7 @@ export function FilterBar({
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-input bg-card px-4 text-sm font-medium"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-input bg-card px-4 text-sm font-bold clay-flat transition-transform duration-150 active:scale-[0.97]"
         >
           <SlidersHorizontal className="size-4" aria-hidden="true" />
           {t.dash.filters.open}
@@ -115,75 +116,55 @@ export function FilterBar({
           open ? 'grid' : 'hidden lg:grid',
         )}
       >
-        <fieldset className="grid gap-1.5">
-          <legend className="mb-1.5 text-xs font-medium text-muted-foreground">
+        <div className="grid gap-1">
+          <span className="text-xs font-semibold text-muted-foreground">
             {t.dash.filters.period}
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {presets.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                aria-pressed={filters.preset === preset}
-                onClick={() =>
-                  onChange({
-                    p: preset,
-                    from: preset === 'custom' ? filters.from : '',
-                    to: preset === 'custom' ? filters.to : '',
-                  })
-                }
-                className={cn(
-                  'min-h-11 rounded-full border px-4 text-sm font-medium',
-                  filters.preset === preset
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-input bg-card hover:bg-secondary',
-                )}
-              >
-                {PRESET_LABEL[preset]}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+          </span>
+          <Segmented
+            label={t.dash.filters.period}
+            value={filters.preset}
+            options={presets.map((preset) => ({ value: preset, label: PRESET_LABEL[preset] }))}
+            onChange={(preset) =>
+              onChange({
+                p: preset,
+                from: preset === 'custom' ? filters.from : '',
+                to: preset === 'custom' ? filters.to : '',
+              })
+            }
+          />
+        </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] lg:items-end">
           {filters.preset === 'custom' ? (
             <>
               <label
                 htmlFor={fromId}
-                className="grid gap-1 text-xs font-medium text-muted-foreground"
+                className="grid gap-1 text-xs font-semibold text-muted-foreground"
               >
                 {t.dash.filters.from}
-                <Input
+                <DateField
                   id={fromId}
-                  type="date"
                   value={filters.from}
-                  onChange={(e) => {
-                    if (e.target.value && e.target.value <= filters.to) {
-                      onChange({ p: 'custom', from: e.target.value, to: filters.to });
-                    }
-                  }}
+                  max={filters.to}
+                  onValueChange={(v) => v && onChange({ p: 'custom', from: v, to: filters.to })}
                 />
               </label>
               <label
                 htmlFor={toId}
-                className="grid gap-1 text-xs font-medium text-muted-foreground"
+                className="grid gap-1 text-xs font-semibold text-muted-foreground"
               >
                 {t.dash.filters.to}
-                <Input
+                <DateField
                   id={toId}
-                  type="date"
                   value={filters.to}
-                  onChange={(e) => {
-                    if (e.target.value && e.target.value >= filters.from) {
-                      onChange({ p: 'custom', from: filters.from, to: e.target.value });
-                    }
-                  }}
+                  min={filters.from}
+                  onValueChange={(v) => v && onChange({ p: 'custom', from: filters.from, to: v })}
                 />
               </label>
             </>
           ) : null}
           {show.region ? (
-            <label className="grid gap-1 text-xs font-medium text-muted-foreground">
+            <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
               {t.dash.filters.region}
               <NativeSelect
                 value={filters.regionId}
@@ -199,7 +180,7 @@ export function FilterBar({
             </label>
           ) : null}
           {show.outlet ? (
-            <label className="grid gap-1 text-xs font-medium text-muted-foreground">
+            <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
               {t.dash.filters.outlet}
               <NativeSelect
                 value={filters.outletId}
@@ -215,7 +196,7 @@ export function FilterBar({
             </label>
           ) : null}
           {show.ba ? (
-            <label className="grid gap-1 text-xs font-medium text-muted-foreground">
+            <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
               {t.dash.filters.ba}
               <NativeSelect value={filters.baId} onChange={(e) => onChange({ ba: e.target.value })}>
                 <option value="">{t.dash.filters.allBas}</option>
@@ -233,7 +214,7 @@ export function FilterBar({
           <button
             type="button"
             onClick={reset}
-            className="min-h-11 justify-self-start text-sm font-medium text-primary-text underline-offset-4 hover:underline lg:col-span-2"
+            className="min-h-11 justify-self-start text-sm font-bold text-primary-text underline-offset-4 hover:underline lg:col-span-2"
           >
             {t.dash.filters.reset}
           </button>

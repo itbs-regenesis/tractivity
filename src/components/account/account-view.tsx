@@ -3,6 +3,7 @@ import { SignOutButton } from '@/components/account/sign-out-button';
 import { TrustedDevicesList } from '@/components/account/trusted-devices-list';
 import { TwoFactorCard } from '@/components/account/two-factor-card';
 import { ChangePasswordForm } from '@/components/auth/change-password-form';
+import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { isStaffRole } from '@/domain/enums';
 import { id as t } from '@/lib/i18n/id';
@@ -12,7 +13,7 @@ import type { SessionUser } from '@/server/auth/sessions';
 export function AccountView({ user }: { user: SessionUser }) {
   return (
     <div className="mx-auto grid max-w-xl gap-6">
-      <h1 className="text-2xl font-bold tracking-tight">{t.account.title}</h1>
+      <PageHeader title={t.account.title} />
 
       <Card>
         <CardHeader>

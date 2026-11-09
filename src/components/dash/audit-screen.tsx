@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api-client';
@@ -39,10 +40,7 @@ export function AuditScreen() {
 
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{t.dash.audit.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.dash.audit.hint}</p>
-      </header>
+      <PageHeader title={t.dash.audit.title} description={t.dash.audit.hint} />
       <div className="grid grid-cols-2 gap-3">
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.audit.filterAction}

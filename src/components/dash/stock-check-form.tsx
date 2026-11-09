@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { QtyStepper } from '@/components/ba/qty-stepper';
 import { useToast } from '@/components/feedback/feedback-provider';
+import { PageHeader } from '@/components/layout/page-header';
 import { ErrorState } from '@/components/states/error-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -141,10 +142,7 @@ export function StockCheckForm({ maxQty, lowLevel }: { maxQty: number; lowLevel:
 
   return (
     <div className="grid gap-5 pb-4">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{t.dash.stock.form.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.dash.stock.hintSpv}</p>
-      </header>
+      <PageHeader title={t.dash.stock.form.title} description={t.dash.stock.hintSpv} />
 
       <div className="grid gap-1.5">
         <Label htmlFor={outletId}>{t.dash.stock.form.outlet}</Label>
@@ -213,7 +211,7 @@ export function StockCheckForm({ maxQty, lowLevel }: { maxQty: number; lowLevel:
             <label className="flex min-h-12 items-start gap-3">
               <input
                 type="checkbox"
-                className="mt-1 size-5 shrink-0"
+                className="mt-1 shrink-0"
                 checked={restock}
                 onChange={(e) => setRestock(e.target.checked)}
               />

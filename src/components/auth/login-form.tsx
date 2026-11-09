@@ -89,7 +89,7 @@ export function LoginForm() {
             <label className="flex min-h-12 items-start gap-3 py-2 text-sm">
               <input
                 type="checkbox"
-                className="mt-0.5 size-5 shrink-0"
+                className="mt-0.5 shrink-0"
                 checked={remember}
                 onChange={(event) => setRemember(event.target.checked)}
               />

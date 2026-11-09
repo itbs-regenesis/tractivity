@@ -4,6 +4,7 @@ import { Sunset } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useConfirm } from '@/components/feedback/feedback-provider';
+import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { useSync } from '@/components/sync/sync-provider';
@@ -91,10 +92,7 @@ export function CloseScreen({ shiftId }: { shiftId?: string | undefined }) {
 
   return (
     <div className="grid gap-4 pb-32">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{t.ba.close.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.ba.close.hint}</p>
-      </header>
+      <PageHeader title={t.ba.close.title} description={t.ba.close.hint} />
       <div>
         <Button type="button" variant="outline" onClick={fillRest}>
           {t.ba.count.fillRest}

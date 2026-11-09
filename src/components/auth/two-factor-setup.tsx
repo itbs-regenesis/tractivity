@@ -109,7 +109,7 @@ export function RecoveryCodes({
         <input
           id={checkId}
           type="checkbox"
-          className="size-5 shrink-0"
+          className="shrink-0"
           checked={saved}
           onChange={(event) => setSaved(event.target.checked)}
         />

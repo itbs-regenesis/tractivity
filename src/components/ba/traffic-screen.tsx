@@ -4,6 +4,7 @@ import { Sunrise } from 'lucide-react';
 import Link from 'next/link';
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import { useToast } from '@/components/feedback/feedback-provider';
+import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { useSync } from '@/components/sync/sync-provider';
@@ -180,21 +181,25 @@ export function TrafficScreen() {
   const trail = data.trail;
   return (
     <form onSubmit={save} className="grid gap-4 pb-36" noValidate>
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{t.ba.traffic.title}</h1>
-        <p className="text-sm text-muted-foreground">
-          {data.shift.outletName} · {t.ba.traffic.hint}
-        </p>
-        {trail ? (
-          <p className="num text-xs text-muted-foreground">
-            {fill(trail.late ? t.ba.traffic.lastLate : t.ba.traffic.lastSaved, {
-              time: formatTime(new Date(trail.recordedAt)),
-            })}
-            {' · '}
-            {fill(t.ba.traffic.capturedAt, { time: formatTime(new Date(trail.capturedAt)) })}
-          </p>
-        ) : null}
-      </header>
+      <PageHeader
+        title={t.ba.traffic.title}
+        description={
+          <>
+            {data.shift.outletName} · {t.ba.traffic.hint}
+          </>
+        }
+        note={
+          trail ? (
+            <span className="num text-xs">
+              {fill(trail.late ? t.ba.traffic.lastLate : t.ba.traffic.lastSaved, {
+                time: formatTime(new Date(trail.recordedAt)),
+              })}
+              {' · '}
+              {fill(t.ba.traffic.capturedAt, { time: formatTime(new Date(trail.capturedAt)) })}
+            </span>
+          ) : null
+        }
+      />
 
       <div className="grid gap-3 rise-list">
         <CounterRow

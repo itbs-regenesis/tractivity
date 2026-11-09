@@ -4,9 +4,11 @@ import { History as HistoryIcon, Pencil, Plus, Power } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useConfirm, useToast } from '@/components/feedback/feedback-provider';
 import { useDiscardGuard } from '@/components/feedback/use-discard-guard';
+import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { DateField } from '@/components/ui/date-field';
 import {
   Dialog,
   DialogContent,
@@ -243,14 +245,14 @@ function KpiForm({
               : undefined
           }
         >
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <DateField value={from} onValueChange={setFrom} />
         </Field>
         {past ? (
           <div className="grid gap-3 rounded-lg bg-warning-soft p-3">
             <label className="flex items-start gap-2 text-sm">
               <input
                 type="checkbox"
-                className="mt-0.5 size-4"
+                className="mt-0.5"
                 checked={retro}
                 onChange={(e) => setRetro(e.target.checked)}
               />
@@ -448,7 +450,6 @@ function TargetForm({
                 <label className="flex min-h-10 items-center gap-2 text-sm">
                   <input
                     type="checkbox"
-                    className="size-4"
                     checked={baIds.length === bas.length && bas.length > 0}
                     onChange={(e) => setBaIds(e.target.checked ? bas.map((b) => b.id) : [])}
                   />
@@ -459,7 +460,6 @@ function TargetForm({
                     <label key={b.id} className="flex min-h-10 items-center gap-2 text-sm">
                       <input
                         type="checkbox"
-                        className="size-4"
                         checked={baIds.includes(b.id)}
                         onChange={(e) => setBaIds(toggle(baIds, b.id, e.target.checked))}
                       />
@@ -477,7 +477,6 @@ function TargetForm({
                     <label key={o.id} className="flex min-h-10 items-center gap-2 text-sm">
                       <input
                         type="checkbox"
-                        className="size-4"
                         checked={outletIds.includes(o.id)}
                         onChange={(e) => setOutletIds(toggle(outletIds, o.id, e.target.checked))}
                       />
@@ -531,22 +530,21 @@ function TargetForm({
         {isRange ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t.dash.kpi.rangeStart}>
-              <Input
-                type="date"
+              <DateField
                 value={rangeStart}
+                onValueChange={setRangeStart}
                 disabled={Boolean(target)}
-                onChange={(e) => setRangeStart(e.target.value)}
               />
             </Field>
             <Field label={t.dash.kpi.rangeEnd}>
-              <Input type="date" value={rangeEnd} onChange={(e) => setRangeEnd(e.target.value)} />
+              <DateField value={rangeEnd} onValueChange={setRangeEnd} />
             </Field>
           </div>
         ) : null}
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"
-            className="mt-0.5 size-4"
+            className="mt-0.5"
             checked={proportional}
             onChange={(e) => setProportional(e.target.checked)}
           />
@@ -558,14 +556,14 @@ function TargetForm({
           </span>
         </label>
         <Field label={target ? t.dash.kpi.effectiveFrom : t.dash.kpi.validFrom}>
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <DateField value={from} onValueChange={setFrom} />
         </Field>
         {past ? (
           <div className="grid gap-3 rounded-lg bg-warning-soft p-3">
             <label className="flex items-start gap-2 text-sm">
               <input
                 type="checkbox"
-                className="mt-0.5 size-4"
+                className="mt-0.5"
                 checked={retro}
                 onChange={(e) => setRetro(e.target.checked)}
               />
@@ -619,7 +617,7 @@ function DeactivateDialog({
           <DialogDescription>{t.dash.kpi.deactivateHint}</DialogDescription>
         </DialogHeader>
         <Field label={t.dash.kpi.effectiveFrom}>
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <DateField value={from} onValueChange={setFrom} />
         </Field>
         {past ? (
           <Field label={t.dash.kpi.reason} hint={t.dash.kpi.needReason}>
@@ -771,25 +769,22 @@ export function KpiScreen({ today, isManager }: { today: BusinessDate; isManager
 
   return (
     <div className="grid gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid gap-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t.dash.kpi.title}</h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">{t.dash.kpi.hint}</p>
-          {!isManager ? (
-            <p className="text-sm text-muted-foreground">{t.dash.kpi.viewOnly}</p>
-          ) : null}
-        </div>
-        {isManager ? (
-          <Button onClick={() => setDialog({ kind: 'create' })}>
-            <Plus className="size-4" aria-hidden="true" />
-            {t.dash.kpi.create}
-          </Button>
-        ) : null}
-      </header>
+      <PageHeader
+        title={t.dash.kpi.title}
+        description={t.dash.kpi.hint}
+        note={!isManager ? t.dash.kpi.viewOnly : null}
+        actions={
+          isManager ? (
+            <Button onClick={() => setDialog({ kind: 'create' })}>
+              <Plus className="size-4" aria-hidden="true" />
+              {t.dash.kpi.create}
+            </Button>
+          ) : null
+        }
+      />
       <label className="flex min-h-11 items-center gap-2 text-sm">
         <input
           type="checkbox"
-          className="size-4"
           checked={showInactive}
           onChange={(e) => setShowInactive(e.target.checked)}
         />

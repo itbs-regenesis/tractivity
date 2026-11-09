@@ -1,8 +1,9 @@
 import { SerwistProvider } from '@serwist/turbopack/react';
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import type { ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
 import { FeedbackProvider } from '@/components/feedback/feedback-provider';
+import { TopProgress } from '@/components/feedback/top-progress';
 import { NonceBridge } from '@/components/nonce-bridge';
 import { BRAND } from '@/lib/brand';
 import { id } from '@/lib/i18n/id';
@@ -42,9 +43,28 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           name="theme-color"
           content={theme === 'dark' ? BRAND.backgroundDark : BRAND.backgroundLight}
         />
+        {/* The two faces seen at once are fetched before the stylesheet asks for them, so the
+            text does not jump when they arrive. */}
+        <link
+          rel="preload"
+          href="/fonts/quicksand-latin-wght.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/fredoka-latin-wght.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
       </head>
       <body>
         <NonceBridge nonce={nonce} />
+        <Suspense fallback={null}>
+          <TopProgress />
+        </Suspense>
         {/* cacheOnNavigation and reloadOnOnline stay off: the first would store authenticated
             pages, the second could reload the page and lose an unsaved cart. */}
         <SerwistProvider

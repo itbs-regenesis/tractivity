@@ -45,7 +45,6 @@ export function useAsync<T>(
   useEffect(run, deps);
 
   const { pollMs } = options;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the caller lists what should re-run the loader
   useEffect(() => {
     if (!pollMs) return;
     const timer = window.setInterval(() => {

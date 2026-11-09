@@ -3,6 +3,7 @@
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/components/feedback/feedback-provider';
+import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,7 +22,6 @@ import { formatBusinessDate, formatDecimal, formatNumber, formatTime } from '@/l
 import { fill } from '@/lib/i18n/fill';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
-import { cn } from '@/lib/utils';
 import { FilterBar } from './filter-bar';
 import { EmptyLine, Panel } from './panels';
 import { SortableTable } from './sortable-table';
@@ -29,29 +29,48 @@ import { filterQuery, useFilters } from './use-filters';
 
 const pct = (value: number | null) => (value === null ? '-' : `${formatDecimal(value)}%`);
 
-/** One step of the funnel: the figure in type, what it is, and its share of the visitors. */
-function Step({
+/**
+ * One stage of the funnel (D114): what it is and its figure on one line, its share of the people
+ * who came next to it, and a bar as wide as that share under both. The four bars are stacked, so
+ * the narrowing from "came in" to "bought" is visible at a glance and each bar sits under its own
+ * name (the old layout had four tiles above and four unlabeled bars below).
+ */
+function Stage({
   label,
   value,
   share,
-  hint,
+  of,
+  step,
 }: {
   label: string;
   value: number;
   share?: number | null;
-  hint?: string;
+  /** The number of visitors, the full width of the bar. */
+  of: number;
+  /** 0 for the first stage: later stages fade a little, so the order reads without a number. */
+  step: number;
 }) {
+  const width = of > 0 ? Math.min(100, (value / of) * 100) : 0;
   return (
-    <div className="grid content-start gap-1 px-4 py-3">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="num text-3xl font-bold tracking-tight">{formatNumber(value)}</p>
-      {share !== undefined ? (
-        <p className="num text-xs text-muted-foreground">
-          {share === null ? '-' : fill(t.dash.traffic.ofVisitors, { pct: pct(share) })}
-        </p>
-      ) : null}
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
+    <li className="grid gap-1.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <span className="text-sm font-bold">{label}</span>
+        <span className="flex items-baseline gap-2">
+          {share !== undefined ? (
+            <span className="num text-xs font-semibold text-muted-foreground">
+              {share === null ? '-' : fill(t.dash.traffic.ofVisitors, { pct: pct(share) })}
+            </span>
+          ) : null}
+          <span className="num text-xl font-bold">{formatNumber(value)}</span>
+        </span>
+      </div>
+      <div className="h-3 overflow-hidden rounded-full bg-muted clay-inset" aria-hidden="true">
+        <div
+          className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
+          style={{ width: `${width}%`, opacity: 1 - step * 0.17 }}
+        />
+      </div>
+    </li>
   );
 }
 
@@ -202,18 +221,18 @@ export function TrafficScreen({ today, canExport }: { today: BusinessDate; canEx
   const f = list.status === 'ready' ? list.data.funnel : null;
   return (
     <div className="grid gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid gap-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t.dash.traffic.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.dash.traffic.hint}</p>
-        </div>
-        {canExport ? (
-          <Button variant="outline" onClick={download} disabled={downloading}>
-            <Download className="size-4" aria-hidden="true" />
-            {downloading ? t.exports.xlsx : t.dash.traffic.export}
-          </Button>
-        ) : null}
-      </header>
+      <PageHeader
+        title={t.dash.traffic.title}
+        description={t.dash.traffic.hint}
+        actions={
+          canExport ? (
+            <Button variant="outline" onClick={download} loading={downloading}>
+              <Download className="size-4" aria-hidden="true" />
+              {downloading ? t.exports.xlsx : t.dash.traffic.export}
+            </Button>
+          ) : null
+        }
+      />
       <FilterBar filters={filters} onChange={update} defaultPreset="7d" />
 
       <Panel
@@ -223,30 +242,31 @@ export function TrafficScreen({ today, canExport }: { today: BusinessDate; canEx
         errorTitle={t.dash.traffic.loadFailed}
       >
         {f ? (
-          <div className="grid gap-3">
-            <div className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-2xl bg-card clay-flat lg:grid-cols-4 lg:divide-y-0">
-              <Step label={t.dash.traffic.visitors} value={f.visitors} />
-              <Step label={t.dash.traffic.approached} value={f.approached} share={f.approachRate} />
-              <Step label={t.dash.traffic.browsing} value={f.browsing} share={f.browsingRate} />
-              <Step label={t.dash.traffic.bought} value={f.bought} share={f.buyingRate} />
-            </div>
-            <div className="grid gap-1.5" aria-hidden="true">
-              {[
-                { key: 'v', value: f.visitors, tone: 'bg-primary' },
-                { key: 'a', value: f.approached, tone: 'bg-primary/70' },
-                { key: 'b', value: f.browsing, tone: 'bg-primary/50' },
-                { key: 'p', value: f.bought, tone: 'bg-primary/35' },
-              ].map((bar) => (
-                <div key={bar.key} className="h-2 rounded-full bg-muted">
-                  <div
-                    className={cn('h-full rounded-full transition-[width] duration-300', bar.tone)}
-                    style={{
-                      width: `${f.visitors > 0 ? Math.min(100, (bar.value / f.visitors) * 100) : 0}%`,
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
+          <div className="grid gap-4">
+            <ol className="grid gap-4">
+              <Stage label={t.dash.traffic.visitors} value={f.visitors} of={f.visitors} step={0} />
+              <Stage
+                label={t.dash.traffic.approached}
+                value={f.approached}
+                share={f.approachRate}
+                of={f.visitors}
+                step={1}
+              />
+              <Stage
+                label={t.dash.traffic.browsing}
+                value={f.browsing}
+                share={f.browsingRate}
+                of={f.visitors}
+                step={2}
+              />
+              <Stage
+                label={t.dash.traffic.bought}
+                value={f.bought}
+                share={f.buyingRate}
+                of={f.visitors}
+                step={3}
+              />
+            </ol>
             <p className="text-xs text-muted-foreground">
               {t.dash.traffic.boughtHint}{' '}
               {f.daysMissing > 0

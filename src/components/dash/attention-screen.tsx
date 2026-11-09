@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useToast } from '@/components/feedback/feedback-provider';
+import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { ANOMALY_KINDS, ANOMALY_STATUSES } from '@/domain/enums';
@@ -77,10 +78,7 @@ export function AttentionScreen() {
 
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{t.dash.attention.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.dash.attention.hint}</p>
-      </header>
+      <PageHeader title={t.dash.attention.title} description={t.dash.attention.hint} />
       <div className="grid grid-cols-2 gap-3">
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.attention.filterStatus}

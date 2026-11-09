@@ -9,7 +9,11 @@ export default async function DashLayout({ children }: { children: ReactNode }) 
   const path = (await headers()).get('x-pathname') ?? '/dasbor';
   const user = await requireUser(rolesForDashPath(path));
   return (
-    <DashShell theme={await getTheme()} variant={user.role === 'MANAGER' ? 'manager' : 'spv'}>
+    <DashShell
+      theme={await getTheme()}
+      variant={user.role === 'MANAGER' ? 'manager' : 'spv'}
+      person={{ name: user.fullName, role: user.role === 'MANAGER' ? 'MANAGER' : 'SPV' }}
+    >
       {children}
     </DashShell>
   );

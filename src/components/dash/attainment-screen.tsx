@@ -3,7 +3,8 @@
 import { useId, useState } from 'react';
 import { metricValue } from '@/components/kpi/kpi-progress';
 import { ProgressBar, StatusPill } from '@/components/kpi/status-pill';
-import { Input } from '@/components/ui/input';
+import { PageHeader } from '@/components/layout/page-header';
+import { DateField } from '@/components/ui/date-field';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { BusinessDate } from '@/domain/dates';
@@ -179,10 +180,7 @@ export function AttainmentScreen({ today }: { today: BusinessDate }) {
   });
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{t.dash.attainment.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.dash.attainment.hint}</p>
-      </header>
+      <PageHeader title={t.dash.attainment.title} description={t.dash.attainment.hint} />
 
       <section
         className="grid grid-cols-2 gap-3 rounded-2xl bg-card clay-flat p-4 sm:grid-cols-4 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2"
@@ -211,25 +209,21 @@ export function AttainmentScreen({ today }: { today: BusinessDate }) {
                 ? t.dash.attainment.rangeStart
                 : t.dash.attainment.day}
           {period === 'MONTHLY' ? (
-            <Input
+            <DateField
               id={dateId}
-              type="month"
+              mode="month"
+              today={today}
               value={monthValue}
-              onChange={(e) => e.target.value && setDate(`${e.target.value}-15`)}
+              onValueChange={(v) => v && setDate(`${v}-15`)}
             />
           ) : (
-            <Input id={dateId} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <DateField id={dateId} today={today} value={date} onValueChange={setDate} />
           )}
         </label>
         {period === 'RANGE' ? (
           <label htmlFor={endId} className="grid gap-1 text-xs font-medium text-muted-foreground">
             {t.dash.attainment.rangeEnd}
-            <Input
-              id={endId}
-              type="date"
-              value={rangeEnd}
-              onChange={(e) => setRangeEnd(e.target.value)}
-            />
+            <DateField id={endId} today={today} value={rangeEnd} onValueChange={setRangeEnd} />
           </label>
         ) : null}
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">

@@ -1,21 +1,15 @@
 'use client';
 
-import { UserRound } from 'lucide-react';
-import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { BrandLockup } from '@/components/brand/brand-lockup';
-import { Button } from '@/components/ui/button';
-import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from './theme-toggle';
 
 type Props = {
   theme: Theme;
-  /** Shown next to the wordmark: the BA's sync indicator. */
+  /** Shown next to the theme button: the BA's sync indicator. */
   badge?: ReactNode;
-  /** When set, an account button is shown (the BA already has Akun in the bottom bar). */
-  accountHref?: string;
 };
 
 const WIDE = 1024;
@@ -28,7 +22,7 @@ const STEP = 8;
  * data-topbar) so that headings and the filter row that stick below it can move up with it.
  * On a short screen it does not stick at all (see the min-height rule below).
  */
-export function TopBar({ theme, badge, accountHref }: Props) {
+export function TopBar({ theme, badge }: Props) {
   const [hidden, setHidden] = useState(false);
   const header = useRef<HTMLElement>(null);
 
@@ -78,13 +72,6 @@ export function TopBar({ theme, badge, accountHref }: Props) {
       <BrandLockup size="md" />
       <div className="flex items-center gap-1">
         {badge}
-        {accountHref && (
-          <Button asChild variant="ghost" size="icon">
-            <Link href={accountHref} aria-label={id.account.title}>
-              <UserRound className="size-5" aria-hidden="true" />
-            </Link>
-          </Button>
-        )}
         <ThemeToggle initial={theme} />
       </div>
     </header>

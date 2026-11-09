@@ -4,7 +4,7 @@ import { ConfigError, loadConfig } from '@/server/config';
 const valid = {
   NODE_ENV: 'production',
   APP_URL: 'https://sales.example.test',
-  DATABASE_URL: 'postgres://app:secret@db:5432/uriage',
+  DATABASE_URL: 'postgres://app:secret@db:5432/tractivity',
   APP_SECRET: 'a-test-secret-that-is-at-least-32-characters-long',
 };
 
@@ -53,7 +53,9 @@ describe('loadConfig', () => {
   });
 
   it('reads a Docker secret from NAME_FILE and prefers it over NAME', () => {
-    const files: Record<string, string> = { '/run/secrets/db_url': 'postgres://s:s@db/uriage\n' };
+    const files: Record<string, string> = {
+      '/run/secrets/db_url': 'postgres://s:s@db/tractivity\n',
+    };
     const config = loadConfig(
       {
         ...valid,
@@ -66,7 +68,7 @@ describe('loadConfig', () => {
         return content;
       },
     );
-    expect(config.DATABASE_URL).toBe('postgres://s:s@db/uriage');
+    expect(config.DATABASE_URL).toBe('postgres://s:s@db/tractivity');
   });
 
   it('reports an unreadable secret file without leaking the path contents', () => {

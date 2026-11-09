@@ -3,6 +3,7 @@
 import { Target } from 'lucide-react';
 import { useState } from 'react';
 import { KpiRow, ScoreHero } from '@/components/kpi/kpi-rows';
+import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -48,9 +49,7 @@ export function PerformanceScreen() {
 
   return (
     <div className="grid gap-5">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{t.ba.perf.title}</h1>
-      </header>
+      <PageHeader title={t.ba.perf.title} />
       {empty ? (
         <EmptyState icon={Target} title={t.ba.perf.none} body={t.ba.perf.noneHint} />
       ) : (

@@ -3,8 +3,9 @@
 import { Download, ShieldAlert } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useToast } from '@/components/feedback/feedback-provider';
+import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import type { BusinessDate } from '@/domain/dates';
 import { apiDownload } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
@@ -99,10 +100,7 @@ export function ExportScreen({ today }: { today: BusinessDate }) {
 
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">{p.title}</h1>
-        <p className="text-sm text-muted-foreground">{p.hint}</p>
-      </header>
+      <PageHeader title={p.title} description={p.hint} />
 
       <section
         className="grid gap-4 rounded-[var(--radius-card)] bg-card p-5 clay"
@@ -111,11 +109,11 @@ export function ExportScreen({ today }: { today: BusinessDate }) {
         <div className="grid grid-cols-2 gap-3 sm:max-w-md">
           <label htmlFor={fromId} className="grid gap-1 text-xs font-medium text-muted-foreground">
             {p.from}
-            <Input id={fromId} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <DateField value={from} onValueChange={setFrom} />
           </label>
           <label htmlFor={toId} className="grid gap-1 text-xs font-medium text-muted-foreground">
             {p.to}
-            <Input id={toId} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+            <DateField value={to} onValueChange={setTo} />
           </label>
         </div>
         <p className="text-xs text-muted-foreground">{p.periodNote}</p>

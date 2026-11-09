@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { NativeSelect } from '@/components/ui/native-select';
 import { type BusinessDate, monthOfDate } from '@/domain/dates';
 import { api } from '@/lib/api-client';
@@ -43,15 +44,10 @@ export function VerifyScreen({ today, isManager }: { today: BusinessDate; isMana
       : [];
   return (
     <div className="grid gap-6">
-      <header className="grid gap-2">
-        <h1 className="text-2xl font-bold tracking-tight">{t.dash.verify.title}</h1>
-        <p className="max-w-3xl rounded-lg bg-info-soft px-3 py-2 text-sm text-info">
-          {t.dash.verify.note}
-        </p>
-        {!isManager ? (
-          <p className="text-sm text-muted-foreground">{t.dash.verify.viewOnly}</p>
-        ) : null}
-      </header>
+      <PageHeader title={t.dash.verify.title} note={!isManager ? t.dash.verify.viewOnly : null} />
+      <p className="max-w-3xl rounded-xl bg-info-soft px-4 py-3 text-sm text-info">
+        {t.dash.verify.note}
+      </p>
 
       {isManager ? (
         <GuardianImport
@@ -66,11 +62,7 @@ export function VerifyScreen({ today, isManager }: { today: BusinessDate; isMana
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>*:first-child]:col-span-2">
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.verify.month}
-          <Input
-            type="month"
-            value={month}
-            onChange={(e) => e.target.value && setMonth(e.target.value)}
-          />
+          <DateField mode="month" value={month} onValueChange={(v) => v && setMonth(v)} />
         </label>
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.verify.filterStatus}

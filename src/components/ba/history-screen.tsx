@@ -3,6 +3,7 @@
 import { CalendarDays, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { useConfirm, useToast } from '@/components/feedback/feedback-provider';
+import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Badge } from '@/components/ui/badge';
@@ -190,7 +191,7 @@ export function HistoryScreen() {
 
   return (
     <div className="grid gap-5">
-      <h1 className="text-2xl font-bold tracking-tight">{t.ba.history.title}</h1>
+      <PageHeader title={t.ba.history.title} />
       {items.length === 0 ? (
         <EmptyState icon={CalendarDays} title={t.ba.history.empty} body={t.ba.history.emptyHint} />
       ) : (

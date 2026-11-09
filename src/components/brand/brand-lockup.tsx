@@ -2,45 +2,25 @@ import { BRAND } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 
 /**
- * The company logo, green on light and white on dark (both files are in public/icons). Both images
- * are in the page and the stylesheet shows the right one for the theme (see .brand-logo in
- * globals.css), so there is no flash and no script. The logo is 356 x 138.
+ * The company mark: the phoenix of the Regenesis logo, without its lettering (D111). It is drawn as
+ * a mask (globals.css, .brand-mark) from one file, so it takes the colour of its place and always
+ * matches the name next to it: brand green on light, the lighter green on dark.
  */
-export function BrandLogo({ className }: { className?: string }) {
-  return (
-    <>
-      {/* biome-ignore lint/performance/noImgElement: a fixed local file; next/image would add a loader and a CSP exception */}
-      <img
-        src="/icons/logo-green.png"
-        alt=""
-        width={356}
-        height={138}
-        decoding="async"
-        className={cn('brand-logo brand-logo-light h-auto w-auto', className)}
-      />
-      {/* biome-ignore lint/performance/noImgElement: same as above */}
-      <img
-        src="/icons/logo-white.png"
-        alt=""
-        width={356}
-        height={138}
-        decoding="async"
-        className={cn('brand-logo brand-logo-dark h-auto w-auto', className)}
-      />
-    </>
-  );
+export function BrandMark({ className }: { className?: string }) {
+  return <span aria-hidden="true" className={cn('brand-mark', className)} />;
 }
 
 const SIZES = {
-  /** Login and setup pages: logo and name side by side, level with each other, centred. */
-  lg: { logo: 'h-14', name: 'text-3xl', gap: 'gap-4', sub: 'text-xs' },
+  /** Login and setup pages: mark and name on one row, centred on each other. */
+  lg: { mark: 'h-14', name: 'text-[2.125rem]', gap: 'gap-3.5', sub: 'text-sm' },
   /** Top bar and sidebar. */
-  md: { logo: 'h-9', name: 'text-xl', gap: 'gap-2.5', sub: 'text-xs' },
+  md: { mark: 'h-9', name: 'text-[1.375rem]', gap: 'gap-2.5', sub: 'text-xs' },
 } as const;
 
 /**
- * Logo and product name on one row, centred on each other, with the subtitle under them when
- * asked. The name is always written from BRAND.name so every page spells it the same way.
+ * The phoenix and the name "Tractivity" side by side, level with each other, with the subtitle
+ * under them when asked. The name always comes from BRAND.name, so every page spells it the same
+ * way. The mark is 1.6 times as tall as the name's letters, on every screen.
  */
 export function BrandLockup({
   size = 'md',
@@ -56,17 +36,28 @@ export function BrandLockup({
   const s = SIZES[size];
   return (
     <div
-      className={cn('grid gap-1', align === 'center' ? 'justify-items-center' : '', className)}
+      className={cn('grid gap-1.5', align === 'center' ? 'justify-items-center' : '', className)}
       data-brand-lockup
     >
       <div className={cn('flex items-center', s.gap, align === 'center' && 'justify-center')}>
-        <BrandLogo className={s.logo} />
-        <span className={cn('font-bold leading-none tracking-tight text-primary-text', s.name)}>
+        <BrandMark className={s.mark} />
+        <span
+          className={cn(
+            'font-display font-semibold leading-none tracking-tight text-primary-text',
+            s.name,
+          )}
+        >
           {BRAND.name}
         </span>
       </div>
       {subtitle ? (
-        <span className={cn('text-muted-foreground', s.sub, align === 'center' && 'text-center')}>
+        <span
+          className={cn(
+            'leading-snug text-muted-foreground',
+            s.sub,
+            align === 'center' && 'text-center',
+          )}
+        >
           {BRAND.subtitle}
         </span>
       ) : null}
