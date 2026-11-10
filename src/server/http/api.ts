@@ -11,7 +11,7 @@ import { getLogger } from '../logger';
 import { clientIp } from '../security/client-ip';
 import { resolveRequestId } from '../security/csp';
 import { requestStarted } from '../shutdown';
-import { readBounded, safeFileName, unknownKeys } from './body';
+import { containsNul, readBounded, safeFileName, unknownKeys } from './body';
 import { csrfOk, isStateChanging } from './csrf';
 import { limiters, type NamedLimit } from './limits';
 
@@ -251,6 +251,11 @@ export function route<
             fields: [{ path: 'body', message: 'invalid_json' }],
           });
         }
+        if (containsNul(json)) {
+          throw new AppError('VALIDATION_FAILED', {
+            fields: [{ path: 'body', message: 'invalid_characters' }],
+          });
+        }
         const parsed = spec.body.safeParse(json);
         if (!parsed.success) throw fieldsOf(parsed.error);
         // a field the form does not have is refused, not silently dropped
@@ -264,7 +269,13 @@ export function route<
       }
       let query: unknown;
       if (spec.query) {
-        const parsed = spec.query.safeParse(Object.fromEntries(url.searchParams));
+        const sent = Object.fromEntries(url.searchParams);
+        if (containsNul(sent)) {
+          throw new AppError('VALIDATION_FAILED', {
+            fields: [{ path: 'query', message: 'invalid_characters' }],
+          });
+        }
+        const parsed = spec.query.safeParse(sent);
         if (!parsed.success) throw fieldsOf(parsed.error);
         query = parsed.data;
       }

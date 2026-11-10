@@ -68,3 +68,18 @@ export function safeFileName(name: string): string {
     .slice(0, 120);
   return cleaned || 'unggahan';
 }
+
+/**
+ * True when any text in the value (a string, or a key or value inside an object or array) holds the
+ * NUL character. PostgreSQL cannot store it and answers with an error, which would surface as a 500
+ * on a route anyone can call (found by Schemathesis on the sign in form). It is refused up front, for
+ * every route, as an invalid input.
+ */
+export function containsNul(value: unknown): boolean {
+  if (typeof value === 'string') return value.includes(String.fromCharCode(0));
+  if (Array.isArray(value)) return value.some(containsNul);
+  if (value !== null && typeof value === 'object') {
+    return Object.entries(value).some(([key, item]) => containsNul(key) || containsNul(item));
+  }
+  return false;
+}

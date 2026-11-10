@@ -730,3 +730,8 @@ rumit; hanya Docker yang dipasang di server. Aplikasi sengaja tetap bisa dibuka 
 hanya untuk admin (SSH), dan SSH bisa dibatasi ke subnet VPN (`--ssh-from`). Domain bawaan `tractivity.regenesis.co.id`;
 jalurnya Caddy (IP publik) atau Cloudflare Tunnel (CGNAT, domain harus di Cloudflare). Belum diuji di Ubuntu sungguhan
 (hanya `bash -n`). Panduan: `docs/DEPLOY_CEPAT.md`.
+
+**D122. Karakter NUL ditolak di semua rute.** Schemathesis menemukan `POST /auth/login` yang menjawab 500 bila nama
+pengguna memuat NUL (PostgreSQL tidak menyimpannya). `route()` kini menolak NUL di isi dan query sebagai 400
+`VALIDATION_FAILED` sebelum skema berjalan (`containsNul` di `server/http/body.ts`), jadi satu pemeriksaan menutup semua
+isian teks. Alasan: tidak boleh ada 500 di rute yang bisa dipanggil siapa saja.

@@ -94,7 +94,8 @@ export type MonthlyAverageDto = z.infer<typeof monthlyAverageDto>;
 
 export const trendPointDto = z.object({
   /** First day of the day, week (Monday) or month the point covers. */
-  bucket: dateText(),
+  // the Monday of the first week of year 2000 is in 1999, so this is looser than dateText()
+  bucket: z.string().regex(/^(19|20)\d{2}-\d{2}-\d{2}$/),
   units: z.number().int(),
   transactions: z.number().int(),
 });

@@ -16,6 +16,8 @@ documents.
 | `docs/DEPLOY.md` | Putting it on a server (Indonesian, step by step) |
 | `docs/PANDUAN_PENGGUNA.md` | Teaching BA, Manager and SPV (Indonesian, one page each) |
 | `docs/REPORT_MVP.md` | What is finished, decided, limited, and what is next |
+| `docs/QA_PILOT_TESTING.xlsx` | The QA sheet for the pilot testers (84 cases, bug log, summary); regenerate with `pnpm qa:sheet` |
+| `docs/REPORT_VERIFIKASI_PILOT.md` | Verification before the pilot: Docker stack, security scans, test results |
 | `docs/REPORT_REVISI_3.md` | The pilot readiness round: what changed, what was tested, what was not |
 | `docs/DECISIONS.md` | Why things are the way they are, and how to change them |
 | `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, `docs/DESIGN.md`, `docs/DEPENDENCIES.md` | Working on the code |

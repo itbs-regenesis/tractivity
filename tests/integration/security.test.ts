@@ -274,6 +274,21 @@ describe('mass assignment: a field the form does not have is refused', () => {
 });
 
 describe('sessions', () => {
+  it('a NUL character in any text is refused as invalid input, not a server error', async () => {
+    const nul = String.fromCharCode(0);
+    const login = await call('POST', '/auth/login', {
+      body: { username: `ab${nul}cd`, password: 'x' },
+      ip: freshIp(),
+    });
+    expect(login.status).toBe(400);
+    const user = await makeUser(db, { role: 'MANAGER' });
+    const query = await call('GET', '/users', {
+      cookie: await sessionCookie(db, user),
+      query: { q: `a${nul}b` },
+    });
+    expect(query.status).toBe(400);
+  });
+
   it('every sign in gets a new token and a cookie the browser sent is not adopted', async () => {
     const user = await makeUser(db, { role: 'BA' });
     const first = await call('POST', '/auth/login', {

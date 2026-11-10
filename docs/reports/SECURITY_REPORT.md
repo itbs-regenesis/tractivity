@@ -110,3 +110,16 @@ tiap bulan (`docker/ops/update.sh`) agar perbaikan Debian ikut masuk.
 - Keamanan ponsel atau tablet BA (kunci layar, perangkat hilang): sesi bisa dicabut dari halaman Akun atau oleh
   atasan; antrean offline berada di penyimpanan peramban perangkat itu.
 - Serangan fisik terhadap server, dan kerentanan paket OS yang belum diketahui saat laporan ini.
+
+
+## Putaran 10 November 2026 (sebelum pilot)
+
+Ringkasan di `docs/REPORT_VERIFIKASI_PILOT.md` bagian 4. gitleaks (102 commit) bersih, Semgrep 0 temuan, Trivy lockfile 0,
+ZAP API 0 gagal (120 lulus) dan baseline 4 peringatan rendah, `pnpm audit --prod` 3 sedang pada paket pembangunan.
+Trivy citra: 35 HIGH/CRITICAL pada paket Debian 12 tanpa perbaikan tersedia (0 pada paket Node). Schemathesis menemukan
+satu 500 nyata (NUL pada masuk, S8, D122) dan satu skema respons yang terlalu ketat (`bucket` 1999-12-27); keduanya
+diperbaiki dengan tes.
+
+| # | Temuan | Tingkat | Perbaikan | Tes |
+|---|---|---|---|---|
+| S8 | NUL di nama pengguna pada masuk menjadi 500 | Rendah (500, tidak bocor isi) | `containsNul` di `route()` untuk isi dan query | `body-nul.test.ts`, `security.test.ts` |

@@ -5,7 +5,7 @@
 # every update, and now and then (it is cheap).
 set -uo pipefail
 
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.." || exit 1
 fails=0
 warns=0
 ok() { printf '  \033[32mOK\033[0m    %s\n' "$*"; }

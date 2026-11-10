@@ -170,3 +170,8 @@ bernama. **Fitur**: Ctrl K, halaman Bantuan, panel Langkah awal, Excel baku deng
 **Pengujian**: 446 unit, 985 integrasi, 246 e2e lulus (ponsel dan desktop), tes tautan dan kontrol baru, alur akun nyata
 di peramban. Belum dijalankan: Strix, Semgrep, Trivy, ZAP, Schemathesis, uji beban baru, tablet dan Tunnel sungguhan.
 Rincian: `docs/REPORT_REVISI_3.md`.
+
+**Verifikasi sebelum pilot (10 November)**: tumpukan produksi Docker diuji sungguhan (build, migrasi, cadangan, uji pemulihan,
+data nyata lewat `tools`), pemasang `install.sh` dan pemeriksa `doctor.sh` ditambah (shellcheck bersih), pemindaian
+gitleaks, Semgrep, Trivy, ZAP dan Schemathesis dijalankan (satu 500 nyata diperbaiki, D122), lembar QA pilot dibuat
+(`pnpm qa:sheet`, 84 kasus). Unit 448, integrasi 986, e2e 245 lulus. Laporan: `docs/REPORT_VERIFIKASI_PILOT.md`.
