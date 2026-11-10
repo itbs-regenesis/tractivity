@@ -4,6 +4,9 @@
 > Ubuntu, dengan domain `tractivity.regenesis.co.id` dan akses admin lewat OpenVPN. Panduan di bawah menjelaskan
 > tiap langkahnya.
 
+> **Server Anda:** Ubuntu dengan IP publik `103.168.189.123`, domain `tractivity.regenesis.co.id`. Pakai jalur **Caddy** (bagian 6): catatan DNS `A tractivity` ke
+> `103.168.189.123`, buka TCP 80 dan 443, `COMPOSE_PROFILES=caddy`, `TRUSTED_PROXY=caddy`. Bagian 0 dan 5 (CGNAT dan Cloudflare Tunnel) tidak diperlukan.
+
 Panduan ini membawa Anda dari server Ubuntu kosong sampai aplikasi bisa dibuka lewat HTTPS dari
 tablet BA. Semua langkah bisa diikuti tanpa membuka berkas lain. Waktu yang dibutuhkan: sekitar
 satu sampai dua jam, belum termasuk menunggu domain aktif.

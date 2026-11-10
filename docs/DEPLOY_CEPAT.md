@@ -22,6 +22,27 @@ Anda (admin)  ---- OpenVPN ---->  jaringan kantor  ---->  SSH ke server  (tidak 
 - Di server hanya satu program yang dipasang: **Docker**. Basis data, aplikasi, cadangan harian dan pintu masuk
   HTTPS semuanya berjalan di dalam Docker lewat satu berkas (`docker/compose.yml`).
 
+## Konfigurasi untuk server Anda (Ubuntu, IP publik 103.168.189.123)
+
+Server Anda punya IP publik, jadi jalur yang dipakai adalah **A. Caddy**: tanpa Cloudflare, sertifikat HTTPS gratis dan otomatis dari Let's Encrypt.
+Ringkasannya:
+
+| Hal | Nilai |
+|---|---|
+| Alamat aplikasi | `https://tractivity.regenesis.co.id` |
+| Catatan DNS (di pengelola DNS `regenesis.co.id`) | Tipe **A**, nama **`tractivity`**, nilai **`103.168.189.123`**, TTL 300 |
+| Port yang dibuka ke internet | **TCP 80** dan **TCP 443** (opsional UDP 443) ke server ini. Port 22 (SSH) **tidak** dibuka ke internet; hanya lewat OpenVPN |
+| Perintah pasang | `sudo bash docker/ops/install.sh --domain tractivity.regenesis.co.id --mode caddy --pilot-xlsx ~/"Database BA URIAGE AND STORE.xlsx"` |
+
+Dua hal untuk dipastikan sebelum memasang:
+1. **IP itu benar-benar milik server Anda.** Dari server jalankan `curl https://ifconfig.me`; hasilnya harus `103.168.189.123`. Bila berbeda,
+   ada NAT (IP publik ada di router atau firewall): teruskan TCP 80 dan 443 ke IP LAN server dan beri server IP LAN tetap.
+   Bila IP publik ada langsung di server, buka port 80 dan 443 di firewall penyedia (security group atau panel hosting) bila ada.
+2. **Penyedia tidak memblokir port 80 dan 443 masuk.** Uji dari data seluler setelah pasang; bila sertifikat tidak terbit, lihat `dc logs caddy`.
+
+Pemasang otomatis membuka 80 dan 443 di firewall Ubuntu (ufw) untuk mode `caddy` dan memeriksa apakah `tractivity.regenesis.co.id` sudah mengarah ke IP server.
+Bagian 2 dan 3B di bawah hanya dipakai bila kelak pindah ke jaringan berIP CGNAT.
+
 ## 2. Pilih pintu masuk (5 menit)
 
 Buka <https://ifconfig.me> dari komputer di jaringan server, lalu bandingkan dengan **IP WAN** di halaman admin router.
@@ -39,8 +60,7 @@ lain khusus untuk aplikasi ini.
 ## 3. Pengaturan DNS dan router
 
 ### A. Caddy
-1. Di pengelola DNS `regenesis.co.id` (registrar atau hosting) buat catatan: tipe **A**, nama **`tractivity`**, nilai **IP publik
-   kantor** (dari ifconfig.me), TTL 300. Bila IP publik berubah-ubah, minta IP tetap ke penyedia internet, atau pakai
+1. Di pengelola DNS `regenesis.co.id` (registrar atau hosting) buat catatan: tipe **A**, nama **`tractivity`**, nilai **`103.168.189.123`** (IP publik server Anda), TTL 300. Bila IP publik berubah-ubah, minta IP tetap ke penyedia internet, atau pakai
    layanan DNS dinamis dari pengelola DNS.
 2. Di router: beri server **IP tetap** di jaringan kantor, lalu teruskan (port forward) **TCP 80 dan TCP 443** (opsional UDP 443) ke
    IP server itu. Port 80 diperlukan Let's Encrypt untuk menerbitkan sertifikat.
