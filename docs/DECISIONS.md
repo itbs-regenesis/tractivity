@@ -722,3 +722,11 @@ dan tidak dimuat sama sekali bila belum ada data, kerangka berbentuk isi (tanpa 
 server, tabel dipagi 20 baris. Yang tidak: cache "basi lalu segarkan" untuk data dasbor (perlu kunci permintaan yang
 jelas di `useAsync`; ditunda sampai ada keluhan nyata). Anggaran JavaScript halaman Hari Ini BA tetap 230.069 B (D94);
 angka dan perbandingan ada di `docs/REPORT_REVISI_3.md`.
+
+**D121. Pemasangan satu skrip.** `docker/ops/install.sh` membawa server Ubuntu kosong sampai aplikasi hidup di balik HTTPS
+(sistem, NTP, Docker, firewall, fail2ban, `.env` dengan rahasia acak, build, start, data nyata opsional) dan
+`docker/ops/doctor.sh` memeriksa keadaan dan keamanannya tanpa mengubah apa pun. Alasan: pemilik ingin pemasangan tidak
+rumit; hanya Docker yang dipasang di server. Aplikasi sengaja tetap bisa dibuka tanpa VPN (BA bekerja di toko); OpenVPN
+hanya untuk admin (SSH), dan SSH bisa dibatasi ke subnet VPN (`--ssh-from`). Domain bawaan `tractivity.regenesis.co.id`;
+jalurnya Caddy (IP publik) atau Cloudflare Tunnel (CGNAT, domain harus di Cloudflare). Belum diuji di Ubuntu sungguhan
+(hanya `bash -n`). Panduan: `docs/DEPLOY_CEPAT.md`.

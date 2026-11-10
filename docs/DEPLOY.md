@@ -1,5 +1,9 @@
 # Panduan pemasangan Tractivity (DEPLOY)
 
+> **Mau yang paling singkat?** `docs/DEPLOY_CEPAT.md` memakai satu skrip pemasang (`docker/ops/install.sh`) untuk server
+> Ubuntu, dengan domain `tractivity.regenesis.co.id` dan akses admin lewat OpenVPN. Panduan di bawah menjelaskan
+> tiap langkahnya.
+
 Panduan ini membawa Anda dari server Ubuntu kosong sampai aplikasi bisa dibuka lewat HTTPS dari
 tablet BA. Semua langkah bisa diikuti tanpa membuka berkas lain. Waktu yang dibutuhkan: sekitar
 satu sampai dua jam, belum termasuk menunggu domain aktif.

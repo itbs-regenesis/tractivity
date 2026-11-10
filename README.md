@@ -12,6 +12,7 @@ documents.
 
 | Read this | When |
 |---|---|
+| `docs/DEPLOY_CEPAT.md` | The short way onto your own server: one installer script, domain, VPN, security (Indonesian) |
 | `docs/DEPLOY.md` | Putting it on a server (Indonesian, step by step) |
 | `docs/PANDUAN_PENGGUNA.md` | Teaching BA, Manager and SPV (Indonesian, one page each) |
 | `docs/REPORT_MVP.md` | What is finished, decided, limited, and what is next |
