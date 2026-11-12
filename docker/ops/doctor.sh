@@ -21,15 +21,18 @@ grep -Eq '^[A-Z_]+=CHANGE_ME' .env && bad ".env still has CHANGE_ME values" || o
 APP_URL="$(env_value APP_URL)"
 PROFILE="$(env_value COMPOSE_PROFILES)"
 PROXY="$(env_value TRUSTED_PROXY)"
+EXTRA="$(env_value COMPOSE_EXTRA_FILE)"
 case "$APP_URL" in https://*) ok "APP_URL is https ($APP_URL)" ;; *) bad "APP_URL must start with https:// (now: $APP_URL)" ;; esac
-case "$PROFILE:$PROXY" in
-  tunnel:cloudflare|caddy:caddy) ok "TRUSTED_PROXY ($PROXY) matches the front door ($PROFILE)" ;;
+case "$PROFILE:$PROXY:$EXTRA" in
+  tunnel:cloudflare:*|caddy:caddy:*) ok "TRUSTED_PROXY ($PROXY) matches the front door ($PROFILE)" ;;
+  :caddy:*traefik*) ok "TRUSTED_PROXY (caddy) matches the shared Traefik front door (it writes X-Forwarded-For)" ;;
   *) warn "TRUSTED_PROXY=$PROXY does not match COMPOSE_PROFILES=$PROFILE: per address sign in locks will not work" ;;
 esac
 [ -n "$(env_value APP_SECRET)" ] && [ "$(env_value APP_SECRET | wc -c)" -ge 33 ] && ok "APP_SECRET is long enough" || bad "APP_SECRET is missing or shorter than 32 characters"
 
 echo "Services"
-COMPOSE=(docker compose --env-file .env -f docker/compose.yml)
+. docker/ops/lib.sh
+COMPOSE=("${compose[@]}")
 for service in db app backup; do
   state="$("${COMPOSE[@]}" ps --format '{{.State}}' "$service" 2>/dev/null | head -1)"
   [ "$state" = running ] && ok "$service is running" || bad "$service is not running (${state:-not found}): dc logs $service"
@@ -39,6 +42,9 @@ case "$PROFILE" in
   caddy) front=caddy ;;
   *) front="" ;;
 esac
+if [ -z "$front" ] && echo "$EXTRA" | grep -q traefik; then
+  if docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -i traefik | grep -q ':443->'; then ok "shared Traefik is running and holds port 443"; else bad "no Traefik container publishes port 443: the app is not reachable from the internet"; fi
+fi
 if [ -n "$front" ]; then
   [ "$("${COMPOSE[@]}" ps --format '{{.State}}' "$front" 2>/dev/null | head -1)" = running ] && ok "$front (front door) is running" || bad "$front is not running: dc logs $front"
 fi
@@ -68,7 +74,7 @@ fi
 
 echo "This machine"
 if ss -ltn 2>/dev/null | grep -E ':3000\s' | grep -qv '127.0.0.1'; then bad "port 3000 is open to the network (must be 127.0.0.1 only)"; else ok "port 3000 is local only"; fi
-if ss -ltn 2>/dev/null | grep -qE ':5432\s'; then bad "PostgreSQL (5432) is listening on this machine: it must stay inside Docker"; else ok "the database is not exposed"; fi
+if "${COMPOSE[@]}" port db 5432 >/dev/null 2>&1; then bad "the Tractivity database publishes port 5432 on this machine: it must stay inside Docker"; else ok "the Tractivity database is not exposed (another PostgreSQL on this machine belongs to another stack)"; fi
 if command -v ufw >/dev/null; then
   ufw status 2>/dev/null | grep -q 'Status: active' && ok "firewall (ufw) is active" || warn "firewall (ufw) is not active"
 fi

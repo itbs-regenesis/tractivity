@@ -15,7 +15,7 @@ if [ -z "$file" ] || [ ! -f "$file" ]; then
 fi
 
 cd "$(dirname "$0")/../.."
-compose=(docker compose --env-file "${ENV_FILE:-.env}" -f docker/compose.yml)
+. docker/ops/lib.sh
 psql_admin=("${compose[@]}" exec -T db psql -v ON_ERROR_STOP=1 -q -U postgres)
 incoming="tractivity_incoming"
 stamp="$(date +%Y%m%d_%H%M%S)"

@@ -735,3 +735,25 @@ jalurnya Caddy (IP publik) atau Cloudflare Tunnel (CGNAT, domain harus di Cloudf
 pengguna memuat NUL (PostgreSQL tidak menyimpannya). `route()` kini menolak NUL di isi dan query sebagai 400
 `VALIDATION_FAILED` sebelum skema berjalan (`containsNul` di `server/http/body.ts`), jadi satu pemeriksaan menutup semua
 isian teks. Alasan: tidak boleh ada 500 di rute yang bisa dipanggil siapa saja.
+
+**D123. Server bersama: menumpang di Traefik yang sudah ada.** Server on premise perusahaan sudah menjalankan stack
+vendor (Traefik v3.6 yang memegang port 80 dan 443, jaringan `app_e2e`, Docker lewat snap), dan aplikasi vendor tidak
+boleh terganggu (disetujui Manager dan BoD). Untuk pilot, Tractivity menumpang: `docker/compose.traefik.yml`, dipilih lewat
+`COMPOSE_EXTRA_FILE` di `.env`, menggabungkan hanya kontainer `app` ke `app_e2e` (alias `tractivity-web`, label Traefik
+berawalan `tractivity`); database, cadangan dan alat tetap di jaringan privat tumpukan ini. Tanpa profil Caddy atau
+tunnel. `TRUSTED_PROXY=caddy` karena Traefik menulis ulang `X-Forwarded-For` (dibuktikan lewat log audit setelah login
+salah). Skrip ops memakai `docker/ops/lib.sh` agar berkas tambahan itu ikut. Risiko: Traefik tunggal dan terdefinisi di
+tumpukan vendor. Jalan keluar yang alamatnya tetap sama (PWA di tablet tidak terpengaruh): Traefik dikelola ITBS sebagai
+tumpukan terpisah, atau IP publik kedua dengan Caddy sendiri. Cara mengubah: kosongkan `COMPOSE_EXTRA_FILE`, isi
+`COMPOSE_PROFILES=caddy` dan arahkan DNS.
+
+**D124. Docker snap menolak `no-new-privileges`.** Di server pilot, Docker terpasang lewat snap dan profil AppArmor-nya
+(`snap.docker.dockerd`) tidak boleh beralih ke `docker-default` bila `no-new-privileges` aktif, sehingga kontainer
+`app` gagal start dengan `exec /sbin/docker-init: operation not permitted` (dibuktikan dengan uji `docker run` satu per
+satu: `--init` dan `--cap-drop ALL` lolos, hanya `no-new-privileges` yang gagal; log AppArmor `info="no new privs"`).
+Atas persetujuan pemilik, hanya di `docker/compose.traefik.yml` opsi itu dibuang (`security_opt: !reset []`);
+`compose.yml` tidak berubah, jadi pemasangan Docker biasa tetap memakainya. Pengaman lain tetap: pengguna bukan root,
+semua capability dibuang, batas memori, CPU dan proses, serta AppArmor `docker-default`. Tindak lanjut yang harus
+dikerjakan setelah pilot berjalan: hapus bit setuid dari semua berkas di image runner (`chmod a-s`, di `Dockerfile`)
+agar perlindungan yang setara kembali tanpa bergantung pada opsi Docker. Cara membalikkan: pasang Docker Engine dari
+apt (bukan snap) lalu hapus baris `security_opt` itu.

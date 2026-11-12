@@ -7,7 +7,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
-compose=(docker compose --env-file "${ENV_FILE:-.env}" -f docker/compose.yml)
+. docker/ops/lib.sh
 
 if [ "${1:-}" = "--pull" ]; then
   echo "0/5 fetching the new code"

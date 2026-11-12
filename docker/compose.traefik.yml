@@ -1,0 +1,46 @@
+# Front door C: share the Traefik that already runs on this server (decision D123).
+#
+# Use it by setting these in .env:
+#   COMPOSE_PROFILES=              (empty: no Caddy and no tunnel)
+#   COMPOSE_EXTRA_FILE=docker/compose.traefik.yml
+#   TRUSTED_PROXY=caddy            (Traefik writes X-Forwarded-For itself; the app reads the last entry)
+# and make the host name in DOMAIN point to this server (DNS record type A).
+#
+# What it does: only the app container joins the shared network app_e2e. That network belongs to the
+# other stack, so it is declared external here and this stack never creates or removes it. The database,
+# the backup and the tools stay on this stack's private network. Every Traefik name starts with
+# "tractivity", so nothing collides with routers, services or middlewares of the other stack.
+# The names below match the Traefik on this server: entrypoints http and https, resolver lets.
+services:
+  app:
+    # This server runs Docker as a snap. Its AppArmor profile cannot hand a container over to
+    # docker-default when no-new-privileges is set, so every start fails with
+    # "exec ...: operation not permitted". Drop only that option; the rest of the hardening in
+    # compose.yml stays (non root user, all capabilities dropped, memory, CPU and process limits,
+    # and the AppArmor profile docker-default itself). See decision D124.
+    security_opt: !reset []
+    networks:
+      default: {}
+      app_e2e:
+        aliases:
+          - tractivity-web
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: app_e2e
+      # HTTPS router with a certificate from the resolver of that Traefik
+      traefik.http.routers.tractivity.rule: "Host(`${DOMAIN:?set DOMAIN in .env}`)"
+      traefik.http.routers.tractivity.entrypoints: https
+      traefik.http.routers.tractivity.tls: "true"
+      traefik.http.routers.tractivity.tls.certresolver: lets
+      traefik.http.routers.tractivity.service: tractivity
+      traefik.http.services.tractivity.loadbalancer.server.port: "3000"
+      # Plain HTTP only redirects to HTTPS (the certificate challenge is answered by Traefik before routers)
+      traefik.http.routers.tractivity-http.rule: "Host(`${DOMAIN:?set DOMAIN in .env}`)"
+      traefik.http.routers.tractivity-http.entrypoints: http
+      traefik.http.routers.tractivity-http.middlewares: tractivity-https
+      traefik.http.middlewares.tractivity-https.redirectscheme.scheme: https
+      traefik.http.middlewares.tractivity-https.redirectscheme.permanent: "true"
+
+networks:
+  app_e2e:
+    external: true
