@@ -104,6 +104,8 @@ test.describe('the keyboard alone', () => {
   test('every control on the BA screens can be reached by Tab and shows a focus ring', async ({
     page,
   }, info) => {
+    // 60 key presses on each of three screens, each checked for a visible ring: long by design
+    test.setTimeout(90_000);
     await startAs(page, info, 'baView');
     await ensureDayOpen(page.request);
     for (const path of ['/ba', '/ba/jual', '/ba/akun']) {

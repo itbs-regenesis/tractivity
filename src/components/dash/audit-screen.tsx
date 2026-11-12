@@ -9,14 +9,17 @@ import type { AuditEntryDto } from '@/lib/api-schemas';
 import { formatDateTime } from '@/lib/format';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
+import { useDebouncedValue } from '@/lib/use-debounced';
 import { EmptyLine, Panel } from './panels';
 import { SortableTable } from './sortable-table';
 
 type Page = { items: AuditEntryDto[]; nextCursor: string | null };
 
 export function AuditScreen() {
-  const [action, setAction] = useState('');
-  const [entity, setEntity] = useState('');
+  const [actionText, setActionText] = useState('');
+  const [entityText, setEntityText] = useState('');
+  const action = useDebouncedValue(actionText.trim(), 300);
+  const entity = useDebouncedValue(entityText.trim(), 300);
   const [more, setMore] = useState<AuditEntryDto[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const query = { limit: 50, ...(action && { action }), ...(entity && { entityType: entity }) };
@@ -45,16 +48,18 @@ export function AuditScreen() {
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.audit.filterAction}
           <Input
-            value={action}
-            onChange={(e) => setAction(e.target.value.trim())}
+            value={actionText}
+            onChange={(e) => setActionText(e.target.value)}
+            maxLength={80}
             placeholder="sale.voided"
           />
         </label>
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.audit.filterEntity}
           <Input
-            value={entity}
-            onChange={(e) => setEntity(e.target.value.trim())}
+            value={entityText}
+            onChange={(e) => setEntityText(e.target.value)}
+            maxLength={80}
             placeholder="user"
           />
         </label>

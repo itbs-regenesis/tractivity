@@ -161,7 +161,6 @@ function Sessions() {
           caption={a.sessions.title}
           rows={rows}
           rowKey={(r) => r.id}
-          initialSort={{ key: 'last', direction: 'desc' }}
           empty={<EmptyLine title={a.sessions.empty} />}
           columns={[
             {

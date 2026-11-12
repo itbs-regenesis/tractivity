@@ -181,3 +181,46 @@ perubahannya berlaku seketika.
   masuk, atau belum ada penjualan. Daftarnya hilang sendiri bila semuanya selesai.
 - **Excel yang seragam**: setiap berkas Excel punya kepala hijau, filter dan lembar **Info** (siapa yang membuat, kapan,
   dan periode datanya). Cetak dari layar (Ctrl P) memuat nama pencetak dan waktunya.
+
+### Baru di Revisi 4
+
+**BA**
+- **Pilih shift.** Saat memulai hari kerja, setelah memilih outlet, pilih shift: Pagi (08.00 - 17.00), Middle
+  (11.00 - 20.00), atau Siang (14.00 - 22.00). Tombol **Hitung stok awal** baru aktif setelah shift dipilih. Shift
+  tampil di Hari Ini dan Riwayat.
+- **Dua isian baru di Traffic.** *Sudah berapa lama stok kosong (jika ada)* dan *Aktivitas kompetitor (LRP,
+  Bioderma, Cetaphil, dll): promo, GWP, dll*. Tulis singkat dengan kata-katamu sendiri; boleh dikosongkan.
+
+**SPV dan Manager**
+- **Stok realtime.** Perkiraan stok tiap toko per produk (hitungan terakhir dikurangi penjualan sesudahnya). Buka
+  satu toko untuk rincian; ganti ke **Per produk** untuk melihat satu produk di semua toko dan **saran pemindahan
+  stok** dari toko yang berlebih dan lambat ke toko yang habis. Halaman ini hanya membaca: tidak ada stok yang
+  berubah. Hitung ulang di toko untuk memastikan.
+- **Scorecard.** Menu **Scorecard**, **Isi scorecard**: pilih toko, jawab Ya atau Tidak, ambil foto (satu foto
+  planogram, sampai lima foto promosi, maksimal 10 MB per foto), isi traffic dan penjualan kompetitor menurut store
+  manager, lalu **Simpan scorecard**. Daftar dan rincian ada di halaman yang sama; foto dibuka dengan mengetuknya.
+  Catatan yang sudah disimpan tidak bisa diubah.
+- **Aktivitas.** Catatan terbaru BA dan SPV, terbaru di atas, diperbarui sendiri.
+- **Klasifikasi toko.** Hasil kelas tiap toko dan alasannya (tombol **Mengapa**).
+
+**Manager**
+- **Atur pertanyaan scorecard.** Di Scorecard, **Atur pertanyaan**: tambah, ubah, atau matikan pertanyaan. Catatan
+  lama tidak berubah.
+- **Menyusun klasifikasi toko.** Klasifikasi toko punya empat tab. *Variabel*: hal yang diukur (diketik, atau diukur
+  sistem dari Data traffic, penjualan, atau scorecard). *Kelas dan aturan*: kelas (S, A, B, C, atau buatan sendiri
+  seperti SS) dengan peringkat dan aturan, misalnya "Lokasi sama dengan Mall Ciputra DAN Pengunjung per hari minimal
+  250". *Nilai manual*: isi nilai variabel yang diketik, per toko. *Hasil*: kelas tiap toko. Toko yang nilainya belum
+  ada tidak dimasukkan ke kelas atas.
+
+**Superadmin**
+- Semua yang dapat dilakukan Manager, ditambah menu **Sistem** (Ringkasan, Sesi masuk, Keamanan masuk, Basis data) dan
+  **Atur kata sandi** pada titik tiga di Pengguna (kata sandi pilihan; pemilik akun wajib menggantinya saat masuk dan
+  semua perangkatnya dikeluarkan).
+- Menghapus data contoh dilakukan dari server (`pnpm purge:dummy`), bukan dari aplikasi.
+
+**Tampilan**
+- Huruf Poppins dan Quicksand; tulisan Tractivity hijau di tema terang dan gelap; bilah gulir hijau; gulir halus;
+  tombol panah di pojok kanan bawah membawa halaman kembali ke atas; jam, hari, dan tanggal ada di kanan nama Anda
+  di menu kiri (laptop).
+- Bila halaman gagal dimuat atau server tidak terjangkau, tombol **Hubungi administrator sistem** membuka WhatsApp
+  ke administrator.

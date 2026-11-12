@@ -182,3 +182,45 @@ Tulis di `docs/REPORT_MVP.md` bagian "Langkah berikutnya" bagaimana masing-masin
 - SPV dapat melihat dasbor dan mengelola akun BA, tetapi tidak dapat membuat KPI, target, atau mengubah akun Manager.
 - Build produksi berjalan lewat Docker Compose; `docs/DEPLOY.md` cukup jelas untuk diikuti orang lain.
 - `docs/REPORT_MVP.md` berisi: fitur yang selesai, keputusan dan asumsi, batasan yang diketahui, hal yang belum diuji, dan daftar tindakan manual untuk saya (beli domain, atur Cloudflare Tunnel, ganti kata sandi, isi data asli, konfirmasi nomor seri, kirim contoh laporan Guardian).
+
+---
+
+## Lampiran A. Tambahan Revisi 4 (permintaan pemilik, ringkasan butir demi butir)
+
+Disampaikan setelah Manager bertemu pemilik aplikasi, sebelum pilot. Keputusan atas tiap butir ada di
+`docs/DECISIONS.md` (D125 sampai D136).
+
+1. **SPV.** Halaman sendiri untuk memantau stok tiap store secara real time per SKU (supaya SPV dan Manager dapat
+   memutuskan memindahkan stok dari store yang berlebih dan lambat ke store yang habis). Scorecard tiap store Guardian
+   yang dinilai SPV dengan formulir: Planogram sesuai? / Header sudah ada logo URIAGE? / Hero product eye level (Cica Daily
+   dan Thermal Water)? / Price tag benar? / Tester tersedia? / Stok lengkap untuk semua SKU? (semua Ya atau Tidak); foto
+   planogram shelf (satu gambar, maksimal 10 MB); catatan planogram; ada promosi URIAGE di lokasi store (end gondola,
+   standee, CSS, videotron, dll)? (Ya atau Tidak); foto promosi (maksimal 5 berkas, 10 MB per berkas); catatan promosi
+   yang berjalan; estimasi traffic area Derma di weekday (Senin sampai Jumat) dan weekend (Sabtu dan Minggu) menurut store
+   manager; data sales bulanan kompetitor menurut store manager (rentang `<10 jt`, `15-25 jt`, `25-40 jt`, `>40 jt`)
+   untuk LRP, BIODERMA, CETHAPIL, LABORE, ERHA. Semua masukan SPV dan BA dapat dipantau penuh secara real time dan
+   dapat ditampilkan catatannya; hasil BA terlihat SPV (termasuk masukan SPV sendiri); Manager melihat semuanya.
+2. **Klasifikasi store S, A, B, C menurut traffic.** Buat penyusunnya dulu; Manager menentukan sendiri variabel
+   pengukuran, parameter scorecard, dan aturan klasifikasi di dasbor Manager (contoh: kelas SS harus di Mall Ciputra,
+   traffic di atas 250 per hari, penjualan 100 juta per hari). Sediakan alat, penerapan logika, dan basis datanya.
+3. **Superadmin.** Semua akses dan fitur Manager ditambah yang lebih kuat: reset dan ganti kata sandi pengguna, kelola
+   log dan aktivitas, kelola basis data, dan usulan lain.
+4. **Koreksi GSM.** Huruf Poppins (boleh dipadukan dengan Montserrat atau Quicksand); teks logo "Tractivity" `#17a57f`
+   di tema terang dan gelap; gulir halus; tombol gulir hijau; komponen jam, tanggal, dan hari di kanan nama pengguna
+   di sidebar.
+5. **Sentuhan akhir UI/UX** (warna, huruf, teks, bentuk, grid, perataan, animasi, transisi, hover, bayangan) memakai
+   bahan di folder `skill/`; perbaiki baris tabel yang bergeser saat tombol titik tiga di halaman Pengguna ditekan;
+   tampilan khusus bila server mati atau galat dengan tautan "hubungi administrator sistem" ke `wa.me/6285708429518`;
+   tema pertama kali harus terang.
+6. **Sentuhan akhir sistem, fungsi, dan keamanan.** Audit dulu; skenario galat dan hambatan (pembatas laju, debounce, dll
+   bila perlu); pastikan tidak ada SQL injection dan sejenisnya.
+7. **Data.** Tambah BA "Sekti" (wilayah diisi manual nanti); ubah nama SPV menjadi "Sigit Purnomo"; tambah tiga akun
+   admin (BA Admin, SPV Admin, Manager Admin) untuk pengujian; tambah Manager "Dominico Adityo"; buat 5 atau 6 data contoh
+   untuk pencatatan dan stok bagi pilot dan QA (dihapus total saat naik ke Production).
+8. **Tampilan BA.** Di Data Traffic tambah dua isian bebas: "Sudah berapa lama stock kosong (jika ada)" dan "Aktivitas
+   Kompetitor (LRP, Bioderma, Cethapil, dll) - Promo, GWP, dll"; laporan dan data disesuaikan. BA memilih shift sebelum
+   mulai bekerja: Pagi (08.00 - 17.00), Middle (11.00 - 20.00), Siang (14.00 - 22.00); basis data dan tampilan terkait
+   disesuaikan.
+9. **Repositori.** Rapikan kode dan berkas untuk didorong ke GitHub divisi; `.gitignore` agar hanya berkas penting yang
+   masuk (tanpa berkas berat, rahasia, Excel, PDF); dokumentasi profesional, formal, dan tertata; lint dan format rapi;
+   tambahkan perkakas kualitas (lint, format, audit keamanan, dll); pastikan semuanya benar dengan Playwright.

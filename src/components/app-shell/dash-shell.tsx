@@ -52,7 +52,9 @@ export function DashShell({
         <SideNav variant={variant} />
         <div className="flex items-center justify-between gap-3 border-t px-5 py-3">
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-foreground">{person.name}</p>
+            <p className="truncate text-sm font-bold text-foreground" title={person.name}>
+              {person.name}
+            </p>
             <p className="text-xs text-muted-foreground">{id.account.role[person.role]}</p>
           </div>
           <LiveClock className="shrink-0 border-l pl-3 text-right" />

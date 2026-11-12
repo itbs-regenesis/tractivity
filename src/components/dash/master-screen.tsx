@@ -26,6 +26,7 @@ import { formatRupiah } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
+import { useDebouncedValue } from '@/lib/use-debounced';
 import { CsvImportButton } from './csv-import';
 import { EmptyLine, Panel } from './panels';
 import { SortableTable } from './sortable-table';
@@ -238,15 +239,16 @@ function OutletsTab() {
   const confirmActive = useConfirmActive('outlet');
   const [inactive, setInactive] = useState(false);
   const [q, setQ] = useState('');
+  const search = useDebouncedValue(q.trim(), 300);
   const [edit, setEdit] = useState<OutletDto | 'new' | null>(null);
   const [form, setForm] = useState({ name: '', city: '', regionId: '', opensAt: '', closesAt: '' });
   const regions = useAsync(() => api<{ items: RegionDto[] }>('GET', '/regions'), []);
   const list = useAsync(
     () =>
       api<{ items: OutletDto[] }>('GET', '/outlets', {
-        query: { limit: 100, includeInactive: inactive, ...(q && { q }) },
+        query: { limit: 100, includeInactive: inactive, ...(search && { q: search }) },
       }),
-    [inactive, q],
+    [inactive, search],
   );
   const start = (o: OutletDto | 'new') => {
     setForm(
@@ -456,6 +458,7 @@ function ProductsTab() {
   const confirmActive = useConfirmActive('product');
   const [inactive, setInactive] = useState(false);
   const [q, setQ] = useState('');
+  const search = useDebouncedValue(q.trim(), 300);
   const [edit, setEdit] = useState<ProductDto | 'new' | null>(null);
   const [form, setForm] = useState({
     name: '',
@@ -467,9 +470,9 @@ function ProductsTab() {
   const list = useAsync(
     () =>
       api<{ items: ProductDto[] }>('GET', '/products', {
-        query: { limit: 100, includeInactive: inactive, ...(q && { q }) },
+        query: { limit: 100, includeInactive: inactive, ...(search && { q: search }) },
       }),
-    [inactive, q],
+    [inactive, search],
   );
   const start = (p: ProductDto | 'new') => {
     setForm(

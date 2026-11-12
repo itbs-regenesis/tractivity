@@ -12,6 +12,12 @@ const DASH_PAGES = [
   '/dasbor/traffic',
   '/dasbor/stok-toko',
   '/dasbor/stok-toko/cek',
+  '/dasbor/stok-realtime',
+  '/dasbor/scorecard',
+  '/dasbor/scorecard/baru',
+  '/dasbor/scorecard/template',
+  '/dasbor/klasifikasi',
+  '/dasbor/aktivitas',
   '/dasbor/ekspor',
   '/dasbor/perhatian',
   '/dasbor/verifikasi',
@@ -38,6 +44,7 @@ for (const scheme of SCHEMES) {
     });
 
     test('the BA screens', async ({ page }, info) => {
+      test.setTimeout(90_000);
       await startAs(page, info, 'baView');
       await ensureDayOpen(page.request);
       for (const path of [
@@ -68,8 +75,29 @@ for (const scheme of SCHEMES) {
       await expectNoA11yViolations(page, `/ba/mulai count (${scheme})`);
     });
 
+    test('the system pages of the Superadmin', async ({ page }, info) => {
+      await startAs(page, info, 'superadmin');
+      await page.goto('/dasbor/sistem');
+      await expect(page.getByRole('heading', { level: 1, name: 'Sistem' })).toBeVisible();
+      for (const tab of ['Ringkasan', 'Sesi masuk', 'Keamanan masuk', 'Basis data']) {
+        await page.getByRole('tab', { name: tab }).click();
+        await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+        await expectNoA11yViolations(page, `/dasbor/sistem ${tab} (${scheme})`);
+      }
+    });
+
+    test('the classification builder tabs', async ({ page }, info) => {
+      await startAs(page, info, 'manager');
+      await page.goto('/dasbor/klasifikasi');
+      for (const tab of ['Hasil', 'Variabel', 'Kelas dan aturan', 'Nilai manual']) {
+        await page.getByRole('tab', { name: tab }).click();
+        await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+        await expectNoA11yViolations(page, `/dasbor/klasifikasi ${tab} (${scheme})`);
+      }
+    });
+
     test('the dashboard pages', async ({ page }, info) => {
-      test.setTimeout(120_000);
+      test.setTimeout(240_000);
       await startAs(page, info, 'manager');
       for (const path of DASH_PAGES) {
         await page.goto(path);

@@ -757,3 +757,109 @@ semua capability dibuang, batas memori, CPU dan proses, serta AppArmor `docker-d
 dikerjakan setelah pilot berjalan: hapus bit setuid dari semua berkas di image runner (`chmod a-s`, di `Dockerfile`)
 agar perlindungan yang setara kembali tanpa bergantung pada opsi Docker. Cara membalikkan: pasang Docker Engine dari
 apt (bukan snap) lalu hapus baris `security_opt` itu.
+
+## Revisi 4 (D125 sampai D136)
+
+Permintaan tambahan Manager sebelum pilot: peran Superadmin, stok realtime per toko, scorecard toko, klasifikasi toko,
+shift kerja, dua pertanyaan Data Traffic, penyempurnaan tampilan, serta penataan repositori. Permintaan pemilik ada di
+`docs/SPEC.md` (Lampiran A).
+
+**D125. Peran Superadmin, himpunan super dari Manager.** `SUPERADMIN` dapat melakukan semua yang dapat dilakukan
+`MANAGER` dan ditambah halaman Sistem (kondisi aplikasi dan basis data, sesi, kunci akun, percobaan masuk, data uji) serta
+mengatur kata sandi akun mana pun (`POST /users/{id}/set-password`: kata sandi pilihan, wajib diganti saat masuk,
+semua sesi dan perangkat tepercaya akun itu dicabut, tidak pernah ditulis ke log audit). Implementasi: satu fungsi
+`isManagerRole`, konstanta `MANAGER_ONLY` dan `STAFF` yang memuat `SUPERADMIN`, dan `requireUser(['MANAGER'])` otomatis
+menerima Superadmin, jadi tak satu rute Manager pun perlu diubah satu per satu (tes registri memastikan setiap rute
+Manager memuat Superadmin dan rute `/system/*` hanya Superadmin). Manager tidak melihat akun Superadmin dan tidak dapat
+mengubahnya; Superadmin tidak dapat menonaktifkan atau menurunkan dirinya sendiri; Superadmin aktif terakhir
+dilindungi. 2FA wajib seperti Manager dan SPV. Alasan: satu peran administrator yang memegang kendali tanpa membuka
+celah bagi Manager. Pembuatan: `pnpm pilot:update` (akun `superadmin`, atau `--promote <username>` untuk menaikkan akun
+yang ada). Penghapusan data contoh tetap lewat server (`pnpm purge:dummy`) karena peran aplikasi sengaja tidak boleh
+menghapus.
+
+**D126. Stok realtime adalah perkiraan; saran pemindahan hanya petunjuk.** Halaman `Stok realtime` menampilkan stok
+tiap toko per produk = hitungan terbaru toko itu (stok awal atau akhir BA, atau hitungan SPV, mana yang lebih baru)
+dikurangi unit terjual sesudahnya (penjualan tidak dibatalkan), dalam jendela 60 hari. Status `Habis` (0), `Menipis` (di
+bawah atau sama dengan batas pengaturan `low_stock_units`), `Aman`. Pengiriman barang dan pemindahan stok tidak tercatat
+di mana pun, jadi hitungan berikutnya mengoreksi angka; halaman menyebutnya terang-terangan. Saran pemindahan
+(`suggestTransfers`, murni dan diuji): toko pemberi menyisakan yang lebih besar antara dua kali batas menipis dan
+penjualan produk itu selama 14 hari; toko penerima yang habis atau menipis dilayani dari yang paling kosong, dari pemberi
+dengan kelebihan terbesar. Ini sedikit melonggarkan "bukan pengelolaan stok": tetap hanya pembacaan, tidak ada stok yang
+diubah, dipesan, atau dicadangkan. Cara mengubah: aturan di `src/domain/stock-transfer.ts`, jendela di
+`services/store-stock.ts`.
+
+**D127. Scorecard toko: pertanyaan dapat diatur, catatan tidak pernah berubah.** Formulir pemilik disimpan sebagai
+daftar pertanyaan (`scorecard_fields`: ya/tidak, teks, angka, foto, tabel pilihan per baris) yang dibuat otomatis saat
+pertama dipakai dan dapat diubah Manager (tambah, ubah, matikan; jenis tidak berubah setelah dibuat). Tiap kunjungan
+menyimpan jawaban dan salinan pertanyaan saat itu (`fields_snapshot`), jadi mengubah formulir tidak mengubah catatan
+lama; catatan hanya-tambah (hak akses dan pemicu, seperti penjualan). Skor = jumlah "Ya" dibagi pertanyaan ya/tidak yang
+dijawab. Foto disimpan sebagai `bytea` di basis data (satu cadangan memuat semuanya; sekitar 13 pengguna), dikenali dari
+byte awal (JPEG, PNG, WebP; HTML yang diberi nama .jpg ditolak), maksimal 10 MB per foto, 12 foto dan 60 MB per formulir,
+diperkecil di peramban sebelum dikirim, dan disajikan hanya kepada staf yang masuk dengan `nosniff` dan CSP `sandbox`.
+Pengiriman multipart lewat rute mentah agar batas ukuran dan laju tetap berlaku. Pilihan penjualan kompetitor:
+`<10 jt`, `10-15 jt`, `15-25 jt`, `25-40 jt`, `>40 jt`. Daftar pemilik melompati 10-15 jt; rentang itu **ditambahkan**
+agar tidak ada celah (mudah dibuang di editor). "CETHAPIL" ditulis `CETAPHIL` dan ERHA yang disebut dua kali dipakai
+sekali; keduanya dapat diubah Manager. Pengisi: SPV, Manager, dan Superadmin; BA tidak.
+
+**D128. Klasifikasi toko: alat penyusun, bukan angka tetap.** Manager membuat sendiri variabel pengukuran (diketik:
+angka, teks, pilihan, ya/tidak; atau diukur sistem: rata-rata pengunjung per hari dari Data Traffic BA, rata-rata unit per
+hari, skor scorecard terakhir, jawaban satu pertanyaan scorecard terakhir), kelas (kode, nama, peringkat, satu kelas
+bawaan), dan aturan per kelas (semua atau salah satu syarat; perbandingan `lebih dari`, `minimal`, `kurang dari`,
+`maksimal`, `sama dengan`, `tidak sama dengan`, `salah satu dari`, `memuat`). Toko masuk kelas tertinggi yang salah satu
+aturannya cocok, selain itu kelas bawaan. Nilai yang belum ada membuat syarat "tidak diketahui" dan aturan tidak cocok:
+toko tidak pernah dimasukkan ke kelas atas dengan tebakan. Kelas dihitung setiap kali halaman dibuka dari data terbaru
+(tidak disimpan, jadi tidak pernah menyimpang), dan tombol "Mengapa" menunjukkan tiap aturan dan tiap syarat beserta nilai
+yang dilihat. Bawaan: kelas S, A, B, C (C bawaan) tanpa aturan; contoh pemilik (Mall Ciputra, 250 per hari, 100 juta per
+hari) dibuat Manager sendiri. Nilai manual disimpan sebagai riwayat hanya-tambah.
+
+**D129. Shift kerja dipilih BA saat membuka hari.** `Pagi (08.00 - 17.00)`, `Middle (11.00 - 20.00)`, `Siang (14.00 -
+22.00)`. Layar wajib memilih; API menerimanya opsional (permintaan lama di antrean offline tetap berjalan). Disimpan di
+`shifts.work_shift` (cek: tiga nilai atau kosong), tampil di Hari Ini, riwayat, daftar hari kerja dasbor, aktivitas, dan
+ekspor (Hari kerja, Stok harian BA). Jamnya informasi, bukan aturan: server tidak menolak BA yang bekerja di luar jam itu.
+Hari yang dibuka sebelum Revisi 4 tampil tanpa shift.
+
+**D130. Dua pertanyaan Data Traffic bebas isi.** `Sudah berapa lama stok kosong (jika ada)` dan `Aktivitas kompetitor
+(LRP, Bioderma, Cetaphil, dll): promo, GWP, dll`: teks bebas maksimal 500 karakter, ikut tiap versi Data Traffic (riwayat
+versi tetap utuh), tampil di rincian dasbor dan ekspor Data traffic. Antrean offline membawanya.
+
+**D131. Tipografi, wordmark, gulir.** Poppins (500, 600, 700) untuk judul, label, dan kontrol; Quicksand untuk teks
+berjalan; angka tabular tetap dari Montserrat (hanya sepuluh digit). Fredoka dihapus (berkas dan prapemuatan). Semua
+tetap disajikan dari `public/fonts` (tanpa CDN). Nama "Tractivity" dan tanda burung api berwarna `#17a57f` di kedua
+tema (token `--brand-wordmark`; logo dikecualikan dari aturan kontras, teks hijau lain tetap memakai `--primary-text`).
+Gulir halus (`scroll-behavior: smooth`, dimatikan bagi yang meminta gerak berkurang), bilah gulir hijau di semua kotak
+gulir, `scrollbar-gutter: stable` agar halaman tidak melompat ke samping saat dialog mengunci gulir, tombol kembali ke atas
+yang halus, dan jam, hari, serta tanggal WIB di sebelah kanan nama pengguna di sidebar (jam perangkat, hanya untuk
+dilihat; server tetap menentukan tanggal bisnis). Tema awal tetap terang (D95): `<meta name="color-scheme">` kini ikut
+tema supaya peramban yang menggelapkan halaman sendiri tidak mengubah tema terang. Pilihan tema yang sudah tersimpan di
+peramban (kuki `theme`) tetap dihormati.
+
+**D132. Halaman gangguan menyediakan tautan ke administrator.** Halaman galat, gangguan layanan, pemeliharaan, offline,
+dan kotak galat di dalam layar memuat "Hubungi administrator sistem" yang membuka `https://wa.me/6285708429518` di tab
+baru (`ADMIN_CONTACT` di `src/lib/brand.ts`, satu-satunya tempat), dengan sapaan singkat yang sudah terisi dan tanpa data
+pengguna atau halaman. Tidak ada pelacakan.
+
+**D133. Kestabilan tampilan dan pembatasan permintaan.** Menu aksi baris (titik tiga) tidak lagi modal: menu modal
+mengunci gulir halaman sehingga bilah gulir hilang dan tabel bergeser selebar bilah itu (baris terlihat "bergetar").
+Kotak pencarian (Pengguna, Stok realtime) memakai `useDebouncedValue` 300 ms: satu permintaan setelah berhenti mengetik,
+bukan satu per tombol. Tes `revision-4.spec.ts` mengukur posisi baris dan pergeseran tata letak saat menu dibuka.
+
+**D134. Skrip pembaruan data pilot.** `pnpm pilot:update` (cek dulu tanpa `--apply`) mengganti nama SPV placeholder
+"John Doe" menjadi "Sigit Purnomo" (login `sigit.purnomo`, kata sandi dan 2FA tetap), menambah BA "Sekti" tanpa wilayah (BA
+melihat "Wilayah belum diatur" sampai Manager memilihkan), Manager "Dominico Adityo", akun Superadmin, dan tiga akun uji
+(`manager.admin`, `spv.admin`, `ba.admin`) dengan wilayah `UJI SISTEM` dan tiga toko uji, **semuanya bertanda data
+contoh** sehingga `pnpm purge:dummy` menghapusnya bersama catatannya sebelum dipakai sungguhan. `pnpm seed:qa` menambah
+enam hari kerja BA Admin, penjualan, Data Traffic, dua kunjungan stok SPV Admin, dan tiga scorecard lewat layanan yang
+sama dengan aplikasi (Toko A hampir habis, Toko B berlimpah dan lambat, Toko C di antaranya, sehingga saran pemindahan
+muncul). Keduanya idempoten.
+
+**D135. Audit sistem, fungsi, dan keamanan Revisi 4.** Lihat `docs/REPORT_REVISI_4.md` bagian Audit. Ringkas: semua
+penulisan sudah berparameter; tes baru mengirim sepuluh muatan SQL dan teks berbahaya ke semua kotak cari, filter, dan
+isian tersimpan dan membuktikan tidak ada 500, tidak ada kebocoran, tabel utuh, dan karakter pengganti LIKE dinetralkan;
+rute unggah memeriksa isi berkas, bukan nama; semua rute baru ada di matriks otorisasi.
+
+**D136. Standar repositori.** `.gitignore` disusun ulang menurut kelompok dan kini menutup berkas Excel, PDF, Word,
+cadangan, kunci, log, keluaran tes, dan hasil mentah pemindai; berkas berat yang sebelumnya terlacak dilepas dari indeks
+(tetap ada di disk). Ditambah: `README.md` baru, `docs/README.md` (indeks), `CONTRIBUTING.md`, `SECURITY.md`,
+`CHANGELOG.md`, CI GitHub (lint, tipe, tes unit, audit paket, build, tes integrasi, uji ujung ke ujung, pemindaian
+rahasia), Dependabot, templat PR, dan skrip `pnpm quality` serta `pnpm format:check`. Riwayat Git lama masih memuat
+berkas yang kini diabaikan; untuk repositori baru di GitHub gunakan riwayat bersih (lihat laporan Revisi 4).

@@ -57,10 +57,10 @@ and the highlight is only about 6 percent white.
 - Shape is never the only boundary: inputs, selects and secondary buttons also have a 1 px
   `--input` border.
 
-## Typography (D106)
+## Typography (D106, D131)
 
-Fredoka (variable, weights 500 to 600) for titles, the brand name and big figures; Quicksand
-(variable, 500 to 700) for text; the digits 0 to 9 of Montserrat (a `Tractivity Figures` face with
+Poppins (static 500, 600 and 700, Latin) for titles, labels, the menu and controls; Quicksand
+(variable, 500 to 700) for running text (Fredoka was retired in Revision 4); the digits 0 to 9 of Montserrat (a `Tractivity Figures` face with
 `unicode-range`) for numbers that line up in columns, because none of the three families has tabular
 figures (measured in Chromium). Files are in `public/fonts` (SIL OFL, `LICENSES.txt`), preloaded and
 cached for a year; no CDN. `font-synthesis-weight: none` and clamped weights in `fonts.css` mean a
@@ -212,7 +212,7 @@ animation is CSS (`data-in`), not Recharts' own, and stops with reduced motion.
 - **Satu sistem**: huruf (D106), warna (D107), kontrol (D108, D113), pemuatan (D109), halaman 20 baris
   (D110), logo topeng satu berkas (D111), rangka dashboard tanpa header di laptop (D112), grafik (D114).
 - **Logo**: `BrandMark` (burung, topeng CSS dari `/icons/mark-white.png`, warna `--primary`) dan nama
-  `Tractivity` dalam Fredoka berwarna `--primary-text`, sejajar; tinggi burung 1,6 kali huruf di setiap
+  `Tractivity` dalam Poppins berwarna `--brand-wordmark` (`#17a57f` di kedua tema, D131; logo dikecualikan dari aturan kontras WCAG 1.4.3, penguji aksesibilitas hanya melewatkan elemen `data-brand-wordmark`), sejajar; tinggi burung 1,6 kali huruf di setiap
   ukuran (`BrandLockup`, ukuran `md` dan `lg`). Tidak ada tulisan Regenesis.
 - **Gerak**: halaman masuk dengan fade dan naik sedikit (`page-enter`), daftar bergulir bertahap
   (`rise-list`), data baru memudar masuk (`data-in`), tekan mengecil sedikit, hover menggeser ikon,
@@ -223,3 +223,18 @@ animation is CSS (`data-in`), not Recharts' own, and stops with reduced motion.
   adalah combobox dengan listbox, menu aksi memakai Radix, tabel grafik tersembunyi, target sentuh BA tetap 48 px.
 - **Cetak dan laporan**: kepala cetak, kartu tanpa bayangan, kode pemulihan dicetak sendiri; Excel dengan
   kepala hijau dan lembar Info (D119).
+
+## Revision 4 additions (D131 to D133)
+
+- **Scrolling.** `scroll-behavior: smooth` (off for `prefers-reduced-motion`), a brand green scrollbar
+  (`scrollbar-color` plus the `::-webkit-scrollbar` fallback), `scrollbar-gutter: stable` on laptops with a mouse so
+  a dialog that locks the scroll cannot shift the page, and a round back-to-top button that exists only after the
+  page has been scrolled (`ScrollTop`, `data-scroll-top`, left out of the sticky budget of `fit.spec.ts`).
+- **Sidebar.** Entries are grouped under small headings (Pantau, Toko, Kendali, Kelola, Sistem); the foot shows the name
+  and role with a clock (time, weekday and date in Jakarta, device clock, display only) on the right.
+- **Menus.** `Menu` is not modal: a modal menu locks the page scroll, which removes the scrollbar and moves a table
+  sideways by its width.
+- **Failure views.** `ErrorPanel` takes `contact`, which adds `ContactAdmin` (a WhatsApp link to the administrator);
+  `ErrorState` always carries the quiet one line version.
+- **Forms in dialogs.** `FormDialog` is the one dialog with a form: title, fields, an error line, Cancel and Save with a
+  spinner; Enter submits.

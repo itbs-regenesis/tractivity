@@ -1,56 +1,85 @@
+# ---------------------------------------------------------------------------------------------
+# What stays out of the repository. Rule of thumb: source, configuration, migrations, tests and
+# written documentation go in; secrets, real data, office files, build output, logs and screenshots
+# do not. If a file is both needed and large, document how to generate it instead of committing it.
+# ---------------------------------------------------------------------------------------------
 
+# ---- dependencies and build output
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+# service worker generated from src/app/sw.ts
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+
+# ---- environment, secrets and keys (never commit)
+.env
+.env.*
 !.env.example
 !.env.production.example
-!.vscode/extensions.json
-# OS and editors
-# build output
-# dependencies
-# design skill used for UIUX review (a tool, not app source) and its working output
-# environment and secrets (never commit)
-# generated service worker (built from src/app/sw.ts)
-# load test sessions (live tokens of a throwaway database)
-# local data
-# test output
-*.dump
+secrets/
 *.key
 *.pem
+*.p12
+*.pfx
+kredensial*
+akun-*.csv
+
+# ---- real data, backups and office documents
+# The owner's Excel and PDF files, database dumps and backups stay on the owner's machine and the
+# server. Generated sheets (the QA sheet, sample Guardian reports) are rebuilt by their scripts.
+backups/
+*.dump
 *.sql.gz
-*.tsbuildinfo
-.DS_Store
+*.xlsx
+*.xls
+*.docx
+*.pptx
+*.pdf
+/*.csv
+Database BA*
+List toko*
+
+# ---- test and tool output
+coverage/
+playwright-report/
+blob-report/
+test-results/
+.playwright-mcp/
+.load/
+.tmp-*
+.tmp-shots/
+shot-*.png
+# evidence screenshots and raw scanner output of the revision reports (the written reports stay)
+docs/revisi-*/**/*.jpg
+docs/revisi-*/**/*.png
+docs/reports/security/*
+!docs/reports/security/.gitkeep
+docs/reports/load/*.csv
+
+# ---- logs
+*.log
 .build.log
 .dev-server.log
 .e2e.log
 .e2e2.log
-.env
-.env.*
-.idea/
-.load/
-.next/
-.playwright-mcp/
-.sec-*.log
-.taste-skill/
-skill/
-.tmp-*
-.tmp-shots/
 .verify.log
+.sec-*.log
+
+# ---- editors, operating systems and local assistant tooling
+.idea/
 .vscode/*
-Database BA*.xlsx
-List toko*.xlsx
+!.vscode/extensions.json
+.DS_Store
 Thumbs.db
-backups/
-blob-report/
-coverage/
-dist/
-kredensial*.csv
-next-env.d.ts
-node_modules/
-out/
-playwright-report/
-public/sw.js
-public/sw.js.map
-public/swe-worker-*.js
-secrets/
-shot-*.png
+.claude/
+.taste-skill/
 taste-skill/
-test-results/
-tractivity-*.xlsx
+# the UI/UX reference material kept next to the project (a tool for the designer, not app source)
+skill/

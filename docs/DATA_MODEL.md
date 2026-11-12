@@ -9,20 +9,24 @@ Rows created by `pnpm seed:dummy` carry `is_dummy = true`.
 
 | Table | Holds | Key points |
 |---|---|---|
-| `users` | Manager, SPV, BA accounts | `role`, argon2id `password_hash`, `must_change_password`, `totp_secret_enc` (AES-256-GCM sealed with `APP_SECRET`), `totp_last_step` (a code is accepted once), no physical delete |
+| `users` | Superadmin (D125), Manager, SPV, BA accounts | `role`, argon2id `password_hash`, `must_change_password`, `totp_secret_enc` (AES-256-GCM sealed with `APP_SECRET`), `totp_last_step` (a code is accepted once), no physical delete |
 | `recovery_codes` | 8 one time 2FA codes per account | Only the SHA-256 hash is stored |
 | `sessions` | Signed in devices | Only the token hash; idle and absolute expiry, `revoked_at` |
 | `login_attempts` | Failed and successful sign ins | Drives the lockout per username and per address |
 | `regions`, `outlets` | Organisation | An outlet belongs to one region; optional opening hours; names unique ignoring case (D10) |
 | `ba_regions` | BA to region | A BA has one region (primary key `ba_id`); only a BA may have one (trigger) |
 | `products` | The 31 SKUs | `range`, `name`, `channel`, `rrp_idr` (reference only), `barcode_ean` and `serial_unique` (stored, unused), `is_active` |
-| `shifts` | One work day of one BA at one outlet | Unique `(ba_id, business_date)` and `(outlet_id, business_date)`; `status` OPEN or CLOSED; `client_uuid` for idempotency; never deleted, never moves to another BA, outlet or day |
+| `shifts` | One work day of one BA at one outlet | Unique `(ba_id, business_date)` and `(outlet_id, business_date)`; `status` OPEN or CLOSED; `work_shift` PAGI, MIDDLE or SIANG or null (D129); `client_uuid` for idempotency; never deleted, never moves to another BA, outlet or day |
 | `stock_counts` | Opening (`BUKA`) and closing (`TUTUP`) count per shift and product | Primary key `(shift_id, kind, product_id)`; never deleted |
 | `sales` | One customer purchase | Unique `client_uuid` (a retry returns the first result); `server_time` (authoritative), `client_time`, `occurred_at`, `business_date`; immutable except `voided_at`, `voided_by`, `void_reason` (trigger); `corrected_from` for a Manager correction |
 | `sale_items` | Lines of a sale | Append only; `qty > 0`; `serial` reserved for later verification |
 | `sale_customers` | The customer of a new sale (D99) | One row per sale: name and phone (`+62...`) or `declined`; shape CHECK; append only; the Manager reads the number, the BA a masked one, the SPV only the status; never in the audit log |
-| `traffic_reports` | Data Traffic of a work day (D100) | One row per save (`revision`), newest is current; visitors, approached, browsing, shop counted Uriage purchases; `captured_at`, `recorded_at`, `recorded_by`, `late`, `client_uuid`; append only |
+| `traffic_reports` | Data Traffic of a work day (D100) | One row per save (`revision`), newest is current; visitors, approached, browsing, shop counted Uriage purchases; `stock_out_note` and `competitor_activity` free text of the BA (D130); `captured_at`, `recorded_at`, `recorded_by`, `late`, `client_uuid`; append only |
 | `stock_visits`, `stock_visit_items` | A supervisor's shelf count of one shop (D101) | Per product counted; `restock_advised`, `low_level` kept with the visit, `captured_at`, `recorded_at`, `late`; append only; a reading, never stock management |
+| `scorecard_fields` | The questions of the store scorecard form (D127) | `key`, `label`, `section`, `kind` (YESNO, TEXT, NUMBER, PHOTO, MATRIX), `options` (json), `required`, `sort_order`, `is_active`; created on first use, edited by the Manager |
+| `scorecards`, `scorecard_photos` | One scorecard visit of a store and its pictures (D127) | Answers and a copy of the questions (`fields_snapshot`) in jsonb, `yes_count`, `yes_total`, `photo_count`; pictures as `bytea` with `mime_type`, `size_bytes`; unique `client_uuid`; append only (privileges and triggers), `is_dummy` follows the outlet |
+| `store_variables`, `store_variable_values` | Measurement variables of a store and their typed in values (D128) | A variable has `kind`, `source` (MANUAL or measured) and `source_config`; a value is a new row with `set_at`, the newest wins; values are append only |
+| `store_classes`, `store_class_rules` | Classes (S, A, B, C or the Manager's own) and their rules (D128) | `rank`, one default class, a rule has `match` ALL or ANY and `conditions` (json); classes are computed on demand and never stored |
 | `kpi_definitions` | KPI versions | `series_id` groups versions; `valid_from` inclusive, `valid_to` exclusive and null while open; versions of one series never overlap (exclusion constraint) |
 | `targets` | Target versions | Scope ALL, OUTLET, BA or BA_OUTLET; `weight`, `cap_pct`, `proportional`; optional date range; same version rule |
 | `non_working_days` | Days off per BA | Unique `(ba_id, business_date)` |

@@ -24,12 +24,25 @@ export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 // Kept on globalThis so dev hot reload does not leak a new pool on every edit.
 const holder = globalThis as unknown as { __uriageSql?: Sql; __uriageDb?: Db };
 
+/**
+ * Limits set on every connection of the application role (D135), so one bad query or a forgotten
+ * transaction can never hold the pool: a statement that runs longer than 30 seconds is cancelled
+ * by the database, and a transaction that sits idle for a minute is rolled back. The migrator and
+ * the CLI scripts use their own clients and are not limited.
+ */
+export const APP_CONNECTION = {
+  application_name: 'tractivity-app',
+  statement_timeout: 30_000,
+  idle_in_transaction_session_timeout: 60_000,
+} as const;
+
 /** Shared connection pool for the application role. */
 export function getSql(): Sql {
   holder.__uriageSql ??= postgres(getConfig().DATABASE_URL, {
     max: 10,
     idle_timeout: 30,
     connect_timeout: 5,
+    connection: { ...APP_CONNECTION },
   });
   return holder.__uriageSql;
 }

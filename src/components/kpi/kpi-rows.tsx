@@ -38,7 +38,12 @@ export function ScoreHero({
       <div className="flex items-start justify-between gap-3">
         <div className="grid gap-1">
           <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <p className={cn('num text-5xl font-bold tracking-tight', TEXT[status])}>
+          <p
+            className={cn(
+              'num text-4xl font-bold tracking-tight min-[360px]:text-5xl',
+              TEXT[status],
+            )}
+          >
             {formatPct(group.score)}
           </p>
         </div>

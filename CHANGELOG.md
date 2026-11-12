@@ -1,0 +1,66 @@
+# Riwayat perubahan
+
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). Tiap revisi punya laporan
+lengkap di `docs/` dan keputusan terkait di [`docs/DECISIONS.md`](docs/DECISIONS.md).
+
+## Revisi 4, 12 November 2026 (D125 sampai D136)
+
+Laporan: [`docs/REPORT_REVISI_4.md`](docs/REPORT_REVISI_4.md).
+
+### Ditambahkan
+
+- Peran **Superadmin** (himpunan super dari Manager): halaman Sistem (kondisi aplikasi dan basis data, sesi
+  masuk, kunci akun, percobaan masuk, data uji, cadangan) dan pengaturan kata sandi akun mana pun.
+- Halaman **Stok realtime**: perkiraan stok tiap toko per produk, status Habis, Menipis, Aman, tampilan per
+  produk, dan saran pemindahan stok dari toko berlebih ke toko yang habis.
+- **Scorecard toko** untuk SPV dengan formulir pemilik, foto planogram dan promosi, daftar dan rincian
+  catatan, serta penyusun pertanyaan untuk Manager.
+- **Klasifikasi toko** (S, A, B, C atau kelas buatan Manager): penyusun variabel, kelas, dan aturan; hasil
+  dihitung dari data terbaru dengan penjelasan "Mengapa".
+- Halaman **Aktivitas**: catatan BA dan SPV terbaru, diperbarui otomatis.
+- **Shift kerja** (Pagi, Middle, Siang) dipilih BA saat membuka hari; tampil di layar BA, dasbor, dan ekspor.
+- Dua isian bebas di **Data Traffic** BA: lama stok kosong dan aktivitas kompetitor; tampil di dasbor dan ekspor.
+- Jam, hari, dan tanggal di sidebar; tombol kembali ke atas; gulir halus; bilah gulir hijau.
+- Tautan "Hubungi administrator sistem" (WhatsApp) di halaman galat, gangguan, pemeliharaan, dan offline.
+- `pnpm pilot:update` (SPV Sigit Purnomo, BA Sekti, Manager Dominico Adityo, Superadmin, akun uji) dan
+  `pnpm seed:qa` (data contoh QA).
+- Perkakas repositori: `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, indeks dokumentasi, CI GitHub,
+  Dependabot, templat PR, `pnpm quality`, `pnpm format:check`.
+
+### Diubah
+
+- Huruf: Poppins untuk judul dan kontrol, Quicksand untuk teks, angka tabular Montserrat; Fredoka dihapus.
+- Tulisan "Tractivity" berwarna `#17a57f` di tema terang dan gelap.
+- Menu aksi baris tidak lagi mengunci gulir halaman, sehingga baris tabel tidak bergeser.
+- Pencarian di Pengguna dan Stok realtime ditunda 300 ms sebelum meminta data.
+- `.gitignore` disusun ulang; berkas Excel, PDF, tangkapan layar bukti, dan hasil mentah pemindai tidak lagi
+  dilacak.
+
+### Migrasi
+
+- `0005_store_scorecard_superadmin`: peran Superadmin, `shifts.work_shift`, dua kolom catatan di
+  `traffic_reports`, tabel scorecard dan kelas toko (catatan hanya-tambah). Jalankan `pnpm db:migrate`
+  (atau `docker/ops/update.sh` di server).
+
+## Revisi 3, 9 November 2026 (D105 sampai D124)
+
+Pilot dengan data nyata: nama internal diseragamkan, huruf Fredoka dan Quicksand, satu sistem warna, pemilih
+tanggal dan menu pilih baru, tabel 20 baris, kerangka muat, grafik baru, `pilot:init` (pengguna nyata, 73
+outlet, 31 SKU, tanpa penjualan), format laporan standar, halaman bantuan, menu perintah (Ctrl K), skrip
+pemasang satu perintah untuk server on premise, dan penyesuaian Traefik serta Docker snap (D123, D124).
+Laporan: [`docs/REPORT_REVISI_3.md`](docs/REPORT_REVISI_3.md).
+
+## Revisi 2, 7 November 2026 (D95 sampai D104)
+
+Nama Tractivity dan logo, merek hijau, tema terang bawaan, pencatatan pelanggan pada penjualan, Data Traffic,
+kunjungan stok SPV, dan ekspor lengkap untuk Manager. Laporan: [`docs/REPORT_REVISI_2.md`](docs/REPORT_REVISI_2.md).
+
+## Revisi 1, 29 Oktober 2026 (D68 sampai D94)
+
+Desain claymorphism, dialog dan toast, halaman responsif, 2FA untuk penggunaan nyata, serta putaran uji,
+keamanan, dan ketahanan. Laporan: [`docs/REPORT_REVISI_1.md`](docs/REPORT_REVISI_1.md).
+
+## MVP, 27 Oktober 2026 (Tahap 0 sampai 6)
+
+Aplikasi produktivitas BA: shift, penjualan idempoten, mesin KPI, anomali, rekonsiliasi laporan Guardian,
+dasbor Manager dan SPV, PWA offline, log audit hanya-tambah. Laporan: [`docs/REPORT_MVP.md`](docs/REPORT_MVP.md).

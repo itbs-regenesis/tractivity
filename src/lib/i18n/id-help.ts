@@ -17,7 +17,7 @@ export const idHelp = {
   ba: [
     {
       q: 'Bagaimana memulai hari kerja?',
-      a: 'Buka Hari Ini, pilih outlet tempat kamu bertugas, lalu hitung stok awal semua produk dan simpan. Setelah itu kamu bisa mencatat penjualan. Satu BA hanya membuka satu outlet per hari, dan satu outlet hanya punya satu BA per hari.',
+      a: 'Buka Hari Ini, pilih outlet tempat kamu bertugas, pilih shift (Pagi 08.00 - 17.00, Middle 11.00 - 20.00, atau Siang 14.00 - 22.00), lalu hitung stok awal semua produk dan simpan. Setelah itu kamu bisa mencatat penjualan. Satu BA hanya membuka satu outlet per hari, dan satu outlet hanya punya satu BA per hari.',
     },
     {
       q: 'Bagaimana mencatat penjualan?',
@@ -33,7 +33,7 @@ export const idHelp = {
     },
     {
       q: 'Apa itu Data traffic?',
-      a: 'Di layar Traffic kamu mengisi jumlah orang yang datang ke toko, yang kamu sapa (approach), dan yang melihat-lihat di counter Uriage. Angkanya total berjalan, jadi boleh kamu perbarui sepanjang hari.',
+      a: 'Di layar Traffic kamu mengisi jumlah orang yang datang ke toko, yang kamu sapa (approach), dan yang melihat-lihat di counter Uriage. Angkanya total berjalan, jadi boleh kamu perbarui sepanjang hari. Ada juga dua isian bebas: sudah berapa lama stok kosong (kalau ada), dan aktivitas kompetitor seperti promo atau GWP. Tulis singkat dengan kata-katamu sendiri.',
     },
     {
       q: 'Bagaimana menutup hari kerja?',
@@ -81,6 +81,26 @@ export const idHelp = {
     {
       q: 'Bagaimana keamanan akun Manager dan SPV?',
       a: 'Manager dan SPV wajib memakai aplikasi autentikator (2FA) saat masuk. Di halaman Akun Anda bisa melihat perangkat yang sedang masuk dan mengeluarkan yang tidak lagi dipakai. Semua perubahan tercatat di log audit.',
+    },
+    {
+      q: 'Bagaimana membaca Stok realtime?',
+      a: 'Stok realtime menampilkan perkiraan stok tiap toko: hitungan terakhir (stok awal atau akhir BA, atau hitungan SPV) dikurangi penjualan sesudahnya. Pengiriman barang dan pemindahan stok tidak tercatat di sana, jadi hitung ulang di toko untuk memastikan. Di tampilan Per produk, saran pemindahan menunjukkan toko yang berlebih dan lambat sebagai sumber untuk toko yang habis.',
+    },
+    {
+      q: 'Bagaimana mengisi scorecard toko?',
+      a: 'SPV dan Manager membuka Scorecard, memilih Isi scorecard, memilih toko, menjawab pertanyaan Ya atau Tidak, mengambil foto planogram dan promosi (maksimal 10 MB per foto), mengisi traffic dan penjualan kompetitor menurut store manager, lalu menyimpan. Catatan tidak bisa diubah setelah disimpan; Manager mengatur pertanyaannya di Atur pertanyaan, dan catatan lama tetap memuat pertanyaan seperti saat diisi.',
+    },
+    {
+      q: 'Bagaimana klasifikasi toko bekerja?',
+      a: 'Manager menyusun variabel pengukuran (diketik atau diukur sistem), kelas, dan aturan di halaman Klasifikasi toko. Toko masuk kelas tertinggi yang salah satu aturannya cocok; toko yang nilainya belum ada tidak dimasukkan ke kelas atas dengan tebakan. Tombol Mengapa menunjukkan tiap syarat dan nilai yang dilihat. SPV hanya melihat hasil.',
+    },
+    {
+      q: 'Apa isi halaman Aktivitas?',
+      a: 'Catatan terbaru BA dan SPV dalam 14 hari terakhir: hari kerja dibuka atau ditutup, penjualan, Data traffic, kunjungan stok, dan scorecard. Halaman memperbarui diri tiap beberapa detik; saring menurut jenis atau wilayah.',
+    },
+    {
+      q: 'Apa yang bisa dilakukan Superadmin?',
+      a: 'Semua yang dapat dilakukan Manager, ditambah halaman Sistem (kondisi aplikasi dan basis data, sesi masuk, akun terkunci, percobaan masuk) dan mengatur kata sandi akun mana pun dari halaman Pengguna. Akun Superadmin tidak terlihat oleh Manager.',
     },
     {
       q: 'Adakah pintasan keyboard?',

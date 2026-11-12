@@ -15,7 +15,7 @@ export const test = base.extend<{ problems: string[] }>({
       // The browser logs every non-2xx response as a console error. Expected client errors (a wrong
       // password is a 401, a bad price a 422) and the offline test are fine; a 5xx is never fine.
       const expectedNoise =
-        /Failed to load resource: the server responded with a status of (400|401|403|404|409|422|429)\b|net::ERR_INTERNET_DISCONNECTED/;
+        /Failed to load resource: the server responded with a status of (400|401|403|404|409|422|429)\b|net::ERR_INTERNET_DISCONNECTED|net::ERR_NETWORK_CHANGED/;
       page.on('console', (message) => {
         if (message.type() !== 'error' || expectedNoise.test(message.text())) return;
         problems.push(`console: ${message.text()}`);

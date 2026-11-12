@@ -425,6 +425,33 @@ Skrip melakukan, berurutan: cadangan, membangun gambar baru, **migrasi**, mulai 
 aplikasi *ready*. Bila migrasi gagal, aplikasi lama tetap berjalan dan cadangan dari langkah 1 siap
 dipakai. Lakukan di luar jam kerja BA (biasanya cukup beberapa menit).
 
+### 11a. Naik ke Revisi 4 di server pilot yang sudah berisi data
+
+Revisi 4 menambah satu migrasi (`0005_store_scorecard_superadmin`) yang dijalankan otomatis oleh `update.sh`. Sesudahnya,
+jalankan di server (dari folder proyek, memakai kontainer `tools`; `dc` adalah alias `docker compose ... -f docker/compose.yml`
+seperti di bagian 9):
+
+```bash
+# 1. periksa dulu rencananya (tidak mengubah apa pun)
+dc run --rm tools node_modules/.bin/tsx scripts/pilot-update.ts
+
+# 2. terapkan: ganti nama SPV placeholder, tambah BA Sekti, Manager Dominico Adityo, Superadmin dan akun uji
+dc run --rm tools node_modules/.bin/tsx scripts/pilot-update.ts --apply --credentials-out secrets/akun-revisi-4.csv
+#    atau naikkan akun yang sudah ada menjadi Superadmin alih-alih membuat akun baru:
+#    ... pilot-update.ts --apply --no-superadmin --promote NAMA.PENGGUNA
+
+# 3. (opsional, hanya untuk pilot dan QA) data contoh untuk Stok realtime, Scorecard dan Aktivitas
+dc run --rm tools node_modules/.bin/tsx scripts/seed-qa.ts
+```
+
+Kata sandi sementara dicetak sekali dan ditulis ke `secrets/` (bagikan, lalu hapus berkas itu). Akun Superadmin, Manager,
+dan SPV memasang 2FA saat masuk pertama. Akun uji (`ba.admin`, `spv.admin`, `manager.admin`), wilayah `UJI SISTEM`, tiga toko
+uji, dan semua data contoh QA bertanda *data contoh*: **sebelum dipakai sungguhan**, periksa dengan
+`dc run --rm tools node_modules/.bin/tsx scripts/purge-dummy.ts --dry-run`, lalu jalankan tanpa `--dry-run`. Penghapusan
+memakai peran pemilik skema (peran aplikasi sengaja tidak boleh menghapus) dan tidak menyentuh data nyata.
+
+Penyebaran Revisi 4 belum diuji di server Ubuntu sungguhan; langkah di atas diuji pada basis data pengembangan dan tes.
+
 ## 12. Pemantauan dan log
 
 ```bash

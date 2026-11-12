@@ -18,8 +18,12 @@ export async function expectNoA11yViolations(page: Page, where: string): Promise
       { timeout: 3000 },
     )
     .catch(() => undefined);
+  // The name "Tractivity" is a logotype in the brand green #17a57f on both themes (D131). WCAG 1.4.3
+  // exempts text that is part of a logo from the contrast rule, so only that element is left out;
+  // every other green text uses --primary-text and is checked.
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .exclude('[data-brand-wordmark]')
     .analyze();
   const summary = result.violations.map(
     (v) =>

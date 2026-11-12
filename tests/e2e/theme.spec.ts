@@ -66,19 +66,25 @@ test.describe('theme switch', () => {
     expect(restored.every((c) => c === BRAND.backgroundLight)).toBe(true);
   });
 
-  test('the logo follows the theme: one phoenix file drawn in the brand green of each theme', async ({
-    page,
-  }) => {
+  test('the logo is the brand green #17a57f on both themes: mark and name', async ({ page }) => {
     await page.goto('/login');
     const markColor = () =>
       page.evaluate(() => {
         const mark = document.querySelector('.brand-mark');
         return mark ? getComputedStyle(mark).backgroundColor : null;
       });
-    // --primary of the light theme (#17a57f), then of the dark theme (#2ec9a0)
+    // the same brand green on the light theme and on the dark theme (D131)
+    const nameColor = () =>
+      page.evaluate(() => {
+        const name = document.querySelector('[data-brand-wordmark]');
+        return name ? getComputedStyle(name).color : null;
+      });
     expect(await markColor()).toBe('rgb(23, 165, 127)');
+    expect(await nameColor()).toBe('rgb(23, 165, 127)');
     await toggle(page).click();
-    await expect.poll(markColor).toBe('rgb(46, 201, 160)');
+    await expect.poll(() => themeOf(page)).toBe('dark');
+    expect(await markColor()).toBe('rgb(23, 165, 127)');
+    expect(await nameColor()).toBe('rgb(23, 165, 127)');
     // the name beside it is spelled the same on every page and is real text
     await expect(page.getByText(BRAND.name, { exact: true }).first()).toBeVisible();
   });

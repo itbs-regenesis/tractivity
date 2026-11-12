@@ -109,9 +109,12 @@
        motion, at the end of this file). The gutter stays reserved when a dialog locks the scroll,
        so the page never jumps sideways by the width of the scrollbar. */
     scroll-behavior: smooth;
-    scrollbar-gutter: stable;
-    scrollbar-width: auto;
     scrollbar-color: var(--primary) var(--muted);
+  }
+  @media (hover: hover) and (pointer: fine) and (min-width: 64rem) {
+    html {
+      scrollbar-gutter: stable;
+    }
   }
 
   /* The scrollbar in the brand green, on the page and on every scrolling box (D131) */

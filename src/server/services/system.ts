@@ -138,6 +138,8 @@ export async function listAllSessions(
     .where(and(isNull(sessions.revokedAt), gt(sessions.expiresAt, now)))
     .orderBy(desc(sessions.lastSeenAt))
     .limit(200);
+  // the session in use first, then the most recently active
+  rows.sort((a, b) => Number(b.id === currentSessionId) - Number(a.id === currentSessionId));
   return {
     items: rows.map((r) => ({
       id: r.id,

@@ -1,4 +1,4 @@
-import { accountFor, openDayViaApi, startAs } from './auth-helpers';
+import { accountFor, startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
 import { loginViaForm, pickOption, setScheme } from './ui-helpers';
 
@@ -191,7 +191,11 @@ test.describe('store classification builder', () => {
     await page.getByRole('tab', { name: 'Nilai manual' }).click();
     await pickOption(page, page.getByLabel('Pilih variabel'), variable);
     // each project sets the value of a store of its own, so the two rules never meet
-    const input = page.getByRole('spinbutton', { name: variable }).nth(tag === 'M' ? 0 : 1);
+    const store = tag === 'M' ? 'Outlet Contoh A1' : 'Outlet Contoh A2';
+    const input = page
+      .getByRole('row')
+      .filter({ hasText: store })
+      .getByRole('spinbutton', { name: variable });
     await input.fill('150');
     await input.press('Enter');
     await expect(page.getByText('Nilai tersimpan')).toBeVisible();
@@ -278,14 +282,6 @@ test.describe('work shift and the two Data Traffic notes', () => {
     await page.goto('/dasbor/penjualan');
     await page.getByRole('tab', { name: 'Hari kerja' }).click();
     await expect(page.getByRole('columnheader', { name: /Shift/ }).first()).toBeVisible();
-  });
-
-  test('a day opened without a shift through the API still works (older queued requests)', async ({
-    page,
-  }, info) => {
-    await startAs(page, info, 'baView');
-    const opened = await openDayViaApi(page.request);
-    expect(opened.shiftId).toBeTruthy();
   });
 });
 

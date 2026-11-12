@@ -16,6 +16,14 @@ aturan atau basis data kerentanannya sendiri). Hasil disimpan di `docs/reports/`
 | `pnpm test:e2e` atau `pnpm verify:e2e` | Playwright pada build produksi, proyek `mobile` dan `desktop`, basis data sendiri `tractivity_e2e` | Docker (PostgreSQL dev menyala: `pnpm dev:up`) |
 | `pnpm tools:shots`, `pnpm tools:perf` | Tangkapan layar dan angka kecepatan (bukan tes lulus/gagal). `NETWORK=fast3g` dan `CPU_THROTTLE=4` memperlambat jaringan dan CPU. Jangan jalankan bersamaan dengan e2e | build produksi |
 
+Tes integrasi Revisi 4 (`tests/integration/revision-4.test.ts`): kata sandi Superadmin (kebijakan, pencabutan sesi, tidak
+masuk log audit), Superadmin tersembunyi dari Manager, rute sistem, sesi dan kunci akun, shift dan catatan Data Traffic,
+scorecard (skor, idempoten, hanya-tambah, berkas yang bukan gambar, multipart lewat rute, foto hanya untuk staf, snapshot
+pertanyaan), stok realtime (hitungan terakhir dikurangi penjualan, pembatalan, hitungan SPV yang lebih baru),
+penyusun klasifikasi (tidak menebak, penjelasan, nilai riwayat, penolakan), aktivitas, sepuluh muatan teks berbahaya
+(SQL, XSS, templat, karakter pengganti LIKE) ke kotak cari, filter dan isian tersimpan, kursor berbahaya, dan penghapusan
+data contoh. Tes unit baru: `stock-transfer`, `scorecard`, `classification`, `db-client`.
+
 Satu syarat tes baru: kalau sebuah rute ditambah, `tests/integration/authorization.test.ts` otomatis
 mengujinya untuk setiap peran (daftar rute dibuat oleh `pnpm registry:generate`).
 
@@ -35,6 +43,12 @@ mengujinya untuk setiap peran (daftar rute dibuat oleh `pnpm registry:generate`)
 - `theme.spec.ts`: ganti tema tanpa muat ulang dan tanpa long task di atas 100 ms pada CPU 4x lebih lambat.
 - `security.spec.ts`: header keamanan dan CSP (nonce berubah tiap permintaan), `no-store` untuk yang
   berautentikasi, teks bebas tidak pernah jalan sebagai skrip, penolakan penulisan lintas asal.
+- `revision-4.spec.ts` (Revisi 4): stok realtime dan saran pemindahan; scorecard dari formulir sampai foto yang
+  terbuka, penolakan berkas yang bukan gambar, penyusun pertanyaan; penyusun klasifikasi (variabel, kelas, aturan, nilai,
+  "Mengapa") untuk Manager dan hanya-baca untuk SPV; pilihan shift dan dua catatan Data Traffic sampai ke Manager;
+  aktivitas; halaman Sistem, atur kata sandi, Superadmin tersembunyi dari Manager; aturan tampilan (warna nama
+  `#17a57f`, bilah gulir hijau, jam, tema pertama terang), baris tabel yang tidak bergeser saat menu dibuka (posisi dan
+  `layout-shift`), dan tautan WhatsApp administrator di halaman galat.
 - `controls.spec.ts` (Revisi 3): dropdown (daftar, papan ketik, Esc), kalender (pilih hari, Esc), chip periode,
   halaman 20 baris dengan kontrol halaman, rangka dashboard (tanpa header di laptop, sakelar tema di bawah logo,
   hanya tombol tema di ponsel), Ctrl K dan halaman Bantuan.

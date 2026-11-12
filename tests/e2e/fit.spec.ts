@@ -39,6 +39,12 @@ const DASH_PAGES: Entry[] = [
   '/dasbor/traffic',
   '/dasbor/stok-toko',
   '/dasbor/stok-toko/cek',
+  '/dasbor/stok-realtime',
+  '/dasbor/scorecard',
+  '/dasbor/scorecard/baru',
+  '/dasbor/scorecard/template',
+  '/dasbor/klasifikasi',
+  '/dasbor/aktivitas',
   '/dasbor/ekspor',
   '/dasbor/perhatian',
   '/dasbor/verifikasi',
@@ -81,6 +87,8 @@ function pinnedHeight(page: Page): Promise<{ total: number; parts: string[] }> {
       if (box.bottom <= 0 || box.top >= window.innerHeight) continue;
       if (style.pointerEvents === 'none' && el.children.length === 0) continue;
       if (el.closest('[role="dialog"], [aria-label="Pemberitahuan"]')) continue;
+      // the small round back-to-top button sits in a corner; it is not a bar across the screen
+      if (el.closest('[data-scroll-top]')) continue;
       if (style.position === 'sticky') {
         const stuckAt = Number.parseFloat(style.top) || 0;
         if (window.scrollY === 0 || Math.abs(box.top - stuckAt) > 1.5) continue; // not stuck

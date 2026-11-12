@@ -17,7 +17,7 @@ Self hosted Progressive Web App that **measures the productivity of Uriage Brand
 POS, NOT order entry, NOT stock management. There is no money anywhere: no prices on
 transactions, discounts, promotions, invoices, restock, returns, approvals, GPS, leads or push.
 
-About 13 users: 2 Manager, 1 SPV, 10 BA. 31 SKUs seeded from `uriage_products_seed.csv`
+About 13 users: 2 to 3 Manager, 1 SPV, 10 BA, and one Superadmin (the administrator). 31 SKUs seeded from `uriage_products_seed.csv`
 (RRP is reference only). One BA belongs to exactly one region; a region has several outlets; on
 a given day a BA works at one outlet and no outlet has two BAs. BAs use company Android tablets
 (Chrome, unknown version: avoid very new browser APIs). Server on premise in Docker, reached over
@@ -37,6 +37,13 @@ HTTPS (Cloudflare Tunnel, Caddy alternative).
 | Correct sales or stock of a BA | yes, with reason, audited | no | own, current day only |
 | Open and close day (stock counts), record sales | no | no | yes |
 | System settings | yes | no | no |
+
+The **SUPERADMIN** (D125) can do everything a MANAGER can (every Manager route lists both roles; `isManagerRole`
+in `src/domain/enums.ts`) plus the system pages (`/dasbor/sistem`, `/api/v1/system/*`) and setting any user's password.
+A Manager never sees or changes a Superadmin account. New in Revision 4 and open to staff (MANAGER, SPV, SUPERADMIN):
+live store stock, scorecards (fill and read), classification results, the activity feed. Manager only: scorecard
+questions and the classification builder (variables, classes, rules, manual values). BA: shift choice when opening the
+day, and the two free text Data Traffic notes.
 
 SPV can never create or change a Manager or SPV account, nor promote anyone. A "no" cell must be
 a 403 at the API; `tests/integration/authorization-matrix.test.ts` proves it for every route.
@@ -81,12 +88,15 @@ a 403 at the API; `tests/integration/authorization-matrix.test.ts` proves it for
   its serializers): pass ISO text with a cast, or use Drizzle.
 - Two themes only, light by default (D96); brand green `#17A57F` (D97): text ON the green is
   `--primary-foreground`, green text on a surface is `--primary-text` (white on the green fails AA).
-- Type and controls (D106 to D113): Fredoka for titles and figures, Quicksand for text, Montserrat digits for
+- Type and controls (D106 to D113, D131): Poppins for titles, labels and controls, Quicksand for text, Montserrat digits for
   tabular numerals, all from `public/fonts` (no CDN). Never a browser `<select>` or date input (`check:rules`
   enforces it): use `Dropdown` and `DateField`. Every page title is `PageHeader`, every titled card `Section` or
   `Panel` (a real heading inside the card, never a `legend` on its edge), tables are `SortableTable` (20 rows a
   page), loading is a shaped skeleton (`components/states/skeletons.tsx`) and a `Button loading`. The dashboard has
   no top bar on a laptop: the theme switch and "Cari halaman" (Ctrl K) sit under the logo in the sidebar.
+- The name "Tractivity" and the phoenix mark are `#17a57f` on both themes (`--brand-wordmark`); the scrollbar is green and
+  scrolling is smooth (D131). Failure pages carry `ContactAdmin` (WhatsApp link, `ADMIN_CONTACT` in `src/lib/brand.ts`, D132).
+  A table row menu is not modal (`Menu`), and search boxes use `useDebouncedValue` (D133).
 - Strict CSP with a per request nonce (`src/proxy.ts`). Client components must not receive
   functions or components as props from server components (resolve icons by key).
 - UI: touch targets at least 48px, tabular numerals for numbers, light and dark theme from
@@ -116,6 +126,9 @@ memory for any library API or version.
 | `pnpm seed:dummy` / `pnpm purge:dummy` | Load or remove demo users, outlets and 90 days of history (`is_dummy`) |
 | `pnpm manager:create` / `pnpm user:reset-2fa` | First Manager account / clear a user's 2FA (server CLI) |
 | `pnpm pilot:init -- --master "<file>.xlsx" [--apply] [--credentials-out secrets/akun-pilot.csv]` | Load the REAL pilot data (31 SKUs, regions, outlets, BA accounts, Manager and SPV); check only without `--apply`; refuses a database with demo data (D116) |
+| `pnpm pilot:update [-- --apply] [--promote <username>]` | Bring a pilot database to Revision 4: rename the SPV placeholder, add BA Sekti, Manager Dominico Adityo, the Superadmin and the test accounts (flagged demo data); dry run without `--apply` (D134) |
+| `pnpm seed:qa` | Six demo work days, a stock visit pair and three scorecards in the test stores for QA (demo data, idempotent) |
+| `pnpm quality` / `pnpm format:check` | check:rules + lint + types + unit tests / formatting check |
 | `pnpm anomalies:run` | Recompute anomaly flags now |
 | `pnpm docs:openapi` | Regenerate `docs/openapi.json` |
 | `pnpm load:prepare` | Throwaway database `tractivity_load` with a year of demo data and ready sessions (load tests, scanners; see `docs/TESTING.md`) |
@@ -124,7 +137,7 @@ memory for any library API or version.
 | `docker compose --env-file .env -f docker/compose.yml up -d --build` | The production stack (see `docs/DEPLOY.md`); ops scripts in `docker/ops` (backup, restore, restore test, update) |
 
 A pre commit hook runs lint, typecheck and unit tests. Never skip it.
-On this Windows machine call `pnpm` directly (it resolves to the pinned 12.10.1); `corepack pnpm` breaks scripts that call `pnpm` inside, such as `verify:e2e`.
+On this Windows machine `pnpm` may resolve to a binary that policy blocks: put a shim named `pnpm` and `pnpm.cmd` (both run `corepack pnpm %*`) first on PATH, for the hook too; nested scripts such as `verify:e2e` call `pnpm` inside.
 On Windows, Git Bash rewrites arguments that start with `/`; use `MSYS_NO_PATHCONV=1`.
 
 ## 7. Never do
@@ -168,3 +181,11 @@ finished, decided, limited and left to do is in `docs/REPORT_MVP.md`; per stage 
 `docs/PROGRESS.md`. Lessons worth remembering: layout and accessibility bugs only showed up in the
 end to end layer (`tests/e2e/layout.spec.ts`, `a11y.spec.ts`), and the restore script's step order
 matters for the append only privileges (D62), so test any change to `docker/ops` on a real stack.
+
+Revision 4 (decisions D125 to D136, report `docs/REPORT_REVISI_4.md`) is the second round before the pilot: the
+Superadmin role, live store stock with transfer hints, store scorecards with photos, the store classification builder,
+an activity feed, the BA work shift and two new Data Traffic notes, Poppins and the GSM polish, failure pages with the
+administrator's WhatsApp, the data update scripts (`pilot:update`, `seed:qa`), and the repository standards (README,
+CONTRIBUTING, SECURITY, CHANGELOG, CI). Lessons: a route handler that builds the service input field by field silently
+drops a new field (the shift was lost until the end to end test caught it), so new fields need an end to end check;
+and a modal Radix menu locks the page scroll, which moves a table sideways by the scrollbar width.

@@ -175,3 +175,9 @@ Rincian: `docs/REPORT_REVISI_3.md`.
 data nyata lewat `tools`), pemasang `install.sh` dan pemeriksa `doctor.sh` ditambah (shellcheck bersih), pemindaian
 gitleaks, Semgrep, Trivy, ZAP dan Schemathesis dijalankan (satu 500 nyata diperbaiki, D122), lembar QA pilot dibuat
 (`pnpm qa:sheet`, 84 kasus). Unit 448, integrasi 986, e2e 245 lulus. Laporan: `docs/REPORT_VERIFIKASI_PILOT.md`.
+
+**Revisi 4 (12 November)**: peran Superadmin, stok realtime dan saran pemindahan, scorecard dengan foto, penyusun klasifikasi toko,
+aktivitas, shift kerja, dua catatan Data Traffic, Poppins dan perbaikan GSM, tautan WhatsApp administrator di halaman galat,
+`pilot:update` dan `seed:qa`, standar repositori (README, CONTRIBUTING, SECURITY, CHANGELOG, CI). Keputusan D125 sampai D136.
+**Pengujian**: 477 unit, 1.191 integrasi, e2e 283 lulus dan satu tes waktu tugas panjang tema yang masih marginal. Belum dijalankan:
+pemindai keamanan ulang, uji beban, CI, server Ubuntu, tablet. Rincian: `docs/REPORT_REVISI_4.md`.

@@ -42,6 +42,7 @@ export function BrandLockup({
       <div className={cn('flex items-center', s.gap, align === 'center' && 'justify-center')}>
         <BrandMark className={s.mark} />
         <span
+          data-brand-wordmark
           className={cn(
             'font-display font-semibold leading-none tracking-tight text-[color:var(--brand-wordmark)]',
             s.name,

@@ -1,97 +1,125 @@
 # Tractivity
 
-_Regenesis Retail Productivity Tracker._ Productivity measurement app for the Uriage Brand Ambassadors (BA) working at Guardian outlets in
-Indonesia. A BA counts opening stock, records each customer purchase and counts closing stock on a
-tablet; Managers and SPVs see live results against KPI targets and verify the month against the
-Guardian sales report. It is not a point of sale: no prices, promotions, orders, returns or stock
-management. Self hosted, no third party services.
+**Regenesis Retail Productivity Tracker**: aplikasi web progresif (PWA) untuk mengukur produktivitas
+Brand Ambassador (BA) Uriage di outlet Guardian di Indonesia terhadap target yang ditetapkan Manager.
 
-Product rules and conventions are in `CLAUDE.md`. The owner's full brief is saved as
-`docs/SPEC.md`. Everything is Indonesian on screen; code and docs are English except the user
-documents.
+Tractivity bukan sistem kasir dan bukan sistem pengelolaan stok. Tidak ada harga, diskon, promosi,
+faktur, pesanan, retur, persetujuan, lokasi GPS, prospek, maupun notifikasi dorong. Aplikasi dipasang
+sendiri (self hosted) di server perusahaan dan tidak memakai layanan pihak ketiga.
 
-| Read this | When |
+## Isi dokumen ini
+
+1. [Fitur utama](#fitur-utama)
+2. [Teknologi](#teknologi)
+3. [Memulai pengembangan](#memulai-pengembangan)
+4. [Perintah](#perintah)
+5. [Struktur proyek](#struktur-proyek)
+6. [Kualitas dan keamanan](#kualitas-dan-keamanan)
+7. [Dokumentasi](#dokumentasi)
+8. [Penyebaran](#penyebaran)
+9. [Kontribusi dan pelaporan masalah](#kontribusi-dan-pelaporan-masalah)
+
+## Fitur utama
+
+| Peran | Yang dapat dilakukan |
 |---|---|
-| `docs/DEPLOY_CEPAT.md` | The short way onto your own server: one installer script, domain, VPN, security (Indonesian) |
-| `docs/DEPLOY.md` | Putting it on a server (Indonesian, step by step) |
-| `docs/PANDUAN_PENGGUNA.md` | Teaching BA, Manager and SPV (Indonesian, one page each) |
-| `docs/REPORT_MVP.md` | What is finished, decided, limited, and what is next |
-| `docs/QA_PILOT_TESTING.xlsx` | The QA sheet for the pilot testers (84 cases, bug log, summary); regenerate with `pnpm qa:sheet` |
-| `docs/REPORT_VERIFIKASI_PILOT.md` | Verification before the pilot: Docker stack, security scans, test results |
-| `docs/REPORT_REVISI_3.md` | The pilot readiness round: what changed, what was tested, what was not |
-| `docs/DECISIONS.md` | Why things are the way they are, and how to change them |
-| `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, `docs/DESIGN.md`, `docs/DEPENDENCIES.md` | Working on the code |
+| **BA** | Memilih shift (Pagi, Middle, Siang), menghitung stok awal, mencatat tiap pelanggan dan transaksinya, mengisi Data Traffic (termasuk lama stok kosong dan aktivitas kompetitor), menghitung stok akhir, melihat performa dan riwayat sendiri. Bekerja juga saat sinyal putus; catatan terkirim sendiri. |
+| **SPV** | Memantau semua BA dan outlet, melihat stok perkiraan tiap toko secara langsung beserta saran pemindahan stok, mengisi scorecard toko (dengan foto), menghitung stok di toko, melihat hasil klasifikasi toko dan aktivitas terbaru. |
+| **Manager** | Semua yang dapat dilihat SPV, ditambah KPI dan target, hari tidak bekerja, koreksi (dengan alasan dan tercatat), impor dan rekonsiliasi laporan Guardian, data master, ekspor data, pengaturan, log audit, penyusun pertanyaan scorecard, dan penyusun klasifikasi toko (variabel, kelas, aturan). |
+| **Superadmin** | Semua yang dapat dilakukan Manager, ditambah mengatur kata sandi akun mana pun, melihat dan mengeluarkan sesi, membuka kunci akun, membaca percobaan masuk, serta melihat kondisi sistem, basis data, cadangan, dan data uji. |
 
-## Requirements
+Aturan produk yang mengikat (peran, jam bisnis, audit, pembatalan, waktu server) ada di
+[`CLAUDE.md`](CLAUDE.md) dan [`docs/SPEC.md`](docs/SPEC.md). Semua tampilan berbahasa Indonesia.
 
-- Node.js 24 and pnpm 12 (`corepack enable`, or `npm install -g pnpm@12.10.1`)
-- Docker (Docker Desktop on Windows) for the development database and the integration tests
+## Teknologi
 
-## Run it
+Next.js 16 (App Router, `output: 'standalone'`), React 19, TypeScript 6, PostgreSQL 18 dengan Drizzle
+ORM, Zod 4, Tailwind 4 dan Radix, Recharts (hanya dasbor), Serwist (PWA), Argon2, Biome, Vitest,
+Playwright, dan Docker Compose. Versi pasti ada di `package.json`; alasan tiap paket ada di
+[`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md).
+
+## Memulai pengembangan
+
+Prasyarat: Node.js 24, pnpm 12 (`corepack enable`), dan Docker (untuk basis data pengembangan dan
+tes integrasi).
 
 ```bash
 pnpm install
-pnpm dev:up          # PostgreSQL in Docker, waits until healthy, runs next dev (creates .env first)
-pnpm db:migrate      # first time only
-pnpm seed:dummy      # demo data: 2 Managers, 1 SPV, 10 BAs, 10 regions, 90 days of history
+pnpm dev:up          # PostgreSQL di Docker, menunggu sehat, lalu menjalankan next dev (membuat .env bila belum ada)
+pnpm db:migrate      # sekali saja
+pnpm db:seed         # 31 SKU dan pengaturan bawaan
+pnpm seed:dummy      # data contoh: 2 Manager, 1 SPV, 10 BA, 10 wilayah, riwayat 90 hari
 ```
 
-Open `http://localhost:3000`. Demo accounts: `manager1`, `manager2`, `spv1`, `ba01` to `ba10`; the
-password and the two factor secret for the staff accounts are printed by `pnpm seed:dummy` (also
-`src/server/seed/dummy.ts`). They are for development only and `pnpm purge:dummy` removes exactly
-that data. `pnpm dev:down` stops the database.
+Buka `http://localhost:3000`. Akun contoh dan kata sandinya ditampilkan oleh `pnpm seed:dummy`; akun ini
+hanya untuk pengembangan dan `pnpm purge:dummy` menghapus tepat data itu saja. `pnpm dev:down`
+menghentikan basis data.
 
-### Real data for the pilot
+Data nyata dan data contoh tidak boleh berada dalam satu basis data. Untuk memuat data pilot nyata
+(SKU, wilayah, outlet, akun BA, Manager, SPV) dan menyiapkan akun uji, lihat bagian 9 di
+[`docs/DEPLOY.md`](docs/DEPLOY.md).
 
-Demo data and real data never share a database. To start the pilot with the owner's real data
-(31 SKUs, regions, outlets, the BA accounts, the Manager and the SPV; no sales):
+## Perintah
 
-```bash
-pnpm db:reset        # empty database (development) or use a new one; it refuses to load next to demo data
-pnpm pilot:init -- --master "Database BA URIAGE AND STORE.xlsx"        # check only, saves nothing
-pnpm pilot:init -- --master "Database BA URIAGE AND STORE.xlsx" --apply --credentials-out secrets/akun-pilot.csv
+| Perintah | Fungsi |
+|---|---|
+| `pnpm verify` | Pemeriksaan aturan, lint, tipe, tes unit dan integrasi (Docker), build produksi |
+| `pnpm verify:e2e` | Build lalu Playwright (ponsel dan desktop) pada server produksi |
+| `pnpm quality` | Pemeriksaan cepat sebelum commit: aturan, lint, format, tipe, tes unit |
+| `pnpm lint`, `pnpm format`, `pnpm typecheck` | Biome dan `tsc --noEmit` |
+| `pnpm test:unit`, `pnpm test:integration`, `pnpm test:e2e` | Tiga lapisan tes |
+| `pnpm check:rules` | Pemindai aturan "jangan lakukan" dari `CLAUDE.md` |
+| `pnpm security:audit` | Audit kerentanan paket; pemindai lain: `security:gitleaks`, `security:semgrep`, `security:trivy`, `security:zap`, `security:schemathesis` |
+| `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:reset` | Migrasi basis data |
+| `pnpm pilot:init`, `pnpm pilot:update`, `pnpm seed:qa`, `pnpm purge:dummy` | Data pilot, akun uji, data contoh QA, penghapusan data contoh |
+| `pnpm docs:openapi`, `pnpm registry:generate` | Menghasilkan `docs/openapi.json` dan daftar rute |
+
+Daftar lengkap ada di `package.json`. Pertama kali menjalankan tes uji ujung ke ujung:
+`pnpm exec playwright install chromium`.
+
+## Struktur proyek
+
+```text
+src/domain       logika murni (mesin KPI, anomali, klasifikasi, scorecard, rekonsiliasi Guardian, waktu)
+src/server       layanan (use case), autentikasi, pembungkus HTTP, pekerjaan terjadwal, skema basis data
+src/app          rute: /ba, /dasbor, /api/v1, manifest, service worker
+src/components   layar per area dan kit UI bersama
+src/lib          klien API, teks Indonesia, antrean offline, format
+src/styles       tokens.css (ubah merek di sini) dan globals.css
+tests            unit, integrasi (PostgreSQL sungguhan), e2e (Playwright)
+drizzle          migrasi SQL
+docker           Compose, bootstrap basis data, skrip cadangan dan pemulihan
+scripts          perkakas baris perintah (data, pembangkit dokumen, pemindai)
+docs             spesifikasi, arsitektur, panduan, laporan, keputusan
 ```
 
-The temporary passwords are printed once and written to `secrets/` (git ignored); hand them out and
-delete the file. The Excel file is real data and is git ignored too. On a server the same command runs
-in the `tools` container, see `docs/DEPLOY.md` section 9. Other real data goes in through the app (Data
-master, Pengguna: CSV import). The first Manager of a real server can also be made with
-`pnpm manager:create`.
+## Kualitas dan keamanan
 
-## Check it
+- **Biome** untuk lint dan format, **TypeScript** mode ketat, dan pemindai aturan proyek
+  (`pnpm check:rules`) berjalan pada setiap commit dan di CI.
+- Tes unit (logika murni), tes integrasi pada PostgreSQL sungguhan (termasuk matriks otorisasi tiap
+  rute dan uji teks berbahaya), serta tes uji ujung ke ujung pada ponsel dan desktop.
+- Keamanan: sesi dan CSRF di server, otorisasi per rute, Argon2id, 2FA untuk Manager, SPV, dan
+  Superadmin, pembatas laju, CSP ketat dengan nonce, log audit hanya-tambah, tanpa layanan luar.
+  Pemindaian: gitleaks, semgrep, trivy, OWASP ZAP, schemathesis (`docs/reports/SECURITY_REPORT.md`).
+- Rahasia hanya ada di `.env` dan folder `secrets/`; keduanya tidak pernah masuk Git.
 
-```bash
-pnpm verify          # rules guard, lint, typecheck, unit + integration tests (Docker), production build
-pnpm verify:e2e      # build, then Playwright (phone and desktop) on the production server
-```
+## Dokumentasi
 
-First time only: `pnpm exec playwright install chromium`. The end to end run rebuilds its own database
-(`tractivity_e2e`) on the development PostgreSQL and never touches the demo data.
+Indeks lengkap, dikelompokkan menurut pembaca, ada di [`docs/README.md`](docs/README.md).
 
-Useful: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm test:integration`, `pnpm test:e2e`,
-`pnpm db:reset` (rebuild the local database), `pnpm docs:openapi`, `pnpm registry:generate`,
-`pnpm anomalies:run`, `pnpm user:reset-2fa -- --username NAME`.
+## Penyebaran
 
-Security scans (`pnpm security:audit|gitleaks|semgrep|trivy|zap|schemathesis`) and load tests
-(`pnpm load:prepare`, `scripts/load`) run locally from Docker; see `docs/TESTING.md`. Two measuring
-tools, `pnpm tools:shots` and `pnpm tools:perf`, take screenshots and speed numbers.
+Jalur singkat untuk server Ubuntu sendiri: [`docs/DEPLOY_CEPAT.md`](docs/DEPLOY_CEPAT.md). Penjelasan tiap
+langkah, cadangan, pemulihan, dan pembaruan: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
-## Run the production build
+## Kontribusi dan pelaporan masalah
 
-Locally: `pnpm build && pnpm start`. On a server: Docker Compose (`docker/compose.yml`), see
-`docs/DEPLOY.md`. Secrets live only in `.env` (copy `.env.example` for development,
-`.env.production.example` for a server). Never commit `.env`.
+Cara bekerja, aturan commit, dan daftar periksa sebelum permintaan tarik ada di
+[`CONTRIBUTING.md`](CONTRIBUTING.md). Kerentanan keamanan dilaporkan secara tertutup sesuai
+[`SECURITY.md`](SECURITY.md). Riwayat perubahan per revisi ada di [`CHANGELOG.md`](CHANGELOG.md).
 
-## Layout
+## Kepemilikan
 
-```
-src/domain      pure logic (KPI engine, anomaly rules, Guardian matching, CSV, time)
-src/server      services, auth, HTTP wrapper, jobs, seeds, database schema
-src/app         routes: /ba, /dasbor, /api/v1, manifest, service worker
-src/components  screens per area, shared UI kit
-src/lib         API client, i18n, offline queue, formatting
-src/styles      tokens.css (rebrand here) and globals.css
-tests           unit, integration (real PostgreSQL), e2e (Playwright)
-docker          compose files, database bootstrap, backup and restore scripts
-docs            deployment, user guide, report, decisions, architecture
-```
+Perangkat lunak ini dikembangkan untuk Regenesis dan dipakai secara internal. Belum ada lisensi sumber
+terbuka: semua hak dipegang pemiliknya, dan kode tidak boleh disebarkan di luar perusahaan tanpa izin.

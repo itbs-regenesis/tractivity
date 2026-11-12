@@ -116,6 +116,7 @@ export const idAdmin = {
       title: 'Isi scorecard',
       subtitle: 'Isi sesuai kondisi toko saat Anda berkunjung. Foto boleh diambil dari kamera.',
       store: 'Toko yang dinilai',
+      formTitle: 'Formulir penilaian',
       storePlaceholder: 'Pilih toko',
       yes: 'Ya',
       no: 'Tidak',

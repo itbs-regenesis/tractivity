@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  quality:
+    name: Lint, types, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Enable pnpm
+        run: corepack enable
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Project rules
+        run: pnpm check:rules
+      - name: Lint and format
+        run: pnpm lint
+      - name: Types
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test:unit
+      - name: Dependency audit
+        run: pnpm security:audit
+      - name: Build
+        run: pnpm build
+        env:
+          APP_URL: http://localhost:3000
+          DATABASE_URL: postgres://tractivity_app:ci@localhost:5432/tractivity
+          APP_SECRET: ci-only-secret-not-for-real-use-0123456789abcdef
+
+  integration:
+    name: Integration tests (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      # Testcontainers starts its own PostgreSQL through the Docker on the runner
+      - run: pnpm test:integration
+
+  e2e:
+    name: End to end (phone and desktop)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # heavy: runs on main, on demand, and on pull requests that carry the label "e2e"
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'e2e')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Development database
+        run: docker compose -f docker/compose.dev.yml up -d --wait
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect \
+            --source /repo --no-banner --redact -c /repo/.gitleaks.toml

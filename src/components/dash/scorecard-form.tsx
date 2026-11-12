@@ -212,7 +212,7 @@ export function ScorecardForm() {
     <div className="mx-auto grid max-w-3xl gap-6">
       <PageHeader title={f.title} description={f.subtitle} />
       <Panel
-        title={f.store}
+        title={f.formTitle}
         status={failed ? 'error' : (loading ?? 'ready')}
         onRetry={() => {
           fieldsState.reload();
