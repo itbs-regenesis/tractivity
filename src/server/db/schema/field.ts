@@ -94,6 +94,10 @@ export const trafficReports = pgTable(
     /** Uriage purchases the shop counted itself (the cashier's figure); null = not known. */
     storeUriageTransactions: integer(),
     note: text(),
+    /** How long a product has been out of stock at the shop, in the BA's own words (D129). */
+    stockOutNote: text(),
+    /** What competitors are doing at the shop: promo, gift with purchase and so on (D129). */
+    competitorActivity: text(),
     capturedAt: ts().notNull(),
     recordedAt: ts().notNull().defaultNow(),
     recordedBy: fk()
@@ -116,6 +120,11 @@ export const trafficReports = pgTable(
         and (${t.storeUriageTransactions} is null or ${t.storeUriageTransactions} between 0 and 100000)`,
     ),
     check('traffic_reports_note_chk', sql`${t.note} is null or char_length(${t.note}) <= 300`),
+    check(
+      'traffic_reports_text_chk',
+      sql`(${t.stockOutNote} is null or char_length(${t.stockOutNote}) <= 500)
+        and (${t.competitorActivity} is null or char_length(${t.competitorActivity}) <= 1000)`,
+    ),
   ],
 );
 

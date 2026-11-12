@@ -182,6 +182,8 @@ export async function saveTraffic(
         browsing: input.browsing,
         storeUriageTransactions: input.storeUriageTransactions ?? null,
         note: input.note || null,
+        stockOutNote: input.stockOutNote || null,
+        competitorActivity: input.competitorActivity || null,
         capturedAt: occurredAt,
         recordedAt: now,
         recordedBy: actor.id,
@@ -199,6 +201,8 @@ export async function saveTraffic(
           approached: input.approached,
           browsing: input.browsing,
           storeUriageTransactions: input.storeUriageTransactions ?? null,
+          stockOutNote: input.stockOutNote || null,
+          competitorActivity: input.competitorActivity || null,
         },
       });
     });
@@ -241,6 +245,8 @@ export async function trafficToday(db: Db, actor: Actor, now: Date): Promise<Tra
           browsing: newest.row.browsing,
           storeUriageTransactions: newest.row.storeUriageTransactions,
           note: newest.row.note,
+          stockOutNote: newest.row.stockOutNote,
+          competitorActivity: newest.row.competitorActivity,
         }
       : null,
     trail: newest ? trailOf(newest.row, newest.by) : null,
@@ -311,6 +317,8 @@ export async function listTraffic(db: Db, filters: TrafficFilters): Promise<Traf
             browsing: n.row.browsing,
             storeUriageTransactions: n.row.storeUriageTransactions,
             note: n.row.note,
+            stockOutNote: n.row.stockOutNote,
+            competitorActivity: n.row.competitorActivity,
           }
         : null,
       trail: n ? trailOf(n.row, n.by) : null,
@@ -342,6 +350,8 @@ export async function trafficRevisions(db: Db, shiftId: string) {
       browsing: row.browsing,
       storeUriageTransactions: row.storeUriageTransactions,
       note: row.note,
+      stockOutNote: row.stockOutNote,
+      competitorActivity: row.competitorActivity,
       trail: trailOf(row, by),
     })),
   };

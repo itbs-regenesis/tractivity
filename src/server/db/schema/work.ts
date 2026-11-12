@@ -37,6 +37,8 @@ export const shifts = pgTable(
     openedAt: ts().notNull(),
     closedAt: ts(),
     status: text().notNull().default('OPEN'),
+    /** The shift the BA chose when starting the day (D128). Null for days before shifts existed. */
+    workShift: text(),
     /** Client generated id of the open request, for idempotent retries from the offline queue. */
     clientUuid: uuid(),
     isDummy: boolean().notNull().default(false),
@@ -49,6 +51,10 @@ export const shifts = pgTable(
     index('shifts_date_idx').on(t.businessDate),
     index('shifts_open_idx').on(t.businessDate).where(sql`${t.status} = 'OPEN'`),
     check('shifts_status_chk', inList(t.status, SHIFT_STATUSES)),
+    check(
+      'shifts_work_shift_chk',
+      sql`${t.workShift} is null or ${t.workShift} in ('PAGI', 'MIDDLE', 'SIANG')`,
+    ),
     check('shifts_closed_chk', sql`(${t.status} = 'CLOSED') = (${t.closedAt} is not null)`),
   ],
 );

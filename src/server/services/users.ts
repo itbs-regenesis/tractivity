@@ -1,5 +1,5 @@
-import { and, asc, count, eq, gt, ilike, or, type SQL } from 'drizzle-orm';
-import type { UserRole } from '@/domain/enums';
+import { and, asc, count, eq, gt, ilike, ne, or, type SQL } from 'drizzle-orm';
+import { isManagerRole, type UserRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import type { CredentialDto, UserDto } from '@/lib/api-schemas';
 import { type RequestContext, writeAudit } from '../audit/audit';
@@ -65,9 +65,13 @@ const auditView = (row: Row) => ({
   regionId: row.regionId,
 });
 
-/** A Manager manages every account; an SPV manages BA accounts and nothing else. */
+/**
+ * A Superadmin manages every account; a Manager every account except a Superadmin's; an SPV BA
+ * accounts and nothing else.
+ */
 export function assertCanManage(actor: Actor, targetRole: UserRole): void {
-  if (actor.role === 'MANAGER') return;
+  if (actor.role === 'SUPERADMIN') return;
+  if (actor.role === 'MANAGER' && targetRole !== 'SUPERADMIN') return;
   if (actor.role === 'SPV' && targetRole === 'BA') return;
   throw new AppError('ROLE_NOT_ALLOWED');
 }
@@ -86,6 +90,8 @@ export async function listUsers(
   const conditions: SQL[] = [];
   // An SPV only ever sees BA accounts.
   if (actor.role === 'SPV') conditions.push(eq(users.role, 'BA'));
+  // a Manager does not see the Superadmin accounts at all (D125)
+  if (actor.role === 'MANAGER') conditions.push(ne(users.role, 'SUPERADMIN'));
   if (options.role) conditions.push(eq(users.role, options.role));
   if (options.regionId) conditions.push(eq(baRegions.regionId, options.regionId));
   if (options.q) {
@@ -198,17 +204,17 @@ export async function createUser(
   }
 }
 
-/** True when this user is the only active Manager left. */
-async function isLastActiveManager(tx: Tx, userId: string): Promise<boolean> {
+/** True when this user is the only active account left with its role (Manager or Superadmin). */
+async function isLastActiveOfRole(tx: Tx, userId: string, role: UserRole): Promise<boolean> {
   const [{ n } = { n: 0 }] = await tx
     .select({ n: count() })
     .from(users)
-    .where(and(eq(users.role, 'MANAGER'), eq(users.isActive, true)));
+    .where(and(eq(users.role, role), eq(users.isActive, true)));
   const [me] = await tx
     .select({ role: users.role, isActive: users.isActive })
     .from(users)
     .where(eq(users.id, userId));
-  return me?.role === 'MANAGER' && me.isActive && n <= 1;
+  return me?.role === role && me.isActive && n <= 1;
 }
 
 /**
@@ -242,10 +248,13 @@ export async function updateUser(
       if (self && (patch.isActive === false || newRole !== currentRole)) {
         throw new AppError('FORBIDDEN');
       }
-      const losingManager =
-        (patch.isActive === false || newRole !== 'MANAGER') && currentRole === 'MANAGER';
-      if (losingManager && (await isLastActiveManager(tx, id))) {
-        throw new AppError('CONFLICT', { field: 'last_manager' });
+      for (const role of ['MANAGER', 'SUPERADMIN'] as const) {
+        const losing = (patch.isActive === false || newRole !== role) && currentRole === role;
+        if (losing && (await isLastActiveOfRole(tx, id, role))) {
+          throw new AppError('CONFLICT', {
+            field: role === 'MANAGER' ? 'last_manager' : 'last_superadmin',
+          });
+        }
       }
 
       const nextRegion = patch.regionId === undefined ? before.regionId : patch.regionId;
@@ -326,9 +335,10 @@ export async function resetUserTwoFactor(
   id: string,
   now: Date,
 ): Promise<UserDto> {
-  if (actor.role !== 'MANAGER') throw new AppError('ROLE_NOT_ALLOWED');
+  if (!isManagerRole(actor.role)) throw new AppError('ROLE_NOT_ALLOWED');
   return db.transaction(async (tx) => {
-    await loadRow(tx, id);
+    const target = await loadRow(tx, id);
+    assertCanManage(actor, target.user.role as UserRole);
     await resetTwoFactor(tx, context, id, now);
     return toUserDto(await loadRow(tx, id));
   });

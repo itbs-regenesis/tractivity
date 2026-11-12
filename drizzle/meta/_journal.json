@@ -36,6 +36,13 @@
       "when": 1793960909184,
       "tag": "0004_field_data",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794459339342,
+      "tag": "0005_store_scorecard_superadmin",
+      "breakpoints": true
     }
   ]
 }

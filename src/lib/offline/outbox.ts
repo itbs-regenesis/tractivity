@@ -11,6 +11,8 @@ import { ApiError } from '../api-client';
 export type OpenPayload = {
   clientUuid: string;
   outletId: string;
+  /** Pagi, Middle or Siang. Absent on requests queued before the shift choice existed. */
+  workShift?: 'PAGI' | 'MIDDLE' | 'SIANG';
   clientTime: string;
   counts: Array<{ productId: string; qty: number }>;
 };
@@ -31,6 +33,10 @@ export type TrafficPayload = {
   browsing: number;
   storeUriageTransactions: number | null;
   note?: string;
+  /** How long a product has been out of stock, in the BA's words. */
+  stockOutNote?: string;
+  /** What competitors are doing: promo, gift with purchase and so on, in the BA's words. */
+  competitorActivity?: string;
 };
 export type ClosePayload = {
   /** The real id when the work day is known to the server, else the id of the pending open. */

@@ -50,6 +50,7 @@ async function toShiftDto(db: Db | Tx, row: ShiftRow): Promise<ShiftDto> {
     status: row.status as ShiftDto['status'],
     openedAt: row.openedAt.toISOString(),
     closedAt: row.closedAt ? row.closedAt.toISOString() : null,
+    workShift: (row.workShift as ShiftDto['workShift']) ?? null,
   };
 }
 
@@ -244,6 +245,7 @@ export async function safeRecompute(db: Db, shiftId: string, now: Date): Promise
 export type OpenShiftInput = {
   clientUuid: string;
   outletId: string;
+  workShift?: ShiftDto['workShift'] | undefined;
   clientTime?: Date | undefined;
   counts: CountLine[];
 };
@@ -292,6 +294,7 @@ export async function openShift(
           businessDate,
           openedAt: occurredAt,
           status: 'OPEN',
+          workShift: input.workShift ?? null,
           clientUuid: input.clientUuid,
         })
         .returning();
@@ -301,7 +304,12 @@ export async function openShift(
         action: 'shift.opened',
         entityType: 'shift',
         entityId: id,
-        after: { outletId: outlet.id, businessDate, products: input.counts.length },
+        after: {
+          outletId: outlet.id,
+          businessDate,
+          workShift: input.workShift ?? null,
+          products: input.counts.length,
+        },
       });
       return created;
     });
@@ -504,6 +512,7 @@ export async function listHistory(
       shiftId: shifts.id,
       businessDate: shifts.businessDate,
       status: shifts.status,
+      workShift: shifts.workShift,
       outletName: outlets.name,
       transactions: sql<number>`count(distinct ${sales.id}) filter (where ${sales.voidedAt} is null)::int`,
       units: sql<number>`coalesce(sum(${saleItems.qty}) filter (where ${sales.voidedAt} is null), 0)::int`,
@@ -529,6 +538,7 @@ export async function listHistory(
       businessDate: r.businessDate,
       shiftId: r.shiftId,
       outletName: r.outletName,
+      workShift: r.workShift as HistoryDayDto['workShift'],
       status: r.status as HistoryDayDto['status'],
       units: r.units,
       transactions: r.transactions,
@@ -587,6 +597,7 @@ export async function listShifts(
     status: shift.status as ShiftDto['status'],
     openedAt: shift.openedAt.toISOString(),
     closedAt: shift.closedAt ? shift.closedAt.toISOString() : null,
+    workShift: shift.workShift as ShiftDto['workShift'],
     units,
     transactions,
   }));

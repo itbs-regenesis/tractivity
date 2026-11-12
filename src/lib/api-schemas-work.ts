@@ -1,6 +1,6 @@
 /** API contracts for the BA's work day: shifts, stock counts, sales and the history. */
 import { z } from 'zod';
-import { SHIFT_STATUSES, STOCK_COUNT_KINDS } from '@/domain/enums';
+import { SHIFT_STATUSES, STOCK_COUNT_KINDS, WORK_SHIFT_KEYS } from '@/domain/enums';
 import { dateText, iso, page, pageQuery, productDto, uuid } from './api-schemas';
 
 export const countLine = z.object({
@@ -26,6 +26,8 @@ export const shiftDto = z.object({
   status: z.enum(SHIFT_STATUSES),
   openedAt: iso(),
   closedAt: iso().nullable(),
+  /** The shift the BA chose when starting the day (Pagi, Middle or Siang); null before shifts existed. */
+  workShift: z.enum(WORK_SHIFT_KEYS).nullable(),
 });
 export type ShiftDto = z.infer<typeof shiftDto>;
 
@@ -55,6 +57,8 @@ export const shiftListQuery = z.object({
 export const openShiftBody = z.object({
   clientUuid: uuid(),
   outletId: uuid(),
+  /** The shift the BA works today. The screen insists on it; it is optional here for queued requests of older versions. */
+  workShift: z.enum(WORK_SHIFT_KEYS).optional(),
   /** Device time of the action, for the offline queue. */
   clientTime: iso().optional(),
   counts: z.array(countLine).min(1).max(500),
@@ -194,6 +198,7 @@ export const historyDayDto = z.object({
   businessDate: dateText(),
   shiftId: uuid(),
   outletName: z.string(),
+  workShift: z.enum(WORK_SHIFT_KEYS).nullable(),
   status: z.enum(SHIFT_STATUSES),
   units: z.number().int(),
   transactions: z.number().int(),

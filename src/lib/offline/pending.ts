@@ -39,6 +39,7 @@ export function applyPending(today: TodayDto, items: readonly OutboxItem[]): Loc
       status: 'OPEN',
       openedAt: open.payload.clientTime,
       closedAt: null,
+      workShift: open.payload.workShift ?? null,
     };
     localOpenUuid = open.payload.clientUuid;
     openingZero = open.payload.counts.filter((c) => c.qty === 0).map((c) => c.productId);

@@ -20,6 +20,7 @@ import {
   maskPhone,
 } from '@/domain/customer';
 import { businessDateOf, startOfBusinessDate } from '@/domain/dates';
+import { isManagerRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import { judgeVoid, mergeSaleLines, resolveOccurredAt } from '@/domain/shift';
 import type { CustomerDto, SaleDto, SaleLine } from '@/lib/api-schemas-work';
@@ -44,7 +45,7 @@ function customerFor(
 ): CustomerDto {
   if (!row) return { status: 'NONE', name: null, phone: null };
   if (row.declined) return { status: 'DECLINED', name: null, phone: null };
-  if (actor.role === 'MANAGER') return { status: 'RECORDED', name: row.name, phone: row.phone };
+  if (isManagerRole(actor.role)) return { status: 'RECORDED', name: row.name, phone: row.phone };
   if (actor.role === 'BA') {
     return { status: 'RECORDED', name: row.name, phone: row.phone ? maskPhone(row.phone) : null };
   }
@@ -371,7 +372,7 @@ export async function voidSale(
     const [sale] = await tx.select().from(sales).where(eq(sales.id, saleId)).for('update');
     if (!sale) throw new AppError('NOT_FOUND');
     const verdict = judgeVoid({
-      actor: actor.role === 'MANAGER' ? 'MANAGER' : 'BA',
+      actor: isManagerRole(actor.role) ? 'MANAGER' : 'BA',
       actorIsOwner: sale.baId === actor.id,
       saleBusinessDate: sale.businessDate as never,
       voided: sale.voidedAt !== null,

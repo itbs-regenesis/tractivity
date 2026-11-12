@@ -6,7 +6,7 @@ export type HandoverInput = {
   fullName: string;
   username: string;
   temporaryPassword: string;
-  role: 'MANAGER' | 'SPV' | 'BA';
+  role: 'SUPERADMIN' | 'MANAGER' | 'SPV' | 'BA';
   /** The address people open, e.g. "https://tracker.example.com". */
   origin: string;
 };

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isManagerRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import { analyticsQuery } from '@/lib/api-schemas-dash';
 import { id as t } from '@/lib/i18n/id';
@@ -58,7 +59,8 @@ export const GET = route(
         from: q.from,
         to: q.to,
         // so the audit log shows who took customer names and phone numbers, and when
-        personalData: kind === 'pelanggan' || (kind === 'log-penjualan' && user.role === 'MANAGER'),
+        personalData:
+          kind === 'pelanggan' || (kind === 'log-penjualan' && isManagerRole(user.role)),
       },
     });
     const stamp = `${q.from}_${q.to}`;

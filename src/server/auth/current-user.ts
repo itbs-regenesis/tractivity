@@ -45,6 +45,8 @@ export async function requireUser(roles?: readonly UserRole[]): Promise<SessionU
   const setup = setupStepFor(user);
   if (setup) redirect(setup);
   // another role's page: a clear 403 page with a button home, not a silent redirect
-  if (roles && !roles.includes(user.role)) forbidden();
+  // the Superadmin may open everything a Manager may open (D125)
+  const allowed = roles?.includes('MANAGER') ? [...roles, 'SUPERADMIN'] : roles;
+  if (allowed && !allowed.includes(user.role)) forbidden();
   return user;
 }

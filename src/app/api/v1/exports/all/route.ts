@@ -23,7 +23,7 @@ export const GET = route(
     response: z.unknown(),
   },
   async ({ db, user, query, context, now }) => {
-    const kinds = allExportKinds('MANAGER');
+    const kinds = allExportKinds(user.role);
     const tables = await building.run(async () => {
       const built = [];
       for (const kind of kinds) built.push(await buildTable(db, user, kind, query));

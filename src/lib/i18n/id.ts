@@ -338,7 +338,7 @@ export const id = {
   account: {
     title: 'Akun',
     profile: 'Profil',
-    role: { MANAGER: 'Manager', SPV: 'SPV', BA: 'Brand Ambassador' },
+    role: { SUPERADMIN: 'Superadmin', MANAGER: 'Manager', SPV: 'SPV', BA: 'Brand Ambassador' },
     roleLabel: 'Peran',
     username: 'Nama pengguna',
     security: 'Keamanan',

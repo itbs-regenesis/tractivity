@@ -39,7 +39,7 @@ describe('docs/openapi.json', () => {
         expect(
           access === 'public' ||
             access === 'any' ||
-            access.split(',').every((r) => ['MANAGER', 'SPV', 'BA'].includes(r)),
+            access.split(',').every((r) => ['SUPERADMIN', 'MANAGER', 'SPV', 'BA'].includes(r)),
           where,
         ).toBe(true);
         expect(op.responses.default, where).toBeDefined();

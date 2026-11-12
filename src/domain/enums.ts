@@ -4,12 +4,24 @@
  * migration instead of an ALTER TYPE. Values named in the spec are kept exactly as written.
  */
 
-export const USER_ROLES = ['MANAGER', 'SPV', 'BA'] as const;
+export const USER_ROLES = ['SUPERADMIN', 'MANAGER', 'SPV', 'BA'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 /** Roles that must use TOTP two factor authentication. */
-export const TWO_FACTOR_ROLES: readonly UserRole[] = ['MANAGER', 'SPV'];
-export const isStaffRole = (role: UserRole): boolean => role === 'MANAGER' || role === 'SPV';
+export const TWO_FACTOR_ROLES: readonly UserRole[] = ['SUPERADMIN', 'MANAGER', 'SPV'];
+export const isStaffRole = (role: UserRole): boolean => role !== 'BA';
+
+/**
+ * The Superadmin is a Manager with more power (D125): everything a Manager may do, a Superadmin may
+ * do. Code that asks "is this a Manager?" asks this, so the Superadmin is never locked out of a
+ * Manager screen by an equality check.
+ */
+export const isManagerRole = (role: UserRole): boolean =>
+  role === 'MANAGER' || role === 'SUPERADMIN';
+
+/** The three work shifts a BA chooses from when starting the day (D128). */
+export const WORK_SHIFT_KEYS = ['PAGI', 'MIDDLE', 'SIANG'] as const;
+export type WorkShiftKey = (typeof WORK_SHIFT_KEYS)[number];
 
 export const SHIFT_STATUSES = ['OPEN', 'CLOSED'] as const;
 export type ShiftStatus = (typeof SHIFT_STATUSES)[number];

@@ -45,7 +45,10 @@ describe('the route registry', () => {
     const roles = (method: string, p: string) => {
       const found = ROUTES.find((r) => r.spec.method === method && r.spec.path === p);
       if (!found) throw new Error(`no route ${method} ${p}`);
-      return found.spec.access;
+      const access = found.spec.access;
+      if (!Array.isArray(access)) return access;
+      // the Superadmin does everything a Manager does (D125): compare the three original roles
+      return access.filter((role) => role !== 'SUPERADMIN');
     };
     // the spec table, row by row
     expect(roles('POST', '/kpis')).toEqual(['MANAGER']);
@@ -64,5 +67,22 @@ describe('the route registry', () => {
     expect(roles('POST', '/sales')).toEqual(['BA']);
     expect(roles('GET', '/analytics/overview')).toEqual(['MANAGER', 'SPV']);
     expect(roles('GET', '/performance')).toEqual(['BA']);
+  });
+
+  it('gives the Superadmin every Manager route and keeps the system routes to the Superadmin alone', () => {
+    for (const { spec } of ROUTES) {
+      const access = spec.access;
+      if (!Array.isArray(access)) continue;
+      if (access.includes('MANAGER')) {
+        expect(access, `${spec.method} ${spec.path}`).toContain('SUPERADMIN');
+      }
+      if (spec.path.startsWith('/system/') || spec.path.endsWith('/set-password')) {
+        expect(access, `${spec.method} ${spec.path}`).toEqual(['SUPERADMIN']);
+      }
+      // nothing a BA may do is a Superadmin only route, and the SPV never gets a Superadmin route
+      if (access.includes('SUPERADMIN') && !access.includes('MANAGER')) {
+        expect(access).toEqual(['SUPERADMIN']);
+      }
+    }
   });
 });

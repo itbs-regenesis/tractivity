@@ -1,6 +1,7 @@
 import { PassThrough } from 'node:stream';
 import ExcelJS from 'exceljs';
 import { neutralizeCell } from '@/domain/csv';
+import { isManagerRole, type UserRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import type { AnalyticsQuery } from '@/lib/api-schemas-dash';
 import { id as t } from '@/lib/i18n/id';
@@ -76,7 +77,7 @@ export const WHOLE_EXPORTS: readonly ExportKind[] = [
 ];
 
 /** The kinds that make up "all data" for a role, in the order of the sheets. */
-export function allExportKinds(role: 'MANAGER' | 'SPV'): ExportKind[] {
+export function allExportKinds(role: UserRole): ExportKind[] {
   const order: ExportKind[] = [
     'log-penjualan',
     'pelanggan',
@@ -95,7 +96,7 @@ export function allExportKinds(role: 'MANAGER' | 'SPV'): ExportKind[] {
     'target',
     'log-audit',
   ];
-  return order.filter((kind) => role === 'MANAGER' || !isManagerOnlyExport(kind));
+  return order.filter((kind) => isManagerRole(role) || !isManagerOnlyExport(kind));
 }
 
 /** CSV text that Excel opens correctly: UTF-8 with a BOM, comma separated, quotes doubled. */
@@ -285,7 +286,7 @@ export async function buildTable(
   const range = { ...filter, from, to };
   const h = t.exports.headers;
 
-  if (isManagerOnlyExport(kind) && actor.role !== 'MANAGER') throw new AppError('FORBIDDEN');
+  if (isManagerOnlyExport(kind) && !isManagerRole(actor.role)) throw new AppError('FORBIDDEN');
   switch (kind) {
     case 'ranking-ba': {
       const rows = await rankBas(db, range);
@@ -343,7 +344,7 @@ export async function buildTable(
         regionId: filter.regionId,
       });
       // the Manager also gets the customer; the SPV gets the same file without names and numbers
-      const withCustomer = actor.role === 'MANAGER';
+      const withCustomer = isManagerRole(actor.role);
       const x = idExport.h;
       return {
         name: t.exports.names.salesLog,

@@ -21,6 +21,10 @@ export const trafficBody = z.object({
   /** Uriage purchases the shop counted itself, when the BA can read it from the cashier. */
   storeUriageTransactions: count().nullable().optional(),
   note: z.string().trim().max(300).optional(),
+  /** How long a product has been out of stock at the shop, if any (free text, D129). */
+  stockOutNote: z.string().trim().max(500).optional(),
+  /** What competitors do at the shop: promo, gift with purchase and so on (free text, D129). */
+  competitorActivity: z.string().trim().max(500).optional(),
 });
 export type TrafficBody = z.infer<typeof trafficBody>;
 
@@ -49,7 +53,12 @@ export const trafficDayDto = z.object({
   regionName: z.string(),
   /** The newest revision; null when the BA has not entered the numbers for that day. */
   current: trafficFigures
-    .extend({ revision: z.number().int(), note: z.string().nullable() })
+    .extend({
+      revision: z.number().int(),
+      note: z.string().nullable(),
+      stockOutNote: z.string().nullable(),
+      competitorActivity: z.string().nullable(),
+    })
     .nullable(),
   trail: recordTrailDto.nullable(),
   revisions: z.number().int(),
@@ -92,6 +101,8 @@ export type TrafficListDto = z.infer<typeof trafficListDto>;
 export const trafficRevisionDto = trafficFigures.extend({
   revision: z.number().int(),
   note: z.string().nullable(),
+  stockOutNote: z.string().nullable(),
+  competitorActivity: z.string().nullable(),
   trail: recordTrailDto,
 });
 export const trafficRevisionsDto = z.object({ items: z.array(trafficRevisionDto) });
