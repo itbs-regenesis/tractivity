@@ -113,12 +113,15 @@ test.describe('radio and check marks', () => {
     await page.goto('/ba/mulai');
     const radio = page.getByRole('radio').first();
     await radio.check();
-    const colours = await radio.evaluate((el) => ({
-      dot: getComputedStyle(el, '::before').backgroundColor,
-      fill: getComputedStyle(el).backgroundColor,
-    }));
-    expect(colours.dot).toBe('rgb(255, 255, 255)');
-    expect(colours.fill).toBe('rgb(23, 165, 127)');
+    // the fill eases in, so read it until it settles
+    await expect
+      .poll(() =>
+        radio.evaluate((el) => ({
+          dot: getComputedStyle(el, '::before').backgroundColor,
+          fill: getComputedStyle(el).backgroundColor,
+        })),
+      )
+      .toEqual({ dot: 'rgb(255, 255, 255)', fill: 'rgb(23, 165, 127)' });
   });
 });
 

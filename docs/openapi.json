@@ -7678,6 +7678,381 @@
         }
       }
     },
+    "/api/v1/insights": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Scorecard trend, competitor activity, traffic funnel and visit health",
+        "x-access": "MANAGER,SPV,SUPERADMIN",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "regionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 6,
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "months": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "scorecard": {
+                      "type": "object",
+                      "properties": {
+                        "byMonth": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "month": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}$"
+                              },
+                              "averagePercent": {
+                                "type": ["number", "null"]
+                              },
+                              "cards": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "stores": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": ["month", "averagePercent", "cards", "stores"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "byRegion": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "regionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "regionName": {
+                                "type": "string"
+                              },
+                              "points": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "month": {
+                                      "type": "string",
+                                      "pattern": "^\\d{4}-\\d{2}$"
+                                    },
+                                    "averagePercent": {
+                                      "type": ["number", "null"]
+                                    }
+                                  },
+                                  "required": ["month", "averagePercent"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "latestPercent": {
+                                "type": ["number", "null"]
+                              }
+                            },
+                            "required": ["regionId", "regionName", "points", "latestPercent"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "questions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "yes": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "total": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "percent": {
+                                "type": ["number", "null"]
+                              }
+                            },
+                            "required": ["key", "label", "yes", "total", "percent"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "stores": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "outletId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "outletName": {
+                                "type": "string"
+                              },
+                              "regionName": {
+                                "type": "string"
+                              },
+                              "cards": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "latestPercent": {
+                                "type": ["number", "null"]
+                              },
+                              "previousPercent": {
+                                "type": ["number", "null"]
+                              },
+                              "delta": {
+                                "type": ["number", "null"]
+                              }
+                            },
+                            "required": [
+                              "outletId",
+                              "outletName",
+                              "regionName",
+                              "cards",
+                              "latestPercent",
+                              "previousPercent",
+                              "delta"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["byMonth", "byRegion", "questions", "stores"],
+                      "additionalProperties": false
+                    },
+                    "competitors": {
+                      "type": "object",
+                      "properties": {
+                        "reports": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "byBrand": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": ["key", "count"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "byType": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": ["key", "count"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "byMonth": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "month": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}$"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": ["month", "count"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["reports", "byBrand", "byType", "byMonth"],
+                      "additionalProperties": false
+                    },
+                    "traffic": {
+                      "type": "object",
+                      "properties": {
+                        "reports": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "visitors": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "approached": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "browsing": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "approachedPercent": {
+                          "type": ["number", "null"]
+                        },
+                        "browsingPercent": {
+                          "type": ["number", "null"]
+                        }
+                      },
+                      "required": [
+                        "reports",
+                        "visitors",
+                        "approached",
+                        "browsing",
+                        "approachedPercent",
+                        "browsingPercent"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "visits": {
+                      "type": "object",
+                      "properties": {
+                        "stores": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "outOfStock": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "noStockVisit": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "noScorecard": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "healthy": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "stores",
+                        "outOfStock",
+                        "noStockVisit",
+                        "noScorecard",
+                        "healthy"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["months", "scorecard", "competitors", "traffic", "visits"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {code, message, details, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message", "details", "requestId"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/kpis": {
       "get": {
         "tags": ["KPI"],

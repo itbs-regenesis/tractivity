@@ -122,7 +122,9 @@ export function StatCard({
     <Card className="gap-1 py-4">
       <CardContent className="grid gap-1 px-4">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <p className="num text-3xl font-bold tracking-tight">{value}</p>
+        <p className="num text-2xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-3xl">
+          {value}
+        </p>
         {delta}
         {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
       </CardContent>

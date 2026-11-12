@@ -16,13 +16,21 @@ const PHONES = [
   { name: '412x915', width: 412, height: 915 },
 ];
 const OTHERS = [
+  { name: 'small tablet 600x960', width: 600, height: 960 },
+  { name: 'tablet portrait 768x1024', width: 768, height: 1024 },
   { name: 'tablet portrait 800x1280', width: 800, height: 1280 },
+  { name: 'tablet landscape 1024x768', width: 1024, height: 768 },
   { name: 'tablet landscape 1280x800', width: 1280, height: 800 },
   { name: 'laptop 1366x768', width: 1366, height: 768 },
+  { name: 'laptop 1440x900', width: 1440, height: 900 },
   { name: 'desktop 1920x1080', width: 1920, height: 1080 },
 ];
 
-type Entry = { path: string; account: 'baView' | 'baCount' | 'manager' | 'spv'; day?: boolean };
+type Entry = {
+  path: string;
+  account: 'baView' | 'baCount' | 'manager' | 'spv' | 'superadmin';
+  day?: boolean;
+};
 const BA_PAGES: Entry[] = [
   { path: '/ba', account: 'baView', day: true },
   { path: '/ba/jual', account: 'baView', day: true },
@@ -46,6 +54,7 @@ const DASH_PAGES: Entry[] = [
   '/dasbor/klasifikasi',
   '/dasbor/aktivitas',
   '/dasbor/kunjungan',
+  '/dasbor/wawasan',
   '/dasbor/ekspor',
   '/dasbor/perhatian',
   '/dasbor/verifikasi',
@@ -293,5 +302,44 @@ test.describe('collision detector', () => {
         expect(found, `layout problems at ${size.name} (${scheme})`).toEqual([]);
       });
     }
+  }
+});
+
+// Revision 6: the same detector for the supervisor and the Superadmin, whose pages differ.
+const SPV_PAGES: Entry[] = [
+  '/dasbor',
+  '/dasbor/capaian',
+  '/dasbor/penjualan',
+  '/dasbor/traffic',
+  '/dasbor/stok-toko',
+  '/dasbor/stok-realtime',
+  '/dasbor/scorecard',
+  '/dasbor/kunjungan',
+  '/dasbor/wawasan',
+  '/dasbor/pengguna',
+  '/dasbor/akun',
+  '/dasbor/bantuan',
+].map((path) => ({ path, account: 'spv' as const }));
+const SUPERADMIN_PAGES: Entry[] = ['/dasbor/sistem', '/dasbor/wawasan', '/dasbor/pengguna'].map(
+  (path) => ({ path, account: 'superadmin' as const }),
+);
+
+test.describe('collision detector for the supervisor and the Superadmin', () => {
+  for (const size of [...PHONES, ...OTHERS]) {
+    test(`no overlapping controls, cut or spilling text at ${size.name}`, async ({
+      page,
+    }, info) => {
+      test.skip(info.project.name !== 'desktop', 'sizes are set by the test');
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: size.width, height: size.height });
+      const found: string[] = [];
+      for (const entry of [...SPV_PAGES, ...SUPERADMIN_PAGES]) {
+        await open(page, entry, info);
+        for (const problem of await findCollisions(page)) {
+          found.push(`${entry.account} ${entry.path}: ${problem}`);
+        }
+      }
+      expect(found, `layout problems at ${size.name}`).toEqual([]);
+    });
   }
 });

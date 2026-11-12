@@ -127,6 +127,7 @@ export const id = {
       classification: 'Klasifikasi toko',
       activity: 'Aktivitas',
       visits: 'Kunjungan toko',
+      insights: 'Wawasan',
       system: 'Sistem',
       groupMonitor: 'Pantau',
       groupStore: 'Toko',

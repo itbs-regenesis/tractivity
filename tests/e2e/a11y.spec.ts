@@ -19,6 +19,7 @@ const DASH_PAGES = [
   '/dasbor/klasifikasi',
   '/dasbor/aktivitas',
   '/dasbor/kunjungan',
+  '/dasbor/wawasan',
   '/dasbor/ekspor',
   '/dasbor/perhatian',
   '/dasbor/verifikasi',

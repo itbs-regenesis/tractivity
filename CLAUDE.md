@@ -198,3 +198,9 @@ Uriage figure first on the BA traffic screen), `seed:pilot` and `seed:production
 stock, the visit plan with alerts, the scorecard trend, competitor tags, four new exports, and backup download. Lesson: a
 `display: grid` span with `whitespace-nowrap` inside a table cell is measured wrongly by the table (the cell is narrower than its
 text); give such content `w-max`.
+
+Revision 6 (decisions D142 to D145, report `docs/REPORT_REVISI_6.md`): the read only Wawasan (insights) page and
+`/api/v1/insights` for staff, a scorecard score panel on the overview, and a responsive pass for all four roles (collision
+detector at 12 sizes in `fit.spec.ts`, `responsive.spec.ts` for dialogs and touch targets). Alerts stay in the app only and
+maintenance mode stays on the server. Lesson: a stat value in a narrow card overflowed (the card is measured, not the
+text), and tabs, segmented buttons and pager buttons were 36 to 40 px; give controls `min-h-11` and let big numbers wrap.

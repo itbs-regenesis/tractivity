@@ -238,3 +238,13 @@ perubahannya berlaku seketika.
 - **Ekspor**: Scorecard, Pengiriman dan pemindahan stok, Stok realtime, dan Klasifikasi toko.
 - **Tabel**: tabel panjang punya gulir sendiri di dalam kotaknya, kepala tabel tetap terlihat.
 - **Superadmin**: berkas cadangan dapat diunduh dari Sistem, Basis data (tercatat di log audit).
+
+### Baru di Revisi 6
+
+- **Wawasan** (SPV, Manager, Superadmin): menu baru di Pantau. Pilih wilayah dan periode (3, 6, 12, atau 24 bulan). Grafik garis
+  menunjukkan skor scorecard per bulan; pilih **Bandingkan dengan wilayah** untuk menambah garis putus-putus wilayah lain.
+  Di bawahnya: skor terakhir per wilayah, pertanyaan yang paling sering gagal, toko dari skor terendah beserta naik atau
+  turunnya, aktivitas kompetitor menurut merek, jenis, dan bulan, corong traffic, dan kesehatan kunjungan.
+- **Ringkasan**: panel skor scorecard enam bulan terakhir; ketuk **Buka semua** untuk Wawasan.
+- **Tampilan**: semua halaman BA, SPV, Manager, dan Superadmin diperiksa di ponsel, tablet kecil, tablet, laptop, dan desktop.
+  Tab, tombol segmen, dan tombol halaman kini cukup besar untuk jari.

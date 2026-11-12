@@ -99,6 +99,10 @@ export const idHelp = {
       a: 'Catatan terbaru BA dan SPV dalam 14 hari terakhir: hari kerja dibuka atau ditutup, penjualan, Data traffic, kunjungan stok, dan scorecard. Halaman memperbarui diri tiap beberapa detik; saring menurut jenis atau wilayah.',
     },
     {
+      q: 'Apa isi halaman Wawasan?',
+      a: 'Untuk SPV, Manager, dan Superadmin. Grafik skor scorecard per bulan (bisa dibandingkan dengan satu wilayah), pertanyaan yang paling sering gagal, toko dari skor terendah beserta naik atau turunnya, aktivitas kompetitor menurut merek, jenis, dan bulan, corong traffic, dan jumlah toko yang perlu dikunjungi. Semuanya dihitung dari data yang sudah dicatat; halaman ini tidak mengubah apa pun.',
+    },
+    {
       q: 'Apa yang bisa dilakukan Superadmin?',
       a: 'Semua yang dapat dilakukan Manager, ditambah halaman Sistem (kondisi aplikasi dan basis data, sesi masuk, akun terkunci, percobaan masuk) dan mengatur kata sandi akun mana pun dari halaman Pengguna. Akun Superadmin tidak terlihat oleh Manager.',
     },

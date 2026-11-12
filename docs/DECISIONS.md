@@ -902,3 +902,34 @@ tidak saling menimpa; tabel di dalam pembungkus punya gulir vertikal sendiri (ma
 yang menempel; nomor urut pertanyaan scorecard berupa 1, 2, 3 (nomor tersimpan dihitung dari posisi); pilihan bagian memakai
 dropdown aplikasi, bukan daftar bawaan peramban yang hitam; tanda pada radio dan kotak centang putih di atas hijau merek; kartu
 "Transaksi Uriage dari catatan penjualanmu" menjadi kartu pertama di layar Traffic BA.
+
+## Revisi 6 (D142 sampai D145)
+
+Wawasan untuk SPV, Manager, dan Superadmin, dan responsivitas di semua antarmuka. Atas permintaan pemilik: peringatan tetap
+hanya di aplikasi (tanpa surel atau WhatsApp), mode pemeliharaan tetap lewat server (`MAINTENANCE=on`).
+
+**D142. Halaman Wawasan.** `/dasbor/wawasan` (SPV, Manager, Superadmin; semua baca-saja) dan `GET /api/v1/insights`
+(`wilayah`, `bulan` 3 sampai 24). Isinya: tren skor scorecard per bulan (garis tebal untuk semua toko, garis putus-putus untuk satu
+wilayah pembanding yang dipilih), skor terakhir per wilayah, pertanyaan dengan persen Ya terendah, toko menurut skor terakhir
+dengan selisih terhadap scorecard sebelumnya, aktivitas kompetitor menurut merek, jenis, dan bulan, corong traffic (persen
+didekati dan persen melihat tanpa membeli), dan kesehatan kunjungan (jumlah toko aman, habis, belum dihitung, belum dinilai).
+Semua dihitung dari catatan yang sudah ada; tidak ada tabel baru dan tidak ada tulisan ke basis data. Pengelompokan dilakukan
+di kode (sekitar 70 toko), dari satu kueri per sumber. Cara mengubah: `src/server/services/insights.ts`.
+
+**D143. Tren scorecard di Ringkasan.** Panel garis skor enam bulan terakhir di kolom kanan Ringkasan, dengan tautan ke Wawasan.
+Grafik garis (`score-chart.tsx`) dimuat malas seperti grafik lain; sumbu 0 sampai 100 persen, bulan tanpa scorecard memberi
+celah (bukan nol), dan ada tabel tersembunyi untuk pembaca layar. Dua garis dibedakan oleh gaya (tebal dan putus-putus), bukan
+hanya warna.
+
+**D144. Responsivitas semua peran.** Pemeriksa tabrakan (`fit.spec.ts`) kini berjalan di 12 ukuran (ponsel 320, 360, 390, 412;
+tablet kecil 600; tablet 768, 800, 1024, 1280; laptop 1366, 1440; desktop 1920), untuk BA, Manager, SPV, dan Superadmin
+(halaman Sistem). `responsive.spec.ts` memeriksa dialog (pengiriman atau pemindahan, pertanyaan scorecard) muat di layar dan
+tombol Simpan terjangkau, serta ukuran sasaran sentuh di ponsel (BA 48 px, dasbor 44 px). Temuan yang diperbaiki: angka kartu
+ringkasan meluap di kartu sempit (kini `text-2xl` di ponsel dan membungkus bila perlu; kisi kartu di Wawasan menyesuaikan
+lebar), tab 39 px menjadi 44 px, tombol segmen kecil dan tombol halaman 40 px menjadi 44 px, tag kompetitor BA 44 px menjadi
+48 px.
+
+**D145. Ringkasan bulanan satu halaman: belum dibuat.** Itu laporan cetak satu lembar per wilayah atau toko untuk rapat dengan
+Guardian atau manajemen (capaian KPI, skor scorecard, traffic, kesehatan stok) supaya tidak perlu menggabungkan beberapa
+ekspor. Halaman Wawasan sudah memuat bahan-bahannya; mengubahnya menjadi lembar cetak tinggal bergantung pada kebutuhan
+rapat, jadi dibuat bila pemilik meminta.

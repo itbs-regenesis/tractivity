@@ -15,6 +15,7 @@ pengguna, dan pengelola server; dokumen teknis untuk pengembang berbahasa Inggri
 | [`REPORT_REVISI_3.md`](REPORT_REVISI_3.md) | Pilot dengan data nyata: tipografi, kontrol, `pilot:init` |
 | [`REPORT_REVISI_4.md`](REPORT_REVISI_4.md) | Superadmin, scorecard, klasifikasi toko, stok realtime, shift, penyempurnaan UI dan keamanan |
 | [`REPORT_REVISI_5.md`](REPORT_REVISI_5.md) | Koreksi tampilan, dua seed data, pengiriman dan pemindahan stok, kunjungan toko, ekspor baru |
+| [`REPORT_REVISI_6.md`](REPORT_REVISI_6.md) | Halaman Wawasan, tren scorecard di Ringkasan, responsivitas semua peran |
 | [`REPORT_VERIFIKASI_PILOT.md`](REPORT_VERIFIKASI_PILOT.md) | Verifikasi sebelum pilot: tumpukan Docker, pemindaian keamanan, hasil tes |
 
 ## Untuk pengguna

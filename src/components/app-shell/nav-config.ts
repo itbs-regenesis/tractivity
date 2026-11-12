@@ -12,6 +12,7 @@ import {
   House,
   Layers,
   LayoutDashboard,
+  Lightbulb,
   type LucideIcon,
   PackageSearch,
   Receipt,
@@ -72,6 +73,7 @@ const DASH_NAV: NavItem[] = [
   },
   { href: '/dasbor/stok-toko', label: id.nav.dash.stock, icon: Store, group: 'store' },
   { href: '/dasbor/scorecard', label: id.nav.dash.scorecard, icon: ClipboardCheck, group: 'store' },
+  { href: '/dasbor/wawasan', label: id.nav.dash.insights, icon: Lightbulb, group: 'monitor' },
   { href: '/dasbor/kunjungan', label: id.nav.dash.visits, icon: CalendarClock, group: 'store' },
   {
     href: '/dasbor/klasifikasi',

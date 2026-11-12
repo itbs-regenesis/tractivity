@@ -49,6 +49,7 @@ import * as guardianReportsIdMatches from '@/app/api/v1/guardian/reports/[id]/ma
 import * as guardianReportsId from '@/app/api/v1/guardian/reports/[id]/route';
 import * as guardianReports from '@/app/api/v1/guardian/reports/route';
 import * as history from '@/app/api/v1/history/route';
+import * as insights from '@/app/api/v1/insights/route';
 import * as kpisIdDeactivate from '@/app/api/v1/kpis/[id]/deactivate/route';
 import * as kpisIdHistory from '@/app/api/v1/kpis/[id]/history/route';
 import * as kpisId from '@/app/api/v1/kpis/[id]/route';
@@ -168,6 +169,7 @@ const MODULES: Array<Record<string, unknown>> = [
   guardianReportsIdMapping,
   guardianReportsIdMatches,
   history,
+  insights,
   kpis,
   kpisId,
   kpisIdDeactivate,

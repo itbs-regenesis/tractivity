@@ -35,6 +35,7 @@ import type {
   TrendPointDto,
 } from '@/lib/api-schemas-dash';
 import type { StockWatchDto } from '@/lib/api-schemas-field';
+import type { ScorecardTrendDto } from '@/lib/api-schemas-ops';
 import { useCooldown } from '@/lib/cooldown';
 import { formatDecimal, formatMonth, formatNumber, formatTime } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
@@ -242,6 +243,58 @@ function StockPanel() {
               </li>
             ) : null}
           </ul>
+        )
+      ) : null}
+    </Panel>
+  );
+}
+
+const ScoreChart = dynamic(() => import('@/components/charts/score-chart'), {
+  ssr: false,
+  loading: () => <ChartSkeleton />,
+});
+
+/** The store scorecard score over the last six months, with a way into the full insights page. */
+function ScorePanel() {
+  const n = t.admin.insights;
+  const trend = useAsync(
+    () => api<ScorecardTrendDto>('GET', '/scorecards/trend', { query: { months: 6 } }),
+    [],
+  );
+  const rows =
+    trend.status === 'ready'
+      ? trend.data.points.map((p) => ({
+          name: formatMonth(p.month),
+          overall: p.averagePercent,
+          compare: null,
+        }))
+      : [];
+  return (
+    <Panel
+      title={n.score.title}
+      status={trend.status}
+      skeleton="chart"
+      onRetry={trend.reload}
+      errorTitle={n.loadFailed}
+      action={
+        <Link
+          href="/dasbor/wawasan"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text"
+        >
+          {t.dash.attention.openAll}
+        </Link>
+      }
+    >
+      {trend.status === 'ready' ? (
+        rows.length === 0 ? (
+          <EmptyLine title={n.score.empty} />
+        ) : (
+          <ScoreChart
+            rows={rows}
+            label={n.score.chart}
+            overallLabel={n.score.all}
+            compareLabel={null}
+          />
         )
       ) : null}
     </Panel>
@@ -638,6 +691,7 @@ export function OverviewScreen({
         <div className="grid content-start gap-6">
           <LivePanel />
           <StockPanel />
+          <ScorePanel />
           <AttentionPanel />
         </div>
       </div>

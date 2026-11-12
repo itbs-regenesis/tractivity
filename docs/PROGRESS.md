@@ -181,3 +181,7 @@ aktivitas, shift kerja, dua catatan Data Traffic, Poppins dan perbaikan GSM, tau
 `pilot:update` dan `seed:qa`, standar repositori (README, CONTRIBUTING, SECURITY, CHANGELOG, CI). Keputusan D125 sampai D136.
 **Pengujian**: 477 unit, 1.191 integrasi, e2e 283 lulus dan satu tes waktu tugas panjang tema yang masih marginal. Belum dijalankan:
 pemindai keamanan ulang, uji beban, CI, server Ubuntu, tablet. Rincian: `docs/REPORT_REVISI_4.md`.
+
+**Revisi 6 (12 November)**: halaman Wawasan untuk SPV, Manager, dan Superadmin (`/dasbor/wawasan`, `/api/v1/insights`), panel
+tren scorecard di Ringkasan, dan pemeriksaan responsivitas semua peran di 12 ukuran dengan perbaikan sasaran sentuh dan angka
+kartu yang meluap. Keputusan D142 sampai D145. Rincian dan hasil pengujian: `docs/REPORT_REVISI_6.md`.

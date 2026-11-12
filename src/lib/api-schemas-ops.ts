@@ -103,3 +103,73 @@ export const scorecardTrendQuery = z.object({
 // ---- backups the Superadmin may download
 export const backupParams = z.object({ name: z.string().regex(/^[A-Za-z0-9._-]{1,120}$/) });
 export const dateRangeQuery = z.object({ from: dateText().optional(), to: dateText().optional() });
+
+// ---- insights for the dashboards (Revision 6)
+const monthText = () => z.string().regex(/^\d{4}-\d{2}$/);
+export const insightsDto = z.object({
+  months: z.number().int(),
+  scorecard: z.object({
+    byMonth: z.array(
+      z.object({
+        month: monthText(),
+        averagePercent: z.number().nullable(),
+        cards: z.number().int(),
+        stores: z.number().int(),
+      }),
+    ),
+    byRegion: z.array(
+      z.object({
+        regionId: uuid(),
+        regionName: z.string(),
+        points: z.array(z.object({ month: monthText(), averagePercent: z.number().nullable() })),
+        latestPercent: z.number().nullable(),
+      }),
+    ),
+    questions: z.array(
+      z.object({
+        key: z.string(),
+        label: z.string(),
+        yes: z.number().int(),
+        total: z.number().int(),
+        percent: z.number().nullable(),
+      }),
+    ),
+    stores: z.array(
+      z.object({
+        outletId: uuid(),
+        outletName: z.string(),
+        regionName: z.string(),
+        cards: z.number().int(),
+        latestPercent: z.number().nullable(),
+        previousPercent: z.number().nullable(),
+        delta: z.number().nullable(),
+      }),
+    ),
+  }),
+  competitors: z.object({
+    reports: z.number().int(),
+    byBrand: z.array(z.object({ key: z.string(), count: z.number().int() })),
+    byType: z.array(z.object({ key: z.string(), count: z.number().int() })),
+    byMonth: z.array(z.object({ month: monthText(), count: z.number().int() })),
+  }),
+  traffic: z.object({
+    reports: z.number().int(),
+    visitors: z.number().int(),
+    approached: z.number().int(),
+    browsing: z.number().int(),
+    approachedPercent: z.number().nullable(),
+    browsingPercent: z.number().nullable(),
+  }),
+  visits: z.object({
+    stores: z.number().int(),
+    outOfStock: z.number().int(),
+    noStockVisit: z.number().int(),
+    noScorecard: z.number().int(),
+    healthy: z.number().int(),
+  }),
+});
+export type InsightsDto = z.infer<typeof insightsDto>;
+export const insightsQuery = z.object({
+  regionId: uuid().optional(),
+  months: z.coerce.number().int().min(3).max(24).default(6),
+});

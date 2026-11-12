@@ -48,7 +48,7 @@ export function Segmented<T extends string>({
               onClick={() => onChange(option.value)}
               className={cn(
                 'rounded-full text-sm font-bold whitespace-nowrap outline-none transition-[background-color,color,transform] duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.97]',
-                track ? 'min-h-9 px-3.5' : 'min-h-11 border px-4',
+                track ? 'min-h-11 px-3.5' : 'min-h-11 border px-4',
                 on
                   ? track
                     ? 'bg-card text-primary-text clay-flat'

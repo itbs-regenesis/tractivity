@@ -63,6 +63,7 @@ export function Pagination({
           size="sm"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
+          className="h-11"
           aria-label={t.pagination.previous}
         >
           <ChevronLeft aria-hidden="true" />
@@ -86,7 +87,7 @@ export function Pagination({
                   aria-current={p === page ? 'page' : undefined}
                   onClick={() => onPageChange(p)}
                   className={cn(
-                    'num h-10 min-w-10 rounded-xl px-2 text-sm font-bold transition-[background-color,color,transform] duration-150 active:scale-95',
+                    'num h-11 min-w-11 rounded-xl px-2 text-sm font-bold transition-[background-color,color,transform] duration-150 active:scale-95',
                     p === page
                       ? 'bg-primary text-primary-foreground clay-flat'
                       : 'text-foreground hover:bg-accent',
@@ -104,6 +105,7 @@ export function Pagination({
           size="sm"
           disabled={page >= pageCount}
           onClick={() => onPageChange(page + 1)}
+          className="h-11"
           aria-label={t.pagination.next}
         >
           <span className="max-sm:sr-only">{t.pagination.next}</span>

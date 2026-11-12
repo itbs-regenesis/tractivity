@@ -3,6 +3,21 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). Tiap revisi punya laporan
 lengkap di `docs/` dan keputusan terkait di [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
+## Revisi 6, 12 November 2026 (D142 sampai D145)
+
+Laporan: [`docs/REPORT_REVISI_6.md`](docs/REPORT_REVISI_6.md).
+
+### Ditambahkan
+
+- Halaman **Wawasan** (`/dasbor/wawasan`, `GET /api/v1/insights`) untuk SPV, Manager, dan Superadmin: tren skor scorecard
+  (garis, dengan wilayah pembanding), pertanyaan paling sering gagal, toko menurut skor, aktivitas kompetitor, corong traffic,
+  kesehatan kunjungan. Panel skor scorecard di Ringkasan.
+
+### Diperbaiki
+
+- Responsivitas semua peran: angka kartu yang meluap di kartu sempit; tab, tombol segmen, tombol halaman, dan tag kompetitor
+  BA diperbesar ke sasaran sentuh yang cukup. Pemeriksa tabrakan kini 12 ukuran untuk BA, Manager, SPV, dan Superadmin.
+
 ## Revisi 5, 12 November 2026 (D137 sampai D141)
 
 Laporan: [`docs/REPORT_REVISI_5.md`](docs/REPORT_REVISI_5.md).

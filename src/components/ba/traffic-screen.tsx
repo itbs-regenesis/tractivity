@@ -323,7 +323,7 @@ export function TrafficScreen() {
                         })
                       }
                       className={cn(
-                        'min-h-11 rounded-full border px-4 text-sm font-bold transition-[background-color,transform] duration-150 active:scale-[0.96]',
+                        'min-h-12 rounded-full border px-4 text-sm font-bold transition-[background-color,transform] duration-150 active:scale-[0.96]',
                         on
                           ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-input bg-card text-foreground',
