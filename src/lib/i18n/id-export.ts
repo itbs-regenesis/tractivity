@@ -60,6 +60,7 @@ export const idExport = {
     note: 'Catatan',
     stockOutNote: 'Lama stok kosong (kata BA)',
     competitorActivity: 'Aktivitas kompetitor (kata BA)',
+    competitorTags: 'Aktivitas kompetitor (pilihan BA)',
     // stock visits
     qty: 'Sisa di rak',
     low: 'Menipis',
@@ -175,6 +176,22 @@ export const idExport = {
       'stok-harian': {
         title: 'Stok harian BA',
         body: 'Hitungan stok awal dan akhir tiap hari kerja per produk.',
+      },
+      scorecard: {
+        title: 'Scorecard toko',
+        body: 'Satu baris per kunjungan SPV: skor, jumlah foto, dan jawaban tiap pertanyaan.',
+      },
+      'pemindahan-stok': {
+        title: 'Pengiriman dan pemindahan stok',
+        body: 'Pengiriman masuk dan pemindahan antar toko yang dicatat SPV.',
+      },
+      'stok-realtime': {
+        title: 'Stok realtime',
+        body: 'Perkiraan stok tiap toko per produk saat diunduh. Selalu lengkap, tidak mengikuti periode.',
+      },
+      klasifikasi: {
+        title: 'Klasifikasi toko',
+        body: 'Kelas tiap toko, aturan yang cocok, dan nilai tiap variabel. Selalu lengkap.',
       },
       'ranking-ba': { title: 'Peringkat BA', body: 'Unit dan transaksi per BA.' },
       'ranking-outlet': { title: 'Peringkat outlet', body: 'Unit dan transaksi per outlet.' },

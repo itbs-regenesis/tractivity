@@ -863,3 +863,42 @@ cadangan, kunci, log, keluaran tes, dan hasil mentah pemindai; berkas berat yang
 `CHANGELOG.md`, CI GitHub (lint, tipe, tes unit, audit paket, build, tes integrasi, uji ujung ke ujung, pemindaian
 rahasia), Dependabot, templat PR, dan skrip `pnpm quality` serta `pnpm format:check`. Riwayat Git lama masih memuat
 berkas yang kini diabaikan; untuk repositori baru di GitHub gunakan riwayat bersih (lihat laporan Revisi 4).
+
+## Revisi 5 (D137 sampai D141)
+
+Koreksi tampilan dari peninjauan pemilik dan alat kerja SPV yang disetujui. Menu **Stok toko** (input hitungan SPV) dan
+**Stok realtime** (tampilan perkiraan) tetap dipisah atas keputusan pemilik; keduanya saling menautkan lewat Kunjungan toko.
+
+**D137. Dua seed data.** `pnpm seed:pilot` (seed 1, pilot dan QA): menjalankan `pilot:update` lalu `seed:qa`; semua bahan
+uji bertanda data contoh. `pnpm seed:production` (seed 2, naik ke produksi): memeriksa dulu (tanpa `--apply`), lalu menghapus
+semua baris data contoh, memastikan data dasar ada (31 SKU, pertanyaan scorecard, kelas dan variabel klasifikasi), dan
+memeriksa bahwa ada Manager dan Superadmin aktif serta tidak ada baris contoh tersisa. Hanya data nyata yang tertinggal.
+Memakai peran pemilik skema (peran aplikasi tidak boleh menghapus).
+
+**D138. Aktivitas kompetitor sebagai pilihan.** Selain teks bebas (D130), BA mengetuk pilihan merek (LRP, Bioderma, Cetaphil,
+Labore, ERHA, lainnya) dan jenis (promo, GWP, diskon, display baru, tenaga promosi). Disimpan sebagai tag `MEREK:JENIS`
+(`traffic_reports.competitor_tags`), ikut tiap versi, tampil di rincian dasbor dan ekspor, sehingga dapat dihitung per bulan.
+
+**D139. Pengiriman dan pemindahan stok.** SPV, Manager, dan Superadmin mencatat pengiriman masuk (dari Guardian) dan
+pemindahan antar toko (`stock_movements`, hanya-tambah, satu baris per produk, idempoten, diaudit). Tidak ada harga, pesanan,
+atau persetujuan. Stok realtime menambah dan mengurangi unit itu sesudah hitungan terakhir toko, sehingga angka tidak terus
+meleset. Ini melonggarkan batas "bukan pengelolaan stok" satu langkah lagi (dicatat dan disetujui pemilik). Saran pemindahan
+punya tombol "Catat pemindahan ini" yang mengisi formulir.
+
+**D140. Kunjungan toko dan peringatan.** Halaman `Kunjungan toko` mendaftar tiap toko dengan hitungan stok SPV terakhir,
+scorecard terakhir, dan tiga peringatan: ada produk habis, stok tidak dihitung 14 hari, tidak dinilai 30 hari. Urutan: paling
+banyak peringatan, lalu kelas tertinggi. Peringatan hanya tampil di aplikasi; belum ada pengiriman WhatsApp atau surel
+otomatis (butuh layanan luar atau nomor pengirim, melanggar aturan tanpa layanan pihak ketiga kecuali diputuskan lain).
+Panel Tren di Scorecard menampilkan rata-rata skor per bulan menurut filter wilayah dan outlet.
+
+**D141. Ekspor baru dan unduh cadangan.** Ekspor Scorecard (satu kolom per pertanyaan), Pengiriman dan pemindahan, Stok
+realtime, dan Klasifikasi (dua terakhir selalu lengkap). Superadmin dapat mengunduh berkas cadangan dari halaman Sistem
+(`/system/backups/{name}`: nama dibatasi huruf, angka, titik, strip, ekstensi cadangan; maksimal 200 MB; tercatat di log audit
+dengan nama dan ukuran). Compose memasang folder cadangan ke aplikasi sebagai baca-saja. Mode pemeliharaan dari layar **belum**
+dibuat: ia harus dibaca sebelum basis data (proxy), jadi tetap lewat `MAINTENANCE=on` di server.
+
+**Koreksi tampilan (tanpa nomor keputusan).** Sel tabel yang berisi `display: grid` bertanda nowrap kini `w-max` supaya kolom
+tidak saling menimpa; tabel di dalam pembungkus punya gulir vertikal sendiri (maks. 70 persen tinggi layar) dengan kepala tabel
+yang menempel; nomor urut pertanyaan scorecard berupa 1, 2, 3 (nomor tersimpan dihitung dari posisi); pilihan bagian memakai
+dropdown aplikasi, bukan daftar bawaan peramban yang hitam; tanda pada radio dan kotak centang putih di atas hijau merek; kartu
+"Transaksi Uriage dari catatan penjualanmu" menjadi kartu pertama di layar Traffic BA.

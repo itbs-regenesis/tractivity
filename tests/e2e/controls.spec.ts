@@ -45,6 +45,10 @@ test.describe('dropdown and calendar', () => {
   }, info) => {
     await startAs(page, info, 'manager');
     await page.goto('/dasbor/hari-libur');
+    // the list of BAs above the field arrives a moment after the page and pushes the field down;
+    // a calendar opened before that is placed for the old position
+    await expect(page.getByRole('checkbox').nth(1)).toBeVisible();
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
     const from = page.getByLabel('Dari');
     await from.click();
 

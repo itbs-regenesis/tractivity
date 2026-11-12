@@ -378,7 +378,7 @@ export function SalesScreen({ today, isManager }: { today: BusinessDate; isManag
                       header: t.dash.sales.time,
                       sortValue: (s) => s.serverTime,
                       cell: (s) => (
-                        <span className="num grid whitespace-nowrap">
+                        <span className="num grid w-max whitespace-nowrap">
                           <span>
                             {formatBusinessDate(s.businessDate, 'short')}{' '}
                             {formatTime(new Date(s.serverTime))}

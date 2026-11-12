@@ -224,3 +224,17 @@ perubahannya berlaku seketika.
   di menu kiri (laptop).
 - Bila halaman gagal dimuat atau server tidak terjangkau, tombol **Hubungi administrator sistem** membuka WhatsApp
   ke administrator.
+
+### Baru di Revisi 5
+
+- **Pengiriman dan pemindahan stok** (SPV, Manager): di Stok realtime, tombol **Catat pengiriman atau pemindahan**. Pilih
+  *Pengiriman masuk* (barang datang dari Guardian) atau *Pemindahan antar toko*, pilih toko dan produk, isi jumlah, simpan.
+  Dari tampilan **Per produk**, tombol **Catat pemindahan ini** mengisi formulir dari saran. Stok realtime lalu menyesuaikan.
+- **Kunjungan toko**: daftar kerja SPV. Toko dengan peringatan (ada yang habis, stok lama tidak dihitung, lama tidak dinilai)
+  di atas; tombol **Hitung stok** dan **Isi scorecard** langsung membuka formulirnya.
+- **Tren scorecard**: panel di halaman Scorecard menunjukkan rata-rata skor per bulan menurut filter.
+- **BA, Data traffic**: kartu *Transaksi Uriage dari catatan penjualanmu* kini paling atas. Ketuk pilihan merek dan jenis
+  aktivitas kompetitor yang kamu lihat (promo, GWP, diskon, display baru, tenaga promosi); penjelasan bebas tetap boleh.
+- **Ekspor**: Scorecard, Pengiriman dan pemindahan stok, Stok realtime, dan Klasifikasi toko.
+- **Tabel**: tabel panjang punya gulir sendiri di dalam kotaknya, kepala tabel tetap terlihat.
+- **Superadmin**: berkas cadangan dapat diunduh dari Sistem, Basis data (tercatat di log audit).

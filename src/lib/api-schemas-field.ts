@@ -2,7 +2,9 @@
  * API contracts for field data: Data Traffic (the BA) and stock visits (the SPV). Every record
  * carries its two clocks (capturedAt, recordedAt) and who recorded it, see D103.
  */
+
 import { z } from 'zod';
+import { isCompetitorTag } from '@/domain/competitor';
 import { dateText, iso, page, pageQuery, uuid } from './api-schemas';
 
 const count = () => z.number().int().min(0).max(100000);
@@ -21,6 +23,8 @@ export const trafficBody = z.object({
   /** Uriage purchases the shop counted itself, when the BA can read it from the cashier. */
   storeUriageTransactions: count().nullable().optional(),
   note: z.string().trim().max(300).optional(),
+  /** Tapped tags "BRAND:TYPE" of what competitors do (D138). */
+  competitorTags: z.array(z.string().refine(isCompetitorTag, 'unknown_tag')).max(30).optional(),
   /** How long a product has been out of stock at the shop, if any (free text, D129). */
   stockOutNote: z.string().trim().max(500).optional(),
   /** What competitors do at the shop: promo, gift with purchase and so on (free text, D129). */
@@ -58,6 +62,7 @@ export const trafficDayDto = z.object({
       note: z.string().nullable(),
       stockOutNote: z.string().nullable(),
       competitorActivity: z.string().nullable(),
+      competitorTags: z.array(z.string()),
     })
     .nullable(),
   trail: recordTrailDto.nullable(),
@@ -103,6 +108,7 @@ export const trafficRevisionDto = trafficFigures.extend({
   note: z.string().nullable(),
   stockOutNote: z.string().nullable(),
   competitorActivity: z.string().nullable(),
+  competitorTags: z.array(z.string()),
   trail: recordTrailDto,
 });
 export const trafficRevisionsDto = z.object({ items: z.array(trafficRevisionDto) });

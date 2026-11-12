@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { api } from '@/lib/api-client';
+import { api, apiDownload } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { SessionRowDto, SystemInfoDto } from '@/lib/api-schemas-store';
 import { formatBytes, formatDateTime, formatNumber } from '@/lib/format';
@@ -384,6 +384,31 @@ function Security() {
   );
 }
 
+function BackupDownload({ name }: { name: string }) {
+  const { toast } = useToast();
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      loading={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await apiDownload(`/system/backups/${encodeURIComponent(name)}`);
+          toast({ tone: 'success', title: a.database.downloaded });
+        } catch (e) {
+          toast({ tone: 'error', title: describeError(e) });
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {a.database.download}
+    </Button>
+  );
+}
+
 function Database() {
   const info = useSystemInfo();
   const d = info.status === 'ready' ? info.data : null;
@@ -435,6 +460,11 @@ function Database() {
                     header: a.database.backupCol.size,
                     align: 'right',
                     cell: (r) => <span className="num">{formatBytes(r.sizeBytes)}</span>,
+                  },
+                  {
+                    key: 'download',
+                    header: a.database.backupCol.action,
+                    cell: (r) => <BackupDownload name={r.name} />,
                   },
                   {
                     key: 'time',

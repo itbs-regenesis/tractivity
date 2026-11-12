@@ -89,7 +89,9 @@ const RULES: Rule[] = [
     id: 'no-order-features',
     message:
       'Orders, prices, promotions, restock, returns and approvals are deliberately not part of this product (spec section 1).',
-    pattern: /(promotion|discount|stock_movements|sales_orders|unitPrice)/i,
+    // stock_movements was on this list until the owner approved recording deliveries and transfers
+    // (D139): units and places only, no price, order or approval
+    pattern: /(promotion|discount|sales_orders|unitPrice)/i,
     scope: ['src/'],
   },
   {

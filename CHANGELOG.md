@@ -3,6 +3,26 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). Tiap revisi punya laporan
 lengkap di `docs/` dan keputusan terkait di [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
+## Revisi 5, 12 November 2026 (D137 sampai D141)
+
+Laporan: [`docs/REPORT_REVISI_5.md`](docs/REPORT_REVISI_5.md).
+
+### Ditambahkan
+
+- `pnpm seed:pilot` dan `pnpm seed:production` (dua seed data).
+- Pencatatan pengiriman dan pemindahan stok yang ikut menghitung Stok realtime; halaman Kunjungan toko dengan peringatan;
+  tren skor scorecard; tag aktivitas kompetitor; ekspor Scorecard, Pengiriman dan pemindahan, Stok realtime, Klasifikasi;
+  unduh cadangan untuk Superadmin.
+
+### Diperbaiki
+
+- Kolom tabel yang saling menimpa, nomor pertanyaan scorecard dari 1, daftar pilihan hitam bawaan peramban, tanda radio
+  dan kotak centang putih, kartu penjualan Uriage di atas pada Traffic BA, gulir vertikal sendiri pada tabel.
+
+### Migrasi
+
+- `0006_revision_4_movements_tags`: `stock_movements` (hanya-tambah) dan `traffic_reports.competitor_tags`.
+
 ## Revisi 4, 12 November 2026 (D125 sampai D136)
 
 Laporan: [`docs/REPORT_REVISI_4.md`](docs/REPORT_REVISI_4.md).

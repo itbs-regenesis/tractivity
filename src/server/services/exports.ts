@@ -22,6 +22,12 @@ import {
   usersTable,
   wib,
 } from './exports-data';
+import {
+  classificationTable,
+  movementsTable,
+  realtimeStockTable,
+  scorecardsTable,
+} from './exports-rev4';
 import { salesLogRows } from './sales';
 import type { Actor } from './users';
 
@@ -48,6 +54,10 @@ export const EXPORT_KINDS = [
   'kpi',
   'target',
   'log-audit',
+  'scorecard',
+  'pemindahan-stok',
+  'stok-realtime',
+  'klasifikasi',
 ] as const;
 export type ExportKind = (typeof EXPORT_KINDS)[number];
 
@@ -69,6 +79,8 @@ export const isManagerOnlyExport = (kind: ExportKind): boolean =>
 
 /** Data that does not depend on the period: the master data and the accounts. */
 export const WHOLE_EXPORTS: readonly ExportKind[] = [
+  'stok-realtime',
+  'klasifikasi',
   'pengguna',
   'wilayah-outlet',
   'produk',
@@ -95,6 +107,10 @@ export function allExportKinds(role: UserRole): ExportKind[] {
     'kpi',
     'target',
     'log-audit',
+    'scorecard',
+    'pemindahan-stok',
+    'stok-realtime',
+    'klasifikasi',
   ];
   return order.filter((kind) => isManagerRole(role) || !isManagerOnlyExport(kind));
 }
@@ -408,6 +424,14 @@ export async function buildTable(
       return targetsTable(db);
     case 'log-audit':
       return auditTable(db, range);
+    case 'scorecard':
+      return scorecardsTable(db, range, filter);
+    case 'pemindahan-stok':
+      return movementsTable(db, range, filter);
+    case 'stok-realtime':
+      return realtimeStockTable(db, new Date());
+    case 'klasifikasi':
+      return classificationTable(db, new Date());
     default:
       throw new AppError('NOT_FOUND');
   }

@@ -144,6 +144,8 @@ On Windows, Git Bash rewrites arguments that start with `/`; use `MSYS_NO_PATHCO
 
 - Build anything from the "not built" list in the spec (orders, prices, promotions, stock
   management, restock, returns, approvals, GPS, leads, push, barcode scanning UI).
+  Approved exceptions: read only live store stock and the record of deliveries and transfers (D126, D139),
+  which have no price, order or approval.
 - Update or delete `audit_log` rows, or delete sales or sale items (void instead).
 - Trust the client: the server validates and decides business date, shift and permissions.
 - Business logic in route handlers, or authorization only in the UI.
@@ -189,3 +191,10 @@ administrator's WhatsApp, the data update scripts (`pilot:update`, `seed:qa`), a
 CONTRIBUTING, SECURITY, CHANGELOG, CI). Lessons: a route handler that builds the service input field by field silently
 drops a new field (the shift was lost until the end to end test caught it), so new fields need an end to end check;
 and a modal Radix menu locks the page scroll, which moves a table sideways by the scrollbar width.
+
+Revision 5 (decisions D137 to D141, report `docs/REPORT_REVISI_5.md`): the owner's review corrections (table cells that
+overlapped, scorecard numbering from 1, no native dark lists, white radio marks, tables that scroll inside their wrapper, the
+Uriage figure first on the BA traffic screen), `seed:pilot` and `seed:production` (the two seeds), deliveries and transfers of
+stock, the visit plan with alerts, the scorecard trend, competitor tags, four new exports, and backup download. Lesson: a
+`display: grid` span with `whitespace-nowrap` inside a table cell is measured wrongly by the table (the cell is narrower than its
+text); give such content `w-max`.

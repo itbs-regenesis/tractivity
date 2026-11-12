@@ -1,6 +1,7 @@
-import { and, asc, desc, eq, gte, ilike, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
 import { addDays, businessDateOf } from '@/domain/dates';
 import { AppError } from '@/domain/errors';
+import { movementEffect } from '@/domain/stock-movement';
 import type {
   ProductStockDto,
   StockLineDto,
@@ -17,6 +18,7 @@ import {
   sales,
   shifts,
   stockCounts,
+  stockMovements,
   stockVisitItems,
   stockVisits,
 } from '../db/schema';
@@ -132,15 +134,56 @@ async function loadEstimates(db: Db, now: Date, outletIds: readonly string[] | n
     soldBy.set(key, list);
   }
 
+  // units that came in or went out of a store after its last count (D139)
+  const movedBy = new Map<string, Array<{ effect: number; at: Date }>>();
+  if (oldest) {
+    const moves = await db
+      .select()
+      .from(stockMovements)
+      .where(
+        and(
+          gte(stockMovements.occurredAt, oldest),
+          wanted
+            ? or(
+                inArray(stockMovements.toOutletId, wanted),
+                inArray(stockMovements.fromOutletId, wanted),
+              )
+            : undefined,
+        ),
+      );
+    for (const move of moves) {
+      for (const outletId of new Set([move.toOutletId, move.fromOutletId])) {
+        if (!outletId) continue;
+        const effect = movementEffect(
+          {
+            kind: move.kind as 'DELIVERY' | 'TRANSFER',
+            fromOutletId: move.fromOutletId,
+            toOutletId: move.toOutletId,
+            qty: move.qty,
+          },
+          outletId,
+        );
+        const key = `${outletId}:${move.productId}`;
+        const list = movedBy.get(key) ?? [];
+        list.push({ effect, at: move.occurredAt });
+        movedBy.set(key, list);
+      }
+    }
+  }
+
   const estimates = new Map<string, Estimate>();
   for (const [key, entry] of base) {
     const sold = (soldBy.get(key) ?? [])
       .filter((s) => s.at > entry.at)
       .reduce((sum, s) => sum + s.qty, 0);
+    const moved = (movedBy.get(key) ?? [])
+      .filter((m) => m.at > entry.at)
+      .reduce((sum, m) => sum + m.effect, 0);
     estimates.set(key, {
       outletId: entry.outletId,
       productId: entry.productId,
-      qty: Math.max(0, entry.qty - sold),
+      qty: Math.max(0, entry.qty - sold + moved),
+      movedSince: moved,
       countedQty: entry.qty,
       soldSince: sold,
       countedAt: entry.at.toISOString(),
@@ -279,6 +322,7 @@ export async function getStoreStockDetail(
       qty: estimate.qty,
       countedQty: estimate.countedQty,
       soldSince: estimate.soldSince,
+      movedSince: estimate.movedSince,
       countedAt: estimate.countedAt,
       source: estimate.source,
       status: statusOf(estimate.qty, lowLevel),
@@ -372,4 +416,56 @@ export async function getProductStock(
     range: product.range,
     stores: rows,
   };
+}
+
+/** Every store and product with a count, for the Excel export: one estimate pass for all stores. */
+export async function getAllStockLines(db: Db, now: Date) {
+  const settings = await getSettings(db);
+  const [stores, productRows] = await Promise.all([
+    db
+      .select({ id: outlets.id, name: outlets.name, regionName: regions.name })
+      .from(outlets)
+      .innerJoin(regions, eq(regions.id, outlets.regionId))
+      .where(eq(outlets.isActive, true))
+      .orderBy(asc(regions.name), asc(outlets.name)),
+    db
+      .select({ id: products.id, name: products.name, range: products.range })
+      .from(products)
+      .where(eq(products.isActive, true))
+      .orderBy(asc(products.sortOrder), asc(products.name)),
+  ]);
+  const { estimates } = await loadEstimates(db, now, null);
+  const lines: Array<{
+    outletName: string;
+    regionName: string;
+    productName: string;
+    range: string;
+    qty: number;
+    countedQty: number;
+    soldSince: number;
+    movedSince: number;
+    countedAt: string;
+    source: Source;
+    status: StockLineDto['status'];
+  }> = [];
+  for (const store of stores) {
+    for (const product of productRows) {
+      const e = estimates.get(`${store.id}:${product.id}`);
+      if (!e) continue;
+      lines.push({
+        outletName: store.name,
+        regionName: store.regionName,
+        productName: product.name,
+        range: product.range,
+        qty: e.qty,
+        countedQty: e.countedQty,
+        soldSince: e.soldSince,
+        movedSince: e.movedSince,
+        countedAt: e.countedAt,
+        source: e.source,
+        status: statusOf(e.qty, settings.low_stock_units),
+      });
+    }
+  }
+  return lines;
 }

@@ -1,4 +1,4 @@
-import { readdir, stat } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { and, count, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import type { UserRole } from '@/domain/enums';
@@ -293,4 +293,40 @@ export async function listLoginActivity(
       at: r.createdAt.toISOString(),
     })),
   };
+}
+
+/**
+ * A backup file for the Superadmin to download (D141). The name must be one the backup listing
+ * shows (letters, digits, dot, dash and underscore, a backup extension), so no path can be built
+ * out of it; the download is written to the audit log with the name and size, never the content.
+ */
+export async function readBackup(
+  db: Db,
+  context: RequestContext,
+  name: string,
+): Promise<{ bytes: Buffer; name: string }> {
+  if (
+    !/^[A-Za-z0-9._-]{1,120}$/.test(name) ||
+    !/\.(dump|sql|gz|tar)$/i.test(name) ||
+    name.includes('..')
+  ) {
+    throw new AppError('NOT_FOUND');
+  }
+  const full = path.join(BACKUP_DIR, name);
+  let bytes: Buffer;
+  try {
+    const info = await stat(full);
+    if (!info.isFile() || info.size > 200_000_000) throw new AppError('NOT_FOUND');
+    bytes = await readFile(full);
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError('NOT_FOUND');
+  }
+  await writeAudit(db, context, {
+    action: 'system.backup_downloaded',
+    entityType: 'backup',
+    entityId: name,
+    after: { sizeBytes: bytes.length },
+  });
+  return { bytes, name };
 }

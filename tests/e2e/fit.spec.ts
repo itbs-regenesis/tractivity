@@ -45,6 +45,7 @@ const DASH_PAGES: Entry[] = [
   '/dasbor/scorecard/template',
   '/dasbor/klasifikasi',
   '/dasbor/aktivitas',
+  '/dasbor/kunjungan',
   '/dasbor/ekspor',
   '/dasbor/perhatian',
   '/dasbor/verifikasi',

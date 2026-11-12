@@ -34,6 +34,7 @@ export async function purgeDummy(
         union select id::text from traffic_reports where is_dummy
         union select id::text from stock_visits where is_dummy
         union select id::text from scorecards where is_dummy
+        union select id::text from stock_movements where is_dummy
         union select id::text from anomaly_flags where is_dummy
         union select id::text from guardian_reports where is_dummy`;
 
@@ -76,6 +77,12 @@ export async function purgeDummy(
       );
       await tx`delete from store_variable_values
         where set_by in (select id from dummy_users) or outlet_id in (select id from outlets where is_dummy)`;
+      await count(
+        'stock_movements',
+        tx`delete from stock_movements
+          where is_dummy or recorded_by in (select id from dummy_users)
+            or to_outlet_id in (select id from outlets where is_dummy)`,
+      );
       await tx`delete from stock_visit_items where visit_id in
         (select id from stock_visits where is_dummy or visited_by in (select id from dummy_users))`;
       await count(

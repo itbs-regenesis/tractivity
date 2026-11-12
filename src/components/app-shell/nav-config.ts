@@ -1,5 +1,6 @@
 import {
   Activity,
+  CalendarClock,
   CalendarOff,
   ClipboardCheck,
   ClipboardList,
@@ -71,6 +72,7 @@ const DASH_NAV: NavItem[] = [
   },
   { href: '/dasbor/stok-toko', label: id.nav.dash.stock, icon: Store, group: 'store' },
   { href: '/dasbor/scorecard', label: id.nav.dash.scorecard, icon: ClipboardCheck, group: 'store' },
+  { href: '/dasbor/kunjungan', label: id.nav.dash.visits, icon: CalendarClock, group: 'store' },
   {
     href: '/dasbor/klasifikasi',
     label: id.nav.dash.classification,

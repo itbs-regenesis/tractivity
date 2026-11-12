@@ -36,6 +36,8 @@ export function accountsFor(project: Project) {
     baDeact: `e2e-ba-deact-${project}`,
     /** Records the customer of a sale and Data Traffic (field data). */
     baField: `e2e-ba-field-${project}`,
+    /** Taps competitor tags on the Data Traffic screen. */
+    baTags: `e2e-ba-tags-${project}`,
     /** Chooses a work shift when opening the day, then writes the two Data Traffic notes. */
     baShift: `e2e-ba-shift-${project}`,
     /** Dashboards, injected session. */

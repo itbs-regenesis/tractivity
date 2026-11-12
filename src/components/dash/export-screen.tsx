@@ -27,8 +27,18 @@ const DAILY: Kind[] = [
   'ranking-region',
   'ranking-produk',
   'log-audit',
+  'scorecard',
+  'pemindahan-stok',
 ];
-const MASTER: Kind[] = ['pengguna', 'wilayah-outlet', 'produk', 'kpi', 'target'];
+const MASTER: Kind[] = [
+  'stok-realtime',
+  'klasifikasi',
+  'pengguna',
+  'wilayah-outlet',
+  'produk',
+  'kpi',
+  'target',
+];
 const PERSONAL = new Set<Kind>(['pelanggan', 'log-penjualan']);
 
 /** The first day of the month of a business date, so the default period is "this month". */

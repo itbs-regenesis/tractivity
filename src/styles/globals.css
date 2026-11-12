@@ -215,7 +215,8 @@
   input[type="checkbox"]::before,
   input[type="radio"]::before {
     content: "";
-    background-color: var(--primary-foreground);
+    /* white on the brand green: a mark, not text, so the 3:1 rule for graphics applies */
+    background-color: #fff;
     transform: scale(0);
     transition: transform var(--duration-fast) var(--ease-out);
   }

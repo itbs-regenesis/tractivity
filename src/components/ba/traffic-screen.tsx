@@ -13,6 +13,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  COMPETITOR_ACTIVITY_TYPES,
+  COMPETITOR_BRANDS,
+  COMPETITOR_TYPE_LABEL,
+} from '@/domain/competitor';
 import { trafficProblem } from '@/domain/field';
 import { api } from '@/lib/api-client';
 import type { TrafficTodayDto } from '@/lib/api-schemas-field';
@@ -21,6 +26,7 @@ import { formatNumber, formatTime } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
 import { useAsync } from '@/lib/use-async';
+import { cn } from '@/lib/utils';
 import { QtyStepper } from './qty-stepper';
 import { StickyAction } from './sticky-action';
 
@@ -32,6 +38,7 @@ type Draft = {
   note: string;
   stockOutNote: string;
   competitorActivity: string;
+  competitorTags: string[];
 };
 
 const EMPTY: Draft = {
@@ -42,6 +49,7 @@ const EMPTY: Draft = {
   note: '',
   stockOutNote: '',
   competitorActivity: '',
+  competitorTags: [],
 };
 
 function draftOf(data: TrafficTodayDto): Draft {
@@ -55,6 +63,7 @@ function draftOf(data: TrafficTodayDto): Draft {
         note: c.note ?? '',
         stockOutNote: c.stockOutNote ?? '',
         competitorActivity: c.competitorActivity ?? '',
+        competitorTags: c.competitorTags ?? [],
       }
     : EMPTY;
 }
@@ -178,6 +187,7 @@ export function TrafficScreen() {
         storeUriageTransactions: storeTxNumber,
         ...(draft.note.trim() ? { note: draft.note.trim() } : {}),
         ...(draft.stockOutNote.trim() ? { stockOutNote: draft.stockOutNote.trim() } : {}),
+        ...(draft.competitorTags.length > 0 ? { competitorTags: draft.competitorTags } : {}),
         ...(draft.competitorActivity.trim()
           ? { competitorActivity: draft.competitorActivity.trim() }
           : {}),
@@ -220,6 +230,18 @@ export function TrafficScreen() {
       />
 
       <div className="grid gap-3 rise-list">
+        <div className="grid gap-3 rounded-2xl bg-secondary p-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-sm font-semibold text-secondary-foreground">{t.ba.traffic.sales}</p>
+            <p className="num text-3xl font-bold text-secondary-foreground">
+              {formatNumber(data.uriageTransactions)}
+            </p>
+          </div>
+          <p className="num text-xs text-secondary-foreground">
+            {fill(t.ba.traffic.salesUnits, { n: formatNumber(data.uriageUnits) })}
+          </p>
+        </div>
+
         <CounterRow
           label={t.ba.traffic.visitors}
           hint={t.ba.traffic.visitorsHint}
@@ -238,18 +260,6 @@ export function TrafficScreen() {
           onChange={(n) => set({ browsing: n })}
           error={problem === 'browsing_over_visitors' ? t.ba.traffic.overVisitors : null}
         />
-
-        <div className="grid gap-3 rounded-2xl bg-secondary p-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="text-sm font-semibold text-secondary-foreground">{t.ba.traffic.sales}</p>
-            <p className="num text-3xl font-bold text-secondary-foreground">
-              {formatNumber(data.uriageTransactions)}
-            </p>
-          </div>
-          <p className="num text-xs text-secondary-foreground">
-            {fill(t.ba.traffic.salesUnits, { n: formatNumber(data.uriageUnits) })}
-          </p>
-        </div>
 
         <div className="grid gap-1.5 rounded-2xl bg-card p-4 clay-flat">
           <Label htmlFor={storeId}>{t.ba.traffic.storeTx}</Label>
@@ -286,6 +296,47 @@ export function TrafficScreen() {
             rows={2}
           />
         </div>
+
+        <fieldset className="grid gap-3 rounded-2xl bg-card p-4 clay-flat">
+          <legend className="sr-only">{t.ba.traffic.competitorTags}</legend>
+          <div className="grid gap-0.5">
+            <p className="text-sm font-semibold">{t.ba.traffic.competitorTags}</p>
+            <p className="text-xs text-muted-foreground">{t.ba.traffic.competitorTagsHint}</p>
+          </div>
+          {COMPETITOR_BRANDS.map((brand) => (
+            <div key={brand} className="grid gap-1.5">
+              <p className="text-xs font-bold">{brand}</p>
+              <div className="flex flex-wrap gap-2">
+                {COMPETITOR_ACTIVITY_TYPES.map((type) => {
+                  const tag = `${brand}:${type}`;
+                  const on = draft.competitorTags.includes(tag);
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() =>
+                        set({
+                          competitorTags: on
+                            ? draft.competitorTags.filter((x) => x !== tag)
+                            : [...draft.competitorTags, tag],
+                        })
+                      }
+                      className={cn(
+                        'min-h-11 rounded-full border px-4 text-sm font-bold transition-[background-color,transform] duration-150 active:scale-[0.96]',
+                        on
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-input bg-card text-foreground',
+                      )}
+                    >
+                      {COMPETITOR_TYPE_LABEL[type]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </fieldset>
 
         <div className="grid gap-1.5 rounded-2xl bg-card p-4 clay-flat">
           <Label htmlFor={competitorId}>{t.ba.traffic.competitor}</Label>

@@ -450,7 +450,14 @@ uji, dan semua data contoh QA bertanda *data contoh*: **sebelum dipakai sungguha
 `dc run --rm tools node_modules/.bin/tsx scripts/purge-dummy.ts --dry-run`, lalu jalankan tanpa `--dry-run`. Penghapusan
 memakai peran pemilik skema (peran aplikasi sengaja tidak boleh menghapus) dan tidak menyentuh data nyata.
 
-Penyebaran Revisi 4 belum diuji di server Ubuntu sungguhan; langkah di atas diuji pada basis data pengembangan dan tes.
+**Dua seed data (Revisi 5, D137).** Untuk pilot dan QA, satu perintah: `... tsx scripts/seed-pilot.ts --apply
+--credentials-out secrets/akun-pilot-qa.csv` (menjalankan `pilot-update` lalu `seed-qa`; tanpa `--apply` hanya menampilkan
+rencana). Untuk naik ke produksi: `... tsx scripts/seed-production.ts` (rencana), lalu `... seed-production.ts --apply`:
+menghapus semua data contoh, memastikan data dasar, dan memeriksa ada Manager dan Superadmin aktif. Revisi 5 menambah migrasi
+`0006` (pengiriman dan pemindahan stok, tag kompetitor) yang dijalankan otomatis oleh `update.sh`, dan memasang folder
+`backups` ke aplikasi sebagai baca-saja agar Superadmin dapat mengunduh cadangan.
+
+Penyebaran Revisi 4 dan 5 belum diuji di server Ubuntu sungguhan; langkah di atas diuji pada basis data pengembangan dan tes.
 
 ## 12. Pemantauan dan log
 

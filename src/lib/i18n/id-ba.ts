@@ -156,6 +156,9 @@ export const idBa = {
     stockOut: 'Sudah berapa lama stok kosong (jika ada)',
     stockOutPlaceholder: 'Misalnya: Cica Daily kosong sejak 3 hari lalu',
     competitor: 'Aktivitas kompetitor (LRP, Bioderma, Cetaphil, dll): promo, GWP, dll',
+    competitorTags: 'Aktivitas kompetitor yang kamu lihat',
+    competitorTagsHint:
+      'Ketuk yang ada hari ini. Boleh dikosongkan, dan boleh ditambah penjelasan di kotak bawah.',
     competitorPlaceholder: 'Misalnya: Bioderma ada promo beli 2 gratis 1',
     save: 'Simpan data traffic',
     saving: 'Menyimpan',

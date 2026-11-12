@@ -4,6 +4,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -98,6 +99,8 @@ export const trafficReports = pgTable(
     stockOutNote: text(),
     /** What competitors are doing at the shop: promo, gift with purchase and so on (D129). */
     competitorActivity: text(),
+    /** Tapped tags "BRAND:TYPE" of what competitors do (D138). */
+    competitorTags: jsonb().$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     capturedAt: ts().notNull(),
     recordedAt: ts().notNull().defaultNow(),
     recordedBy: fk()

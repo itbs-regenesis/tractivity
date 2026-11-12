@@ -18,6 +18,7 @@ const DASH_PAGES = [
   '/dasbor/scorecard/template',
   '/dasbor/klasifikasi',
   '/dasbor/aktivitas',
+  '/dasbor/kunjungan',
   '/dasbor/ekspor',
   '/dasbor/perhatian',
   '/dasbor/verifikasi',

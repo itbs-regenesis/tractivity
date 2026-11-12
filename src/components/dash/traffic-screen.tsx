@@ -14,6 +14,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
+import { competitorTagText } from '@/domain/competitor';
 import type { BusinessDate } from '@/domain/dates';
 import { api, apiDownload } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
@@ -93,7 +94,7 @@ function Gap({ day }: { day: TrafficDayDto }) {
 function Trail({ day }: { day: TrafficDayDto }) {
   if (!day.trail) return <span className="text-muted-foreground">{t.dash.traffic.notFilled}</span>;
   return (
-    <span className="num grid gap-0.5 whitespace-nowrap">
+    <span className="num grid w-max gap-0.5 whitespace-nowrap">
       <span>
         {formatTime(new Date(day.trail.recordedAt))} · {day.trail.recordedByName}
       </span>
@@ -118,6 +119,7 @@ function RevisionSheet({ day, onClose }: { day: TrafficDayDto | null; onClose: (
               storeUriageTransactions: number | null;
               note: string | null;
               stockOutNote: string | null;
+              competitorTags: string[];
               competitorActivity: string | null;
               trail: NonNullable<TrafficDayDto['trail']>;
             }>;
@@ -187,6 +189,21 @@ function RevisionSheet({ day, onClose }: { day: TrafficDayDto | null; onClose: (
                         {t.dash.traffic.stockOutNote}:{' '}
                       </span>
                       {r.stockOutNote}
+                    </p>
+                  ) : null}
+                  {r.competitorTags.length > 0 ? (
+                    <p className="flex flex-wrap items-center gap-1.5 text-sm">
+                      <span className="text-xs text-muted-foreground">
+                        {t.dash.traffic.competitorTags}:
+                      </span>
+                      {r.competitorTags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full bg-warm-soft px-2.5 py-0.5 text-xs font-bold text-warm"
+                        >
+                          {competitorTagText(tag)}
+                        </span>
+                      ))}
                     </p>
                   ) : null}
                   {r.competitorActivity ? (

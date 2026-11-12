@@ -23,6 +23,8 @@ export const stockLineDto = z.object({
   /** The last count, and what was sold after it. */
   countedQty: z.number().int(),
   soldSince: z.number().int(),
+  /** Units that came in (delivery, transfer in) minus units that went out since the count (D139). */
+  movedSince: z.number().int(),
   countedAt: iso(),
   /** BA_OPEN, BA_CLOSE or SPV: who counted. */
   source: z.enum(['BA_OPEN', 'BA_CLOSE', 'SPV']),

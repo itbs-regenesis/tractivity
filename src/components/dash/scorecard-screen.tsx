@@ -7,17 +7,47 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import type { BusinessDate } from '@/domain/dates';
 import { api } from '@/lib/api-client';
+import type { ScorecardTrendDto } from '@/lib/api-schemas-ops';
 import type { ScorecardDto } from '@/lib/api-schemas-store';
-import { formatBusinessDate, formatDateTime } from '@/lib/format';
+import { formatBusinessDate, formatDateTime, formatDecimal, formatMonth } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { FilterBar } from './filter-bar';
-import { EmptyLine, Panel } from './panels';
+import { BarList, EmptyLine, Panel } from './panels';
 import { SortableTable } from './sortable-table';
 import { filterQuery, useFilters } from './use-filters';
 
 const a = t.admin.scorecard;
+
+function TrendPanel({ regionId, outletId }: { regionId: string; outletId: string }) {
+  const tr = t.admin.trend;
+  const data = useAsync(
+    () =>
+      api<ScorecardTrendDto>('GET', '/scorecards/trend', {
+        query: { months: 12, ...(regionId && { regionId }), ...(outletId && { outletId }) },
+      }),
+    [regionId, outletId],
+  );
+  const points = data.status === 'ready' ? data.data.points : [];
+  return (
+    <Panel title={tr.title} status={data.status} onRetry={data.reload} errorTitle={tr.loadFailed}>
+      <div className="grid gap-3">
+        <p className="text-sm text-muted-foreground">{tr.hint}</p>
+        <BarList
+          rows={points.map((p) => ({
+            key: p.month,
+            label: formatMonth(p.month),
+            sublabel: fill(tr.cards, { n: p.cards, stores: p.stores }),
+            value: p.averagePercent ?? 0,
+          }))}
+          format={(value) => `${formatDecimal(value)}%`}
+          empty={<EmptyLine title={tr.empty} />}
+        />
+      </div>
+    </Panel>
+  );
+}
 
 export function ScoreBadge({
   card,
@@ -129,6 +159,7 @@ export function ScorecardScreen({ today, isManager }: { today: BusinessDate; isM
         show={{ region: true, outlet: true, ba: false }}
         defaultPreset="month"
       />
+      <TrendPanel regionId={query.regionId ?? ''} outletId={query.outletId ?? ''} />
       <Panel
         title={a.title}
         status={first.status}

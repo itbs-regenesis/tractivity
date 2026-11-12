@@ -18,6 +18,8 @@ import {
 } from '@/domain/classification';
 import type { ScorecardAnswers, ScorecardField, ScorecardFieldOptions } from '@/domain/scorecard';
 import { SCORECARD_KINDS } from '@/domain/scorecard';
+import { MOVEMENT_KINDS } from '@/domain/stock-movement';
+import { products } from './catalog';
 import { createdAt, day, fk, inList, pk, ts } from './columns';
 import { users } from './identity';
 import { outlets } from './org';
@@ -205,5 +207,47 @@ export const storeClassRules = pgTable(
   (t) => [
     index('store_class_rules_class_idx').on(t.classId),
     check('store_class_rules_match_chk', inList(t.match, ['ALL', 'ANY'])),
+  ],
+);
+
+/**
+ * Goods that came into a store (DELIVERY) or units moved between two stores (TRANSFER), one row per
+ * product (D139). Append only. The live stock estimate adds and takes them after the last count.
+ */
+export const stockMovements = pgTable(
+  'stock_movements',
+  {
+    id: pk(),
+    clientUuid: uuid().notNull(),
+    kind: text().notNull(),
+    fromOutletId: fk().references(() => outlets.id),
+    toOutletId: fk()
+      .notNull()
+      .references(() => outlets.id),
+    productId: fk()
+      .notNull()
+      .references(() => products.id),
+    qty: integer().notNull(),
+    note: text(),
+    businessDate: day().notNull(),
+    occurredAt: ts().notNull(),
+    recordedAt: ts().notNull().defaultNow(),
+    recordedBy: fk()
+      .notNull()
+      .references(() => users.id),
+    isDummy: boolean().notNull().default(false),
+  },
+  (t) => [
+    uniqueIndex('stock_movements_client_product_key').on(t.clientUuid, t.productId),
+    index('stock_movements_to_idx').on(t.toOutletId, t.occurredAt.desc()),
+    index('stock_movements_from_idx').on(t.fromOutletId, t.occurredAt.desc()),
+    check('stock_movements_kind_chk', inList(t.kind, MOVEMENT_KINDS)),
+    check('stock_movements_qty_chk', sql`${t.qty} between 1 and 100000`),
+    check(
+      'stock_movements_route_chk',
+      sql`(${t.kind} = 'DELIVERY' and ${t.fromOutletId} is null)
+        or (${t.kind} = 'TRANSFER' and ${t.fromOutletId} is not null and ${t.fromOutletId} <> ${t.toOutletId})`,
+    ),
+    check('stock_movements_note_chk', sql`${t.note} is null or char_length(${t.note}) <= 300`),
   ],
 );

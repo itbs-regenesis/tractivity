@@ -10,6 +10,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { suggestTransfers } from '@/domain/stock-transfer';
 import { api } from '@/lib/api-client';
 import type { ProductDto, RegionDto } from '@/lib/api-schemas';
+import type { MovementListDto } from '@/lib/api-schemas-ops';
 import type {
   ProductStockDto,
   StockLineDto,
@@ -23,6 +24,7 @@ import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { useDebouncedValue } from '@/lib/use-debounced';
 import { cn } from '@/lib/utils';
+import { MovementDialog, type MovementPreset } from './movement-dialog';
 import { EmptyLine, Panel, StatCard } from './panels';
 import { SortableTable } from './sortable-table';
 
@@ -70,6 +72,8 @@ export function StockLiveScreen() {
   const q = useDebouncedValue(text.trim(), 300);
   const [openStore, setOpenStore] = useState<string | null>(null);
   const [productId, setProductId] = useState('');
+  const [record, setRecord] = useState<MovementPreset | null>(null);
+  const [movementsKey, setMovementsKey] = useState(0);
 
   const regions = useAsync(() => api<{ items: RegionDto[] }>('GET', '/regions'), []);
   const products = useAsync(
@@ -109,15 +113,20 @@ export function StockLiveScreen() {
         description={a.subtitle}
         note={a.estimateNote}
         actions={
-          <span className="inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1.5 text-xs font-bold text-success">
-            <Radio className="size-3.5" aria-hidden="true" />
-            {a.live}
-            {updated ? (
-              <span className="font-medium text-muted-foreground">
-                {fill(a.updated, { time: updated })}
-              </span>
-            ) : null}
-          </span>
+          <>
+            <Button variant="outline" onClick={() => setRecord({})}>
+              {t.admin.movement.open}
+            </Button>
+            <span className="inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1.5 text-xs font-bold text-success">
+              <Radio className="size-3.5" aria-hidden="true" />
+              {a.live}
+              {updated ? (
+                <span className="font-medium text-muted-foreground">
+                  {fill(a.updated, { time: updated })}
+                </span>
+              ) : null}
+            </span>
+          </>
         }
       />
 
@@ -182,8 +191,22 @@ export function StockLiveScreen() {
           stores={stores}
         />
       ) : (
-        <ProductView productId={productId} regionId={regionId} />
+        <ProductView productId={productId} regionId={regionId} onRecord={setRecord} />
       )}
+
+      <MovementsPanel reloadKey={movementsKey} />
+
+      {record ? (
+        <MovementDialog
+          preset={record}
+          onClose={() => setRecord(null)}
+          onSaved={() => {
+            setRecord(null);
+            setMovementsKey((k) => k + 1);
+            list.reload();
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -404,6 +427,18 @@ function StoreDetail({ outletId, onClose }: { outletId: string; onClose: () => v
                 cell: (r) => <span className="num">{formatNumber(r.soldSince)}</span>,
               },
               {
+                key: 'moved',
+                header: t.admin.movement.moved,
+                align: 'right',
+                sortValue: (r) => r.movedSince,
+                cell: (r) => (
+                  <span className="num">
+                    {r.movedSince > 0 ? '+' : ''}
+                    {formatNumber(r.movedSince)}
+                  </span>
+                ),
+              },
+              {
                 key: 'at',
                 header: a.col.countedAt,
                 sortValue: (r) => r.countedAt,
@@ -433,7 +468,59 @@ function StoreDetail({ outletId, onClose }: { outletId: string; onClose: () => v
   );
 }
 
-function ProductView({ productId, regionId }: { productId: string; regionId: string }) {
+function MovementsPanel({ reloadKey }: { reloadKey: number }) {
+  const m = t.admin.movement;
+  const data = useAsync(
+    () => api<MovementListDto>('GET', '/stock-movements', { query: { limit: 20 } }),
+    [reloadKey],
+  );
+  return (
+    <Panel title={m.historyTitle} status={data.status} onRetry={data.reload} skeleton="table">
+      {data.status === 'ready' ? (
+        <SortableTable<MovementListDto['items'][number]>
+          caption={m.historyTitle}
+          rows={data.data.items}
+          rowKey={(r) => r.id}
+          empty={<EmptyLine title={m.historyEmpty} />}
+          columns={[
+            {
+              key: 'time',
+              header: m.col.time,
+              sortValue: (r) => r.occurredAt,
+              cell: (r) => (
+                <span className="num whitespace-nowrap">
+                  {formatDateTime(new Date(r.occurredAt))}
+                </span>
+              ),
+            },
+            { key: 'kind', header: m.col.kind, cell: (r) => m.historyKind[r.kind] ?? r.kind },
+            { key: 'from', header: m.col.from, cell: (r) => r.fromOutletName ?? '-' },
+            { key: 'to', header: m.col.to, cell: (r) => r.toOutletName },
+            { key: 'product', header: m.col.product, cell: (r) => r.productName },
+            {
+              key: 'qty',
+              header: m.col.qty,
+              align: 'right',
+              sortValue: (r) => r.qty,
+              cell: (r) => <span className="num font-bold">{formatNumber(r.qty)}</span>,
+            },
+            { key: 'by', header: m.col.by, cell: (r) => r.recordedByName },
+          ]}
+        />
+      ) : null}
+    </Panel>
+  );
+}
+
+function ProductView({
+  productId,
+  regionId,
+  onRecord,
+}: {
+  productId: string;
+  regionId: string;
+  onRecord: (preset: MovementPreset) => void;
+}) {
   const data = useAsync(
     () =>
       productId
@@ -481,12 +568,29 @@ function ProductView({ productId, regionId }: { productId: string; regionId: str
                   key={`${h.fromOutletId}:${h.toOutletId}`}
                   className="rounded-xl bg-secondary/60 px-4 py-3 text-sm"
                 >
-                  <span className="num font-bold">
-                    {fill(a.transfers.line, {
-                      qty: h.qty,
-                      from: h.fromOutletName,
-                      to: h.toOutletName,
-                    })}
+                  <span className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="num font-bold">
+                      {fill(a.transfers.line, {
+                        qty: h.qty,
+                        from: h.fromOutletName,
+                        to: h.toOutletName,
+                      })}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        onRecord({
+                          kind: 'TRANSFER',
+                          fromOutletId: h.fromOutletId,
+                          toOutletId: h.toOutletId,
+                          productId,
+                          qty: h.qty,
+                        })
+                      }
+                    >
+                      {t.admin.movement.record}
+                    </Button>
                   </span>
                 </li>
               ))}

@@ -75,6 +75,7 @@ import * as scorecardFields from '@/app/api/v1/scorecard-fields/route';
 import * as scorecardsId from '@/app/api/v1/scorecards/[id]/route';
 import * as scorecardsPhotosId from '@/app/api/v1/scorecards/photos/[id]/route';
 import * as scorecards from '@/app/api/v1/scorecards/route';
+import * as scorecardsTrend from '@/app/api/v1/scorecards/trend/route';
 import * as settings from '@/app/api/v1/settings/route';
 import * as shiftsIdClose from '@/app/api/v1/shifts/[id]/close/route';
 import * as shiftsIdCounts from '@/app/api/v1/shifts/[id]/counts/route';
@@ -84,6 +85,7 @@ import * as shiftsClose from '@/app/api/v1/shifts/close/route';
 import * as shiftsOpen from '@/app/api/v1/shifts/open/route';
 import * as shiftsOpeningSuggestion from '@/app/api/v1/shifts/opening-suggestion/route';
 import * as shifts from '@/app/api/v1/shifts/route';
+import * as stockMovements from '@/app/api/v1/stock-movements/route';
 import * as stockVisitsId from '@/app/api/v1/stock-visits/[id]/route';
 import * as stockVisitsLast from '@/app/api/v1/stock-visits/last/route';
 import * as stockVisits from '@/app/api/v1/stock-visits/route';
@@ -91,6 +93,7 @@ import * as stockVisitsWatch from '@/app/api/v1/stock-visits/watch/route';
 import * as storeStockId from '@/app/api/v1/store-stock/[id]/route';
 import * as storeStockProductsId from '@/app/api/v1/store-stock/products/[id]/route';
 import * as storeStock from '@/app/api/v1/store-stock/route';
+import * as systemBackupsName from '@/app/api/v1/system/backups/[name]/route';
 import * as systemInfo from '@/app/api/v1/system/info/route';
 import * as systemLockoutsUsername from '@/app/api/v1/system/lockouts/[username]/route';
 import * as systemLockouts from '@/app/api/v1/system/lockouts/route';
@@ -110,6 +113,7 @@ import * as usersId from '@/app/api/v1/users/[id]/route';
 import * as usersIdSetPassword from '@/app/api/v1/users/[id]/set-password/route';
 import * as usersImport from '@/app/api/v1/users/import/route';
 import * as users from '@/app/api/v1/users/route';
+import * as visitPlan from '@/app/api/v1/visit-plan/route';
 import type { Method, RouteSpec } from './api';
 
 type Handler = ((
@@ -190,6 +194,7 @@ const MODULES: Array<Record<string, unknown>> = [
   scorecards,
   scorecardsId,
   scorecardsPhotosId,
+  scorecardsTrend,
   settings,
   shifts,
   shiftsId,
@@ -199,6 +204,7 @@ const MODULES: Array<Record<string, unknown>> = [
   shiftsClose,
   shiftsOpen,
   shiftsOpeningSuggestion,
+  stockMovements,
   stockVisits,
   stockVisitsId,
   stockVisitsLast,
@@ -206,6 +212,7 @@ const MODULES: Array<Record<string, unknown>> = [
   storeStock,
   storeStockId,
   storeStockProductsId,
+  systemBackupsName,
   systemInfo,
   systemLockouts,
   systemLockoutsUsername,
@@ -225,6 +232,7 @@ const MODULES: Array<Record<string, unknown>> = [
   usersIdResetPassword,
   usersIdSetPassword,
   usersImport,
+  visitPlan,
 ];
 
 const METHODS: Method[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];

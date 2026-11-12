@@ -30,7 +30,11 @@ type Draft = {
   kind: ScorecardKind;
   required: boolean;
   help: string;
-  sortOrder: string;
+  /** 1 is the top of the form; the stored sort number is made from it on save. */
+  position: string;
+  originalPosition: number | null;
+  originalSortOrder: number | null;
+  newSection: boolean;
   isActive: boolean;
   maxLength: string;
   unit: string;
@@ -47,7 +51,7 @@ const lines = (text: string) =>
     .map((line) => line.trim())
     .filter((line) => line !== '');
 
-function emptyDraft(next: number): Draft {
+function emptyDraft(position: number): Draft {
   return {
     key: undefined,
     label: '',
@@ -55,7 +59,10 @@ function emptyDraft(next: number): Draft {
     kind: 'YESNO',
     required: false,
     help: '',
-    sortOrder: String(next),
+    position: String(position),
+    originalPosition: null,
+    originalSortOrder: null,
+    newSection: false,
     isActive: true,
     maxLength: '1000',
     unit: '',
@@ -67,7 +74,7 @@ function emptyDraft(next: number): Draft {
   };
 }
 
-function draftOf(field: ScorecardFieldDto): Draft {
+function draftOf(field: ScorecardFieldDto, position: number): Draft {
   return {
     key: field.key,
     label: field.label,
@@ -75,7 +82,10 @@ function draftOf(field: ScorecardFieldDto): Draft {
     kind: field.kind,
     required: field.required,
     help: field.help ?? '',
-    sortOrder: String(field.sortOrder),
+    position: String(position),
+    originalPosition: position,
+    originalSortOrder: field.sortOrder,
+    newSection: false,
     isActive: field.isActive,
     maxLength: String(field.options.maxLength ?? 1000),
     unit: field.options.unit ?? '',
@@ -109,7 +119,11 @@ function bodyOf(draft: Draft): ScorecardFieldBody {
     required: draft.required,
     help: draft.help.trim() || null,
     options,
-    sortOrder: Math.max(0, Math.round(Number(draft.sortOrder) || 0)),
+    // an untouched position keeps its stored number; a new position goes just above the question that holds it
+    sortOrder:
+      draft.originalSortOrder !== null && Number(draft.position) === draft.originalPosition
+        ? draft.originalSortOrder
+        : Math.max(1, Math.round(Number(draft.position) || 1) * 10 - 5),
     isActive: draft.isActive,
   };
 }
@@ -128,7 +142,8 @@ export function ScorecardTemplate() {
   const [error, setError] = useState<string | null>(null);
 
   const rows = list.status === 'ready' ? list.data.items : [];
-  const nextOrder = rows.reduce((max, r) => Math.max(max, r.sortOrder), 0) + 10;
+  const ordered = [...rows].sort((x, y) => x.sortOrder - y.sortOrder);
+  const positionOf = new Map(ordered.map((r, i) => [r.key, i + 1]));
   const sections = [...new Set(rows.map((r) => r.section))];
 
   async function save() {
@@ -165,7 +180,7 @@ export function ScorecardTemplate() {
             <Button
               onClick={() => {
                 setError(null);
-                setEditing(emptyDraft(nextOrder));
+                setEditing(emptyDraft(rows.length + 1));
               }}
             >
               <Plus aria-hidden="true" />
@@ -194,8 +209,8 @@ export function ScorecardTemplate() {
               key: 'order',
               header: a.col.order,
               align: 'right',
-              sortValue: (r) => r.sortOrder,
-              cell: (r) => <span className="num">{r.sortOrder}</span>,
+              sortValue: (r) => positionOf.get(r.key) ?? 0,
+              cell: (r) => <span className="num">{positionOf.get(r.key)}</span>,
             },
             {
               key: 'label',
@@ -246,7 +261,7 @@ export function ScorecardTemplate() {
                   variant="outline"
                   onClick={() => {
                     setError(null);
-                    setEditing(draftOf(r));
+                    setEditing(draftOf(r, positionOf.get(r.key) ?? 1));
                   }}
                 >
                   {a.edit}
@@ -279,18 +294,33 @@ export function ScorecardTemplate() {
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={a.section} hint={a.sectionHint}>
-              <Input
-                value={editing.section}
-                onChange={(e) => set({ section: e.target.value })}
-                maxLength={60}
-                list="scorecard-sections"
-                required
-              />
-              <datalist id="scorecard-sections">
-                {sections.map((s) => (
-                  <option key={s} value={s} />
+              <NativeSelect
+                value={editing.newSection ? '__new' : editing.section}
+                onChange={(e) =>
+                  e.target.value === '__new'
+                    ? set({ newSection: true, section: '' })
+                    : set({ newSection: false, section: e.target.value })
+                }
+                placeholder={t.common.choose}
+              >
+                <option value="">{t.common.choose}</option>
+                {sections.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
                 ))}
-              </datalist>
+                <option value="__new">{a.newSection}</option>
+              </NativeSelect>
+              {editing.newSection || sections.length === 0 ? (
+                <Input
+                  className="mt-2"
+                  value={editing.section}
+                  onChange={(e) => set({ section: e.target.value })}
+                  maxLength={60}
+                  placeholder={a.newSectionPlaceholder}
+                  required
+                />
+              ) : null}
             </Field>
             <Field label={a.kindLabel} hint={editing.key ? a.kindLocked : undefined}>
               <NativeSelect
@@ -394,9 +424,9 @@ export function ScorecardTemplate() {
                 type="number"
                 inputMode="numeric"
                 className="num"
-                min={0}
-                value={editing.sortOrder}
-                onChange={(e) => set({ sortOrder: e.target.value })}
+                min={1}
+                value={editing.position}
+                onChange={(e) => set({ position: e.target.value })}
               />
             </Field>
             <div className="flex min-h-12 items-center gap-3">

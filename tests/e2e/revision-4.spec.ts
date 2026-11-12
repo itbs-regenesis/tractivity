@@ -134,7 +134,8 @@ test.describe('scorecard', () => {
     await page.getByRole('button', { name: 'Tambah pertanyaan' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Pertanyaan', { exact: true }).fill(question);
-    await dialog.getByLabel('Bagian').fill('Promosi');
+    await pickOption(page, dialog.getByLabel(/^Bagian/), 'Bagian baru...');
+    await dialog.getByPlaceholder('Nama bagian baru').fill('Promosi');
     await dialog.getByRole('button', { name: 'Simpan' }).click();
     await expect(page.getByText('Pertanyaan tersimpan')).toBeVisible();
     await expect(page.getByText(question).first()).toBeVisible();

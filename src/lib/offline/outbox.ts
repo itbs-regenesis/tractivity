@@ -37,6 +37,7 @@ export type TrafficPayload = {
   stockOutNote?: string;
   /** What competitors are doing: promo, gift with purchase and so on, in the BA's words. */
   competitorActivity?: string;
+  competitorTags?: string[];
 };
 export type ClosePayload = {
   /** The real id when the work day is known to the server, else the id of the pending open. */

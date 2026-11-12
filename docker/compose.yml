@@ -75,6 +75,9 @@ services:
       TRUSTED_PROXY: ${TRUSTED_PROXY:-cloudflare}
       # Keep V8 well inside the container limit below, so a leak ends in a restart, not a kill
       NODE_OPTIONS: --max-old-space-size=384
+    # The Superadmin lists and downloads backups from the Sistem page (read only, D141)
+    volumes:
+      - ../backups:/backups:ro
     # Resource limits: one runaway process cannot take the whole server down with it
     mem_limit: 640m
     cpus: 1.5

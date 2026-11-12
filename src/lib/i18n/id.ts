@@ -126,6 +126,7 @@ export const id = {
       scorecard: 'Scorecard',
       classification: 'Klasifikasi toko',
       activity: 'Aktivitas',
+      visits: 'Kunjungan toko',
       system: 'Sistem',
       groupMonitor: 'Pantau',
       groupStore: 'Toko',

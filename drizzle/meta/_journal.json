@@ -43,6 +43,13 @@
       "when": 1794459339342,
       "tag": "0005_store_scorecard_superadmin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794486280970,
+      "tag": "0006_revision_4_movements_tags",
+      "breakpoints": true
     }
   ]
 }

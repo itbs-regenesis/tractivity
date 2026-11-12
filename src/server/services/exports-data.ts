@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gte, isNull, lte, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
+import { competitorTagText } from '@/domain/competitor';
 import { type BusinessDate, JAKARTA_OFFSET_MS, startOfBusinessDate } from '@/domain/dates';
 import type { WorkShiftKey } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
@@ -97,6 +98,7 @@ export async function trafficTable(db: Db, range: Range, scope: Scope): Promise<
       h.note,
       h.stockOutNote,
       h.competitorActivity,
+      h.competitorTags,
       h.captured,
       h.recorded,
       h.recordedBy,
@@ -117,6 +119,7 @@ export async function trafficTable(db: Db, range: Range, scope: Scope): Promise<
       x.r.note,
       x.r.stockOutNote,
       x.r.competitorActivity,
+      x.r.competitorTags.map(competitorTagText).join('; ') || null,
       wib(x.r.capturedAt),
       wib(x.r.recordedAt),
       x.by,

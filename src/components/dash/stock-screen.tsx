@@ -321,7 +321,7 @@ export function StockScreen({ isManager }: { isManager: boolean }) {
                     header: t.dash.stock.recordedAt,
                     sortValue: (v) => v.recordedAt,
                     cell: (v) => (
-                      <span className="num grid whitespace-nowrap">
+                      <span className="num grid w-max whitespace-nowrap">
                         <span>
                           {formatBusinessDate(v.businessDate, 'short')}{' '}
                           {formatTime(new Date(v.recordedAt))}

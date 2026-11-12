@@ -6,6 +6,7 @@ import type { ScorecardAnswers } from '@/domain/scorecard';
 import type { Db } from '../db/client';
 import { outlets, products, regions, shifts, users } from '../db/schema';
 import { createStockVisit, saveTraffic } from '../services/field';
+import { createMovement } from '../services/ops';
 import { createSale } from '../services/sales';
 import { createScorecard } from '../services/scorecards';
 import { closeShift, openShift } from '../services/shifts';
@@ -70,6 +71,7 @@ type Profile = {
   visitors: number;
   stockOutNote?: string;
   competitorActivity?: string;
+  competitorTags?: string[];
 };
 
 const PROFILES: Record<string, Profile> = {
@@ -79,12 +81,14 @@ const PROFILES: Record<string, Profile> = {
     visitors: 140,
     stockOutNote: 'Cica Daily dan Thermal Water kosong sejak 3 hari, menunggu kiriman Guardian.',
     competitorActivity: 'Bioderma: promo beli 2 gratis 1 di end gondola.',
+    competitorTags: ['BIODERMA:PROMO', 'BIODERMA:DISPLAY', 'LRP:GWP'],
   },
   'Uji Sistem Toko B': {
     stock: (i) => 28 + ((i * 7) % 18),
     sales: 2,
     visitors: 55,
     competitorActivity: 'LRP: gimmick tester gratis di meja depan.',
+    competitorTags: ['LRP:GWP'],
   },
   'Uji Sistem Toko C': {
     stock: (i) => 5 + ((i * 3) % 11),
@@ -100,6 +104,7 @@ export type QaSummary = {
   sales: number;
   trafficReports: number;
   stockVisits: number;
+  movements: number;
   scorecards: number;
 };
 
@@ -110,6 +115,7 @@ export async function seedQa(db: Db, now: Date = new Date()): Promise<QaSummary>
     sales: 0,
     trafficReports: 0,
     stockVisits: 0,
+    movements: 0,
     scorecards: 0,
   };
 
@@ -146,6 +152,7 @@ export async function seedQa(db: Db, now: Date = new Date()): Promise<QaSummary>
     sales: 0,
     trafficReports: 0,
     stockVisits: 0,
+    movements: 0,
     scorecards: 0,
   };
 
@@ -216,6 +223,7 @@ export async function seedQa(db: Db, now: Date = new Date()): Promise<QaSummary>
         note: 'Data uji untuk QA.',
         ...(profile.stockOutNote ? { stockOutNote: profile.stockOutNote } : {}),
         ...(profile.competitorActivity ? { competitorActivity: profile.competitorActivity } : {}),
+        ...(profile.competitorTags ? { competitorTags: profile.competitorTags } : {}),
       },
       new Date(day + 15 * HOUR),
     );
@@ -267,6 +275,49 @@ export async function seedQa(db: Db, now: Date = new Date()): Promise<QaSummary>
       new Date(startOfBusinessDate(addDays(today, -visit.daysAgo)).getTime() + 14 * HOUR),
     );
     summary.stockVisits += 1;
+  }
+
+  // a delivery into store A, and a transfer from the well stocked store B to A, both after the counts
+  const storeA = stores.find((s) => s.name === 'Uji Sistem Toko A');
+  const storeB = stores.find((s) => s.name === 'Uji Sistem Toko B');
+  const moveAt = new Date(startOfBusinessDate(today).getTime() + 1 * HOUR);
+  if (storeA && storeB && catalogue.length >= 3) {
+    const [p0, p1, p2] = catalogue as [
+      (typeof catalogue)[number],
+      (typeof catalogue)[number],
+      (typeof catalogue)[number],
+    ];
+    await createMovement(
+      db,
+      context,
+      spvActor,
+      {
+        clientUuid: uuidFrom('movement:delivery'),
+        kind: 'DELIVERY',
+        toOutletId: storeA.id,
+        note: 'Kiriman Guardian (data contoh)',
+        items: [
+          { productId: p0.id, qty: 12 },
+          { productId: p1.id, qty: 6 },
+        ],
+      },
+      moveAt,
+    );
+    await createMovement(
+      db,
+      context,
+      spvActor,
+      {
+        clientUuid: uuidFrom('movement:transfer'),
+        kind: 'TRANSFER',
+        fromOutletId: storeB.id,
+        toOutletId: storeA.id,
+        note: 'Pindah dari toko berlebih (data contoh)',
+        items: [{ productId: p2.id, qty: 8 }],
+      },
+      moveAt,
+    );
+    summary.movements += 2;
   }
 
   // three scorecards, one per store, with a stand-in photo of the shelf
