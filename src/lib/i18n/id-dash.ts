@@ -609,6 +609,8 @@ export const idDash = {
     revision: 'Versi {n}',
     current: 'Terbaru',
     note: 'Catatan',
+    stockOutNote: 'Lama stok kosong',
+    competitorActivity: 'Aktivitas kompetitor',
     truncated: 'Daftar dipotong di {n} hari kerja. Persempit periode untuk melihat semuanya.',
     empty: 'Belum ada hari kerja di periode ini.',
     emptyHint: 'Data muncul setelah BA membuka hari kerja dan mengisi data traffic.',

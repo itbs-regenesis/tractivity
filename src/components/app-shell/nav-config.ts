@@ -1,5 +1,7 @@
 import {
+  Activity,
   CalendarOff,
+  ClipboardCheck,
   ClipboardList,
   Database,
   Download,
@@ -7,10 +9,13 @@ import {
   Gauge,
   History,
   House,
+  Layers,
   LayoutDashboard,
   type LucideIcon,
+  PackageSearch,
   Receipt,
   ScrollText,
+  Server,
   Settings,
   ShieldCheck,
   ShoppingBag,
@@ -23,9 +28,13 @@ import {
 import type { UserRole } from '@/domain/enums';
 import { id } from '@/lib/i18n/id';
 
+/** The sidebar groups its entries under a small heading; the phone bar ignores the groups. */
+export type NavGroup = 'monitor' | 'store' | 'control' | 'manage' | 'system';
+
 export type NavItem = {
   href: string;
   label: string;
+  group?: NavGroup;
   /** A shorter text for the narrow bottom bar, where a long label would wrap onto two lines. */
   short?: string;
   icon: LucideIcon;
@@ -43,30 +52,77 @@ export const BA_NAV: NavItem[] = [
 ];
 
 const DASH_NAV: NavItem[] = [
-  { href: '/dasbor', label: id.nav.dash.overview, icon: LayoutDashboard },
-  { href: '/dasbor/capaian', label: id.nav.dash.attainment, icon: Target },
-  { href: '/dasbor/penjualan', label: id.nav.dash.sales, icon: Receipt },
+  { href: '/dasbor', label: id.nav.dash.overview, icon: LayoutDashboard, group: 'monitor' },
+  { href: '/dasbor/capaian', label: id.nav.dash.attainment, icon: Target, group: 'monitor' },
+  { href: '/dasbor/penjualan', label: id.nav.dash.sales, icon: Receipt, group: 'monitor' },
   {
     href: '/dasbor/traffic',
     label: id.nav.dash.traffic,
     short: id.nav.dash.trafficShort,
     icon: Footprints,
+    group: 'monitor',
   },
-  { href: '/dasbor/stok-toko', label: id.nav.dash.stock, icon: Store },
+  { href: '/dasbor/aktivitas', label: id.nav.dash.activity, icon: Activity, group: 'monitor' },
+  {
+    href: '/dasbor/stok-realtime',
+    label: id.nav.dash.stockLive,
+    icon: PackageSearch,
+    group: 'store',
+  },
+  { href: '/dasbor/stok-toko', label: id.nav.dash.stock, icon: Store, group: 'store' },
+  { href: '/dasbor/scorecard', label: id.nav.dash.scorecard, icon: ClipboardCheck, group: 'store' },
+  {
+    href: '/dasbor/klasifikasi',
+    label: id.nav.dash.classification,
+    icon: Layers,
+    group: 'store',
+  },
   {
     href: '/dasbor/perhatian',
     label: id.nav.dash.attention,
     short: id.nav.dash.attentionShort,
     icon: TriangleAlert,
+    group: 'control',
   },
-  { href: '/dasbor/verifikasi', label: id.nav.dash.verify, icon: ShieldCheck },
-  { href: '/dasbor/kpi', label: id.nav.dash.kpi, icon: ClipboardList },
-  { href: '/dasbor/hari-libur', label: id.nav.dash.daysOff, icon: CalendarOff },
-  { href: '/dasbor/master', label: id.nav.dash.master, icon: Database, roles: ['MANAGER'] },
-  { href: '/dasbor/pengguna', label: id.nav.dash.users, icon: Users },
-  { href: '/dasbor/ekspor', label: id.nav.dash.export, icon: Download, roles: ['MANAGER'] },
-  { href: '/dasbor/pengaturan', label: id.nav.dash.settings, icon: Settings, roles: ['MANAGER'] },
-  { href: '/dasbor/audit', label: id.nav.dash.audit, icon: ScrollText, roles: ['MANAGER'] },
+  { href: '/dasbor/verifikasi', label: id.nav.dash.verify, icon: ShieldCheck, group: 'control' },
+  { href: '/dasbor/kpi', label: id.nav.dash.kpi, icon: ClipboardList, group: 'control' },
+  { href: '/dasbor/hari-libur', label: id.nav.dash.daysOff, icon: CalendarOff, group: 'control' },
+  {
+    href: '/dasbor/master',
+    label: id.nav.dash.master,
+    icon: Database,
+    roles: ['MANAGER'],
+    group: 'manage',
+  },
+  { href: '/dasbor/pengguna', label: id.nav.dash.users, icon: Users, group: 'manage' },
+  {
+    href: '/dasbor/ekspor',
+    label: id.nav.dash.export,
+    icon: Download,
+    roles: ['MANAGER'],
+    group: 'manage',
+  },
+  {
+    href: '/dasbor/pengaturan',
+    label: id.nav.dash.settings,
+    icon: Settings,
+    roles: ['MANAGER'],
+    group: 'manage',
+  },
+  {
+    href: '/dasbor/audit',
+    label: id.nav.dash.audit,
+    icon: ScrollText,
+    roles: ['MANAGER'],
+    group: 'manage',
+  },
+  {
+    href: '/dasbor/sistem',
+    label: id.nav.dash.system,
+    icon: Server,
+    roles: ['SUPERADMIN'],
+    group: 'system',
+  },
   { href: '/dasbor/akun', label: id.nav.dash.account, icon: UserRound },
 ];
 
@@ -86,10 +142,25 @@ export function rolesForDashPath(path: string): readonly UserRole[] {
   return item?.roles ?? ['MANAGER', 'SPV'];
 }
 
-export type NavVariant = 'ba' | 'manager' | 'spv';
+export type NavVariant = 'ba' | 'manager' | 'spv' | 'superadmin';
 
+/** The Superadmin sees every Manager entry (D125) and the ones that are theirs alone. */
 const forRole = (role: UserRole) =>
-  DASH_NAV.filter((item) => !item.roles || item.roles.includes(role));
+  DASH_NAV.filter(
+    (item) =>
+      !item.roles ||
+      item.roles.includes(role) ||
+      (role === 'SUPERADMIN' && item.roles.includes('MANAGER')),
+  );
+
+/** Headings of the sidebar groups, in the order the groups appear. */
+export const NAV_GROUP_LABEL: Record<NavGroup, string> = {
+  monitor: id.nav.dash.groupMonitor,
+  store: id.nav.dash.groupStore,
+  control: id.nav.dash.groupControl,
+  manage: id.nav.dash.groupManage,
+  system: id.nav.dash.groupSystem,
+};
 
 /**
  * Navigation is looked up by a plain string key from inside client components. Passing the
@@ -117,6 +188,13 @@ export const NAV_VARIANTS = {
     items: forRole('SPV'),
     primary: forRole('SPV').slice(0, DASH_BOTTOM_COUNT),
     overflow: forRole('SPV').slice(DASH_BOTTOM_COUNT),
+  },
+  superadmin: {
+    label: id.nav.dash.label,
+    homeHref: '/dasbor',
+    items: forRole('SUPERADMIN'),
+    primary: forRole('SUPERADMIN').slice(0, DASH_BOTTOM_COUNT),
+    overflow: forRole('SUPERADMIN').slice(DASH_BOTTOM_COUNT),
   },
 } as const;
 

@@ -1,13 +1,13 @@
 Fonts in this folder (self hosted, no CDN):
 
-- Fredoka (headings): fredoka-latin-wght.woff2
+- Poppins (headings and controls): poppins-500-latin.woff2, poppins-600-latin.woff2, poppins-700-latin.woff2
 - Quicksand (text): quicksand-latin-wght.woff2
 - Montserrat, digits only (tabular figures): montserrat-digits-wght.woff2 (the digits 0 to 9 only, a subset of Montserrat Variable)
 
-All three are licensed under the SIL Open Font License 1.1. Their copyright lines and the license text follow.
+All of them are licensed under the SIL Open Font License 1.1. Their copyright lines and the license text follow.
 
-================ fredoka ================
-Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+================ poppins ================
+Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

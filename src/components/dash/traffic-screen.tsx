@@ -117,6 +117,8 @@ function RevisionSheet({ day, onClose }: { day: TrafficDayDto | null; onClose: (
               browsing: number;
               storeUriageTransactions: number | null;
               note: string | null;
+              stockOutNote: string | null;
+              competitorActivity: string | null;
               trail: NonNullable<TrafficDayDto['trail']>;
             }>;
           }>('GET', `/traffic/${day.shiftId}/revisions`)
@@ -177,6 +179,22 @@ function RevisionSheet({ day, onClose }: { day: TrafficDayDto | null; onClose: (
                     <p className="text-sm">
                       <span className="text-xs text-muted-foreground">{t.dash.traffic.note}: </span>
                       {r.note}
+                    </p>
+                  ) : null}
+                  {r.stockOutNote ? (
+                    <p className="text-sm">
+                      <span className="text-xs text-muted-foreground">
+                        {t.dash.traffic.stockOutNote}:{' '}
+                      </span>
+                      {r.stockOutNote}
+                    </p>
+                  ) : null}
+                  {r.competitorActivity ? (
+                    <p className="text-sm">
+                      <span className="text-xs text-muted-foreground">
+                        {t.dash.traffic.competitorActivity}:{' '}
+                      </span>
+                      {r.competitorActivity}
                     </p>
                   ) : null}
                   <p className="num text-xs text-muted-foreground">

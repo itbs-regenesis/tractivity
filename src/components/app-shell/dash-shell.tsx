@@ -5,7 +5,9 @@ import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
 import { BottomNav } from './bottom-nav';
 import { CommandMenu } from './command-menu';
+import { LiveClock } from './live-clock';
 import type { NavVariant } from './nav-config';
+import { ScrollTop } from './scroll-top';
 import { ShellMarker } from './shell-marker';
 import { SideNav } from './side-nav';
 import { ThemeToggle } from './theme-toggle';
@@ -25,7 +27,7 @@ export function DashShell({
 }: {
   theme: Theme;
   variant: Exclude<NavVariant, 'ba'>;
-  person: { name: string; role: 'MANAGER' | 'SPV' };
+  person: { name: string; role: 'SUPERADMIN' | 'MANAGER' | 'SPV' };
   children: ReactNode;
 }) {
   return (
@@ -48,9 +50,12 @@ export function DashShell({
           <CommandMenu variant={variant} />
         </div>
         <SideNav variant={variant} />
-        <div className="border-t px-5 py-3">
-          <p className="truncate text-sm font-bold text-foreground">{person.name}</p>
-          <p className="text-xs text-muted-foreground">{id.account.role[person.role]}</p>
+        <div className="flex items-center justify-between gap-3 border-t px-5 py-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-foreground">{person.name}</p>
+            <p className="text-xs text-muted-foreground">{id.account.role[person.role]}</p>
+          </div>
+          <LiveClock className="shrink-0 border-l pl-3 text-right" />
         </div>
       </aside>
 
@@ -64,6 +69,7 @@ export function DashShell({
         </main>
       </div>
 
+      <ScrollTop />
       <BottomNav variant={variant} className="lg:hidden print:hidden" />
     </div>
   );

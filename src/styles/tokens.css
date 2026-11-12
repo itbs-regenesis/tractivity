@@ -41,6 +41,9 @@
 
   /* Brand green: --primary fills, --primary-text is green as text */
   --primary: #17a57f;
+  /* The name "Tractivity" and the mark beside it: the brand green on both themes (D131). A logo
+     is exempt from the contrast rule; every other green text uses --primary-text. */
+  --brand-wordmark: #17a57f;
   --primary-foreground: #04231b;
   --primary-text: #0b6a50;
   /* selected = brand tint, hovered = neutral tint */
@@ -87,13 +90,13 @@
   /* Touch target: at least 48px for anything a thumb must hit */
   --tap: 3rem;
 
-  /* Type. Fredoka for headings, Quicksand for text, Montserrat digits for tabular figures
+  /* Type. Poppins for headings and controls, Quicksand for text, Montserrat digits for tabular figures
      (src/styles/fonts.css). The fallbacks are the system faces for the time the files load. */
   --font-sans:
     "Quicksand", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
   --font-display:
-    "Fredoka", "Quicksand", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    "Poppins", "Quicksand", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-figures: "Tractivity Figures", "Quicksand", ui-sans-serif, system-ui, sans-serif;
 
   /* Elevation of overlays (sheets, dialogs, popovers) */

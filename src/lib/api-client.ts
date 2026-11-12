@@ -155,6 +155,48 @@ async function uploadFile<T>(path: string, file: File, query: Query): Promise<T>
 }
 
 /**
+ * Sends a multipart form (answers and pictures together, the scorecard). The browser writes the
+ * boundary, so no content type is set here. A network failure and every refusal come back as an
+ * ApiError, like any other call.
+ */
+export async function apiForm<T>(path: string, form: FormData): Promise<T> {
+  const end = beginActivity();
+  try {
+    let response: Response;
+    try {
+      response = await fetch(`/api/v1${path}`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'x-requested-with': 'tractivity' },
+        body: form,
+      });
+    } catch {
+      throw new ApiError(0, 'NETWORK', '', {});
+    }
+    const text = await response.text();
+    const data: unknown = text ? JSON.parse(text) : null;
+    if (!response.ok) {
+      const e = (data ?? {}) as {
+        code?: string;
+        message?: string;
+        details?: Record<string, unknown>;
+      };
+      announceSessionEnd(response.status, e.code);
+      noteRateLimit(response.status, e.code, e.details);
+      throw new ApiError(
+        response.status,
+        e.code ?? 'INTERNAL_ERROR',
+        e.message ?? '',
+        e.details ?? {},
+      );
+    }
+    return data as T;
+  } finally {
+    end();
+  }
+}
+
+/**
  * Downloads a file the API builds (an export) through fetch, so a refusal such as "too many
  * requests" arrives as a readable error instead of a page of JSON in a new tab. The browser then
  * saves the file under the name the server suggested.

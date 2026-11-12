@@ -18,7 +18,7 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { RowActions } from '@/components/ui/row-actions';
-import { USER_ROLES, type UserRole } from '@/domain/enums';
+import type { UserRole } from '@/domain/enums';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { CredentialDto, RegionDto, UserDto } from '@/lib/api-schemas';
@@ -28,8 +28,10 @@ import { handoverText } from '@/lib/handover';
 import { fill } from '@/lib/i18n/fill';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
+import { useDebouncedValue } from '@/lib/use-debounced';
 import { CsvImportButton } from './csv-import';
 import { EmptyLine, Panel } from './panels';
+import { SetPasswordDialog } from './set-password-dialog';
 import { SortableTable } from './sortable-table';
 
 function CredentialBox({
@@ -107,10 +109,27 @@ function CredentialBox({
 type Edit =
   | { kind: 'form'; user: UserDto | null }
   | { kind: 'reset'; user: UserDto }
-  | { kind: 'reset2fa'; user: UserDto };
+  | { kind: 'reset2fa'; user: UserDto }
+  | { kind: 'setpw'; user: UserDto };
 
-export function UsersScreen({ me, isManager }: { me: string; isManager: boolean }) {
-  const [q, setQ] = useState('');
+/** The roles an account of each role may hand out: a Superadmin only by a Superadmin (D125). */
+const ROLE_CHOICES: Record<'SUPERADMIN' | 'MANAGER' | 'SPV', readonly UserRole[]> = {
+  SUPERADMIN: ['SUPERADMIN', 'MANAGER', 'SPV', 'BA'],
+  MANAGER: ['MANAGER', 'SPV', 'BA'],
+  SPV: ['BA'],
+};
+
+export function UsersScreen({
+  me,
+  isManager,
+  isSuperadmin,
+}: {
+  me: string;
+  isManager: boolean;
+  isSuperadmin: boolean;
+}) {
+  const [text, setText] = useState('');
+  const q = useDebouncedValue(text.trim(), 300);
   const [role, setRole] = useState('');
   const [regionId, setRegionId] = useState('');
   const [edit, setEdit] = useState<Edit | null>(null);
@@ -244,7 +263,7 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
     });
   }
 
-  const roleOptions = isManager ? USER_ROLES : (['BA'] as const);
+  const roleOptions = ROLE_CHOICES[isSuperadmin ? 'SUPERADMIN' : isManager ? 'MANAGER' : 'SPV'];
   return (
     <div className="grid gap-6">
       <PageHeader
@@ -282,9 +301,11 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t.dash.users.search}
           <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
             placeholder={t.dash.users.search}
+            maxLength={100}
+            autoComplete="off"
           />
         </label>
         {isManager ? (
@@ -292,7 +313,7 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
             {t.dash.users.filterRole}
             <NativeSelect value={role} onChange={(e) => setRole(e.target.value)}>
               <option value="">{t.dash.users.all}</option>
-              {USER_ROLES.map((r) => (
+              {roleOptions.map((r) => (
                 <option key={r} value={r}>
                   {t.account.role[r]}
                 </option>
@@ -410,6 +431,14 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
                         label: t.dash.users.resetPassword,
                         onSelect: () => setEdit({ kind: 'reset', user: u }),
                       },
+                      ...(isSuperadmin
+                        ? [
+                            {
+                              label: t.admin.system.password.action,
+                              onSelect: () => setEdit({ kind: 'setpw', user: u }),
+                            },
+                          ]
+                        : []),
                       ...(isManager && u.role !== 'BA'
                         ? [
                             {
@@ -590,6 +619,18 @@ export function UsersScreen({ me, isManager }: { me: string; isManager: boolean 
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      ) : null}
+
+      {edit?.kind === 'setpw' ? (
+        <SetPasswordDialog
+          user={edit.user}
+          onClose={() => setEdit(null)}
+          onDone={() => {
+            setEdit(null);
+            setNotice(t.admin.system.password.saved);
+            list.reload();
+          }}
+        />
       ) : null}
 
       {credential ? (

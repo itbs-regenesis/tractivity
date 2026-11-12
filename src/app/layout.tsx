@@ -39,6 +39,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="id" data-theme={theme}>
       <head>
+        {/* Tells the browser which theme the page is, so a tablet that darkens web pages on its
+            own (a forced dark mode) leaves the light theme as it is */}
+        <meta name="color-scheme" content={theme} />
         <meta
           name="theme-color"
           content={theme === 'dark' ? BRAND.backgroundDark : BRAND.backgroundLight}
@@ -54,7 +57,21 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         />
         <link
           rel="preload"
-          href="/fonts/fredoka-latin-wght.woff2"
+          href="/fonts/poppins-600-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/poppins-500-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/poppins-700-latin.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

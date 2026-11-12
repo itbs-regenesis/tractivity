@@ -19,6 +19,7 @@ export default function SegmentError({
       body={t.errorPages.panelErrorBody}
       onRetry={reset}
       code={error.digest}
+      contact
     />
   );
 }

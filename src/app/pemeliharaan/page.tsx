@@ -11,6 +11,7 @@ export default function MaintenancePage() {
       scene="service"
       title={t.errorPages.maintenanceTitle}
       body={t.errorPages.maintenanceBody}
+      contact
     />
   );
 }

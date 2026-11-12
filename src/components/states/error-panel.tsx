@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { BrandLockup } from '@/components/brand/brand-lockup';
 import { ClayScene, type SceneKind } from '@/components/illustrations/clay-scene';
+import { ContactAdmin } from '@/components/states/contact-admin';
 import { Button } from '@/components/ui/button';
 import { id as t } from '@/lib/i18n/id';
 
@@ -20,6 +21,8 @@ type Props = {
   children?: ReactNode;
   /** True when the panel fills a page, false when it sits inside a screen that stays usable. */
   page?: boolean;
+  /** Offers the WhatsApp link to the system administrator (for breakdowns, not for a wrong address). */
+  contact?: boolean;
 };
 
 /**
@@ -35,6 +38,7 @@ export function ErrorPanel({
   onRetry,
   children,
   page = true,
+  contact = false,
 }: Props) {
   const [copied, setCopied] = useState(false);
 
@@ -72,6 +76,7 @@ export function ErrorPanel({
           </Button>
         ) : null}
       </div>
+      {contact ? <ContactAdmin className="mt-1" /> : null}
       {code ? (
         <div className="mt-3 grid w-full gap-1.5 rounded-2xl bg-muted px-4 py-3 text-left [box-shadow:var(--clay-inset)]">
           <p className="text-xs font-medium text-muted-foreground">{t.errorPages.code}</p>

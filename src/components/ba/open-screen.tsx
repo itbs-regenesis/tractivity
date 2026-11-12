@@ -9,6 +9,8 @@ import { ErrorState } from '@/components/states/error-state';
 import { useSync } from '@/components/sync/sync-provider';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { WORK_SHIFT_KEYS, type WorkShiftKey } from '@/domain/enums';
+import { WORK_SHIFTS } from '@/domain/work-shift';
 import { api } from '@/lib/api-client';
 import type { CountLine } from '@/lib/api-schemas-work';
 import { newClientUuid } from '@/lib/client-uuid';
@@ -29,6 +31,7 @@ export function OpenScreen() {
   const { status, today, reload } = useToday();
   const [step, setStep] = useState<'outlet' | 'count'>('outlet');
   const [outletId, setOutletId] = useState<string | null>(null);
+  const [workShift, setWorkShift] = useState<WorkShiftKey | null>(null);
   const [counts, setCounts] = useState<Counts>({});
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -89,7 +92,7 @@ export function OpenScreen() {
   const maxStock = today?.limits.maxStockQty ?? 999;
 
   async function save() {
-    if (!today || !outletId || done < total || busy) return;
+    if (!today || !outletId || !workShift || done < total || busy) return;
     setBusy(true);
     setError(null);
     const clientUuid = newClientUuid();
@@ -99,6 +102,7 @@ export function OpenScreen() {
       payload: {
         clientUuid,
         outletId,
+        workShift,
         clientTime: new Date().toISOString(),
         counts: toCountLines(products, counts),
       },
@@ -169,8 +173,46 @@ export function OpenScreen() {
             })}
           </fieldset>
         )}
+        {today.outlets.length > 0 ? (
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 text-base font-bold">{t.ba.open.chooseShift}</legend>
+            <p className="text-sm text-muted-foreground">{t.ba.open.shiftHint}</p>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {WORK_SHIFT_KEYS.map((key) => {
+                const shift = WORK_SHIFTS[key];
+                const selected = workShift === key;
+                return (
+                  <label
+                    key={key}
+                    className={cn(
+                      'flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl bg-card clay-flat px-4 py-3 transition-[background-color,transform] duration-150 active:scale-[0.98]',
+                      selected && 'bg-secondary',
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="work-shift"
+                      className="accent-[var(--primary)]"
+                      checked={selected}
+                      onChange={() => setWorkShift(key)}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{shift.label}</span>
+                      <span className="num block text-xs text-muted-foreground">
+                        {shift.start} - {shift.end}
+                      </span>
+                    </span>
+                    {selected ? (
+                      <CircleCheck className="size-5 text-primary-text" aria-hidden="true" />
+                    ) : null}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        ) : null}
         <StickyAction>
-          <Button size="lg" disabled={!outletId} onClick={goToCount}>
+          <Button size="lg" disabled={!outletId || !workShift} onClick={goToCount}>
             {t.ba.open.next}
           </Button>
         </StickyAction>
@@ -185,7 +227,10 @@ export function OpenScreen() {
         title={t.ba.open.title}
         description={
           <>
-            <span className="block font-bold text-foreground">{outletName}</span>
+            <span className="block font-bold text-foreground">
+              {outletName}
+              {workShift ? ` · ${WORK_SHIFTS[workShift].label}` : ''}
+            </span>
             {t.ba.open.countHint}
           </>
         }

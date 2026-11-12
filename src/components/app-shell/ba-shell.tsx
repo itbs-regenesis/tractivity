@@ -4,6 +4,7 @@ import { SyncProvider } from '@/components/sync/sync-provider';
 import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
 import { BottomNav } from './bottom-nav';
+import { ScrollTop } from './scroll-top';
 import { ShellMarker } from './shell-marker';
 import { TopBar } from './top-bar';
 
@@ -31,6 +32,7 @@ export function BaShell({
         <main id="main" className="flex-1 px-4 pt-4 pb-28">
           {children}
         </main>
+        <ScrollTop />
         <BottomNav variant="ba" />
       </div>
     </SyncProvider>

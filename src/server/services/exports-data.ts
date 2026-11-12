@@ -1,8 +1,10 @@
 import { and, asc, desc, eq, gte, isNull, lte, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { type BusinessDate, JAKARTA_OFFSET_MS, startOfBusinessDate } from '@/domain/dates';
+import type { WorkShiftKey } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import { isLowStock } from '@/domain/field';
+import { workShiftText } from '@/domain/work-shift';
 import { idExport } from '@/lib/i18n/id-export';
 import type { Db } from '../db/client';
 import {
@@ -93,6 +95,8 @@ export async function trafficTable(db: Db, range: Range, scope: Scope): Promise<
       h.storeTx,
       h.uriageTx,
       h.note,
+      h.stockOutNote,
+      h.competitorActivity,
       h.captured,
       h.recorded,
       h.recordedBy,
@@ -111,6 +115,8 @@ export async function trafficTable(db: Db, range: Range, scope: Scope): Promise<
       x.r.storeUriageTransactions,
       x.uriageTx,
       x.r.note,
+      x.r.stockOutNote,
+      x.r.competitorActivity,
       wib(x.r.capturedAt),
       wib(x.r.recordedAt),
       x.by,
@@ -217,6 +223,7 @@ export async function shiftsTable(db: Db, range: Range, scope: Scope): Promise<T
       h.ba,
       h.outlet,
       h.region,
+      h.workShift,
       h.status,
       h.opened,
       h.closed,
@@ -228,6 +235,7 @@ export async function shiftsTable(db: Db, range: Range, scope: Scope): Promise<T
       x.baName,
       x.outletName,
       x.regionName,
+      workShiftText(x.s.workShift as WorkShiftKey | null),
       x.s.status,
       wib(x.s.openedAt),
       wib(x.s.closedAt),
@@ -251,6 +259,7 @@ export async function dailyStockTable(db: Db, range: Range, scope: Scope): Promi
       date: shifts.businessDate,
       baName: baUser.fullName,
       outletName: outlets.name,
+      workShift: shifts.workShift,
       kind: stockCounts.kind,
       productName: products.name,
       range: products.range,
@@ -273,11 +282,12 @@ export async function dailyStockTable(db: Db, range: Range, scope: Scope): Promi
   tooMany(rows.length);
   return {
     name: idExport.names.dailyStock,
-    headers: [h.date, h.ba, h.outlet, h.kind, h.product, h.range, h.qty, h.updated],
+    headers: [h.date, h.ba, h.outlet, h.workShift, h.kind, h.product, h.range, h.qty, h.updated],
     rows: rows.map((x) => [
       x.date,
       x.baName,
       x.outletName,
+      workShiftText(x.workShift as WorkShiftKey | null),
       x.kind,
       x.productName,
       x.range,

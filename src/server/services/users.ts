@@ -164,10 +164,12 @@ export async function createUser(
     role: UserRole;
     regionId?: string | null | undefined;
   },
-  extra: { isDummy?: boolean; password?: string } = {},
+  extra: { isDummy?: boolean; password?: string; allowNoRegion?: boolean } = {},
 ): Promise<CredentialDto> {
   assertCanManage(actor, input.role);
-  if (input.role === 'BA' && !input.regionId) {
+  // a BA needs a region, except when a script adds one whose region is not known yet (the Manager
+  // sets it on the Pengguna page; until then the BA sees "Wilayah belum diatur")
+  if (input.role === 'BA' && !input.regionId && !extra.allowNoRegion) {
     throw new AppError('VALIDATION_FAILED', {
       fields: [{ path: 'regionId', message: 'required' }],
     });

@@ -115,7 +115,11 @@ export async function getSystemInfo(db: Db, now: Date): Promise<SystemInfoDto> {
 // ---------------------------------------------------------------------------------------------
 
 /** Every session that is signed in right now, newest activity first. */
-export async function listAllSessions(db: Db, now: Date): Promise<{ items: SessionRowDto[] }> {
+export async function listAllSessions(
+  db: Db,
+  now: Date,
+  currentSessionId: string,
+): Promise<{ items: SessionRowDto[] }> {
   const rows = await db
     .select({
       id: sessions.id,
@@ -146,6 +150,7 @@ export async function listAllSessions(db: Db, now: Date): Promise<{ items: Sessi
       lastSeenAt: r.lastSeenAt.toISOString(),
       createdAt: r.createdAt.toISOString(),
       expiresAt: r.expiresAt.toISOString(),
+      isCurrent: r.id === currentSessionId,
     })),
   };
 }

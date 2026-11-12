@@ -17722,6 +17722,11 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "lowLevel": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "productId": {
                       "type": "string",
                       "format": "uuid",
@@ -17763,6 +17768,11 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "productSold14Days": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "countedAt": {
                             "type": "string",
                             "format": "date-time",
@@ -17776,13 +17786,14 @@
                           "qty",
                           "status",
                           "soldLast14Days",
+                          "productSold14Days",
                           "countedAt"
                         ],
                         "additionalProperties": false
                       }
                     }
                   },
-                  "required": ["productId", "productName", "range", "stores"],
+                  "required": ["lowLevel", "productId", "productName", "range", "stores"],
                   "additionalProperties": false
                 }
               }
@@ -18359,6 +18370,9 @@
                             "type": "string",
                             "format": "date-time",
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "isCurrent": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -18371,7 +18385,8 @@
                           "ip",
                           "lastSeenAt",
                           "createdAt",
-                          "expiresAt"
+                          "expiresAt",
+                          "isCurrent"
                         ],
                         "additionalProperties": false
                       }

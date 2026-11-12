@@ -58,6 +58,8 @@ export const idExport = {
     storeTx: 'Transaksi Uriage menurut kasir',
     uriageTx: 'Transaksi Uriage menurut catatan BA (hari itu)',
     note: 'Catatan',
+    stockOutNote: 'Lama stok kosong (kata BA)',
+    competitorActivity: 'Aktivitas kompetitor (kata BA)',
     // stock visits
     qty: 'Sisa di rak',
     low: 'Menipis',
@@ -65,6 +67,7 @@ export const idExport = {
     restock: 'Disarankan restock',
     visitedBy: 'Dihitung oleh',
     // shifts
+    workShift: 'Shift kerja',
     status: 'Status',
     opened: 'Dibuka (WIB)',
     closed: 'Ditutup (WIB)',

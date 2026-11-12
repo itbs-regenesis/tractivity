@@ -105,6 +105,35 @@
     text-size-adjust: 100%;
     /* Anchors and "skip to content" never hide under a bar */
     scroll-padding-top: 4.5rem;
+    /* Smooth scrolling for anchors and scrollIntoView (switched off for people who ask for less
+       motion, at the end of this file). The gutter stays reserved when a dialog locks the scroll,
+       so the page never jumps sideways by the width of the scrollbar. */
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    scrollbar-width: auto;
+    scrollbar-color: var(--primary) var(--muted);
+  }
+
+  /* The scrollbar in the brand green, on the page and on every scrolling box (D131) */
+  ::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--muted);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--primary);
+    border-radius: 999px;
+    border: 3px solid var(--muted);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--primary-text);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
   }
 
   body {
@@ -120,7 +149,7 @@
     min-height: 100dvh;
   }
 
-  /* Headings: the rounded display face, balanced over their lines so no title ends on one word */
+  /* Headings: the display face, balanced over their lines so no title ends on one word */
   h1,
   h2,
   h3,
@@ -233,7 +262,7 @@
 }
 
 /* Heading weight. Unlayered on purpose: a size utility with font-bold on an h1 must not turn the
-   display face into a sticker. Fredoka is clamped to 600 in fonts.css; this keeps one weight for
+   display face into a sticker. Poppins ships at 500, 600 and 700; this keeps one weight for
    every heading so they match. */
 h1,
 h2,
@@ -454,12 +483,12 @@ h4,
 }
 
 /* The company mark (the phoenix) is a mask, so one file takes the colour of its place: the brand
-   green on light, the lighter green on dark, white when asked. */
+   green on both themes, white when asked. */
 .brand-mark {
   display: block;
   flex: none;
   aspect-ratio: 150 / 118;
-  background-color: var(--brand-mark-color, var(--primary));
+  background-color: var(--brand-mark-color, var(--brand-wordmark, var(--primary)));
   -webkit-mask: url("/icons/mark-white.png") center / contain no-repeat;
   mask: url("/icons/mark-white.png") center / contain no-repeat;
 }

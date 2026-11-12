@@ -12,5 +12,5 @@ export const GET = route(
     summary: 'Every signed in session of every account (Superadmin)',
     response: sessionListDto,
   },
-  async ({ db, now }) => ({ data: await listAllSessions(db, now) }),
+  async ({ db, now, sessionId }) => ({ data: await listAllSessions(db, now, sessionId) }),
 );

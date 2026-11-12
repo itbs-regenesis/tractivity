@@ -618,7 +618,7 @@ const RAW: Array<[Key, Case]> = [
     'Semua',
     'Huruf dan kerapian',
     'Periksa judul, label, angka di tabel dan kartu di beberapa halaman.',
-    'Judul Fredoka, teks Quicksand, angka sejajar di kolom, tidak ada teks terpotong atau saling menimpa.',
+    'Judul Poppins, teks Quicksand, angka sejajar di kolom, tidak ada teks terpotong atau saling menimpa.',
     'Sedang',
   ),
   C(

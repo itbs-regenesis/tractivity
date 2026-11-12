@@ -68,6 +68,31 @@ export function formatTime(date: Date): string {
   return timeFormat.format(date).replace(/ /g, ' ');
 }
 
+const weekdayFormat = new Intl.DateTimeFormat('id-ID', {
+  timeZone: 'Asia/Jakarta',
+  weekday: 'long',
+});
+
+/** "Kamis, 12 Nov 2026" in Asia/Jakarta: the day and the date, for the clock in the sidebar. */
+export function formatWeekdayDate(date: Date): string {
+  return `${weekdayFormat.format(date)}, ${dateFormat.format(date)}`.replace(/\u00a0/g, ' ');
+}
+
+const sizeFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
+
+/** 1536 -> "1,5 KB". Sizes of files and tables on the Superadmin pages. */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value < 10 ? sizeFormat.format(value) : numberFormat.format(value)} ${units[unit]}`;
+}
+
 const businessDayFormat = new Intl.DateTimeFormat('id-ID', {
   timeZone: 'UTC',
   weekday: 'short',

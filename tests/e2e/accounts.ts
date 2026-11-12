@@ -36,8 +36,12 @@ export function accountsFor(project: Project) {
     baDeact: `e2e-ba-deact-${project}`,
     /** Records the customer of a sale and Data Traffic (field data). */
     baField: `e2e-ba-field-${project}`,
+    /** Chooses a work shift when opening the day, then writes the two Data Traffic notes. */
+    baShift: `e2e-ba-shift-${project}`,
     /** Dashboards, injected session. */
     manager: `e2e-mgr-${project}`,
+    /** The administrator: everything a Manager does, plus the system pages and any password. */
+    superadmin: `e2e-super-${project}`,
     spv: `e2e-spv-${project}`,
     /** Sign in with a code from the authenticator, typed into the real form. */
     managerLogin: `e2e-mgr-login-${project}`,

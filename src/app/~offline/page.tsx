@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { BrandLockup } from '@/components/brand/brand-lockup';
+import { ContactAdmin } from '@/components/states/contact-admin';
 import { EmptyState } from '@/components/states/empty-state';
 import { ReloadButton } from '@/components/states/reload-button';
 import { id } from '@/lib/i18n/id';
@@ -18,6 +19,7 @@ export default function OfflinePage() {
         body={id.offline.body}
         action={<ReloadButton />}
       />
+      <ContactAdmin />
     </main>
   );
 }

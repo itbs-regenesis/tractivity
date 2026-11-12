@@ -542,6 +542,12 @@ export function SalesScreen({ today, isManager }: { today: BusinessDate; isManag
                     cell: (s) => `${s.outletName}, ${s.regionName}`,
                   },
                   {
+                    key: 'workShift',
+                    header: t.admin.workShift.label,
+                    sortValue: (s) => s.workShift ?? '',
+                    cell: (s) => (s.workShift ? t.admin.workShift[s.workShift] : '-'),
+                  },
+                  {
                     key: 'units',
                     header: t.dash.sales.units,
                     align: 'right',

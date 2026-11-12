@@ -16,6 +16,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
+import { WORK_SHIFTS } from '@/domain/work-shift';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { HistoryDayDto, SaleDto, ShiftDetailDto } from '@/lib/api-schemas-work';
@@ -69,6 +70,7 @@ function DayDetail({ day, onClose }: { day: HistoryDayDto; onClose: () => void }
           <SheetTitle>{t.ba.history.detailTitle}</SheetTitle>
           <SheetDescription>
             {formatBusinessDate(day.businessDate)}, {day.outletName}
+            {day.workShift ? `, ${WORK_SHIFTS[day.workShift].label}` : ''}
           </SheetDescription>
         </SheetHeader>
         <div className="grid gap-4 px-4 pb-6">
@@ -209,6 +211,7 @@ export function HistoryScreen() {
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {day.outletName}
+                    {day.workShift ? ` · ${WORK_SHIFTS[day.workShift].label}` : ''}
                   </span>
                 </span>
                 <span className="num text-right text-sm">

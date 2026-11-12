@@ -42,6 +42,8 @@
     "docs:openapi": "tsx scripts/gen-openapi.ts && biome format --write docs/openapi.json",
     "manager:create": "tsx --env-file-if-exists=.env scripts/create-manager.ts",
     "demo:users": "tsx --env-file-if-exists=.env scripts/demo-users.ts",
+    "pilot:update": "tsx --env-file-if-exists=.env scripts/pilot-update.ts",
+    "seed:qa": "tsx --env-file-if-exists=.env scripts/seed-qa.ts",
     "user:reset-2fa": "tsx --env-file-if-exists=.env scripts/reset-2fa.ts",
     "anomalies:run": "tsx --env-file-if-exists=.env scripts/anomalies-run.ts",
     "registry:generate": "tsx scripts/gen-registry.ts",

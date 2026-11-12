@@ -13,6 +13,7 @@ const inputs = (page: Page) => page.locator('input[inputmode="numeric"]');
 async function toCountStep(page: Page) {
   await page.goto('/ba/mulai');
   await page.getByRole('radio').first().check();
+  await page.getByRole('radio', { name: /Pagi/ }).check();
   await page.getByRole('button', { name: 'Hitung stok awal' }).click();
   await expect(page.getByRole('button', { name: 'Isi sisanya 0' })).toBeVisible();
 }

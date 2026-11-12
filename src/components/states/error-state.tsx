@@ -1,6 +1,7 @@
 'use client';
 
 import { ClayScene } from '@/components/illustrations/clay-scene';
+import { ContactAdmin } from '@/components/states/contact-admin';
 import { Button } from '@/components/ui/button';
 import { id } from '@/lib/i18n/id';
 
@@ -28,6 +29,7 @@ export function ErrorState({
           {id.common.retry}
         </Button>
       ) : null}
+      <ContactAdmin variant="line" className="mt-1" />
     </section>
   );
 }

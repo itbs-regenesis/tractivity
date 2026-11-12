@@ -40,6 +40,7 @@ export function OutagePanel() {
       title={t.errorPages.unavailableTitle}
       body={t.errorPages.unavailableBody}
       primary={{ href: '/', label: t.errorPages.home }}
+      contact
     >
       <p role="status" className="num text-sm font-medium text-info">
         {fill(t.errorPages.unavailableChecking, { s: left })}

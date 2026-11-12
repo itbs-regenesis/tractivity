@@ -11,8 +11,14 @@ export default async function DashLayout({ children }: { children: ReactNode }) 
   return (
     <DashShell
       theme={await getTheme()}
-      variant={user.role === 'MANAGER' ? 'manager' : 'spv'}
-      person={{ name: user.fullName, role: user.role === 'MANAGER' ? 'MANAGER' : 'SPV' }}
+      variant={
+        user.role === 'SUPERADMIN' ? 'superadmin' : user.role === 'MANAGER' ? 'manager' : 'spv'
+      }
+      person={{
+        name: user.fullName,
+        role:
+          user.role === 'SUPERADMIN' ? 'SUPERADMIN' : user.role === 'MANAGER' ? 'MANAGER' : 'SPV',
+      }}
     >
       {children}
     </DashShell>

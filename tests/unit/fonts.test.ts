@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// The fonts are part of the product (D106): three self hosted files, no CDN. This keeps the setup
+// The fonts are part of the product (D106, D131): five self hosted files (Poppins in three weights,
+// Quicksand, and the ten digits of Montserrat), no CDN. This keeps the setup
 // honest: every file the CSS names exists and is a real woff2, the weight of the fonts stays small
 // (they are downloaded on the first visit of a tablet), the figures face is only the ten digits,
 // and the layout preloads every face it needs so the text does not wait for them.
@@ -12,10 +13,12 @@ const licenses = readFileSync('public/fonts/LICENSES.txt', 'utf8');
 const files = [...css.matchAll(/url\("\/fonts\/([^"]+)"\)/g)].map((m) => m[1] as string);
 
 describe('fonts', () => {
-  it('names three font files and all of them exist as woff2', () => {
+  it('names five font files and all of them exist as woff2', () => {
     expect(files.sort()).toEqual([
-      'fredoka-latin-wght.woff2',
       'montserrat-digits-wght.woff2',
+      'poppins-500-latin.woff2',
+      'poppins-600-latin.woff2',
+      'poppins-700-latin.woff2',
       'quicksand-latin-wght.woff2',
     ]);
     for (const file of files) {
@@ -28,7 +31,9 @@ describe('fonts', () => {
 
   it('keeps the weight small: 40 KB per text face, 12 KB for the digits, 80 KB in all', () => {
     const size = (file: string) => statSync(`public/fonts/${file}`).size;
-    expect(size('fredoka-latin-wght.woff2')).toBeLessThan(40_000);
+    for (const weight of [500, 600, 700]) {
+      expect(size(`poppins-${weight}-latin.woff2`)).toBeLessThan(15_000);
+    }
     expect(size('quicksand-latin-wght.woff2')).toBeLessThan(40_000);
     expect(size('montserrat-digits-wght.woff2')).toBeLessThan(12_000);
     expect(files.reduce((sum, file) => sum + size(file), 0)).toBeLessThan(80_000);
@@ -41,8 +46,8 @@ describe('fonts', () => {
 
   it('shows text at once in a fallback and swaps when the font arrives', () => {
     const faces = css.match(/@font-face/g)?.length ?? 0;
-    expect(faces).toBe(3);
-    expect(css.match(/font-display: swap/g)?.length).toBe(3);
+    expect(faces).toBe(5);
+    expect(css.match(/font-display: swap/g)?.length).toBe(5);
   });
 
   it('preloads every face, as a font, with the cors mode fonts need', () => {

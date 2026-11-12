@@ -17,6 +17,7 @@ import { ErrorState } from '@/components/states/error-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { WORK_SHIFTS } from '@/domain/work-shift';
 import { api } from '@/lib/api-client';
 import type { TrafficTodayDto } from '@/lib/api-schemas-field';
 import type { PerformanceDto } from '@/lib/api-schemas-kpi';
@@ -140,11 +141,22 @@ export function TodayScreen({ fullName }: { fullName: string }) {
           <section className="grid gap-3" aria-label={t.ba.today.title}>
             <p className="text-sm text-muted-foreground">
               {isLocalShift(shift)
-                ? fill(t.ba.today.openedLocal, { outlet: shift.outletName })
-                : fill(t.ba.today.openedAt, {
-                    time: formatTime(new Date(shift.openedAt)),
-                    outlet: shift.outletName,
-                  })}
+                ? shift.workShift
+                  ? fill(t.ba.today.openedLocalShift, {
+                      outlet: shift.outletName,
+                      shift: WORK_SHIFTS[shift.workShift].label,
+                    })
+                  : fill(t.ba.today.openedLocal, { outlet: shift.outletName })
+                : shift.workShift
+                  ? fill(t.ba.today.openedAtShift, {
+                      time: formatTime(new Date(shift.openedAt)),
+                      outlet: shift.outletName,
+                      shift: WORK_SHIFTS[shift.workShift].label,
+                    })
+                  : fill(t.ba.today.openedAt, {
+                      time: formatTime(new Date(shift.openedAt)),
+                      outlet: shift.outletName,
+                    })}
             </p>
             <div className="grid grid-cols-2 gap-3">
               <Stat label={t.ba.today.units} value={today.units} />

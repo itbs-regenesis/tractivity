@@ -22,6 +22,7 @@ export const POST = route(
       {
         clientUuid: body.clientUuid,
         outletId: body.outletId,
+        workShift: body.workShift,
         clientTime: body.clientTime ? new Date(body.clientTime) : undefined,
         counts: body.counts,
       },

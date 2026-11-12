@@ -29,6 +29,7 @@
 .playwright-mcp/
 .sec-*.log
 .taste-skill/
+skill/
 .tmp-*
 .tmp-shots/
 .verify.log

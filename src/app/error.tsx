@@ -19,6 +19,7 @@ export default function RootError({
       primary={{ href: '/', label: t.errorPages.home }}
       onRetry={reset}
       code={error.digest}
+      contact
     />
   );
 }

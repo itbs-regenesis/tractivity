@@ -328,6 +328,27 @@ export async function getProductStock(
     now,
     stores.map((s) => s.id),
   );
+  const fourteen = new Date(now.getTime() - 14 * 86_400_000);
+  const soldRows = await db
+    .select({
+      outletId: sales.outletId,
+      units: sql<number>`coalesce(sum(${saleItems.qty}), 0)::int`,
+    })
+    .from(sales)
+    .innerJoin(saleItems, eq(saleItems.saleId, sales.id))
+    .where(
+      and(
+        isNull(sales.voidedAt),
+        eq(saleItems.productId, productId),
+        gte(sales.serverTime, fourteen),
+        inArray(
+          sales.outletId,
+          stores.map((s) => s.id),
+        ),
+      ),
+    )
+    .groupBy(sales.outletId);
+  const soldOfProduct = new Map(soldRows.map((r) => [r.outletId, r.units]));
   const rows: ProductStockDto['stores'] = [];
   for (const store of stores) {
     const estimate = estimates.get(`${store.id}:${productId}`);
@@ -339,9 +360,16 @@ export async function getProductStock(
       qty: estimate.qty,
       status: statusOf(estimate.qty, settings.low_stock_units),
       soldLast14Days: soldLast14.get(store.id) ?? 0,
+      productSold14Days: soldOfProduct.get(store.id) ?? 0,
       countedAt: estimate.countedAt,
     });
   }
   rows.sort((a, b) => a.qty - b.qty || a.outletName.localeCompare(b.outletName));
-  return { productId: product.id, productName: product.name, range: product.range, stores: rows };
+  return {
+    lowLevel: settings.low_stock_units,
+    productId: product.id,
+    productName: product.name,
+    range: product.range,
+    stores: rows,
+  };
 }

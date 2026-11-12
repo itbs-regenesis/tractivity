@@ -70,6 +70,8 @@ export type StoreStockDetailDto = z.infer<typeof storeStockDetailDto>;
 
 /** For one product: which stores are out and which hold a lot, to move stock between them. */
 export const productStockDto = z.object({
+  /** Units at or below this count as running low (the system setting). */
+  lowLevel: z.number().int(),
   productId: uuid(),
   productName: z.string(),
   range: z.string(),
@@ -80,7 +82,10 @@ export const productStockDto = z.object({
       regionName: z.string(),
       qty: z.number().int(),
       status: z.enum(['OUT', 'LOW', 'OK']),
+      /** Units of every product sold at the store in the last 14 days: is the store fast or slow. */
       soldLast14Days: z.number().int(),
+      /** Units of this product sold at the store in the last 14 days. */
+      productSold14Days: z.number().int(),
       countedAt: iso(),
     }),
   ),
@@ -407,6 +412,8 @@ export const sessionRowDto = z.object({
   lastSeenAt: iso(),
   createdAt: iso(),
   expiresAt: iso(),
+  /** The session of the person asking: it cannot be signed out from here. */
+  isCurrent: z.boolean(),
 });
 export type SessionRowDto = z.infer<typeof sessionRowDto>;
 export const sessionListDto = z.object({ items: z.array(sessionRowDto) });

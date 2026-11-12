@@ -9,8 +9,14 @@ import { cn } from '@/lib/utils';
  * keyboard behaviour of a real menu (arrows, type ahead, Esc, focus back to the button); this file
  * gives it the look of the app and the same enter and leave animation as the other floating panels.
  */
-function Menu({ ...props }: React.ComponentProps<typeof MenuPrimitive.Root>) {
-  return <MenuPrimitive.Root data-slot="menu" {...props} />;
+/**
+ * Not modal: a modal menu locks the page scroll while it is open, which removes the page scrollbar
+ * and shifts the table under the button by the width of the scrollbar (the rows "shook" when the
+ * three dot button was pressed). A menu that does not lock the page keeps everything where it is;
+ * a click outside or Esc still closes it.
+ */
+function Menu({ modal = false, ...props }: React.ComponentProps<typeof MenuPrimitive.Root>) {
+  return <MenuPrimitive.Root data-slot="menu" modal={modal} {...props} />;
 }
 
 function MenuTrigger({ ...props }: React.ComponentProps<typeof MenuPrimitive.Trigger>) {

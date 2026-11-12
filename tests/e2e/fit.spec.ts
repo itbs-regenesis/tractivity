@@ -107,6 +107,7 @@ test.describe('sticky budget on a portrait phone', () => {
         await open(page, entry, info);
         if (entry.path === '/ba/mulai') {
           await page.getByRole('radio').first().check();
+          await page.getByRole('radio', { name: /Pagi/ }).check();
           await page.getByRole('button', { name: 'Hitung stok awal' }).click();
           await expect(page.getByRole('button', { name: 'Isi sisanya 0' })).toBeVisible();
         }

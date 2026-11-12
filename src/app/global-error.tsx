@@ -22,6 +22,7 @@ export default function GlobalError({
           primary={{ href: '/', label: t.errorPages.home }}
           onRetry={reset}
           code={error.digest}
+          contact
         />
       </body>
     </html>

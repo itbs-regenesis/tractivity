@@ -33,6 +33,7 @@ test.describe('a BA works one whole day', () => {
     await expect(page.getByRole('heading', { name: 'Mulai hari kerja' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Hitung stok awal' })).toBeDisabled();
     await page.getByRole('radio').first().check();
+    await page.getByRole('radio', { name: /Pagi/ }).check();
     await page.getByRole('button', { name: 'Hitung stok awal' }).click();
 
     // nothing to prefill on the first day, and the save button waits for every product

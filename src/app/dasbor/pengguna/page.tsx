@@ -8,5 +8,11 @@ export const metadata: Metadata = { title: t.dash.users.title };
 
 export default async function Page() {
   const user = await requireUser(['MANAGER', 'SPV']);
-  return <UsersScreen me={user.id} isManager={isManagerRole(user.role)} />;
+  return (
+    <UsersScreen
+      me={user.id}
+      isManager={isManagerRole(user.role)}
+      isSuperadmin={user.role === 'SUPERADMIN'}
+    />
+  );
 }

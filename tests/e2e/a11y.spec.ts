@@ -62,6 +62,7 @@ for (const scheme of SCHEMES) {
       await expect(page.getByRole('radio').first()).toBeVisible();
       await expectNoA11yViolations(page, `/ba/mulai outlet (${scheme})`);
       await page.getByRole('radio').first().check();
+      await page.getByRole('radio', { name: /Pagi/ }).check();
       await page.getByRole('button', { name: 'Hitung stok awal' }).click();
       await expect(page.getByRole('button', { name: 'Isi sisanya 0' })).toBeVisible();
       await expectNoA11yViolations(page, `/ba/mulai count (${scheme})`);

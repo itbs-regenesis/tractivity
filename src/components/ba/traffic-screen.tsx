@@ -30,9 +30,19 @@ type Draft = {
   browsing: number;
   storeTx: string;
   note: string;
+  stockOutNote: string;
+  competitorActivity: string;
 };
 
-const EMPTY: Draft = { visitors: 0, approached: 0, browsing: 0, storeTx: '', note: '' };
+const EMPTY: Draft = {
+  visitors: 0,
+  approached: 0,
+  browsing: 0,
+  storeTx: '',
+  note: '',
+  stockOutNote: '',
+  competitorActivity: '',
+};
 
 function draftOf(data: TrafficTodayDto): Draft {
   const c = data.current;
@@ -43,6 +53,8 @@ function draftOf(data: TrafficTodayDto): Draft {
         browsing: c.browsing,
         storeTx: c.storeUriageTransactions === null ? '' : String(c.storeUriageTransactions),
         note: c.note ?? '',
+        stockOutNote: c.stockOutNote ?? '',
+        competitorActivity: c.competitorActivity ?? '',
       }
     : EMPTY;
 }
@@ -104,6 +116,8 @@ export function TrafficScreen() {
   const [error, setError] = useState<string | null>(null);
   const storeId = useId();
   const noteId = useId();
+  const stockOutId = useId();
+  const competitorId = useId();
 
   // Fill the form from the server once, and again after a save; never over what the BA is typing.
   useEffect(() => {
@@ -163,6 +177,10 @@ export function TrafficScreen() {
         browsing: draft.browsing,
         storeUriageTransactions: storeTxNumber,
         ...(draft.note.trim() ? { note: draft.note.trim() } : {}),
+        ...(draft.stockOutNote.trim() ? { stockOutNote: draft.stockOutNote.trim() } : {}),
+        ...(draft.competitorActivity.trim()
+          ? { competitorActivity: draft.competitorActivity.trim() }
+          : {}),
       },
     });
     setBusy(false);
@@ -255,6 +273,28 @@ export function TrafficScreen() {
             onChange={(e) => set({ note: e.target.value.slice(0, 300) })}
             placeholder={t.ba.traffic.notePlaceholder}
             rows={2}
+          />
+        </div>
+
+        <div className="grid gap-1.5 rounded-2xl bg-card p-4 clay-flat">
+          <Label htmlFor={stockOutId}>{t.ba.traffic.stockOut}</Label>
+          <Textarea
+            id={stockOutId}
+            value={draft.stockOutNote}
+            onChange={(e) => set({ stockOutNote: e.target.value.slice(0, 500) })}
+            placeholder={t.ba.traffic.stockOutPlaceholder}
+            rows={2}
+          />
+        </div>
+
+        <div className="grid gap-1.5 rounded-2xl bg-card p-4 clay-flat">
+          <Label htmlFor={competitorId}>{t.ba.traffic.competitor}</Label>
+          <Textarea
+            id={competitorId}
+            value={draft.competitorActivity}
+            onChange={(e) => set({ competitorActivity: e.target.value.slice(0, 500) })}
+            placeholder={t.ba.traffic.competitorPlaceholder}
+            rows={3}
           />
         </div>
       </div>

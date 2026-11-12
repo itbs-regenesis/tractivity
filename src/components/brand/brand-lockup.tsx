@@ -43,7 +43,7 @@ export function BrandLockup({
         <BrandMark className={s.mark} />
         <span
           className={cn(
-            'font-display font-semibold leading-none tracking-tight text-primary-text',
+            'font-display font-semibold leading-none tracking-tight text-[color:var(--brand-wordmark)]',
             s.name,
           )}
         >
