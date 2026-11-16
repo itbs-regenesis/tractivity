@@ -5,6 +5,8 @@
 # Old files beyond BACKUP_KEEP_DAYS are removed after a successful backup only, so a failing
 # backup never eats the history.
 set -euo pipefail
+# Files must not be world-writable (the container default umask is 0); the app reads them read only.
+umask 022
 
 dir="${BACKUP_DIR:-/backups}"
 keep="${BACKUP_KEEP_DAYS:-14}"

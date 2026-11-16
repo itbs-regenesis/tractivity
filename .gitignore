@@ -23,7 +23,7 @@ public/swe-worker-*.js
 .env.*
 !.env.example
 !.env.production.example
-secrets/
+/secrets/
 *.key
 *.pem
 *.p12
@@ -34,7 +34,7 @@ akun-*.csv
 # ---- real data, backups and office documents
 # The owner's Excel and PDF files, database dumps and backups stay on the owner's machine and the
 # server. Generated sheets (the QA sheet, sample Guardian reports) are rebuilt by their scripts.
-backups/
+/backups/
 *.dump
 *.sql.gz
 *.xlsx

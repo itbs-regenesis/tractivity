@@ -75,7 +75,9 @@ fi
 
 echo "This machine"
 if ss -ltn 2>/dev/null | grep -E ':3000\s' | grep -qv '127.0.0.1'; then bad "port 3000 is open to the network (must be 127.0.0.1 only)"; else ok "port 3000 is local only"; fi
-if "${COMPOSE[@]}" port db 5432 >/dev/null 2>&1; then bad "the Tractivity database publishes port 5432 on this machine: it must stay inside Docker"; else ok "the Tractivity database is not exposed (another PostgreSQL on this machine belongs to another stack)"; fi
+# "compose port" prints ":0" and still succeeds for a port that is not published, so read the answer
+db_port="$("${COMPOSE[@]}" port db 5432 2>/dev/null || true)"
+if [ -n "$db_port" ] && [ "${db_port##*:}" != "0" ]; then bad "the Tractivity database publishes port 5432 on this machine ($db_port): it must stay inside Docker"; else ok "the Tractivity database is not exposed (another PostgreSQL on this machine belongs to another stack)"; fi
 if command -v ufw >/dev/null; then
   ufw status 2>/dev/null | grep -q 'Status: active' && ok "firewall (ufw) is active" || warn "firewall (ufw) is not active"
 fi
