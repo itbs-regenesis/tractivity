@@ -248,3 +248,12 @@ perubahannya berlaku seketika.
 - **Ringkasan**: panel skor scorecard enam bulan terakhir; ketuk **Buka semua** untuk Wawasan.
 - **Tampilan**: semua halaman BA, SPV, Manager, dan Superadmin diperiksa di ponsel, tablet kecil, tablet, laptop, dan desktop.
   Tab, tombol segmen, dan tombol halaman kini cukup besar untuk jari.
+
+### Baru di Revisi 7
+
+- **Notifikasi**: di **Akun**, bagian Notifikasi, ketuk **Aktifkan di perangkat ini** dan izinkan di dialog peramban (atau jawab Aktifkan
+  pada ajakan di layar awal). BA mendapat pengingat mulai kerja 10 menit sebelum jam shift (bila belum membuka hari) dan pengingat tutup
+  hari. SPV, Manager, dan Superadmin mendapat kabar BA belum mulai kerja, temuan baru di Perlu dilihat, dan scorecard di bawah 50 persen.
+  Tiap jenis punya saklar sendiri; **Kirim notifikasi uji** memastikan perangkat ini menerima. Di iPhone dan iPad, tambahkan aplikasi
+  ke Layar Utama lebih dulu. Bila izin ditolak, izinkan lagi lewat pengaturan situs di peramban.
+- **Tema terang** kini tetap terang di peramban yang diatur menggelapkan halaman web. Tema gelap tetap tersedia dari tombol tema.

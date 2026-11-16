@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { APP_DB_URL, E2E_APP_SECRET, E2E_PORT, ORIGIN } from './tests/e2e/env';
+import { APP_DB_URL, E2E_APP_SECRET, E2E_PORT, E2E_VAPID, ORIGIN } from './tests/e2e/env';
 
 // Tests run against the production standalone build. Run `pnpm build` first (pnpm verify:e2e does).
 // The database is a separate one ("tractivity_e2e") rebuilt by tests/e2e/global-setup.ts.
@@ -37,6 +37,9 @@ export default defineConfig({
       DATABASE_URL: APP_DB_URL,
       APP_SECRET: E2E_APP_SECRET,
       ANOMALY_JOB: 'off',
+      NOTIFY_JOB: 'off',
+      VAPID_PUBLIC_KEY: E2E_VAPID.publicKey,
+      VAPID_PRIVATE_KEY: E2E_VAPID.privateKey,
       // pages that fail on purpose, for the error page tests (never set on a real server)
       E2E_ROUTES: 'on',
       LOG_LEVEL: 'warn',

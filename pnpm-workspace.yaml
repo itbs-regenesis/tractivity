@@ -15,3 +15,6 @@ allowBuilds:
 # exhaustion advisory fixed in 4.6.6 (pnpm audit).
 overrides:
   zod: 4.6.6
+  # exceljs asks for uuid 8, which has an advisory (buffer bounds in v3, v5 and v6; exceljs calls
+  # none of them). The direct dependency is already 14, so everything uses that one.
+  uuid: 14.0.2

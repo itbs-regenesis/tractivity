@@ -45,6 +45,10 @@ export async function register(): Promise<void> {
     const { startRuntimeStats } = await import('./server/runtime-stats');
     startRuntimeStats();
   }
+  if (config.NOTIFY_JOB === 'on') {
+    const { startNotifyJob } = await import('./server/notify-job');
+    startNotifyJob();
+  }
   if (config.ANOMALY_JOB === 'on') {
     const { startJobs } = await import('./server/jobs');
     startJobs();

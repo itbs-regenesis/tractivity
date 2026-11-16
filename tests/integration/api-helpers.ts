@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { inject } from 'vitest';
+import { generateVAPIDKeys } from 'web-push';
 import { isStaffRole, type UserRole } from '../../src/domain/enums';
 import { hashPassword } from '../../src/server/auth/passwords';
 import { sealWith } from '../../src/server/auth/secrets';
@@ -22,6 +23,10 @@ export function configureApi(): void {
   // the tests play the proxy: they add the client address as the last X-Forwarded-For entry
   process.env.TRUSTED_PROXY = 'caddy';
   process.env.APP_SECRET = TEST_APP_SECRET;
+  // Web Push needs a key pair; a real one is made here so nothing can reach a push service
+  const vapid = generateVAPIDKeys();
+  process.env.VAPID_PUBLIC_KEY = vapid.publicKey;
+  process.env.VAPID_PRIVATE_KEY = vapid.privateKey;
 }
 
 export type ApiResponse = {

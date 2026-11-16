@@ -53,7 +53,8 @@ describe('docs/openapi.json', () => {
           !path.endsWith('/setup') &&
           !path.endsWith('/finalize') &&
           !path.endsWith('/reopen') &&
-          !path.endsWith('/recompute')
+          !path.endsWith('/recompute') &&
+          !path.endsWith('/notifications/test')
         ) {
           expect(op.requestBody, where).toBeDefined();
         }

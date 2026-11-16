@@ -1,6 +1,8 @@
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
+
 import { NetworkOnly, type PrecacheEntry, Serwist, type SerwistGlobalConfig } from 'serwist';
+import { parsePushData, safeTarget } from '@/lib/push-message';
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -44,3 +46,46 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+// ---- push notifications (D147) ----------------------------------------------------------------
+// The server sends { title, body, url, tag }. A notification is only a pointer to a screen: the
+// page behind it asks the server again, so nothing private is kept here. Reading the message and
+// choosing the page to open are in src/lib/push-message.ts, where they are tested.
+
+self.addEventListener('push', (event) => {
+  let raw: unknown = null;
+  try {
+    raw = event.data?.json();
+  } catch {
+    // a message without readable data still shows the app name
+  }
+  const data = parsePushData(raw);
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      tag: data.tag,
+      icon: '/icons/192.png',
+      badge: '/icons/favicon-32.png',
+      lang: 'id',
+      data: { url: data.url },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const asked = String((event.notification.data as { url?: unknown } | null)?.url ?? '/');
+  const target = safeTarget(asked, self.location.origin);
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const open = windows[0];
+      if (open) {
+        await open.focus();
+        if ('navigate' in open) await open.navigate(target).catch(() => undefined);
+        return;
+      }
+      await self.clients.openWindow(target);
+    })(),
+  );
+});

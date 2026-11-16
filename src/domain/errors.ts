@@ -62,6 +62,8 @@ export const ERROR_CODES = [
   'FILE_UNREADABLE',
   /** The import is not in a state that allows this step. details: { status } */
   'IMPORT_STATE',
+  /** Push notifications are not set up on this server (no VAPID keys). */
+  'NOTIFICATIONS_OFF',
   /** The database cannot be reached right now. The device keeps what it holds and tries again. */
   'SERVICE_UNAVAILABLE',
   /** Something unexpected failed on the server. Details stay in the log, never in the response. */

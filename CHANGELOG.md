@@ -3,6 +3,25 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). Tiap revisi punya laporan
 lengkap di `docs/` dan keputusan terkait di [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
+## Revisi 7, 16 November 2026 (D146 sampai D148)
+
+Laporan: [`docs/REPORT_REVISI_7.md`](docs/REPORT_REVISI_7.md).
+
+### Ditambahkan
+
+- **Notifikasi dorong** (Web Push, atas izin pengguna): pengingat mulai kerja dan tutup hari untuk BA; BA belum mulai, temuan baru,
+  dan scorecard rendah untuk staf. Kartu Notifikasi di Akun, ajakan di layar awal, kunci VAPID (`pnpm push:keys`,
+  `docker/ops/push-keys.sh`, otomatis di `install.sh`), tabel `push_subscriptions`, `notification_prefs`, `notification_log`
+  (migrasi `0007_notifications`), rute `/api/v1/notifications/*`.
+- `docs/PERINTAH.md`: panduan perintah untuk menjalankan, menguji, dan memeriksa.
+- Kasus QA area R7 (lembar QA kini 120 kasus).
+
+### Diperbaiki
+
+- Tema terang tidak lagi digelapkan oleh peramban dengan mode "gelapkan konten web" (`color-scheme: only light`), dengan tes yang
+  menyalakan mode itu.
+- `pnpm lint` bersih lagi; peringatan `uuid` pada `exceljs` ditutup; tes warna radio tidak lagi membaca di tengah transisi.
+
 ## Revisi 6, 12 November 2026 (D142 sampai D145)
 
 Laporan: [`docs/REPORT_REVISI_6.md`](docs/REPORT_REVISI_6.md).

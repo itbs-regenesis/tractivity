@@ -70,6 +70,10 @@ services:
       DATABASE_URL: postgres://tractivity_app:${APP_DB_PASSWORD}@db:5432/tractivity
       LOG_LEVEL: ${LOG_LEVEL:-info}
       ANOMALY_JOB: ${ANOMALY_JOB:-on}
+      # Push notifications (D147): the key pair from install.sh or pnpm push:keys. Empty = off.
+      NOTIFY_JOB: ${NOTIFY_JOB:-on}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       # Who writes the client address header: cloudflare (profile tunnel), caddy (profile caddy) or
       # none. Per address limits and the sign in lock read only that header (docs/DEPLOY.md).
       TRUSTED_PROXY: ${TRUSTED_PROXY:-cloudflare}

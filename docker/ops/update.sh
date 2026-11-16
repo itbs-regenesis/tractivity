@@ -15,7 +15,7 @@ if [ "${1:-}" = "--pull" ]; then
 fi
 
 echo "1/5 backup before changing anything"
-"${compose[@]}" exec -T backup /ops/backup.sh
+"${compose[@]}" exec -T backup bash /ops/backup.sh
 
 echo "2/5 building the new images"
 "${compose[@]}" build

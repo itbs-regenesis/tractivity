@@ -56,6 +56,10 @@ import * as kpisId from '@/app/api/v1/kpis/[id]/route';
 import * as kpis from '@/app/api/v1/kpis/route';
 import * as nonWorkingId from '@/app/api/v1/non-working/[id]/route';
 import * as nonWorking from '@/app/api/v1/non-working/route';
+import * as notificationsPreferences from '@/app/api/v1/notifications/preferences/route';
+import * as notifications from '@/app/api/v1/notifications/route';
+import * as notificationsSubscriptions from '@/app/api/v1/notifications/subscriptions/route';
+import * as notificationsTest from '@/app/api/v1/notifications/test/route';
 import * as outletsId from '@/app/api/v1/outlets/[id]/route';
 import * as outletsImport from '@/app/api/v1/outlets/import/route';
 import * as outlets from '@/app/api/v1/outlets/route';
@@ -176,6 +180,10 @@ const MODULES: Array<Record<string, unknown>> = [
   kpisIdHistory,
   nonWorking,
   nonWorkingId,
+  notifications,
+  notificationsPreferences,
+  notificationsSubscriptions,
+  notificationsTest,
   outlets,
   outletsId,
   outletsImport,

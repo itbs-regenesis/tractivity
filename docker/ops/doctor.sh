@@ -28,6 +28,7 @@ case "$PROFILE:$PROXY:$EXTRA" in
   :caddy:*traefik*) ok "TRUSTED_PROXY (caddy) matches the shared Traefik front door (it writes X-Forwarded-For)" ;;
   *) warn "TRUSTED_PROXY=$PROXY does not match COMPOSE_PROFILES=$PROFILE: per address sign in locks will not work" ;;
 esac
+[ -n "$(env_value VAPID_PUBLIC_KEY)" ] && [ -n "$(env_value VAPID_PRIVATE_KEY)" ] && ok "push notifications: VAPID keys are set" || warn "push notifications are off: no VAPID keys in .env (see docs/DEPLOY.md, section Notifikasi)"
 [ -n "$(env_value APP_SECRET)" ] && [ "$(env_value APP_SECRET | wc -c)" -ge 33 ] && ok "APP_SECRET is long enough" || bad "APP_SECRET is missing or shorter than 32 characters"
 
 echo "Services"

@@ -13,5 +13,5 @@ while true; do
     next="$(date -d "tomorrow ${hour}:00:00" +%s)"
   fi
   sleep "$((next - now))"
-  /ops/backup.sh || echo "backup FAILED at $(date -Is)" >&2
+  bash /ops/backup.sh || echo "backup FAILED at $(date -Is)" >&2
 done

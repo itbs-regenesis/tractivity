@@ -23,3 +23,10 @@ export const E2E_APP_SECRET = 'e2e-only-secret-not-for-real-use-0123456789abcdef
 
 /** Header the API requires on every write (CSRF defence). */
 export const CSRF_HEADER = { 'x-requested-with': 'tractivity' };
+
+/** A Web Push key pair made only for the end to end server (D147). Not a secret, not for real use. */
+export const E2E_VAPID = {
+  publicKey:
+    'BAhIkJSp3lZ6LKtBx1uB09xgd3Cw8hg12ZHZpCZJsnyRk8Bo5U9lhmZav5-z3zK5iKnMbiBqvkuaqJtIK2gX_Z4',
+  privateKey: 'WBYv-224omT9jX9SO76d7Sa1sM2y4y7JUKY9luJCbHo',
+};

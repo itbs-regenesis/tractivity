@@ -153,7 +153,7 @@ export async function getInsights(
   }
   const ranked = (m: Map<string, number>) =>
     [...m.entries()].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count);
-  const brandOrder = (key: string) => COMPETITOR_BRANDS.findIndex((b) => b === key);
+  const brandOrder = (key: string) => (COMPETITOR_BRANDS as readonly string[]).indexOf(key);
 
   const plan = await getVisitPlan(db, now, { regionId: options.regionId });
   const withAlert = (kind: string) => plan.stores.filter((s) => s.alerts.some((a) => a === kind));

@@ -50,6 +50,13 @@
       "when": 1794486280970,
       "tag": "0006_revision_4_movements_tags",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794799862966,
+      "tag": "0007_notifications",
+      "breakpoints": true
     }
   ]
 }

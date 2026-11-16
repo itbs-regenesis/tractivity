@@ -6,6 +6,7 @@ import { TrustedDevicesList } from '@/components/account/trusted-devices-list';
 import { TwoFactorCard } from '@/components/account/two-factor-card';
 import { ChangePasswordForm } from '@/components/auth/change-password-form';
 import { PageHeader } from '@/components/layout/page-header';
+import { NotificationCard } from '@/components/notifications/notification-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { isStaffRole } from '@/domain/enums';
 import { id as t } from '@/lib/i18n/id';
@@ -50,6 +51,8 @@ export function AccountView({ user }: { user: SessionUser }) {
           aria-hidden="true"
         />
       </Link>
+
+      <NotificationCard staff={isStaffRole(user.role)} />
 
       {isStaffRole(user.role) ? (
         <Card>

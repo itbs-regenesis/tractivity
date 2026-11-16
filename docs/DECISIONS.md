@@ -933,3 +933,55 @@ lebar), tab 39 px menjadi 44 px, tombol segmen kecil dan tombol halaman 40 px me
 Guardian atau manajemen (capaian KPI, skor scorecard, traffic, kesehatan stok) supaya tidak perlu menggabungkan beberapa
 ekspor. Halaman Wawasan sudah memuat bahan-bahannya; mengubahnya menjadi lembar cetak tinggal bergantung pada kebutuhan
 rapat, jadi dibuat bila pemilik meminta.
+
+## Revisi 7 (D146 sampai D148)
+
+Tema yang tidak bisa digelapkan peramban, notifikasi dorong, dan pemolesan. Atas permintaan pemilik tanggal 16 November 2026.
+
+**D146. Tema terang menolak "gelapkan konten web".** Chrome, Edge, Opera, dan Samsung Internet punya mode yang menggelapkan halaman
+web sendiri ("Auto Dark Mode for Web Contents", "Gelapkan konten web", Mode malam). Aplikasi ini sudah menyatakan
+`color-scheme: light`, tetapi itu hanya berarti "mendukung terang", dan peramban tetap menggelapkannya. Yang menolak adalah
+`only light`. Kini halaman bertema terang mengirim `<meta name="color-scheme" content="only light">` dan `color-scheme: only light`
+di CSS, halaman bertema gelap mengirim `dark` (sehingga tidak digelapkan dua kali), dan ada `<meta name="darkreader-lock">` untuk
+ekstensi Dark Reader. Halaman galat akar (`global-error.tsx`) memuat deklarasi yang sama. Dibuktikan dengan tes
+`tests/e2e/forced-dark.spec.ts` yang menyalakan mode gelap paksa Chromium (`--blink-settings=forceDarkModeEnabled=true`; flag
+`WebContentsForceDark` saja tidak berpengaruh pada Chromium uji): sebelum perbaikan warna latar bergeser dari 232,241,237 ke
+sekitar 35,41,39 dan tes gagal (selisih terang 199), sesudahnya sama. Samsung Internet dan Chrome Android sungguhan masuk lembar QA.
+Cara mengubah: `src/app/layout.tsx`, `src/styles/tokens.css`.
+
+**D147. Notifikasi dorong (push).** Sebelumnya "push" ada dalam daftar yang tidak dibuat. Pemilik kini memintanya, jadi itu
+pengecualian yang disetujui (daftar larangan di `CLAUDE.md` diperbarui). Aturannya:
+- Web Push standar dengan kunci VAPID (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, opsional `VAPID_SUBJECT`; tanpa subject dipakai
+  `APP_URL` bila https, bila tidak alamat pengganti). Tanpa kunci, fitur mati dan kartu Akun berkata belum disiapkan. Pustaka
+  `web-push` 4 (tanpa skrip pemasangan). Pesan melewati layanan dorong milik pembuat peramban; aplikasi tidak memakai layanan pihak
+  ketiga lain.
+- Pengguna menyetujui sendiri: izin peramban hanya diminta setelah mengetuk "Aktifkan" (ajakan di layar awal, atau kartu di Akun).
+  "Nanti saja" diingat seminggu. Kartu Akun punya saklar tiap jenis dan tombol uji.
+- Data baru: `push_subscriptions` (alamat dan dua kunci yang diberikan peramban, dihapus saat dimatikan, saat peramban menjawab
+  404 atau 410, atau setelah 5 kegagalan berturut-turut), `notification_prefs` (jenis yang dimatikan), `notification_log` (satu
+  baris per keputusan kirim, supaya tidak pernah terkirim dua kali). Alamat langganan tidak ditulis ke log audit; langganan,
+  pencabutan, dan perubahan saklar diaudit tanpa alamat. Ini satu-satunya pengenal perangkat yang disimpan, dan hanya atas
+  persetujuan pengguna.
+- Jenis dan aturan waktu (semua dalam WIB, tugas server berjalan tiap menit, `NOTIFY_JOB=off` mematikan):
+  BA, pengingat mulai kerja pada 10 menit sebelum jam shift (shift yang terakhir dipakai, awalnya Pagi) bila belum membuka hari,
+  tidak ditandai libur, dan hari dalam pekan itu memang pernah dikerjakan dalam empat pekan terakhir; pengingat tutup hari
+  dalam 30 menit setelah shift berakhir bila hari masih terbuka. SPV, Manager, Superadmin: BA belum mulai (30 menit sampai dua
+  jam setelah jam shift), temuan baru di Perlu dilihat (kumpulan, hanya yang berumur kurang dari sehari), scorecard di bawah
+  50 persen. Yang dimaksud "data atau permintaan masuk" untuk Manager dipetakan ke tiga jenis ini, karena aplikasi sengaja tidak punya
+  alur permintaan atau persetujuan.
+- Kejadian dari data contoh hanya dikirim ke akun contoh, sehingga Manager asli tidak dibangunkan oleh BA uji; kejadian data nyata
+  dikirim ke semua staf.
+- Penerima berganti di tablet bersama: saat keluar, tablet melepas langganan penggunanya; saat pengguna lain masuk dan membuka layar
+  awal, langganan itu dipindah kepadanya.
+- Klik notifikasi hanya membuka halaman aplikasi ini, apa pun alamat di dalam pesan (`src/lib/push-message.ts`, diuji).
+- iPhone dan iPad hanya mendukung push setelah aplikasi ditambahkan ke Layar Utama; kartu Akun menjelaskannya.
+- Penyebaran: `install.sh` membuat kunci dengan openssl; instalasi lama memakai `docker/ops/push-keys.sh --apply`; `doctor.sh`
+  memperingatkan bila kunci kosong; `pnpm push:keys` membuatnya di komputer pengembang.
+Batas yang diakui: tampilan notifikasi sungguhan di perangkat tidak bisa diuji otomatis di sini (Chromium uji tanpa kepala
+tidak memberi izin notifikasi); logika waktu, pengiriman, penghapusan langganan, saklar, dan kartu diuji, dan pengujian di perangkat
+nyata ada di lembar QA (area R7).
+
+**D148. Pemolesan.** `pnpm lint` bersih lagi (satu aturan `indexOf` dan `console` di skrip kunci); `exceljs` dipaksa memakai
+`uuid` 14 lewat `overrides` (menutup peringatan `pnpm audit`; ekspor Excel diuji tulis dan baca); dua peringatan `glob` dan
+`minimatch` pada alat build Serwist diterima (hanya saat build, masukan milik sendiri). Tes tugas panjang tema ternyata hanya
+goyah karena beban bersama (lulus 3 dari 3 di mesin tenang); tes warna radio kini menunggu transisi selesai.

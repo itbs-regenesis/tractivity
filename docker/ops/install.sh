@@ -141,6 +141,12 @@ else
   chmod 600 .env
   setenv APP_SECRET "$(random)"
   setenv APP_DB_PASSWORD "$(random)"
+  # Web Push key pair (D147), made with openssl so no Node is needed on the server
+  vapid_pem="$(openssl ecparam -name prime256v1 -genkey -noout)"
+  vapid_private="$(echo "$vapid_pem" | openssl ec -outform DER 2>/dev/null | tail -c +8 | head -c 32 | base64 -w0 | tr '+/' '-_' | tr -d '=')"
+  vapid_public="$(echo "$vapid_pem" | openssl ec -pubout -outform DER 2>/dev/null | tail -c 65 | base64 -w0 | tr '+/' '-_' | tr -d '=')"
+  setenv VAPID_PRIVATE_KEY "$vapid_private"
+  setenv VAPID_PUBLIC_KEY "$vapid_public"
   setenv MIGRATOR_DB_PASSWORD "$(random)"
   setenv POSTGRES_PASSWORD "$(random)"
   setenv APP_URL "https://$DOMAIN"

@@ -185,3 +185,9 @@ pemindai keamanan ulang, uji beban, CI, server Ubuntu, tablet. Rincian: `docs/RE
 **Revisi 6 (12 November)**: halaman Wawasan untuk SPV, Manager, dan Superadmin (`/dasbor/wawasan`, `/api/v1/insights`), panel
 tren scorecard di Ringkasan, dan pemeriksaan responsivitas semua peran di 12 ukuran dengan perbaikan sasaran sentuh dan angka
 kartu yang meluap. Keputusan D142 sampai D145. Rincian dan hasil pengujian: `docs/REPORT_REVISI_6.md`.
+
+**Revisi 7 (16 November)**: tema terang menolak peramban yang menggelapkan halaman (`only light`, dengan tes mode gelap paksa), notifikasi
+dorong atas izin pengguna (kartu Akun, ajakan, tugas tiap menit, enam jenis, tiga tabel baru, migrasi 0007, kunci VAPID di pemasang),
+pemolesan (lint, `uuid`, saklar 48 px, lembar QA 120 kasus) dan `docs/PERINTAH.md`. Keputusan D146 sampai D148.
+**Pengujian**: 497 unit, 1.292 integrasi, 347 e2e lulus. Belum dijalankan: notifikasi tampil di HP sungguhan, Samsung Internet,
+pemindai keamanan ulang, uji beban, CI, server Ubuntu. Rincian: `docs/REPORT_REVISI_7.md`.

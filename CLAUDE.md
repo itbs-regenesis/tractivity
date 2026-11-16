@@ -15,7 +15,7 @@ was silent are in `docs/DECISIONS.md`; progress is in `docs/PROGRESS.md`.
 Self hosted Progressive Web App that **measures the productivity of Uriage Brand Ambassadors
 (BA)** working at Guardian outlets in Indonesia, against targets set by Managers. It is NOT a
 POS, NOT order entry, NOT stock management. There is no money anywhere: no prices on
-transactions, discounts, promotions, invoices, restock, returns, approvals, GPS, leads or push.
+transactions, discounts, promotions, invoices, restock, returns, approvals, GPS or leads (and no push, except the opt in notifications of D147).
 
 About 13 users: 2 to 3 Manager, 1 SPV, 10 BA, and one Superadmin (the administrator). 31 SKUs seeded from `uriage_products_seed.csv`
 (RRP is reference only). One BA belongs to exactly one region; a region has several outlets; on
@@ -144,13 +144,15 @@ On Windows, Git Bash rewrites arguments that start with `/`; use `MSYS_NO_PATHCO
 
 - Build anything from the "not built" list in the spec (orders, prices, promotions, stock
   management, restock, returns, approvals, GPS, leads, push, barcode scanning UI).
-  Approved exceptions: read only live store stock and the record of deliveries and transfers (D126, D139),
+  which have no price, order or approval, and opt in Web Push notifications (D147: the person agrees in the browser,
+  the server sends only reminders and pointers to existing screens, never data).
   which have no price, order or approval.
 - Update or delete `audit_log` rows, or delete sales or sale items (void instead).
 - Trust the client: the server validates and decides business date, shift and permissions.
 - Business logic in route handlers, or authorization only in the UI.
 - Em dash characters in any file (use commas, colons or parentheses).
-- Geolocation, camera, contacts or device identifiers beyond the session record.
+- Geolocation, camera, contacts or device identifiers beyond the session record (the push subscription a person
+  chooses to give is the one exception, D147).
 - External SaaS, CDNs, Google Fonts, analytics or telemetry (Next telemetry is disabled).
 - `dangerouslySetInnerHTML` without a reviewed sanitizer.
 - Caching authenticated pages or API responses in the service worker.
@@ -204,3 +206,11 @@ Revision 6 (decisions D142 to D145, report `docs/REPORT_REVISI_6.md`): the read 
 detector at 12 sizes in `fit.spec.ts`, `responsive.spec.ts` for dialogs and touch targets). Alerts stay in the app only and
 maintenance mode stays on the server. Lesson: a stat value in a narrow card overflowed (the card is measured, not the
 text), and tabs, segmented buttons and pager buttons were 36 to 40 px; give controls `min-h-11` and let big numbers wrap.
+
+Revision 7 (decisions D146 to D148, report `docs/REPORT_REVISI_7.md`): the light theme now refuses a browser that darkens web
+pages by itself (`color-scheme: only light`, proved in `tests/e2e/forced-dark.spec.ts`), opt in Web Push notifications (tables
+`push_subscriptions`, `notification_prefs`, `notification_log`; `src/server/services/notifications.ts`, a job every minute, VAPID keys
+from `pnpm push:keys` or `docker/ops/push-keys.sh`, service worker handlers in `src/app/sw.ts`), and polish (lint, `uuid` override,
+`docs/PERINTAH.md`). Lessons: `color-scheme: light` only means "supports light", use `only light`; the Chromium switch that forces
+dark in tests is `--blink-settings=forceDarkModeEnabled=true`; headless Chromium never grants notification permission, so the
+display of a notification is a QA check on a real device.

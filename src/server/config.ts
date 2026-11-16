@@ -22,6 +22,16 @@ const schema = z.object({
   TRUSTED_PROXY: z.enum(['cloudflare', 'caddy', 'none']).default('none'),
   /** Set to "off" to stop the in-process anomaly job (tests, one off scripts). */
   ANOMALY_JOB: z.enum(['on', 'off']).default('on'),
+  /** Set to "off" to stop the in-process notification job (tests, one off scripts). */
+  NOTIFY_JOB: z.enum(['on', 'off']).default('on'),
+  /**
+   * Web Push (D147). Made once with `pnpm push:keys`. Without the pair, notifications are switched
+   * off and the account page says so. The subject is a contact address for the push services; it
+   * defaults to APP_URL, so no personal address is ever needed.
+   */
+  VAPID_PUBLIC_KEY: z.string().min(40).optional(),
+  VAPID_PRIVATE_KEY: z.string().min(20).optional(),
+  VAPID_SUBJECT: z.string().min(8).optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

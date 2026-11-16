@@ -227,6 +227,7 @@ export const id = {
     FILE_TYPE_UNSUPPORTED: 'Jenis berkas tidak didukung. Gunakan CSV atau XLSX.',
     FILE_UNREADABLE: 'Berkas tidak bisa dibaca atau tidak ada baris data.',
     IMPORT_STATE: 'Langkah ini tidak bisa dilakukan pada tahap impor sekarang.',
+    NOTIFICATIONS_OFF: 'Notifikasi belum disiapkan di server.',
     SERVICE_UNAVAILABLE:
       'Layanan sedang tidak bisa dijangkau. Tidak ada yang hilang; coba lagi dalam {retryAfterSeconds} detik.',
     INTERNAL_ERROR: 'Terjadi kesalahan di server. Coba lagi nanti.',

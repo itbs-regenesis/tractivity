@@ -103,6 +103,14 @@ export const idHelp = {
       a: 'Untuk SPV, Manager, dan Superadmin. Grafik skor scorecard per bulan (bisa dibandingkan dengan satu wilayah), pertanyaan yang paling sering gagal, toko dari skor terendah beserta naik atau turunnya, aktivitas kompetitor menurut merek, jenis, dan bulan, corong traffic, dan jumlah toko yang perlu dikunjungi. Semuanya dihitung dari data yang sudah dicatat; halaman ini tidak mengubah apa pun.',
     },
     {
+      q: 'Bagaimana mengaktifkan notifikasi?',
+      a: 'Buka Akun, bagian Notifikasi, lalu ketuk Aktifkan di perangkat ini dan izinkan di dialog peramban. Setelah itu pengingat dan kabar penting tiba walau aplikasi ditutup. BA mendapat pengingat mulai kerja 10 menit sebelum shift dan pengingat tutup hari; SPV dan Manager mendapat kabar BA belum mulai, temuan baru, dan scorecard rendah. Tiap jenis bisa dimatikan sendiri-sendiri. Di iPhone dan iPad, tambahkan aplikasi ke Layar Utama lebih dulu.',
+    },
+    {
+      q: 'Mengapa tampilan terang berubah gelap di peramban saya?',
+      a: 'Aplikasi sudah meminta peramban untuk tidak menggelapkan halamannya sendiri. Bila masih terlihat gelap, matikan Gelapkan konten web (Chrome, Pengaturan, Tema) atau Mode malam (Samsung Internet), atau pakai tema gelap bawaan aplikasi dari tombol tema. Beri tahu administrator nama dan versi peramban Anda.',
+    },
+    {
       q: 'Apa yang bisa dilakukan Superadmin?',
       a: 'Semua yang dapat dilakukan Manager, ditambah halaman Sistem (kondisi aplikasi dan basis data, sesi masuk, akun terkunci, percobaan masuk) dan mengatur kata sandi akun mana pun dari halaman Pengguna. Akun Superadmin tidak terlihat oleh Manager.',
     },

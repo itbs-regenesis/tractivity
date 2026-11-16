@@ -459,6 +459,23 @@ menghapus semua data contoh, memastikan data dasar, dan memeriksa ada Manager da
 
 Penyebaran Revisi 4 dan 5 belum diuji di server Ubuntu sungguhan; langkah di atas diuji pada basis data pengembangan dan tes.
 
+### 11b. Notifikasi (Revisi 7, D147)
+
+Notifikasi memakai Web Push: peramban pengguna memberi alamat di layanan dorong milik pembuat peramban (Google untuk Chrome, Mozilla,
+Apple), dan server mengirim pesan terenkripsi ke sana. Server Anda **perlu akses keluar ke internet** untuk mengirim, tetapi tidak
+perlu alamat publik tambahan. Tanpa internet keluar, aplikasi tetap berjalan; hanya notifikasinya yang tidak tiba.
+
+1. Pemasangan baru lewat `install.sh` sudah membuat pasangan kunci (VAPID) di `.env`.
+2. Instalasi lama: `bash docker/ops/push-keys.sh` (lihat dulu), lalu `bash docker/ops/push-keys.sh --apply`, lalu
+   `docker compose --env-file .env -f docker/compose.yml up -d app`. `bash docker/ops/doctor.sh` menampilkan apakah kunci sudah ada.
+3. Tiap pengguna mengaktifkannya sendiri di **Akun, Notifikasi** (atau lewat ajakan di layar awal). Tanpa kunci, kartu itu berkata
+   notifikasi belum disiapkan.
+4. Jangan mengganti kunci tanpa alasan: semua perangkat harus berlangganan lagi (ajakan muncul sekali lagi).
+5. Yang dikirim: BA, pengingat mulai kerja 10 menit sebelum shift dan pengingat tutup hari; SPV dan Manager, BA belum mulai kerja,
+   temuan baru (Perlu dilihat), dan scorecard di bawah 50 persen. Data contoh hanya memicu notifikasi ke akun contoh.
+6. Di iPhone dan iPad, notifikasi hanya bekerja setelah aplikasi ditambahkan ke Layar Utama (iOS 16.4 atau lebih baru).
+7. `NOTIFY_JOB=off` di `.env` mematikan pengecekan tiap menit (tetap bisa dikirim lewat tombol uji).
+
 ## 12. Pemantauan dan log
 
 ```bash
