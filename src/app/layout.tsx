@@ -41,7 +41,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <head>
         {/* Tells the browser which theme the page is, so a tablet that darkens web pages on its
             own (a forced dark mode) leaves the light theme as it is */}
-        <meta name="color-scheme" content={theme} />
+        <meta name="color-scheme" content={theme === 'dark' ? 'dark' : 'only light'} />
+        {/* Dark Reader and similar extensions read this and leave the page alone */}
+        <meta name="darkreader-lock" />
         <meta
           name="theme-color"
           content={theme === 'dark' ? BRAND.backgroundDark : BRAND.backgroundLight}

@@ -386,7 +386,8 @@ test.describe('the look of the GSM round', () => {
     expect(style.behavior).toBe('smooth');
     expect(style.scrollbar).toContain(LOGO_GREEN);
     expect(style.theme).toBe('light');
-    expect(style.scheme).toBe('light');
+    // "only light" also tells a browser that darkens pages by itself to leave this one alone (D146)
+    expect(style.scheme).toBe('only light');
   });
 
   test('the sidebar shows the time, the day and the date beside the name', async ({

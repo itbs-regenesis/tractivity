@@ -27,7 +27,7 @@
  */
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
 
   /* Neutrals */
   --background: #e8f1ed;

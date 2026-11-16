@@ -13,7 +13,11 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <html lang="id">
+    <html lang="id" data-theme="light">
+      <head>
+        <meta name="color-scheme" content="only light" />
+        <meta name="darkreader-lock" />
+      </head>
       <body>
         <ErrorPanel
           scene="error"
