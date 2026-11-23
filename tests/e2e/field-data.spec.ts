@@ -154,7 +154,7 @@ test.describe('customer, Data Traffic and stock visits', () => {
     await expect(page.getByRole('dialog')).toContainText('Menipis');
   });
 
-  test('the Manager downloads all data in one Excel file; the SPV cannot', async ({
+  test('the Manager downloads all data in one Excel file; the SPV gets the operational part only', async ({
     page,
     context,
   }, info) => {
@@ -169,7 +169,24 @@ test.describe('customer, Data Traffic and stock visits', () => {
 
     await context.clearCookies();
     await startAs(page, info, 'spv');
-    const forbidden = await page.goto('/dasbor/ekspor');
-    expect(forbidden?.status()).toBe(403);
+    await page.goto('/dasbor/ekspor');
+    await expect(page.getByRole('heading', { level: 1, name: 'Ekspor data' })).toBeVisible();
+    await expect(
+      page.getByText(/Data pelanggan, akun, pengaturan, dan log audit hanya untuk Manager/),
+    ).toBeVisible();
+    // what only the Manager may take is not offered, and the personal data badge is gone
+    await expect(page.getByText('Pelanggan', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('Log audit', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('Berisi data pribadi')).toHaveCount(0);
+    const [spvDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Unduh semua (Excel)' }).click(),
+    ]);
+    expect(spvDownload.suggestedFilename()).toMatch(/^tractivity-semua-data_.*.xlsx$/);
+    // the server refuses what the page does not offer
+    const denied = await page.request.get(
+      '/api/v1/exports/pelanggan?from=2026-01-01&to=2026-12-31&format=csv',
+    );
+    expect(denied.status()).toBe(403);
   });
 });

@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { isManagerRole } from '@/domain/enums';
 import { analyticsQuery } from '@/lib/api-schemas-dash';
 import { id as t } from '@/lib/i18n/id';
 import { writeAudit } from '@/server/audit/audit';
 import { route } from '@/server/http/api';
 import { Gate } from '@/server/http/gate';
-import { MANAGER_ONLY } from '@/server/http/roles';
-import { allExportKinds, buildTable, toXlsxBook } from '@/server/services/exports';
+import { STAFF } from '@/server/http/roles';
+import { allExportKinds, buildTable, filtersOf, toXlsxBook } from '@/server/services/exports';
 
 /** The whole workbook is the heaviest download: one at a time, two more may wait. */
 const building = new Gate(1, 2);
@@ -14,11 +15,11 @@ export const GET = route(
   {
     method: 'GET',
     path: '/exports/all',
-    access: MANAGER_ONLY,
+    access: STAFF,
     limit: 'export',
     tag: 'Exports',
     summary:
-      'Every dataset in one Excel file, one sheet each: daily data for the period, master data and accounts in full',
+      'Every dataset the role may take in one Excel file, one sheet each: daily data for the period, master data and accounts in full for the Manager and Superadmin; the SPV gets the operational sheets only, without customers, accounts, settings or the audit log',
     query: analyticsQuery,
     response: z.unknown(),
   },
@@ -46,7 +47,9 @@ export const GET = route(
         sheets: tables.map((t) => ({ name: t.name, rows: t.rows.length })),
         from: query.from,
         to: query.to,
-        personalData: true,
+        filters: filtersOf(query),
+        // customers appear only in the Manager's file (the sales log and the customer sheet)
+        personalData: isManagerRole(user.role),
       },
     });
     return {

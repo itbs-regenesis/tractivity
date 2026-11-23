@@ -3,6 +3,7 @@ import ExcelJS from 'exceljs';
 import { neutralizeCell } from '@/domain/csv';
 import { isManagerRole, type UserRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
+import { MANAGER_ONLY_EXPORT_KINDS } from '@/domain/export-access';
 import type { AnalyticsQuery } from '@/lib/api-schemas-dash';
 import { id as t } from '@/lib/i18n/id';
 import { idExport } from '@/lib/i18n/id-export';
@@ -65,17 +66,22 @@ export type ExportKind = (typeof EXPORT_KINDS)[number];
  * Downloads only the Manager may take: they hold personal data of customers or staff, the
  * settings of the business or the audit trail. Everything else is open to the SPV as well.
  */
-export const MANAGER_ONLY_EXPORTS: readonly ExportKind[] = [
-  'pelanggan',
-  'pengguna',
-  'wilayah-outlet',
-  'produk',
-  'kpi',
-  'target',
-  'log-audit',
-];
+export const MANAGER_ONLY_EXPORTS: readonly ExportKind[] = MANAGER_ONLY_EXPORT_KINDS;
 export const isManagerOnlyExport = (kind: ExportKind): boolean =>
   MANAGER_ONLY_EXPORTS.includes(kind);
+
+/** The filters of a download, as the audit log keeps them (who took what, narrowed to what). */
+export function filtersOf(query: AnalyticsQuery): {
+  regionId: string | null;
+  outletId: string | null;
+  baId: string | null;
+} {
+  return {
+    regionId: query.regionId ?? null,
+    outletId: query.outletId ?? null,
+    baId: query.baId ?? null,
+  };
+}
 
 /** Data that does not depend on the period: the master data and the accounts. */
 export const WHOLE_EXPORTS: readonly ExportKind[] = [

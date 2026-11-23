@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
 import type { BusinessDate } from '@/domain/dates';
+import { MANAGER_ONLY_EXPORT_KINDS } from '@/domain/export-access';
 import { apiDownload } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import { idExport } from '@/lib/i18n/id-export';
@@ -40,6 +41,7 @@ const MASTER: Kind[] = [
   'target',
 ];
 const PERSONAL = new Set<Kind>(['pelanggan', 'log-penjualan']);
+const MANAGER_ONLY_KINDS = new Set<string>(MANAGER_ONLY_EXPORT_KINDS);
 
 /** The first day of the month of a business date, so the default period is "this month". */
 const monthStart = (date: BusinessDate): string => `${date.slice(0, 8)}01`;
@@ -49,7 +51,7 @@ const monthStart = (date: BusinessDate): string => `${date.slice(0, 8)}01`;
  * dataset at a time as Excel or CSV. The period applies to the daily data; accounts, master data,
  * KPIs and targets always come in full. Every download is written to the audit log.
  */
-export function ExportScreen({ today }: { today: BusinessDate }) {
+export function ExportScreen({ today, isManager }: { today: BusinessDate; isManager: boolean }) {
   const fromId = useId();
   const toId = useId();
   const [from, setFrom] = useState<string>(monthStart(today));
@@ -57,6 +59,8 @@ export function ExportScreen({ today }: { today: BusinessDate }) {
   const [busy, setBusy] = useState<string | null>(null);
   const { toast } = useToast();
   const invalid = from > to;
+  // the server refuses the rest; the page only hides what this person could not download
+  const allowed = (kind: Kind) => isManager || !MANAGER_ONLY_KINDS.has(kind);
 
   async function download(key: string, path: string, format?: 'csv' | 'xlsx') {
     if (busy || invalid) return;
@@ -81,7 +85,7 @@ export function ExportScreen({ today }: { today: BusinessDate }) {
         <div className="grid gap-0.5">
           <p className="flex flex-wrap items-center gap-2 font-semibold">
             {info.title}
-            {PERSONAL.has(kind) ? (
+            {isManager && PERSONAL.has(kind) ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">
                 <ShieldAlert className="size-3" aria-hidden="true" />
                 {p.personal}
@@ -110,7 +114,7 @@ export function ExportScreen({ today }: { today: BusinessDate }) {
 
   return (
     <div className="grid gap-6">
-      <PageHeader title={p.title} description={p.hint} />
+      <PageHeader title={p.title} description={isManager ? p.hint : `${p.hint} ${p.spvScope}`} />
 
       <section
         className="grid gap-4 rounded-[var(--radius-card)] bg-card p-5 clay"
@@ -130,7 +134,7 @@ export function ExportScreen({ today }: { today: BusinessDate }) {
         <div className="grid gap-2 border-t pt-4 sm:grid-cols-[1fr_auto] sm:items-center">
           <div className="grid gap-0.5">
             <h2 className="text-base font-semibold">{p.all}</h2>
-            <p className="text-sm text-muted-foreground">{p.allHint}</p>
+            <p className="text-sm text-muted-foreground">{isManager ? p.allHint : p.allHintSpv}</p>
           </div>
           <Button
             size="lg"
@@ -145,14 +149,15 @@ export function ExportScreen({ today }: { today: BusinessDate }) {
 
       <section className="grid gap-3" aria-label={p.daily}>
         <h2 className="text-base font-semibold">{p.daily}</h2>
-        <ul className="grid gap-3 rise-list">{DAILY.map(card)}</ul>
+        <ul className="grid gap-3 rise-list">{DAILY.filter(allowed).map(card)}</ul>
       </section>
       <section className="grid gap-3" aria-label={p.master}>
         <h2 className="text-base font-semibold">{p.master}</h2>
-        <ul className="grid gap-3 rise-list">{MASTER.map(card)}</ul>
+        <ul className="grid gap-3 rise-list">{MASTER.filter(allowed).map(card)}</ul>
       </section>
       <p className="text-xs text-muted-foreground">
-        {p.personalHint} {p.privacy}
+        {isManager ? `${p.personalHint} ` : `${p.spvHint} `}
+        {p.privacy}
       </p>
     </div>
   );

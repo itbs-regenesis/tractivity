@@ -249,6 +249,12 @@ perubahannya berlaku seketika.
 - **Tampilan**: semua halaman DA, SPV, Manager, dan Superadmin diperiksa di ponsel, tablet kecil, tablet, laptop, dan desktop.
   Tab, tombol segmen, dan tombol halaman kini cukup besar untuk jari.
 
+### Ekspor data untuk SPV
+
+SPV membuka **Ekspor data** seperti Manager dan mengunduh data operasional: log penjualan (tanpa nama dan nomor HP pelanggan), Data traffic,
+stok toko, hari kerja, stok harian, peringkat, scorecard, pemindahan stok, stok realtime, dan klasifikasi, per jenis atau semuanya dalam satu
+berkas Excel. Data pelanggan, akun, data master, KPI, target, dan log audit hanya untuk Manager. Setiap unduhan tercatat di log audit.
+
 ### Cara kerja skema hari libur
 
 **Hari libur: tidak ada yang perlu diisi.** Ini prinsip skemanya.

@@ -1150,3 +1150,9 @@ row with `browsing = 0` and a note that starts with "Data history" is read as no
 the percentage (computed over the days that have the figure), the per day table, the exports and the insights. A real 0 from the DA app is
 shown as 0. We did not rewrite the rows (append only table) and did not make the column nullable, so no migration. How to change: if the
 importer should write a real null later, make the column nullable and drop the marker rule in `browsingOf`.
+
+**D161. The SPV exports operational data, never customer contact data.** The SPV gets the export page and the whole workbook, limited
+by role on the server. Manager only: customers, accounts, master data, KPIs, targets, audit log. The sales log for the SPV has no
+customer columns (the SPV sees only that a customer was recorded elsewhere in the app). The audit entry of every download names the
+person, the kind, the filters and whether personal data was in the file. How to change: add or remove a kind in
+`MANAGER_ONLY_EXPORT_KINDS` (`src/domain/export-access.ts`); the server, the workbook and the page follow.

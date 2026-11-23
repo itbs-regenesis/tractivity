@@ -22,6 +22,7 @@ Laporan: [`docs/REPORT_REVISI_8.md`](docs/REPORT_REVISI_8.md) (disusun di akhir 
 - **Variabel dari data toko** untuk aturan klasifikasi: nama toko, nama Guardian, kota, dan wilayah.
 - **Periksa dampak** sebelum menyimpan aturan klasifikasi: berapa toko yang akan berubah kelas dan toko mana.
 - **Tabel nilai manual** per toko dan variabel, dengan tempel dari spreadsheet dan pratinjau.
+- **Ekspor data untuk SPV**: halaman Ekspor data dan satu berkas Excel berisi data operasional. Data pelanggan, akun, pengaturan, dan log audit tetap hanya untuk Manager; log penjualan SPV tanpa nama dan nomor HP pelanggan. Setiap unduhan dicatat beserta filternya.
 - **Libur untuk semua DA** (Manager dan Superadmin) dan baris **Libur** di halaman Aktivitas. Layar DA berkata "Hari ini libur. Hari libur: tidak ada yang perlu diisi". Penjelasan lengkap: `docs/launch/SKEMA_HARI_LIBUR.md`.
 
 ### Diubah

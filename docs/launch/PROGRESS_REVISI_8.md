@@ -375,3 +375,32 @@ updated: its past dates now carry reasons of five characters or more (the rule c
 
 `tests/unit/field-rules.test.ts` (3 new), `tests/integration/traffic-unavailable.test.ts` (4: null on the day and in the funnel, like with
 like with a real day, a real zero stays zero, export and insights), the e2e DA traffic test now uses the new label.
+
+## R9. Data export for the SPV
+
+### Findings
+
+The download API already let the SPV take every kind that is not Manager only (`/exports/{kind}`, role checked on the server, the sales
+log without customer columns). What the SPV lacked was the page and the menu entry (`/dasbor/ekspor` and the nav item were Manager
+only) and the whole workbook (`/exports/all`, Manager only). The audit entry of a download did not record its filters.
+
+### Done (D161)
+
+- Rule per export. SPV may take: sales log (without customer status, name and number), Data Traffic, stock visits, work days, daily
+  stock, the four rankings, scorecards, stock movements, live store stock and the classification. Manager only (and Superadmin):
+  customers, accounts, regions and outlets, products, KPIs, targets and the audit log, because they hold customer contact data,
+  staff accounts, settings or the audit trail. No file the SPV can take has a customer name or phone number.
+- The export page and the menu entry are open to the SPV; the page hides what the server would refuse. The whole workbook is open to the
+  SPV with the operational sheets only (`allExportKinds(role)`), the same size limits and the same gate that lets a few files build at a
+  time. The Manager's workbook is unchanged.
+- Audit: every download writes `export.downloaded` with who, the kind, format, rows or sheets, period, the filters (region, outlet, DA)
+  and `personalData` (true only when customer data was in the file: the Manager's sales log, the customer file, the Manager's workbook).
+- `src/domain/export-access.ts` holds the Manager only list for both the server and the page.
+
+### Tests
+
+`tests/integration/exports-full.test.ts`: every kind for the DA is 403 (also the workbook), a sweep over every kind the SPV may take as CSV
+and Excel that finds no customer number, formula or customer column, the SPV workbook (operational sheets only, `personalData` false,
+filters in the audit), the audit entry of a single download with its filters. The old test "SPV cannot take the whole workbook" was
+replaced (the rule changed). `tests/e2e/field-data.spec.ts` (mobile and desktop): the SPV opens the page, sees no customer or audit
+export and no personal data badge, downloads the workbook, and the server still refuses `/exports/pelanggan`.

@@ -11,6 +11,7 @@ import {
   buildTable,
   EXPORT_KINDS,
   type ExportKind,
+  filtersOf,
   toCsv,
   toXlsx,
   WHOLE_EXPORTS,
@@ -58,6 +59,7 @@ export const GET = route(
         rows: table.rows.length,
         from: q.from,
         to: q.to,
+        filters: filtersOf(q),
         // so the audit log shows who took customer names and phone numbers, and when
         personalData:
           kind === 'pelanggan' || (kind === 'log-penjualan' && isManagerRole(user.role)),

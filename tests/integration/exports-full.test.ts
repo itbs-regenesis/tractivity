@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { businessDateOf } from '../../src/domain/dates';
 import { auditLog } from '../../src/server/db/schema';
@@ -153,23 +153,92 @@ describe('what the SPV may take', () => {
     expect(String(log.body)).not.toContain('+6281234567890');
   });
 
-  it('cannot take the whole workbook, and a DA cannot take anything', async () => {
+  it('a DA cannot take anything, not even the whole workbook', async () => {
     const w = await world();
-    expect(
-      (await call('GET', '/exports/all', { cookie: await sessionCookie(db, w.spv), query: RANGE }))
-        .status,
-    ).toBe(403);
     const ba = await sessionCookie(db, w.ba);
     expect((await call('GET', '/exports/all', { cookie: ba, query: RANGE })).status).toBe(403);
-    expect(
-      (
-        await call('GET', '/exports/{kind}', {
-          cookie: ba,
-          params: { kind: 'pelanggan' },
-          query: { ...RANGE, format: 'csv' },
-        })
-      ).status,
-    ).toBe(403);
+    for (const kind of EXPORT_KINDS) {
+      const res = await call('GET', '/exports/{kind}', {
+        cookie: await sessionCookie(db, await makeUser(db, { role: 'BA' })),
+        params: { kind },
+        query: { ...RANGE, format: 'csv' },
+      });
+      expect(res.status, kind).toBe(403);
+    }
+  });
+
+  it('no file the SPV can take holds a customer name or number, in any kind or in the workbook', async () => {
+    const w = await world();
+    for (const kind of EXPORT_KINDS) {
+      if (isManagerOnlyExport(kind)) continue;
+      for (const format of ['csv', 'xlsx'] as const) {
+        const res = await call('GET', '/exports/{kind}', {
+          cookie: await fresh('SPV'),
+          params: { kind },
+          query: { ...RANGE, outletId: w.outlet.id, format },
+        });
+        expect(res.status, kind).toBe(200);
+        if (format === 'csv') {
+          const text = String(res.body);
+          expect(text, kind).not.toContain('6281234567890');
+          expect(text, kind).not.toContain('HYPERLINK');
+          expect(text, kind).not.toContain('Nomor HP pelanggan');
+        }
+      }
+    }
+  });
+
+  it('may take the whole workbook, with the operational sheets only, and it is audited with its filters', async () => {
+    const w = await world();
+    const cookie = await sessionCookie(db, w.spv);
+    const res = await call('GET', '/exports/all', {
+      cookie,
+      query: { ...RANGE, regionId: w.region.id },
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('spreadsheetml');
+    const [entry] = await db
+      .select()
+      .from(auditLog)
+      .where(and(eq(auditLog.entityId, 'all'), eq(auditLog.actorUserId, w.spv.id)))
+      .orderBy(desc(auditLog.at))
+      .limit(1);
+    const after = entry?.after as {
+      sheets: Array<{ name: string }>;
+      personalData: boolean;
+      filters: { regionId: string | null };
+    };
+    expect(after.personalData).toBe(false);
+    expect(after.filters.regionId).toBe(w.region.id);
+    const names = after.sheets.map((x) => x.name);
+    expect(names).toEqual(expect.arrayContaining(['Data traffic', 'Hari kerja', 'Stok harian DA']));
+    for (const hidden of ['Pelanggan', 'Pengguna', 'Log audit', 'KPI', 'Target']) {
+      expect(names).not.toContain(hidden);
+    }
+    // the sales log sheet is there, but without the customer columns
+    const text = JSON.stringify(after);
+    expect(text).not.toContain('6281234567890');
+  });
+
+  it('every single download is audited with who, which kind and its filters', async () => {
+    const w = await world();
+    await call('GET', '/exports/{kind}', {
+      cookie: await sessionCookie(db, w.spv),
+      params: { kind: 'data-traffic' },
+      query: { ...RANGE, outletId: w.outlet.id, format: 'csv' },
+    });
+    const [entry] = await db
+      .select()
+      .from(auditLog)
+      .where(and(eq(auditLog.entityId, 'data-traffic'), eq(auditLog.actorUserId, w.spv.id)))
+      .orderBy(desc(auditLog.at))
+      .limit(1);
+    expect(entry?.action).toBe('export.downloaded');
+    expect(entry?.after).toMatchObject({
+      format: 'csv',
+      filters: { outletId: w.outlet.id, regionId: null, baId: null },
+      personalData: false,
+    });
   });
 
   it('a download of personal data is written to the audit log with a flag', async () => {

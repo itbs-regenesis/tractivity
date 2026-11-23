@@ -109,7 +109,6 @@ const DASH_NAV: NavItem[] = [
     href: '/dasbor/ekspor',
     label: id.nav.dash.export,
     icon: Download,
-    roles: ['MANAGER'],
     group: 'manage',
   },
   {

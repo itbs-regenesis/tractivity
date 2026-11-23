@@ -6034,8 +6034,8 @@
     "/api/v1/exports/all": {
       "get": {
         "tags": ["Exports"],
-        "summary": "Every dataset in one Excel file, one sheet each: daily data for the period, master data and accounts in full",
-        "x-access": "MANAGER,SUPERADMIN",
+        "summary": "Every dataset the role may take in one Excel file, one sheet each: daily data for the period, master data and accounts in full for the Manager and Superadmin; the SPV gets the operational sheets only, without customers, accounts, settings or the audit log",
+        "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
             "session": []

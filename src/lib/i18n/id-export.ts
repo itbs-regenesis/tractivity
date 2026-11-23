@@ -146,6 +146,12 @@ export const idExport = {
     daily: 'Data harian',
     master: 'Data master dan pengaturan',
     personal: 'Berisi data pribadi',
+    spvScope:
+      'Anda mengunduh data operasional (penjualan, traffic, stok, hari kerja, peringkat, scorecard, klasifikasi). Data pelanggan, akun, pengaturan, dan log audit hanya untuk Manager.',
+    spvHint:
+      'Log penjualan untuk SPV tidak memuat nama dan nomor HP pelanggan. Setiap unduhan tercatat di log audit.',
+    allHintSpv:
+      'Satu berkas Excel berisi data operasional saja, satu lembar untuk tiap jenis data di bawah.',
     personalHint: 'Mengandung nama dan nomor HP pelanggan. Setiap unduhan tercatat di log audit.',
     csv: 'CSV',
     xlsx: 'Excel',
