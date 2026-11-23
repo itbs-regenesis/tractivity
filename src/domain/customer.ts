@@ -1,7 +1,7 @@
 /**
  * The customer of a sale: a name and a phone number, or the fact that the customer preferred not
- * to be recorded (D99). Pure functions, shared by the server (which decides) and the BA screen
- * (which only helps the BA fix a typo before sending).
+ * to be recorded (D99). Pure functions, shared by the server (which decides) and the DA screen
+ * (which only helps the DA fix a typo before sending).
  */
 
 export const CUSTOMER_NAME_MIN = 2;

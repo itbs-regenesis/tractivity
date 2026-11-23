@@ -18,7 +18,7 @@ export function useAsync<T>(
     /**
      * Fetch again every so many milliseconds while the tab is in view, replacing the data quietly
      * (no skeleton, no flicker, and a failed refresh keeps what is on screen). For figures that
-     * other people change while you look, such as what the BAs record during the day.
+     * other people change while you look, such as what the DA record during the day.
      */
     pollMs?: number;
   } = {},

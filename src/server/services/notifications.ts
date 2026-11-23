@@ -306,7 +306,7 @@ export type JobResult = {
 
 /**
  * Staff who should hear about something. Data marked as demo data only reaches demo accounts, so
- * a pilot server's real managers are never woken by the test BAs.
+ * a pilot server's real managers are never woken by the test DA.
  */
 async function staffIds(db: Db, subjectIsDummy: boolean): Promise<string[]> {
   const rows = await db
@@ -323,7 +323,7 @@ async function staffIds(db: Db, subjectIsDummy: boolean): Promise<string[]> {
 }
 
 /**
- * `only.baIds` limits the BA checks to those people (tests and one off runs); the findings and
+ * `only.baIds` limits the DA checks to those people (tests and one off runs); the findings and
  * scorecards are always the fresh ones of the last day.
  */
 export async function runNotificationJob(
@@ -341,7 +341,7 @@ export async function runNotificationJob(
   };
   const today = businessDateOf(now);
 
-  // --- BAs: reminders to start and to close, and who is late -----------------------------------
+  // --- DA: reminders to start and to close, and who is late -----------------------------------
   const bas = await db
     .select({ id: users.id, name: users.fullName, isDummy: users.isDummy })
     .from(users)

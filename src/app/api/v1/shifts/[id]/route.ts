@@ -10,7 +10,7 @@ export const GET = route(
     path: '/shifts/{id}',
     access: ANY_ROLE,
     tag: 'Work day',
-    summary: 'One work day with its stock counts (a BA sees only their own)',
+    summary: 'One work day with its stock counts (a DA sees only their own)',
     params: idParams,
     response: shiftDetailDto,
   },

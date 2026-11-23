@@ -42,7 +42,7 @@ async function world() {
   return { region, o1, o2, ba, manager, spv };
 }
 
-describe('a BA who forgot to close yesterday', () => {
+describe('a DA who forgot to close yesterday', () => {
   it('can open a new day; the old one stays open and is shown, and flagged', async () => {
     const w = await world();
     const now = new Date();
@@ -62,7 +62,7 @@ describe('a BA who forgot to close yesterday', () => {
       yesterday,
     );
 
-    // today the BA is told there is an unclosed day, and may still open a new one
+    // today the DA is told there is an unclosed day, and may still open a new one
     const before = await getToday(db, actorOf(w.ba), now);
     expect(before.shift).toBeNull();
     expect(before.staleShift?.id).toBe(old.id);
@@ -118,7 +118,7 @@ describe('a BA who forgot to close yesterday', () => {
   });
 });
 
-describe('a Manager closes a day on behalf of the BA', () => {
+describe('a Manager closes a day on behalf of the DA', () => {
   const closeFor = (cookie: string, id: string, body: unknown) =>
     call('POST', '/shifts/{id}/close', { cookie, params: { id }, body });
 
@@ -134,7 +134,7 @@ describe('a Manager closes a day on behalf of the BA', () => {
     expect((await db.select().from(shifts).where(eq(shifts.id, old.id)))[0]?.status).toBe('OPEN');
 
     const closed = await closeFor(manager, old.id, {
-      reason: 'BA lupa menutup, dikonfirmasi lewat WhatsApp',
+      reason: 'DA lupa menutup, dikonfirmasi lewat WhatsApp',
     });
     expect(closed.status).toBe(200);
     expect(closed.body.status).toBe('CLOSED');
@@ -150,7 +150,7 @@ describe('a Manager closes a day on behalf of the BA', () => {
       .select()
       .from(auditLog)
       .where(and(eq(auditLog.entityId, old.id), eq(auditLog.action, 'shift.closed_by_manager')));
-    expect(entry?.reason).toBe('BA lupa menutup, dikonfirmasi lewat WhatsApp');
+    expect(entry?.reason).toBe('DA lupa menutup, dikonfirmasi lewat WhatsApp');
     expect(entry?.actorUserId).toBe(w.manager.id);
 
     // the day no longer counts as unclosed, and may not be closed twice
@@ -159,7 +159,7 @@ describe('a Manager closes a day on behalf of the BA', () => {
     expect((await closeFor(manager, old.id, { reason: 'sekali lagi' })).status).toBe(409);
   });
 
-  it('is for Managers only: an SPV and a BA are refused', async () => {
+  it('is for Managers only: an SPV and a DA are refused', async () => {
     const w = await world();
     const old = await open(db, w.ba, w.o1.id, { now: addDays(new Date(), -2) });
     for (const user of [w.spv, w.ba]) {
@@ -171,7 +171,7 @@ describe('a Manager closes a day on behalf of the BA', () => {
     expect((await db.select().from(shifts).where(eq(shifts.id, old.id)))[0]?.status).toBe('OPEN');
   });
 
-  it('does not hand an empty starting count to the next BA, and a count can be added later', async () => {
+  it('does not hand an empty starting count to the next DA, and a count can be added later', async () => {
     const w = await world();
     const earlier = addDays(new Date(), -5);
     const good = await open(db, w.ba, w.o2.id, { now: earlier, qty: 5 });
@@ -186,7 +186,7 @@ describe('a Manager closes a day on behalf of the BA', () => {
     const manager = await sessionCookie(db, w.manager);
     expect((await closeFor(manager, forgotten.id, { reason: 'lupa menutup' })).status).toBe(200);
 
-    // the day closed for the BA has no closing count, so the older real one is still offered
+    // the day closed for the DA has no closing count, so the older real one is still offered
     const suggestion = await suggestOpening(db, w.o2.id);
     expect(suggestion.counts.every((c) => c.qty === 3)).toBe(true);
 
@@ -243,7 +243,7 @@ describe('reopening a closed day (Manager)', () => {
 });
 
 describe('the outlet chosen by default', () => {
-  it('is the outlet the BA used last, not the first in the list', async () => {
+  it('is the outlet the DA used last, not the first in the list', async () => {
     const w = await world();
     const now = new Date();
     // an older day at o1, then the most recent day at o2
@@ -269,7 +269,7 @@ describe('the outlet chosen by default', () => {
     expect(today.outlets.map((o) => o.id)).toContain(w.o1.id);
   });
 
-  it('is empty for a BA with no history, and stays correct when that outlet is taken today', async () => {
+  it('is empty for a DA with no history, and stays correct when that outlet is taken today', async () => {
     const w = await world();
     const fresh = await getToday(db, actorOf(w.ba), new Date());
     expect(fresh.lastOutletId).toBeNull();
@@ -283,7 +283,7 @@ describe('the outlet chosen by default', () => {
       { shiftId: earlier.id, counts: await allCounts(db, 1) },
       addDays(now, -3),
     );
-    // another BA works at o1 today: the screen must not pre-select it
+    // another DA works at o1 today: the screen must not pre-select it
     const other = await createBa(db, w.region.id);
     await openShift(
       db,

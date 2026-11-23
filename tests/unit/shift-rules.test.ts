@@ -79,7 +79,7 @@ describe('cancel window and void permissions', () => {
     expect(withinCancelWindow(new Date(NOW.getTime() - minutes(5) - 1), NOW, 5)).toBe(false);
   });
 
-  it('a BA cancels their own fresh sale without a reason', () => {
+  it('a DA cancels their own fresh sale without a reason', () => {
     expect(judgeVoid(base)).toEqual({ ok: true, needsReason: false });
   });
 
@@ -88,7 +88,7 @@ describe('cancel window and void permissions', () => {
     expect(judgeVoid(later)).toEqual({ ok: true, needsReason: true });
   });
 
-  it('a BA cannot void another day, another BA sale, or a voided sale', () => {
+  it('a DA cannot void another day, another DA sale, or a voided sale', () => {
     expect(judgeVoid({ ...base, saleBusinessDate: '2026-10-25' as BusinessDate })).toEqual({
       ok: false,
       reason: 'other_day',

@@ -76,7 +76,7 @@ describe('demo data', () => {
     const after = await counts();
     expect(after.users).toBe((before.users as number) + 13);
 
-    // 1 SPV, 2 Managers, 10 BAs, all flagged and with a region each
+    // 1 SPV, 2 Managers, 10 DA, all flagged and with a region each
     const dummies = await db.select().from(users).where(eq(users.isDummy, true));
     expect(dummies.filter((u) => u.role === 'MANAGER')).toHaveLength(2);
     expect(dummies.filter((u) => u.role === 'SPV')).toHaveLength(1);

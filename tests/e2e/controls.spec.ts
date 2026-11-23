@@ -45,7 +45,7 @@ test.describe('dropdown and calendar', () => {
   }, info) => {
     await startAs(page, info, 'manager');
     await page.goto('/dasbor/hari-libur');
-    // the list of BAs above the field arrives a moment after the page and pushes the field down;
+    // the list of DA above the field arrives a moment after the page and pushes the field down;
     // a calendar opened before that is placed for the old position
     await expect(page.getByRole('checkbox').nth(1)).toBeVisible();
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
@@ -145,7 +145,7 @@ test.describe('the dashboard shell', () => {
 });
 
 test.describe('help', () => {
-  test('a BA opens the help page from the account page and an answer opens in place', async ({
+  test('a DA opens the help page from the account page and an answer opens in place', async ({
     page,
   }, info) => {
     await startAs(page, info, 'baView');

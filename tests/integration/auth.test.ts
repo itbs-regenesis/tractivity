@@ -106,7 +106,7 @@ describe('sign in', () => {
 });
 
 describe('two factor for Manager and SPV', () => {
-  it('asks for a code after the password, and a BA is never asked', async () => {
+  it('asks for a code after the password, and a DA is never asked', async () => {
     const manager = await makeUser(db, { role: 'MANAGER' });
     const noCode = await login({ username: manager.username, password: PASSWORD });
     expect([noCode.status, noCode.body.code]).toEqual([401, 'TOTP_REQUIRED']);
@@ -348,14 +348,14 @@ describe('password and sessions', () => {
     expect((await call('GET', '/auth/me', { cookie: second })).status).toBe(401);
   });
 
-  it('a BA created by a Manager must change the temporary password before anything else', async () => {
+  it('a DA created by a Manager must change the temporary password before anything else', async () => {
     const region = await createRegion(db);
     const manager = await makeUser(db, { role: 'MANAGER' });
     const created = await call('POST', '/users', {
       cookie: await sessionCookie(db, manager),
       body: {
         username: `ba${Math.random().toString(36).slice(2, 8)}`,
-        fullName: 'BA Baru',
+        fullName: 'DA Baru',
         role: 'BA',
         regionId: region.id,
       },
@@ -374,7 +374,7 @@ describe('password and sessions', () => {
 });
 
 describe('accounts', () => {
-  it('a BA needs a region, and changing role away from BA drops it', async () => {
+  it('a DA needs a region, and changing role away from DA drops it', async () => {
     const region = await createRegion(db);
     const manager = await makeUser(db, { role: 'MANAGER' });
     const cookie = await sessionCookie(db, manager);

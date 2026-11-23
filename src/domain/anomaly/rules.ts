@@ -221,14 +221,14 @@ export function standardDeviation(values: ReadonlyArray<number>): number {
   return Math.sqrt(mean(values.map((v) => (v - m) ** 2)));
 }
 
-/** At least this many other BAs are needed for a standard deviation to mean anything. */
+/** At least this many other DA are needed for a standard deviation to mean anything. */
 export const MIN_PEERS_FOR_OUTLIER = 3;
-/** A BA with fewer active days than this is not judged: one big day would decide it. */
+/** A DA with fewer active days than this is not judged: one big day would decide it. */
 export const MIN_DAYS_FOR_OUTLIER = 3;
 
 /**
- * A BA whose units per active day sit more than `outlierSd` standard deviations above the mean of
- * the other BAs in the same month. Only the high side is flagged (spec section 9).
+ * A DA whose units per active day sit more than `outlierSd` standard deviations above the mean of
+ * the other DA in the same month. Only the high side is flagged (spec section 9).
  */
 export function outlierFindings(
   rows: ReadonlyArray<MonthlyBa>,

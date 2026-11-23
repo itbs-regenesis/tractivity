@@ -66,7 +66,7 @@ async function world(options: { dummy?: boolean } = {}) {
 }
 
 describe('the reminder to start work', () => {
-  it('goes to a BA who has not opened the day, once, ten minutes before the shift', async () => {
+  it('goes to a DA who has not opened the day, once, ten minutes before the shift', async () => {
     const w = await world();
     const { calls, send } = recorder();
     await runNotificationJob(db, todayAt('07:40'), send, { baIds: [w.ba.id] });
@@ -83,7 +83,7 @@ describe('the reminder to start work', () => {
     expect(to(calls, w.baEndpoint, 'Sebentar lagi mulai kerja')).toHaveLength(1);
   });
 
-  it('is not sent to a BA who already opened the day', async () => {
+  it('is not sent to a DA who already opened the day', async () => {
     const w = await world();
     await rawShift(db, {
       baId: w.ba.id,
@@ -108,7 +108,7 @@ describe('the reminder to start work', () => {
 });
 
 describe('the reminder to close the day', () => {
-  it('goes to a BA whose day is still open when the shift ends', async () => {
+  it('goes to a DA whose day is still open when the shift ends', async () => {
     const w = await world();
     await rawShift(db, {
       baId: w.ba.id,
@@ -124,25 +124,25 @@ describe('the reminder to close the day', () => {
   });
 });
 
-describe('a BA who has not started', () => {
+describe('a DA who has not started', () => {
   it('is reported to the supervisors, once, and only about real data to real accounts', async () => {
     const real = await world();
     const demo = await world({ dummy: true });
     const { calls, send } = recorder();
     await runNotificationJob(db, todayAt('08:40'), send, { baIds: [real.ba.id, demo.ba.id] });
 
-    const realCalls = to(calls, real.spvEndpoint, 'BA belum mulai kerja');
+    const realCalls = to(calls, real.spvEndpoint, 'DA belum mulai kerja');
     expect(realCalls).toHaveLength(1);
     expect(realCalls[0]?.payload.body).toContain(real.ba.username);
     expect(realCalls[0]?.payload.body).not.toContain(demo.ba.username);
 
-    const demoCalls = to(calls, demo.spvEndpoint, 'BA belum mulai kerja');
+    const demoCalls = to(calls, demo.spvEndpoint, 'DA belum mulai kerja');
     // demo accounts hear about demo data, and also about real data (they are accounts of the same server)
     expect(demoCalls.some((c) => c.payload.body.includes(demo.ba.username))).toBe(true);
     expect(demoCalls).toHaveLength(2);
 
     await runNotificationJob(db, todayAt('08:41'), send, { baIds: [real.ba.id, demo.ba.id] });
-    expect(to(calls, real.spvEndpoint, 'BA belum mulai kerja')).toHaveLength(1);
+    expect(to(calls, real.spvEndpoint, 'DA belum mulai kerja')).toHaveLength(1);
   });
 });
 
@@ -243,7 +243,7 @@ describe('the settings API', () => {
       body: { disabledKinds: ['CLOSE_REMINDER', 'ATTENTION'] },
     });
     expect(saved.status).toBe(200);
-    // ATTENTION is not a BA kind: ignored, not stored
+    // ATTENTION is not a DA kind: ignored, not stored
     expect(saved.body.kinds).toEqual([
       { kind: 'SHIFT_REMINDER', enabled: true },
       { kind: 'CLOSE_REMINDER', enabled: false },

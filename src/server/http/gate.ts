@@ -4,7 +4,7 @@ import { AppError } from '@/domain/errors';
  * Lets at most `limit` jobs run at once and a few more wait their turn; anything beyond that is
  * turned away with "try again in a few seconds". Used for work that holds a lot of memory (a year
  * of sales written to an Excel file), so that several people asking at the same moment cannot
- * run the process out of memory, which would end the work of everyone, BAs included.
+ * run the process out of memory, which would end the work of everyone, DA included.
  */
 export class Gate {
   private running = 0;

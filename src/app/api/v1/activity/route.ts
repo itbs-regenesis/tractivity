@@ -11,7 +11,7 @@ export const GET = route(
     limit: 'heavy',
     tag: 'Activity',
     summary:
-      'What BAs and supervisors recorded lately, newest first (shifts, sales, traffic, stock, scorecards)',
+      'What DA and supervisors recorded lately, newest first (shifts, sales, traffic, stock, scorecards)',
     query: activityQuery,
     response: activityListDto,
   },

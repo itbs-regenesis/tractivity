@@ -104,7 +104,7 @@ export const importTemplates = pgTable(
   (t) => [uniqueIndex('import_templates_name_key').on(sql`lower(${t.name})`)],
 );
 
-/** Claim versus Guardian quantity per outlet x product x BA for the report's month. */
+/** Claim versus Guardian quantity per outlet x product x DA for the report's month. */
 export const reconciliationResults = pgTable(
   'reconciliation_results',
   {
@@ -121,7 +121,7 @@ export const reconciliationResults = pgTable(
       .references(() => products.id),
     baId: fk().references(() => users.id),
     claimed: integer().notNull(),
-    /** Guardian's quantity for the outlet and product (the whole outlet, not only this BA). */
+    /** Guardian's quantity for the outlet and product (the whole outlet, not only this DA). */
     guardianQty: integer().notNull(),
     verified: integer().notNull(),
     /** claimed minus verified, never negative. */

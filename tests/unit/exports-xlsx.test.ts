@@ -44,7 +44,7 @@ describe('Excel export', () => {
       rows: Array.from({ length: 60_000 }, (_, i) => [
         '2026-10-01',
         '2026-10-01T04:00:00.000Z',
-        `BA ${i % 10}`,
+        `DA ${i % 10}`,
         `Outlet ${i % 25}`,
         `Produk ${i % 31}`,
         (i % 5) + 1,

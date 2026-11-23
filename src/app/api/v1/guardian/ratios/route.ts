@@ -10,7 +10,7 @@ export const GET = route(
     access: STAFF,
     limit: 'heavy',
     tag: 'Guardian',
-    summary: 'Verified share of claims per BA and month over all final reports',
+    summary: 'Verified share of claims per DA and month over all final reports',
     response: ratioHistoryDto,
   },
   async ({ db }) => ({ data: await ratioHistory(db) }),

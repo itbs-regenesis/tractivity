@@ -83,7 +83,7 @@ function Items({ group }: { group: EvalGroupDto }) {
   );
 }
 
-/** One BA: who, the combined score in large type with its status, and the KPIs behind it. */
+/** One DA: who, the combined score in large type with its status, and the KPIs behind it. */
 function BaCard({ row }: { row: Row }) {
   const { group } = row;
   const status = group.scoreStatus;
@@ -171,7 +171,7 @@ export function AttainmentScreen({ today }: { today: BusinessDate }) {
 
   const monthValue = date.slice(0, 7);
   const rows = data.status === 'ready' ? data.data.rows : [];
-  // BAs without a score (no target) go last whatever the order
+  // DA without a score (no target) go last whatever the order
   const sorted = [...rows].sort((a, b) => {
     if (sort === 'name') return a.baName.localeCompare(b.baName, 'id');
     const x = a.group.score ?? (sort === 'low' ? 1e9 : -1e9);

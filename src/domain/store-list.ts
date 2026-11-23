@@ -1,8 +1,8 @@
 /**
- * Turns the Uriage store coverage sheet ("COVERAGE BA": store name, area, BA name) into the three
- * CSV texts the master data importers already take: regions, outlets and BA accounts. Pure text
+ * Turns the Uriage store coverage sheet ("COVERAGE BA", the owner's file keeps that name: store name, area, DA name) into the three
+ * CSV texts the master data importers already take: regions, outlets and DA accounts. Pure text
  * work, so it can be tested without a spreadsheet. Rows in the area ONLINE (e-commerce channels,
- * head office, spare site numbers) are not counters a BA can stand at, so they are left out and
+ * head office, spare site numbers) are not counters a DA can stand at, so they are left out and
  * reported.
  */
 import { toCsvText } from './csv';
@@ -90,7 +90,7 @@ export function planStoreList(rows: readonly StoreListRow[]): StoreListPlan {
       if (known.region !== region) {
         warnings.push({
           ba: row.ba,
-          message: `listed in two areas (${known.region} and ${region}); a BA has one region, ${known.region} is kept`,
+          message: `listed in two areas (${known.region} and ${region}); a DA has one region, ${known.region} is kept`,
         });
       }
       continue;

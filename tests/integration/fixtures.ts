@@ -62,7 +62,7 @@ export async function createOutlet(
   return { id, name };
 }
 
-/** A BA account that belongs to a region. */
+/** A DA account that belongs to a region. */
 export async function createBa(
   db: Db,
   regionId: string,

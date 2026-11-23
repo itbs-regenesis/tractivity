@@ -44,13 +44,13 @@ test.describe('dashboard for the Manager', () => {
     await expect(page.getByText('Hari ini live')).toBeVisible();
     // the month is not verified against a Guardian report yet
     await expect(page.getByText('Sementara (belum diverifikasi)')).toBeVisible();
-    await expect(page.getByText('Peringkat BA (unit terjual)')).toBeVisible();
+    await expect(page.getByText('Peringkat DA (unit terjual)')).toBeVisible();
     await expect(page.getByText('Peringkat wilayah').first()).toBeVisible();
     await expect(page.getByText('Produk terlaris').first()).toBeVisible();
     await expect(page.locator('svg.recharts-surface').first()).toBeVisible();
   });
 
-  test('the attainment cards list BAs with a score and a status that is not only color', async ({
+  test('the attainment cards list DA with a score and a status that is not only color', async ({
     page,
   }, info) => {
     await startAs(page, info, 'manager');
@@ -66,7 +66,7 @@ test.describe('dashboard for the Manager', () => {
         .first(),
     ).toBeVisible();
     // the lowest score comes first by default, and the order can be changed
-    await pickOption(page, page.getByLabel('Urutkan'), 'Nama BA');
+    await pickOption(page, page.getByLabel('Urutkan'), 'Nama DA');
     await expect(cards.first()).toBeVisible();
   });
 
@@ -116,10 +116,10 @@ test.describe('dashboard for the SPV', () => {
     }
   });
 
-  test('can manage BA accounts but never create a Manager or SPV', async ({ page }, info) => {
+  test('can manage DA accounts but never create a Manager or SPV', async ({ page }, info) => {
     await startAs(page, info, 'spv');
     await page.goto('/dasbor/pengguna');
-    await expect(page.getByText('Sebagai SPV, Anda hanya mengelola akun BA.')).toBeVisible();
+    await expect(page.getByText('Sebagai SPV, Anda hanya mengelola akun DA.')).toBeVisible();
 
     const forbidden = await page.request.post('/api/v1/users', {
       headers: { ...CSRF_HEADER, origin: ORIGIN },
@@ -132,7 +132,7 @@ test.describe('dashboard for the SPV', () => {
 });
 
 test.describe('live view', () => {
-  test('a sale a BA records shows up on the Manager dashboard without a reload', async ({
+  test('a sale a DA records shows up on the Manager dashboard without a reload', async ({
     page,
     browser,
   }, info) => {
@@ -140,14 +140,14 @@ test.describe('live view', () => {
     await startAs(page, info, 'manager');
     await page.goto('/dasbor');
     const name = `Uji ${accountFor(info, 'baLive')}`;
-    // the list of BAs in the live panel (the same name also sits in filter menus)
+    // the list of DA in the live panel (the same name also sits in filter menus)
     const opened = page
-      .getByRole('heading', { name: 'BA yang sudah membuka hari kerja' })
+      .getByRole('heading', { name: 'DA yang sudah membuka hari kerja' })
       .locator('xpath=..');
     await expect(opened).toBeVisible();
     await expect(opened.getByText(name)).toHaveCount(0);
 
-    // the BA, in a second browser, starts the day and sells three units
+    // the DA, in a second browser, starts the day and sells three units
     const ba = await browser.newContext({ baseURL: ORIGIN });
     try {
       await signInAs(ba, accountFor(info, 'baLive'));

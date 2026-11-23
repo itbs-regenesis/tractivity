@@ -44,7 +44,7 @@ export const notificationPrefs = pgTable('notification_prefs', {
 
 /**
  * One row per notification that was decided on, so the same thing is never sent twice (a
- * reminder once per BA per day, a finding once). `userId` is empty for an event that goes to
+ * reminder once per DA per day, a finding once). `userId` is empty for an event that goes to
  * several people at once.
  */
 export const notificationLog = pgTable(

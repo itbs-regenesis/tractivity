@@ -174,8 +174,8 @@ describe('sales and their items are never edited or deleted', () => {
   });
 });
 
-describe('one day, one outlet, one BA', () => {
-  it('a BA has one shift per day and an outlet has one BA per day', async () => {
+describe('one day, one outlet, one DA', () => {
+  it('a DA has one shift per day and an outlet has one DA per day', async () => {
     const region = await createRegion(db);
     const [o1, o2] = [await createOutlet(db, region.id), await createOutlet(db, region.id)];
     const [a, b] = [await createBa(db, region.id), await createBa(db, region.id)];
@@ -210,8 +210,8 @@ describe('one day, one outlet, one BA', () => {
   });
 });
 
-describe('a BA belongs to exactly one region', () => {
-  it('a second region for the same BA replaces nothing: the key is the BA', async () => {
+describe('a DA belongs to exactly one region', () => {
+  it('a second region for the same DA replaces nothing: the key is the DA', async () => {
     const r1 = await createRegion(db);
     const r2 = await createRegion(db);
     const ba = await createBa(db, r1.id);
@@ -221,7 +221,7 @@ describe('a BA belongs to exactly one region', () => {
     expect(err.code).toBe('23505');
   });
 
-  it('only a BA can have a region', async () => {
+  it('only a DA can have a region', async () => {
     const region = await createRegion(db);
     const manager = await makeUser(db, { role: 'MANAGER' });
     const err = await expectDbError(() =>

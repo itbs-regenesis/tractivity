@@ -1,9 +1,9 @@
-// Adds a handful of demo records for the pilot and the QA round: six work days of "BA Admin" in the
+// Adds a handful of demo records for the pilot and the QA round: six work days of "DA Admin" in the
 // three test stores, with sales, Data Traffic, stock counts, two stock visits of "SPV Admin" and
 // three scorecards. Run `pnpm pilot:update -- --apply` first (it creates the accounts and stores).
 //   pnpm seed:qa
 // Everything is flagged as demo data and goes with `pnpm purge:dummy` when the pilot ends. It does
-// nothing when BA Admin already has work days, so it is safe to run twice.
+// nothing when DA Admin already has work days, so it is safe to run twice.
 import postgres from 'postgres';
 import { createDb } from '../src/server/db/client';
 import { seedQa } from '../src/server/seed/qa';

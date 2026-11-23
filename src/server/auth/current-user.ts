@@ -24,7 +24,7 @@ async function currentUserOrOutage(): Promise<SessionUser | null> {
   }
 }
 
-/** BAs have their own app; Manager and SPV share the dashboard. */
+/** DA have their own app; Manager and SPV share the dashboard. */
 export const homeFor = (role: UserRole): string => (role === 'BA' ? '/ba' : '/dasbor');
 
 /** Where a user who has not finished account setup must go first, or null. */

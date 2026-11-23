@@ -1,6 +1,6 @@
 /**
  * Texts of the push notifications (D147): the settings card on the account page and the
- * messages the server sends. Indonesian only. BA messages say "kamu", staff messages say "Anda".
+ * messages the server sends. Indonesian only. DA messages say "kamu", staff messages say "Anda".
  */
 export const idNotify = {
   card: {
@@ -49,8 +49,8 @@ export const idNotify = {
       hint: 'Saat shift selesai dan hari kerja masih terbuka.',
     },
     BA_NOT_STARTED: {
-      label: 'BA belum mulai kerja',
-      hint: '30 menit setelah jam shift dimulai, bila ada BA yang belum membuka hari.',
+      label: 'DA belum mulai kerja',
+      hint: '30 menit setelah jam shift dimulai, bila ada DA yang belum membuka hari.',
     },
     ATTENTION: {
       label: 'Perlu dilihat',
@@ -75,7 +75,7 @@ export const idNotify = {
       body: 'Shift {shift} sudah selesai. Hitung stok akhir lalu tutup hari.',
     },
     notStarted: {
-      title: 'BA belum mulai kerja',
+      title: 'DA belum mulai kerja',
       one: '{names} belum membuka hari.',
       many: '{names} dan {n} lainnya belum membuka hari.',
     },

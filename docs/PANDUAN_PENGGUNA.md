@@ -1,13 +1,13 @@
 # Panduan pengguna Tractivity
 
-Tractivity (Regenesis Retail Productivity Tracker) mengukur produktivitas Brand Ambassador Uriage di outlet Guardian.
+Tractivity (Regenesis Retail Productivity Tracker) mengukur produktivitas Derma Advisor Uriage di outlet Guardian.
 
-Dua halaman, masing-masing muat dicetak satu lembar A4: halaman 1 untuk BA, halaman 2 untuk
+Dua halaman, masing-masing muat dicetak satu lembar A4: halaman 1 untuk DA, halaman 2 untuk
 Manager dan SPV.
 
 ---
 
-## Halaman 1. Untuk BA
+## Halaman 1. Untuk DA
 
 ### Sebelum mulai
 - Atasan memberimu **nama pengguna** dan **kata sandi sementara**. Saat masuk pertama kali kamu
@@ -17,7 +17,7 @@ Manager dan SPV.
 
 ### Satu hari kerja
 1. **Mulai hari kerja.** Di layar *Hari Ini* ketuk **Mulai hari kerja**. Pilih outlet tempatmu
-   bertugas (outlet yang sudah dipakai BA lain hari ini tidak bisa dipilih), lalu **Hitung stok
+   bertugas (outlet yang sudah dipakai DA lain hari ini tidak bisa dipilih), lalu **Hitung stok
    awal**.
 2. **Hitung stok awal.** Hitung isi rak dan laci, produk demi produk (31 produk, dikelompokkan per
    range). **0 adalah jawaban yang sah** (rak kosong): ketuk **-** sampai 0 atau ketik 0. Angka awal diambil
@@ -57,7 +57,7 @@ Lihat ikon di pojok atas:
   perangkat yang tidak lagi kamu pakai). Tema terang atau gelap diganti dengan tombol matahari atau bulan
   di bagian atas, tanpa memuat ulang.
 - Kalau muncul "Terlalu banyak permintaan", tunggu hitungan mundur di tombolnya; catatanmu aman.
-- Satu BA satu outlet per hari. Kalau outlet yang kamu butuhkan tertulis "Dipakai BA lain hari ini",
+- Satu DA satu outlet per hari. Kalau outlet yang kamu butuhkan tertulis "Dipakai DA lain hari ini",
   hubungi atasan.
 
 ---
@@ -80,8 +80,8 @@ aplikasi autentikator, pindai kode QR (atau salin kunci), ketik kode pertama, si
 | Membuat dan mengubah KPI, target, hari libur | ya | hanya melihat |
 | Mengimpor laporan Guardian | ya | tidak |
 | Mengelola wilayah, outlet, produk, pengaturan | ya | tidak |
-| Mengelola akun | semua | hanya BA |
-| Koreksi atau tambah penjualan dan stok BA | ya, dengan alasan | tidak |
+| Mengelola akun | semua | hanya DA |
+| Koreksi atau tambah penjualan dan stok DA | ya, dengan alasan | tidak |
 | Melihat log audit | ya | tidak |
 
 Hak ini ditegakkan di server; tombol yang bukan hakmu memang tidak ditampilkan.
@@ -90,20 +90,20 @@ Hak ini ditegakkan di server; tombol yang bukan hakmu memang tidak ditampilkan.
 1. **Ringkasan**: unit terjual, transaksi, hari kerja aktif dan perbandingan dengan periode
    sebelumnya; panel **Hari ini live** (diperbarui tiap 15 detik). **Filter**: satu baris tombol (Bulan
    ini, Semua wilayah, ...) dan tombol *Filter*; pilih lalu **Terapkan**, **Atur ulang** untuk kembali.
-2. **Capaian**: skor gabungan dan capaian tiap KPI per BA; warna selalu disertai kata. Ambangnya di *Pengaturan*.
+2. **Capaian**: skor gabungan dan capaian tiap KPI per DA; warna selalu disertai kata. Ambangnya di *Pengaturan*.
 3. **Penjualan**: log transaksi. Manager bisa **Batalkan**, **Koreksi** (diganti), **Tambah transaksi**; pada
-   tab hari kerja **Koreksi stok**, **Buka kembali** hari yang ditutup, dan **Tutup atas nama BA** untuk
+   tab hari kerja **Koreksi stok**, **Buka kembali** hari yang ditutup, dan **Tutup atas nama DA** untuk
    hari yang terlupa. Semuanya wajib beralasan dan masuk log audit. Aksi penting meminta konfirmasi yang
    menyebut akibatnya; yang bisa diurungkan memakai "Urungkan".
 4. **Perlu dilihat**: tanda untuk dilihat saja, tanpa hukuman otomatis (tambahan stok, klaim melebihi
-   selisih stok, transaksi beruntun, di luar jam, sinkron tertunda, BA jauh di atas rata-rata, hari
+   selisih stok, transaksi beruntun, di luar jam, sinkron tertunda, DA jauh di atas rata-rata, hari
    tidak ditutup). Tandai *Dilihat* atau *Abaikan*.
 5. **Ekspor** (Ringkasan): peringkat dan log penjualan sebagai CSV atau Excel.
 
 ### KPI dan target (Manager)
 - **KPI** = metrik (unit terjual, per produk atau range, transaksi, unit per transaksi, hari aktif) +
-  periode (hari, minggu, bulan, rentang). **Target** menempel pada KPI untuk semua BA, satu outlet, satu BA,
-  atau BA di outlet tertentu (yang paling spesifik dipakai), dengan **bobot**, **batas atas skor** dan
+  periode (hari, minggu, bulan, rentang). **Target** menempel pada KPI untuk semua DA, satu outlet, satu DA,
+  atau DA di outlet tertentu (yang paling spesifik dipakai), dengan **bobot**, **batas atas skor** dan
   pilihan **proporsional** terhadap hari tidak bekerja. Tandai libur di **Hari libur**.
 - Perubahan berlaku dari tanggal yang dipilih dan **tidak mengubah periode yang lewat**; koreksi surut
   lewat kotak *Koreksi surut* dengan alasan. **Riwayat versi** menunjukkan semua versi.
@@ -119,12 +119,12 @@ Hak ini ditegakkan di server; tombol yang bukan hakmu memang tidak ditampilkan.
    unggul jelas dan **angkanya sama** (50 ml bukan 150 ml). **Outlet baru selalu kamu konfirmasi** (Mall 1
    dan Mall 2 mirip). Pilihan tampil dengan kata pembeda bergaris bawah; jawabanmu diingat bulan depan.
 4. **Selesaikan**: bulan itu menjadi **Final**; sebelumnya angka bulan berjalan berlabel **Sementara**.
-- **Terverifikasi = yang lebih kecil antara klaim BA dan Guardian** (*Sesuai*, *Melebihi*, *Tidak ada di
-  laporan*). Laporan Guardian mencakup pembelian tanpa BA, jadi ini **membatasi** klaim, tidak
+- **Terverifikasi = yang lebih kecil antara klaim DA dan Guardian** (*Sesuai*, *Melebihi*, *Tidak ada di
+  laporan*). Laporan Guardian mencakup pembelian tanpa DA, jadi ini **membatasi** klaim, tidak
   membuktikannya; keputusan tetap di tangan manusia.
 
 ### Akun, data master, pengaturan
-- *Pengguna*: **Akun baru** (Manager untuk semua peran, SPV hanya BA; BA punya satu wilayah) atau **Impor BA
+- *Pengguna*: **Akun baru** (Manager untuk semua peran, SPV hanya DA; DA punya satu wilayah) atau **Impor DA
   dari CSV**. **Reset kata sandi**: sandi sementara tampil **satu kali**; **Salin petunjuk login** menyalin
   pesan siap kirim, hasil impor bisa diunduh sebagai CSV (hapus setelah dibagikan). Semua perangkat
   pemiliknya keluar. **Reset 2FA** (Manager) bila ponsel dan kode pemulihan hilang; kolom 2FA menunjukkan
@@ -137,14 +137,14 @@ Hak ini ditegakkan di server; tombol yang bukan hakmu memang tidak ditampilkan.
 
 ## Fitur baru untuk pilot test
 
-### BA: mencatat pelanggan, lalu produk
+### DA: mencatat pelanggan, lalu produk
 1. Buka **Jual**. Layar pertama menanyakan **nama dan nomor HP pelanggan**.
 2. Isi keduanya lalu ketuk **Lanjut pilih produk**. Nomor boleh ditulis 0812 3456 7890, +62 812 ... atau 62812 ...
 3. Kalau pelanggan **tidak berkenan**, ketuk **Lewati, pelanggan tidak berkenan**. Transaksi tetap dicatat.
 4. Pilih produk dan jumlahnya, lalu **Simpan transaksi**. Di atas daftar produk ada nama pelanggan dan tombol **Ubah**.
 Hanya Manager yang bisa membaca nomor HP. Kamu melihat nama dan nomor yang disamarkan di riwayatmu.
 
-### BA: Data traffic
+### DA: Data traffic
 Buka **Traffic** (atau kartu Data traffic di Hari Ini). Isi: orang yang datang ke toko, yang kamu approach, yang
 melihat-lihat di counter Uriage, dan (kalau bisa dibaca dari kasir) transaksi Uriage menurut toko. Angka boleh
 diperbarui sepanjang hari: tiap simpan menjadi satu versi baru. Jumlah transaksi Uriage dihitung otomatis dari
@@ -157,8 +157,8 @@ catatan penjualanmu. Tanpa sinyal, data tersimpan di tablet dan terkirim sendiri
 4. **Simpan hitungan**. Manager langsung melihatnya. Butuh sinyal; kalau gagal, isianmu tetap di layar.
 
 ### Manager: Data traffic, Stok toko, Ekspor
-- **Data traffic**: corong dari datang, di-approach, melihat-lihat sampai membeli, lalu rincian per hari kerja per BA.
-  Selisih antara angka kasir dan catatan BA ditandai. **Versi** membuka riwayat isian (siapa, kapan diambil, kapan dicatat).
+- **Data traffic**: corong dari datang, di-approach, melihat-lihat sampai membeli, lalu rincian per hari kerja per DA.
+  Selisih antara angka kasir dan catatan DA ditandai. **Versi** membuka riwayat isian (siapa, kapan diambil, kapan dicatat).
 - **Stok toko**: toko yang perlu restock dan yang menipis ada di paling atas, juga di Ringkasan. Batas "menipis"
   diatur di Pengaturan.
 - **Ekspor data**: unduh semua data dalam satu berkas Excel, atau tiap jenis sebagai Excel atau CSV. Data pelanggan
@@ -171,20 +171,20 @@ di bawah logo di menu kiri, dan **Akun** ada di daftar menu itu. Filter di dasbo
 perubahannya berlaku seketika.
 
 ### Baru di Revisi 3
-- **Pilihan dan tanggal**: daftar pilihan (wilayah, outlet, BA) membuka daftar yang bisa dicari bila panjang; di
+- **Pilihan dan tanggal**: daftar pilihan (wilayah, outlet, DA) membuka daftar yang bisa dicari bila panjang; di
   ponsel ia muncul dari bawah. Tanggal dipilih dari kalender (Senin di awal pekan), tidak perlu diketik.
 - **20 baris per halaman**: tabel panjang memakai nomor halaman di bawahnya. Pada Penjualan, Log audit dan Perlu dilihat,
   **Muat lebih banyak** mengambil data lama; halaman tetap 20 baris.
 - **Cari halaman** (laptop): tekan **Ctrl K**, ketik sebagian nama halaman (misalnya "kpi"), lalu Enter.
-- **Bantuan**: halaman **Akun** punya tautan **Bantuan dan pertanyaan umum** (untuk BA dan untuk Manager atau SPV).
-- **Langkah awal** (Manager): di Ringkasan muncul daftar singkat selama KPI dan target belum dibuat, belum semua BA
+- **Bantuan**: halaman **Akun** punya tautan **Bantuan dan pertanyaan umum** (untuk DA dan untuk Manager atau SPV).
+- **Langkah awal** (Manager): di Ringkasan muncul daftar singkat selama KPI dan target belum dibuat, belum semua DA
   masuk, atau belum ada penjualan. Daftarnya hilang sendiri bila semuanya selesai.
 - **Excel yang seragam**: setiap berkas Excel punya kepala hijau, filter dan lembar **Info** (siapa yang membuat, kapan,
   dan periode datanya). Cetak dari layar (Ctrl P) memuat nama pencetak dan waktunya.
 
 ### Baru di Revisi 4
 
-**BA**
+**DA**
 - **Pilih shift.** Saat memulai hari kerja, setelah memilih outlet, pilih shift: Pagi (08.00 - 17.00), Middle
   (11.00 - 20.00), atau Siang (14.00 - 22.00). Tombol **Hitung stok awal** baru aktif setelah shift dipilih. Shift
   tampil di Hari Ini dan Riwayat.
@@ -200,7 +200,7 @@ perubahannya berlaku seketika.
   planogram, sampai lima foto promosi, maksimal 10 MB per foto), isi traffic dan penjualan kompetitor menurut store
   manager, lalu **Simpan scorecard**. Daftar dan rincian ada di halaman yang sama; foto dibuka dengan mengetuknya.
   Catatan yang sudah disimpan tidak bisa diubah.
-- **Aktivitas.** Catatan terbaru BA dan SPV, terbaru di atas, diperbarui sendiri.
+- **Aktivitas.** Catatan terbaru DA dan SPV, terbaru di atas, diperbarui sendiri.
 - **Klasifikasi toko.** Hasil kelas tiap toko dan alasannya (tombol **Mengapa**).
 
 **Manager**
@@ -233,7 +233,7 @@ perubahannya berlaku seketika.
 - **Kunjungan toko**: daftar kerja SPV. Toko dengan peringatan (ada yang habis, stok lama tidak dihitung, lama tidak dinilai)
   di atas; tombol **Hitung stok** dan **Isi scorecard** langsung membuka formulirnya.
 - **Tren scorecard**: panel di halaman Scorecard menunjukkan rata-rata skor per bulan menurut filter.
-- **BA, Data traffic**: kartu *Transaksi Uriage dari catatan penjualanmu* kini paling atas. Ketuk pilihan merek dan jenis
+- **DA, Data traffic**: kartu *Transaksi Uriage dari catatan penjualanmu* kini paling atas. Ketuk pilihan merek dan jenis
   aktivitas kompetitor yang kamu lihat (promo, GWP, diskon, display baru, tenaga promosi); penjelasan bebas tetap boleh.
 - **Ekspor**: Scorecard, Pengiriman dan pemindahan stok, Stok realtime, dan Klasifikasi toko.
 - **Tabel**: tabel panjang punya gulir sendiri di dalam kotaknya, kepala tabel tetap terlihat.
@@ -246,14 +246,14 @@ perubahannya berlaku seketika.
   Di bawahnya: skor terakhir per wilayah, pertanyaan yang paling sering gagal, toko dari skor terendah beserta naik atau
   turunnya, aktivitas kompetitor menurut merek, jenis, dan bulan, corong traffic, dan kesehatan kunjungan.
 - **Ringkasan**: panel skor scorecard enam bulan terakhir; ketuk **Buka semua** untuk Wawasan.
-- **Tampilan**: semua halaman BA, SPV, Manager, dan Superadmin diperiksa di ponsel, tablet kecil, tablet, laptop, dan desktop.
+- **Tampilan**: semua halaman DA, SPV, Manager, dan Superadmin diperiksa di ponsel, tablet kecil, tablet, laptop, dan desktop.
   Tab, tombol segmen, dan tombol halaman kini cukup besar untuk jari.
 
 ### Baru di Revisi 7
 
 - **Notifikasi**: di **Akun**, bagian Notifikasi, ketuk **Aktifkan di perangkat ini** dan izinkan di dialog peramban (atau jawab Aktifkan
-  pada ajakan di layar awal). BA mendapat pengingat mulai kerja 10 menit sebelum jam shift (bila belum membuka hari) dan pengingat tutup
-  hari. SPV, Manager, dan Superadmin mendapat kabar BA belum mulai kerja, temuan baru di Perlu dilihat, dan scorecard di bawah 50 persen.
+  pada ajakan di layar awal). DA mendapat pengingat mulai kerja 10 menit sebelum jam shift (bila belum membuka hari) dan pengingat tutup
+  hari. SPV, Manager, dan Superadmin mendapat kabar DA belum mulai kerja, temuan baru di Perlu dilihat, dan scorecard di bawah 50 persen.
   Tiap jenis punya saklar sendiri; **Kirim notifikasi uji** memastikan perangkat ini menerima. Di iPhone dan iPad, tambahkan aplikasi
   ke Layar Utama lebih dulu. Bila izin ditolak, izinkan lagi lewat pengaturan situs di peramban.
 - **Tema terang** kini tetap terang di peramban yang diatur menggelapkan halaman web. Tema gelap tetap tersedia dari tombol tema.

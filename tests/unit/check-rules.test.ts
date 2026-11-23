@@ -108,3 +108,32 @@ describe('browser dialogs', () => {
     expect(ids('toast({ title: "alerts are fine as a word" });')).toEqual([]);
   });
 });
+
+describe('the DA term (D150)', () => {
+  it('flags Beauty Advisor and its relatives in source', () => {
+    expect(rules('src/lib/i18n/id.ts', "role: 'Beauty Advisor'")).toContain('no-beauty-advisor');
+    expect(rules('src/lib/i18n/id.ts', "role: 'Brand Ambassador'")).toContain('no-beauty-advisor');
+    expect(rules('src/lib/i18n/id.ts', "role: 'Dermo Advisor'")).toContain('no-beauty-advisor');
+    expect(rules('src/lib/i18n/id.ts', "role: 'Derma Advisor'")).toEqual([]);
+  });
+
+  it('flags the word BA inside text a person reads', () => {
+    expect(rules('src/lib/i18n/id-dash.ts', "empty: 'Tidak ada BA yang cocok.',")).toContain(
+      'no-standalone-ba',
+    );
+    expect(rules('src/components/x.tsx', '<p>Pilih BA dulu</p>')).toContain('no-standalone-ba');
+    expect(rules('src/components/x.tsx', "header: 'BA',")).toContain('no-standalone-ba');
+  });
+
+  it('leaves the internal role code alone', () => {
+    expect(rules('src/components/x.tsx', "if (user.role === 'BA') go();")).toEqual([]);
+    expect(rules('src/app/ba/page.tsx', "await requireUser(['BA']);")).toEqual([]);
+    expect(rules('src/components/x.tsx', "const scope = 'BA_OUTLET';")).toEqual([]);
+    expect(rules('src/server/services/a.ts', "const text = 'ada BA di sini';")).toEqual([]);
+    expect(rules('src/components/x.tsx', '// the BA sees only their own sales')).toEqual([]);
+  });
+
+  it('does not flag DA text', () => {
+    expect(rules('src/lib/i18n/id-dash.ts', "empty: 'Tidak ada DA yang cocok.',")).toEqual([]);
+  });
+});

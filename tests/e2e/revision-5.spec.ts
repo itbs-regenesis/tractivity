@@ -125,7 +125,7 @@ test.describe('radio and check marks', () => {
   });
 });
 
-test.describe('BA Data Traffic', () => {
+test.describe('DA Data Traffic', () => {
   test('the Uriage sales figure is the first card, then the counters and the competitor tags', async ({
     page,
   }, info) => {

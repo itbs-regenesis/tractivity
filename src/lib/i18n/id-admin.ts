@@ -18,7 +18,7 @@ export const idAdmin = {
     subtitle:
       'Perkiraan stok setiap toko saat ini, untuk memutuskan stok mana yang perlu dipindahkan.',
     estimateNote:
-      'Angka adalah perkiraan: hitungan terakhir (BA saat buka atau tutup, atau SPV saat kunjungan) dikurangi penjualan sesudahnya. Pengiriman barang dan pemindahan stok tidak tercatat di sini, jadi hitung ulang di toko untuk memastikan.',
+      'Angka adalah perkiraan: hitungan terakhir (DA saat buka atau tutup, atau SPV saat kunjungan) dikurangi penjualan sesudahnya. Pengiriman barang dan pemindahan stok tidak tercatat di sini, jadi hitung ulang di toko untuk memastikan.',
     viewStore: 'Per toko',
     viewProduct: 'Per produk',
     viewLabel: 'Cara melihat',
@@ -56,8 +56,8 @@ export const idAdmin = {
       productSold14: 'Terjual 14 hari',
     },
     source: {
-      BA_OPEN: 'BA, stok awal',
-      BA_CLOSE: 'BA, stok akhir',
+      BA_OPEN: 'DA, stok awal',
+      BA_CLOSE: 'DA, stok akhir',
       SPV: 'SPV, kunjungan',
     } as Record<string, string>,
     status: { OUT: 'Habis', LOW: 'Menipis', OK: 'Aman' } as Record<string, string>,
@@ -176,7 +176,7 @@ export const idAdmin = {
     },
     competitors: {
       title: 'Aktivitas kompetitor',
-      hint: 'Dihitung dari tag yang diketuk BA di Data Traffic. Satu tag dihitung sekali per laporan.',
+      hint: 'Dihitung dari tag yang diketuk DA di Data Traffic. Satu tag dihitung sekali per laporan.',
       brand: 'Menurut merek',
       type: 'Menurut jenis',
       month: 'Menurut bulan',
@@ -186,7 +186,7 @@ export const idAdmin = {
       title: 'Traffic toko',
       reports: 'Laporan traffic',
       visitors: 'Pengunjung toko',
-      approached: 'Didekati BA',
+      approached: 'Didekati DA',
       browsing: 'Melihat tanpa membeli',
       approachedRate: 'Didekati dari pengunjung',
       browsingRate: 'Melihat dari pengunjung',
@@ -432,7 +432,7 @@ export const idAdmin = {
       } as Record<string, string>,
       source: {
         MANUAL: 'Diketik Manager',
-        TRAFFIC_VISITORS_AVG: 'Rata-rata pengunjung per hari (Data Traffic BA)',
+        TRAFFIC_VISITORS_AVG: 'Rata-rata pengunjung per hari (Data Traffic DA)',
         UNITS_PER_DAY_AVG: 'Rata-rata unit terjual per hari',
         SCORECARD_SCORE: 'Skor scorecard terakhir',
         SCORECARD_FIELD: 'Jawaban satu pertanyaan scorecard terakhir',
@@ -531,7 +531,7 @@ export const idAdmin = {
 
   activity: {
     title: 'Aktivitas',
-    subtitle: 'Semua catatan BA dan SPV, terbaru di atas, diperbarui otomatis.',
+    subtitle: 'Semua catatan DA dan SPV, terbaru di atas, diperbarui otomatis.',
     kind: {
       SHIFT_OPENED: 'Hari kerja dibuka',
       SHIFT_CLOSED: 'Hari kerja ditutup',
@@ -555,7 +555,7 @@ export const idAdmin = {
     region: 'Wilayah',
     allRegions: 'Semua wilayah',
     empty: 'Belum ada aktivitas.',
-    emptyHint: 'Catatan akan muncul di sini begitu BA atau SPV mulai bekerja.',
+    emptyHint: 'Catatan akan muncul di sini begitu DA atau SPV mulai bekerja.',
     loadFailed: 'Aktivitas belum bisa dimuat.',
     live: 'Langsung',
     updatedAt: 'Diperbarui {time}',

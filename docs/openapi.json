@@ -23,7 +23,7 @@
     "/api/v1/activity": {
       "get": {
         "tags": ["Activity"],
-        "summary": "What BAs and supervisors recorded lately, newest first (shifts, sales, traffic, stock, scorecards)",
+        "summary": "What DA and supervisors recorded lately, newest first (shifts, sales, traffic, stock, scorecards)",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -191,7 +191,7 @@
     "/api/v1/analytics/ba-ranking": {
       "get": {
         "tags": ["Analytics"],
-        "summary": "BAs ranked by units sold",
+        "summary": "DA ranked by units sold",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -1841,7 +1841,7 @@
     "/api/v1/attainment": {
       "get": {
         "tags": ["KPI"],
-        "summary": "Attainment against target and combined score for every BA, for one period type",
+        "summary": "Attainment against target and combined score for every DA, for one period type",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -5071,7 +5071,7 @@
     "/api/v1/guardian/ratios": {
       "get": {
         "tags": ["Guardian"],
-        "summary": "Verified share of claims per BA and month over all final reports",
+        "summary": "Verified share of claims per DA and month over all final reports",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -5164,7 +5164,7 @@
     "/api/v1/guardian/reconciliation": {
       "get": {
         "tags": ["Guardian"],
-        "summary": "Claims versus Guardian per outlet, product and BA for a month (view only for an SPV)",
+        "summary": "Claims versus Guardian per outlet, product and DA for a month (view only for an SPV)",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -9614,7 +9614,7 @@
     "/api/v1/non-working": {
       "get": {
         "tags": ["KPI"],
-        "summary": "Days BAs are not expected to work",
+        "summary": "Days DA are not expected to work",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -9746,7 +9746,7 @@
       },
       "post": {
         "tags": ["KPI"],
-        "summary": "Mark days off (holiday, leave) for several BAs",
+        "summary": "Mark days off (holiday, leave) for several DA",
         "x-access": "MANAGER,SUPERADMIN",
         "security": [
           {
@@ -12434,7 +12434,7 @@
     "/api/v1/regions": {
       "get": {
         "tags": ["Master data"],
-        "summary": "List regions with outlet and BA counts",
+        "summary": "List regions with outlet and DA counts",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -12883,7 +12883,7 @@
     "/api/v1/sales": {
       "get": {
         "tags": ["Sales"],
-        "summary": "Sales, newest first (a BA sees only their own)",
+        "summary": "Sales, newest first (a DA sees only their own)",
         "x-access": "MANAGER,SPV,BA,SUPERADMIN",
         "security": [
           {
@@ -13467,7 +13467,7 @@
     "/api/v1/sales/{id}": {
       "get": {
         "tags": ["Sales"],
-        "summary": "One sale (a BA sees only their own)",
+        "summary": "One sale (a DA sees only their own)",
         "x-access": "MANAGER,SPV,BA,SUPERADMIN",
         "security": [
           {
@@ -13940,7 +13940,7 @@
     "/api/v1/sales/{id}/void": {
       "post": {
         "tags": ["Sales"],
-        "summary": "Void a sale: a BA their own on the same day (no reason needed in the cancel window), a Manager any sale with a reason",
+        "summary": "Void a sale: a DA their own on the same day (no reason needed in the cancel window), a Manager any sale with a reason",
         "x-access": "BA,MANAGER,SUPERADMIN",
         "security": [
           {
@@ -14174,7 +14174,7 @@
     "/api/v1/sales/manual": {
       "post": {
         "tags": ["Sales"],
-        "summary": "Add a sale to a BA work day, open or closed (Manager, with a reason)",
+        "summary": "Add a sale to a DA work day, open or closed (Manager, with a reason)",
         "x-access": "MANAGER,SUPERADMIN",
         "security": [
           {
@@ -16165,7 +16165,7 @@
     "/api/v1/shifts/{id}": {
       "get": {
         "tags": ["Work day"],
-        "summary": "One work day with its stock counts (a BA sees only their own)",
+        "summary": "One work day with its stock counts (a DA sees only their own)",
         "x-access": "MANAGER,SPV,BA,SUPERADMIN",
         "security": [
           {
@@ -16357,7 +16357,7 @@
     "/api/v1/shifts/{id}/close": {
       "post": {
         "tags": ["Work day"],
-        "summary": "Close a work day on behalf of the BA who forgot (Manager, with a reason; no closing count)",
+        "summary": "Close a work day on behalf of the DA who forgot (Manager, with a reason; no closing count)",
         "x-access": "MANAGER,SUPERADMIN",
         "security": [
           {
@@ -16514,7 +16514,7 @@
     "/api/v1/shifts/{id}/counts": {
       "put": {
         "tags": ["Work day"],
-        "summary": "Correct a stock count: a BA the opening count of an open day of their own, a Manager any count with a reason",
+        "summary": "Correct a stock count: a DA the opening count of an open day of their own, a Manager any count with a reason",
         "x-access": "BA,MANAGER,SUPERADMIN",
         "security": [
           {
@@ -20016,7 +20016,7 @@
     "/api/v1/targets": {
       "post": {
         "tags": ["KPI"],
-        "summary": "Create the same target for many BAs and/or outlets at once (bulk action)",
+        "summary": "Create the same target for many DA and/or outlets at once (bulk action)",
         "x-access": "MANAGER,SUPERADMIN",
         "security": [
           {
@@ -20647,7 +20647,7 @@
     "/api/v1/today": {
       "get": {
         "tags": ["Work day"],
-        "summary": "The BA work day state: region outlets, today shift, limits and the product list",
+        "summary": "The DA work day state: region outlets, today shift, limits and the product list",
         "x-access": "BA",
         "security": [
           {
@@ -21044,7 +21044,7 @@
     "/api/v1/traffic": {
       "get": {
         "tags": ["Data Traffic"],
-        "summary": "Data Traffic per work day (newest figures, Uriage purchases from the BA sales log) and the funnel over the period",
+        "summary": "Data Traffic per work day (newest figures, Uriage purchases from the DA sales log) and the funnel over the period",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -21376,7 +21376,7 @@
       },
       "post": {
         "tags": ["Data Traffic"],
-        "summary": "The BA saves the Data Traffic figures of their work day as a new revision (idempotent on clientUuid)",
+        "summary": "The DA saves the Data Traffic figures of their work day as a new revision (idempotent on clientUuid)",
         "x-access": "BA",
         "security": [
           {
@@ -21801,7 +21801,7 @@
     "/api/v1/traffic/today": {
       "get": {
         "tags": ["Data Traffic"],
-        "summary": "The BA own Data Traffic of today with the Uriage purchases of their sales log",
+        "summary": "The DA own Data Traffic of today with the Uriage purchases of their sales log",
         "x-access": "BA",
         "security": [
           {
@@ -21995,7 +21995,7 @@
     "/api/v1/users": {
       "get": {
         "tags": ["Users"],
-        "summary": "List accounts (an SPV sees BA accounts only)",
+        "summary": "List accounts (an SPV sees DA accounts only)",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -22194,7 +22194,7 @@
       },
       "post": {
         "tags": ["Users"],
-        "summary": "Create an account (an SPV can create BA accounts only). The temporary password is returned once",
+        "summary": "Create an account (an SPV can create DA accounts only). The temporary password is returned once",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -22553,7 +22553,7 @@
       },
       "patch": {
         "tags": ["Users"],
-        "summary": "Edit an account (an SPV can edit BA accounts only and never change a role)",
+        "summary": "Edit an account (an SPV can edit DA accounts only and never change a role)",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -22914,7 +22914,7 @@
     "/api/v1/users/{id}/reset-password": {
       "post": {
         "tags": ["Users"],
-        "summary": "Set a new temporary password (an SPV can do this for BA accounts only)",
+        "summary": "Set a new temporary password (an SPV can do this for DA accounts only)",
         "x-access": "MANAGER,SPV,SUPERADMIN",
         "security": [
           {
@@ -23167,7 +23167,7 @@
     "/api/v1/users/import": {
       "post": {
         "tags": ["Users"],
-        "summary": "Import BA accounts from CSV (username, full_name, region; email, phone)",
+        "summary": "Import DA accounts from CSV (username, full_name, region; email, phone)",
         "x-access": "MANAGER,SUPERADMIN",
         "security": [
           {

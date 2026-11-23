@@ -218,7 +218,7 @@ describe('parseRegionCsv and parseOutletCsv', () => {
 });
 
 describe('parseBaCsv', () => {
-  it('reads BA accounts and normalizes usernames and emails', () => {
+  it('reads DA accounts and normalizes usernames and emails', () => {
     const { rows, issues } = parseBaCsv(
       'username,full_name,region,email,phone\nSiti.A,Siti Aminah,Jabodetabek,SITI@Mail.id,0812',
     );

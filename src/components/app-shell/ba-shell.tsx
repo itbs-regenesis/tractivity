@@ -8,7 +8,7 @@ import { ScrollTop } from './scroll-top';
 import { ShellMarker } from './shell-marker';
 import { TopBar } from './top-bar';
 
-/** BA shell: one column, sync indicator on top, bottom navigation, built for one hand and a tablet. */
+/** DA shell: one column, sync indicator on top, bottom navigation, built for one hand and a tablet. */
 export function BaShell({
   theme,
   userId,

@@ -10,7 +10,9 @@ export type Violation = { file: string; line: number; rule: string; message: str
 type Rule = {
   id: string;
   message: string;
+  /** A line matches when the pattern matches or the test returns true. */
   pattern: RegExp;
+  test?: (line: string) => boolean;
   /** Path prefixes the rule applies to. Omitted means every scanned file. */
   scope?: string[];
   /** Exact paths the rule skips (the one module that is allowed to do the thing). */
@@ -32,6 +34,30 @@ const EXTERNAL_HOSTS = [
   'mixpanel.com',
   'vitals.vercel-insights.com',
 ];
+
+/** The text a person can read in the UI: string literals and JSX text on one line. */
+export function userFacingSegments(line: string): string[] {
+  const trimmed = line.trimStart();
+  if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return [];
+  const segments: string[] = [];
+  for (const m of line.matchAll(/(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g)) segments.push(m[2] ?? '');
+  for (const m of line.matchAll(/>([^<>{}\n]+)</g)) segments.push(m[1] ?? '');
+  return segments;
+}
+
+/**
+ * The role is called DA (Derma Advisor) wherever a person can read it (D150). The internal role
+ * code stays `BA`, so only text with other words around the code is caught here: an exact string
+ * 'BA' is the code, and the display uses of it are reviewed by hand and by the rule below.
+ */
+export function usesOldRoleTerm(line: string): boolean {
+  return userFacingSegments(line).some(
+    (text) =>
+      /\bBAs?\b/.test(text) &&
+      text.trim() !== 'BA' &&
+      /[A-Za-z]{2,}/.test(text.replace(/\bBAs?\b/g, '')),
+  );
+}
 
 const RULES: Rule[] = [
   {
@@ -117,6 +143,21 @@ const RULES: Rule[] = [
     scope: ['src/'],
   },
   {
+    id: 'no-beauty-advisor',
+    message:
+      'The role is called DA (Derma Advisor). Never write Beauty Advisor, Dermo Advisor or Brand Ambassador in user facing text (D150).',
+    pattern: /^(?!\s*(\/\/|\*|\/\*)).*(Beauty Advisor|Dermo Advisor|Brand Ambassador)/i,
+    scope: ['src/'],
+  },
+  {
+    id: 'no-standalone-ba',
+    message:
+      'Say DA (Derma Advisor), not BA, in text a person reads. The internal role code BA stays (D150).',
+    pattern: /\b(header|label|title|text)\s*:\s*['"]BA['"]/,
+    test: usesOldRoleTerm,
+    scope: ['src/lib/i18n/', 'src/components/', 'src/app/'],
+  },
+  {
     id: 'no-external-saas',
     message: 'Data stays on the company server. No third party hosts, fonts or analytics.',
     pattern: new RegExp(EXTERNAL_HOSTS.map((host) => host.replaceAll('.', '\\.')).join('|')),
@@ -137,7 +178,7 @@ export function findViolations(file: string, text: string): Violation[] {
     if (rule.scope && !rule.scope.some((prefix) => path.startsWith(prefix))) continue;
     if (rule.exclude?.includes(path)) continue;
     lines.forEach((content, index) => {
-      if (rule.pattern.test(content)) {
+      if (rule.pattern.test(content) || rule.test?.(content)) {
         found.push({ file: path, line: index + 1, rule: rule.id, message: rule.message });
       }
     });

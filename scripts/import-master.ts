@@ -1,5 +1,5 @@
-// Loads the real Uriage store coverage list (an Excel file with a "COVERAGE BA" sheet: store, area,
-// BA) into the database as regions, outlets and BA accounts, through the same importers the
+// Loads the real Uriage store coverage list (an Excel file with a "COVERAGE DA" sheet: store, area,
+// DA) into the database as regions, outlets and DA accounts, through the same importers the
 // Manager uses on the Data master and Pengguna pages (so every row is audited).
 //   pnpm master:import -- "List toko URIAGE STORE.xlsx"                       (checks only)
 //   pnpm master:import -- "List toko URIAGE STORE.xlsx" --apply [--credentials-out kredensial.csv]
@@ -47,11 +47,11 @@ for (let i = 0; i < grid.length; i++) grid[i] ??= ['', '', ''];
 
 const plan = planStoreList(readStoreListGrid(grid));
 const out = (line: string) => process.stdout.write(`${line}\n`);
-out(`regions ${plan.regions.length}, outlets ${plan.outlets}, BA accounts ${plan.bas.length}`);
+out(`regions ${plan.regions.length}, outlets ${plan.outlets}, DA accounts ${plan.bas.length}`);
 for (const s of plan.skipped) out(`  skipped (${s.reason}): ${s.store}`);
 for (const w of plan.warnings) out(`  warning: ${w.ba}: ${w.message}`);
 for (const b of plan.bas)
-  out(`  BA ${b.username} (${b.fullName}), region ${b.region}, listed at ${b.store}`);
+  out(`  DA ${b.username} (${b.fullName}), region ${b.region}, listed at ${b.store}`);
 
 const sql = postgres(url, { max: 2, onnotice: () => {} });
 try {
@@ -60,7 +60,7 @@ try {
   const actor = { id: 'cli', role: 'MANAGER' as const };
   const dryRun = !apply;
   const regions = await importRegions(db, context, plan.regionsCsv, dryRun);
-  // A check rolls back, so outlets and BAs cannot see regions that the check just "created"
+  // A check rolls back, so outlets and DA cannot see regions that the check just "created"
   const regionsAreNew = dryRun && regions.created > 0;
   const none = { created: 0, updated: 0, issues: [], credentials: [] };
   const outlets = regionsAreNew ? none : await importOutlets(db, context, plan.outletsCsv, dryRun);
@@ -73,13 +73,13 @@ try {
     );
   report('regions', regions);
   report('outlets', outlets);
-  report('BA accounts', bas);
+  report('DA accounts', bas);
   const problems = [...regions.issues, ...outlets.issues, ...bas.issues];
   if (problems.length > 0) fail(`problems: ${JSON.stringify(problems)}`);
-  if (regionsAreNew) out('Outlets and BAs are checked once the regions exist (run with --apply).');
+  if (regionsAreNew) out('Outlets and DA are checked once the regions exist (run with --apply).');
   if (dryRun) out('Nothing was saved. Add --apply to save.');
   else if (bas.credentials.length > 0) {
-    out('\nTemporary passwords (shown once, each BA must change theirs at the first sign in):');
+    out('\nTemporary passwords (shown once, each DA must change theirs at the first sign in):');
     for (const c of bas.credentials) out(`  ${c.username}  ${c.temporaryPassword}`);
     if (credentialsOut) {
       const lines = [

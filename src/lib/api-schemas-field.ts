@@ -1,5 +1,5 @@
 /**
- * API contracts for field data: Data Traffic (the BA) and stock visits (the SPV). Every record
+ * API contracts for field data: Data Traffic (the DA) and stock visits (the SPV). Every record
  * carries its two clocks (capturedAt, recordedAt) and who recorded it, see D103.
  */
 
@@ -16,11 +16,11 @@ export const trafficBody = z.object({
   clientTime: iso().optional(),
   /** People who came into the shop. */
   visitors: count(),
-  /** People the BA approached. */
+  /** People the DA approached. */
   approached: count(),
   /** People who only looked around at the Uriage counter. */
   browsing: count(),
-  /** Uriage purchases the shop counted itself, when the BA can read it from the cashier. */
+  /** Uriage purchases the shop counted itself, when the DA can read it from the cashier. */
   storeUriageTransactions: count().nullable().optional(),
   note: z.string().trim().max(300).optional(),
   /** Tapped tags "BRAND:TYPE" of what competitors do (D138). */
@@ -55,7 +55,7 @@ export const trafficDayDto = z.object({
   outletId: uuid(),
   outletName: z.string(),
   regionName: z.string(),
-  /** The newest revision; null when the BA has not entered the numbers for that day. */
+  /** The newest revision; null when the DA has not entered the numbers for that day. */
   current: trafficFigures
     .extend({
       revision: z.number().int(),
@@ -67,7 +67,7 @@ export const trafficDayDto = z.object({
     .nullable(),
   trail: recordTrailDto.nullable(),
   revisions: z.number().int(),
-  /** Uriage purchases in the BA's own sales log that day (not voided), computed, never typed. */
+  /** Uriage purchases in the DA's own sales log that day (not voided), computed, never typed. */
   uriageTransactions: z.number().int(),
   uriageUnits: z.number().int(),
 });
@@ -113,7 +113,7 @@ export const trafficRevisionDto = trafficFigures.extend({
 });
 export const trafficRevisionsDto = z.object({ items: z.array(trafficRevisionDto) });
 
-/** The BA's own screen: today's numbers, the sales count beside them, and the history of the day. */
+/** The DA's own screen: today's numbers, the sales count beside them, and the history of the day. */
 export const trafficTodayDto = z.object({
   shift: z.object({ id: uuid(), outletName: z.string(), status: z.string() }).nullable(),
   current: trafficDayDto.shape.current,

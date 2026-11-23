@@ -20,7 +20,7 @@ const { appDb: db } = openConnections();
 // The Langkah awal checklist of the Ringkasan page is worked out on the server (D115). The test
 // database is shared with other files, so each check is about a change, not an absolute number.
 describe('the setup status of the Ringkasan page', () => {
-  it('counts a BA who has not signed in, then one who has, and sees the first sale', async () => {
+  it('counts a DA who has not signed in, then one who has, and sees the first sale', async () => {
     const before = await getSetupStatus(db, new Date());
 
     const region = await createRegion(db);

@@ -131,7 +131,7 @@ async function sell(
   return shiftId;
 }
 
-/** The independent check: units sold by one BA in a date range, straight from SQL. */
+/** The independent check: units sold by one DA in a date range, straight from SQL. */
 async function sqlUnits(
   baId: string,
   from: string,
@@ -179,7 +179,7 @@ describe('attainment matches an independent SQL check on seeded data', () => {
       [[w.p1, 1]],
     ]);
     await sell(w, w.a, w.o1.id, '2026-04-30', [[[w.p1, 50]]]); // last month: not counted
-    await sell(w, w.b, w.o1.id, '2026-05-06', [[[w.p1, 70]]]); // another BA: not counted
+    await sell(w, w.b, w.o1.id, '2026-05-06', [[[w.p1, 70]]]); // another DA: not counted
 
     const metrics = [
       ['unit_terjual', {}],
@@ -378,7 +378,7 @@ describe('attainment matches an independent SQL check on seeded data', () => {
 });
 
 describe('scope: the most specific target wins', () => {
-  it('BA and outlet, then BA, then outlet, then everyone', async () => {
+  it('DA and outlet, then DA, then outlet, then everyone', async () => {
     const w = await world();
     for (const ba of [w.a, w.b, w.c])
       await sell(
@@ -388,7 +388,7 @@ describe('scope: the most specific target wins', () => {
         ba === w.c ? '2026-05-10' : `2026-05-0${ba === w.a ? 4 : 5}`,
         [[[w.p1, 10]]],
       );
-    // a also works at o2 on another day: that part is outside the BA and outlet target for o1
+    // a also works at o2 on another day: that part is outside the DA and outlet target for o1
     await sell(w, w.a, w.o2.id, '2026-05-06', [[[w.p1, 7]]]);
     const kpi = await createKpi(
       db,
@@ -439,7 +439,7 @@ describe('scope: the most specific target wins', () => {
     expect(row(w.c)?.[0]).toMatchObject({ scope: 'OUTLET', baseTarget: 50, actual: 10 }); // c worked at o2
   });
 
-  it('creating a target for many BAs at once, skipping those that already have one', async () => {
+  it('creating a target for many DA at once, skipping those that already have one', async () => {
     const w = await world();
     const kpi = await createKpi(
       db,
@@ -474,7 +474,7 @@ describe('scope: the most specific target wins', () => {
     expect(audit.filter((a) => first.created.some((t) => t.id === a.entityId))).toHaveLength(3);
   });
 
-  it('refuses nonsense: no destinations, unknown BAs, ranges on the wrong KPI', async () => {
+  it('refuses nonsense: no destinations, unknown DA, ranges on the wrong KPI', async () => {
     const w = await world();
     const monthly = await createKpi(
       db,
@@ -808,7 +808,7 @@ describe('versions: a change never rewrites a period that already ended', () => 
 });
 
 describe('days off and the proportional option', () => {
-  it('scales the target by the BA own days off, and un-marking restores it', async () => {
+  it('scales the target by the DA own days off, and un-marking restores it', async () => {
     const w = await world();
     await sell(w, w.a, w.o1.id, '2026-05-04', [[[w.p1, 15]]]);
     await sell(w, w.b, w.o2.id, '2026-05-04', [[[w.p1, 15]]]);
@@ -946,7 +946,7 @@ describe('days off and the proportional option', () => {
   });
 });
 
-describe('status colours and the BA view', () => {
+describe('status colours and the DA view', () => {
   it('follow the thresholds in the settings', async () => {
     const w = await world();
     await sell(w, w.a, w.o1.id, '2026-05-04', [[[w.p1, 80]]]);
@@ -989,7 +989,7 @@ describe('status colours and the BA view', () => {
     expect(crossed).toBe('VALIDATION_FAILED');
   });
 
-  it('a BA sees only their own figures through the API, and cannot read the dashboard views', async () => {
+  it('a DA sees only their own figures through the API, and cannot read the dashboard views', async () => {
     const w = await world();
     await sell(w, w.a, w.o1.id, '2026-05-04', [[[w.p1, 10]]]);
     await sell(w, w.b, w.o2.id, '2026-05-04', [[[w.p1, 40]]]);

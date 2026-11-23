@@ -106,7 +106,7 @@ const targetShape = {
   validFrom: dateText().optional(),
 };
 
-/** Creates the same target for several BAs and/or outlets at once (bulk action). */
+/** Creates the same target for several DA and/or outlets at once (bulk action). */
 export const targetBulkBody = z.object({
   seriesId: uuid(),
   scope: z.enum(TARGET_SCOPES),
@@ -190,7 +190,7 @@ export const evalGroupDto = z.object({
 });
 export type EvalGroupDto = z.infer<typeof evalGroupDto>;
 
-/** The BA's own performance cards: today, this week, this month, and any special range. */
+/** The DA's own performance cards: today, this week, this month, and any special range. */
 export const performanceDto = z.object({
   businessDate: dateText(),
   daily: evalGroupDto,

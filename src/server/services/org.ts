@@ -323,7 +323,7 @@ export async function updateOutlet(
   }
 }
 
-/** The region a BA belongs to, or null when none is set yet. */
+/** The region a DA belongs to, or null when none is set yet. */
 export async function regionOfBa(db: Db | Tx, baId: string) {
   const [row] = await db
     .select({ id: regions.id, name: regions.name })

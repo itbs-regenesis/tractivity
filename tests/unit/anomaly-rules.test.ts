@@ -273,7 +273,7 @@ describe('findShiftAnomalies', () => {
   });
 });
 
-describe('statistical outlier BA', () => {
+describe('statistical outlier DA', () => {
   const month = '2026-10' as YearMonth;
   const peers = [10, 11, 12, 10, 11, 12].map((perDay, i) => ({
     baId: `p${i}`,
@@ -281,7 +281,7 @@ describe('statistical outlier BA', () => {
     activeDays: 10,
   }));
 
-  it('flags a BA more than 2.5 standard deviations above the others', () => {
+  it('flags a DA more than 2.5 standard deviations above the others', () => {
     const rows = [...peers, { baId: 'star', units: 400, activeDays: 10 }];
     const findings = outlierFindings(rows, month, T);
     expect(findings.map((f) => f.baId)).toEqual(['star']);
@@ -290,7 +290,7 @@ describe('statistical outlier BA', () => {
     expect(findings[0]?.businessDate).toBe('2026-10-31');
   });
 
-  it('does not flag a BA inside the normal range, or one far below', () => {
+  it('does not flag a DA inside the normal range, or one far below', () => {
     expect(
       outlierFindings([...peers, { baId: 'x', units: 130, activeDays: 10 }], month, T),
     ).toEqual([]);
@@ -306,7 +306,7 @@ describe('statistical outlier BA', () => {
     expect(outlierFindings(fewDays, month, T)).toEqual([]);
   });
 
-  it('needs enough other BAs and some spread to judge anything', () => {
+  it('needs enough other DA and some spread to judge anything', () => {
     expect(
       outlierFindings([{ baId: 'a', units: 500, activeDays: 10 }, ...peers.slice(0, 2)], month, T),
     ).toEqual([]);

@@ -117,8 +117,8 @@ async function newestRevisions(
 }
 
 /**
- * The BA records Data Traffic for their work day. Every save is a new revision (the figures are
- * running totals the BA keeps up to date); the newest is the current figure, the earlier ones stay
+ * The DA records Data Traffic for their work day. Every save is a new revision (the figures are
+ * running totals the DA keeps up to date); the newest is the current figure, the earlier ones stay
  * as the trail. Idempotent on the client id, so a retry from the offline queue adds nothing.
  */
 export async function saveTraffic(
@@ -221,7 +221,7 @@ export async function saveTraffic(
   return trafficToday(db, actor, now);
 }
 
-/** The BA's own Data Traffic screen: the current figures of today and the sales count beside them. */
+/** The DA's own Data Traffic screen: the current figures of today and the sales count beside them. */
 export async function trafficToday(db: Db, actor: Actor, now: Date): Promise<TrafficTodayDto> {
   const [shift] = await db
     .select({
@@ -267,8 +267,8 @@ export type TrafficFilters = {
 };
 
 /**
- * Staff view of Data Traffic: one row per work day (BA at an outlet) with the newest figures, the
- * Uriage purchases from the BA's own sales log beside them, and the funnel over all those days.
+ * Staff view of Data Traffic: one row per work day (DA at an outlet) with the newest figures, the
+ * Uriage purchases from the DA's own sales log beside them, and the funnel over all those days.
  */
 export async function listTraffic(db: Db, filters: TrafficFilters): Promise<TrafficListDto> {
   const conditions: SQL[] = [

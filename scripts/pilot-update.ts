@@ -2,10 +2,10 @@
 // nothing is loaded twice: every step looks first and leaves what already exists alone.
 //   1. renames the placeholder SPV "John Doe" to "Sigit Purnomo" (new login sigit.purnomo, the same
 //      password and two factor), so the SPV's records stay with the same account
-//   2. adds the BA "Sekti" without a region (the Manager picks the region on the Pengguna page)
+//   2. adds the DA "Sekti" without a region (the Manager picks the region on the Pengguna page)
 //   3. adds the Manager "Dominico Adityo"
 //   4. adds the Superadmin account (the administrator of the system)
-//   5. adds three test accounts (BA Admin, SPV Admin, Manager Admin) with a test region and three
+//   5. adds three test accounts (DA Admin, SPV Admin, Manager Admin) with a test region and three
 //      test stores, all flagged as demo data: `pnpm purge:dummy` removes them with the rest
 //   pnpm pilot:update                                  (shows the plan, changes nothing)
 //   pnpm pilot:update -- --apply [--credentials-out secrets/akun-revisi-4.csv]
@@ -52,7 +52,7 @@ const TEST_STORES = [
 const TEST_ACCOUNTS = [
   { username: 'manager.admin', fullName: 'Manager Admin', role: 'MANAGER' as const },
   { username: 'spv.admin', fullName: 'SPV Admin', role: 'SPV' as const },
-  { username: 'ba.admin', fullName: 'BA Admin', role: 'BA' as const },
+  { username: 'ba.admin', fullName: 'DA Admin', role: 'BA' as const },
 ];
 
 type Credential = { role: string; username: string; password: string };

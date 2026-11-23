@@ -2,7 +2,7 @@ import { openDayViaApi, startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
 import { pickOption, skipCustomer } from './ui-helpers';
 
-// One BA records a customer and Data Traffic; then the Manager reads both on the dashboard and the
+// One DA records a customer and Data Traffic; then the Manager reads both on the dashboard and the
 // SPV counts the stock of a shop. The steps share state, so they run in order.
 test.describe.configure({ mode: 'serial' });
 
@@ -40,7 +40,7 @@ test.describe('customer, Data Traffic and stock visits', () => {
     await expect(page.getByText('Transaksi tersimpan')).toBeVisible();
     await expect(page.getByText(`Pelanggan: ${NAME}`)).toBeVisible();
 
-    // the next customer: the BA skips, because the customer prefers not to be recorded
+    // the next customer: the DA skips, because the customer prefers not to be recorded
     await page.getByRole('button', { name: 'Catat transaksi lagi' }).click();
     await skipCustomer(page);
     await expect(page.getByText('Pelanggan tidak dicatat')).toBeVisible();

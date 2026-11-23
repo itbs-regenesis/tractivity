@@ -91,7 +91,7 @@ const sale = (
   );
 
 describe('opening the work day', () => {
-  it('a BA without a region cannot start, and sees no outlets', async () => {
+  it('a DA without a region cannot start, and sees no outlets', async () => {
     const w = await world();
     const lonely = await makeUser(db, { role: 'BA' });
     expect((await getToday(db, actorOf(lonely), new Date())).region).toBeNull();
@@ -124,7 +124,7 @@ describe('opening the work day', () => {
     expect(rows).toHaveLength(1);
   });
 
-  it('one work day per BA and one BA per outlet per day', async () => {
+  it('one work day per DA and one DA per outlet per day', async () => {
     const w = await world();
     await open(db, w.a, w.o1.id);
     expect(await code(() => open(db, w.a, w.o2.id))).toBe('SHIFT_EXISTS');
@@ -132,7 +132,7 @@ describe('opening the work day', () => {
     await open(db, w.b, w.o2.id); // another outlet is fine
   });
 
-  it('two BAs racing for the same outlet: exactly one wins', async () => {
+  it('two DA racing for the same outlet: exactly one wins', async () => {
     const w = await world();
     const results = await Promise.all([w.a, w.b].map((ba) => code(() => open(db, ba, w.o1.id))));
     expect(results.filter((r) => r === 'OK')).toHaveLength(1);
@@ -145,7 +145,7 @@ describe('opening the work day', () => {
     expect(await code(() => open(db, w.a, w.closedOutlet.id))).toBe('OUTLET_NOT_ALLOWED');
   });
 
-  it('marks outlets used today by another BA in the outlet list', async () => {
+  it('marks outlets used today by another DA in the outlet list', async () => {
     const w = await world();
     await open(db, w.b, w.o1.id);
     const today = await getToday(db, actorOf(w.a), new Date());
@@ -367,7 +367,7 @@ describe('selling', () => {
 });
 
 describe('voiding', () => {
-  it('a BA cancels a fresh sale without a reason, and it no longer counts', async () => {
+  it('a DA cancels a fresh sale without a reason, and it no longer counts', async () => {
     const w = await world();
     await open(db, w.a, w.o1.id);
     const now = new Date();
@@ -381,7 +381,7 @@ describe('voiding', () => {
       new Date(now.getTime() + 2 * 60_000),
     );
     expect(voided.voidedAt).not.toBeNull();
-    expect(voided.voidReason).toBe('Dibatalkan oleh BA');
+    expect(voided.voidReason).toBe('Dibatalkan oleh DA');
     expect(voided.voidedByName).toContain(w.a.username);
     const today = await getToday(db, actorOf(w.a), now);
     expect([today.units, today.transactions]).toEqual([0, 0]);
@@ -424,7 +424,7 @@ describe('voiding', () => {
     }
   });
 
-  it('not another BA sale, and not on a later day', async () => {
+  it('not another DA sale, and not on a later day', async () => {
     const w = await world();
     await open(db, w.a, w.o1.id);
     await open(db, w.b, w.o2.id);
@@ -541,7 +541,7 @@ describe('closing the day', () => {
     ).toBe('NOT_FOUND');
   });
 
-  it('after closing no sale can be added by the BA', async () => {
+  it('after closing no sale can be added by the DA', async () => {
     const w = await world();
     const shift = await open(db, w.a, w.o1.id);
     await closeShift(
@@ -601,7 +601,7 @@ describe('closing the day', () => {
 });
 
 describe('corrections', () => {
-  it('a BA can fix the opening count of an open day, never the closing count', async () => {
+  it('a DA can fix the opening count of an open day, never the closing count', async () => {
     const w = await world();
     const shift = await open(db, w.a, w.o1.id);
     const fixed = await allCounts(db, 9);
@@ -688,7 +688,7 @@ describe('corrections', () => {
       db,
       context(w.manager.id),
       shift.id,
-      'BA lupa menghitung rak',
+      'DA lupa menghitung rak',
       new Date(),
     );
     expect(reopened).toMatchObject({ status: 'OPEN', closedAt: null });
@@ -767,7 +767,7 @@ describe('corrections', () => {
 });
 
 describe('reading', () => {
-  it('a BA sees only their own sales; a Manager sees everyone and can filter', async () => {
+  it('a DA sees only their own sales; a Manager sees everyone and can filter', async () => {
     const w = await world();
     await open(db, w.a, w.o1.id);
     await open(db, w.b, w.o2.id);
@@ -924,7 +924,7 @@ describe('a counter with stock 0', () => {
     expect(suggestion.counts.every((c) => c.qty === 0)).toBe(true);
   });
 
-  it('a BA can correct the opening count of an open day down to 0, and a Manager any count', async () => {
+  it('a DA can correct the opening count of an open day down to 0, and a Manager any count', async () => {
     const w = await world();
     const shift = await open(db, w.a, w.o1.id, { qty: 6 });
     const fixed = await updateCounts(

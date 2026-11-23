@@ -66,7 +66,7 @@ const auditView = (row: Row) => ({
 });
 
 /**
- * A Superadmin manages every account; a Manager every account except a Superadmin's; an SPV BA
+ * A Superadmin manages every account; a Manager every account except a Superadmin's; an SPV DA
  * accounts and nothing else.
  */
 export function assertCanManage(actor: Actor, targetRole: UserRole): void {
@@ -88,7 +88,7 @@ export async function listUsers(
   },
 ): Promise<{ items: UserDto[]; nextCursor: string | null }> {
   const conditions: SQL[] = [];
-  // An SPV only ever sees BA accounts.
+  // An SPV only ever sees DA accounts.
   if (actor.role === 'SPV') conditions.push(eq(users.role, 'BA'));
   // a Manager does not see the Superadmin accounts at all (D125)
   if (actor.role === 'MANAGER') conditions.push(ne(users.role, 'SUPERADMIN'));
@@ -167,8 +167,8 @@ export async function createUser(
   extra: { isDummy?: boolean; password?: string; allowNoRegion?: boolean } = {},
 ): Promise<CredentialDto> {
   assertCanManage(actor, input.role);
-  // a BA needs a region, except when a script adds one whose region is not known yet (the Manager
-  // sets it on the Pengguna page; until then the BA sees "Wilayah belum diatur")
+  // a DA needs a region, except when a script adds one whose region is not known yet (the Manager
+  // sets it on the Pengguna page; until then the DA sees "Wilayah belum diatur")
   if (input.role === 'BA' && !input.regionId && !extra.allowNoRegion) {
     throw new AppError('VALIDATION_FAILED', {
       fields: [{ path: 'regionId', message: 'required' }],

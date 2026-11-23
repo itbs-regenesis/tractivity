@@ -175,7 +175,7 @@ describe('trusted devices (skip the two factor code)', () => {
     expect(deviceTokenOf(response.setCookies)).toBeNull();
   });
 
-  it('a BA is never asked and never gets a device cookie', async () => {
+  it('a DA is never asked and never gets a device cookie', async () => {
     const ba = await makeUser(db, { role: 'BA' });
     const response = await login({
       username: ba.username,

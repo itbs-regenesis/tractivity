@@ -25,7 +25,7 @@ for (const size of SIZES) {
       await page.setViewportSize({ width: size.width, height: size.height });
     });
 
-    test('BA screens fit the width', async ({ page }, info) => {
+    test('DA screens fit the width', async ({ page }, info) => {
       await startAs(page, info, 'baView');
       await ensureDayOpen(page.request);
       for (const path of ['/ba', '/ba/jual', '/ba/performa', '/ba/riwayat', '/ba/akun']) {
@@ -59,7 +59,7 @@ for (const size of SIZES) {
 }
 
 test.describe('touch targets', () => {
-  test('everything a BA taps is at least 48 px', async ({ page }, info) => {
+  test('everything a DA taps is at least 48 px', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'measured on the phone project');
     await startAs(page, info, 'baView');
     await ensureDayOpen(page.request);

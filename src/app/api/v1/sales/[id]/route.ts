@@ -10,7 +10,7 @@ export const GET = route(
     path: '/sales/{id}',
     access: ANY_ROLE,
     tag: 'Sales',
-    summary: 'One sale (a BA sees only their own)',
+    summary: 'One sale (a DA sees only their own)',
     params: idParams,
     response: saleDto,
   },

@@ -163,8 +163,8 @@ export async function suggestOpening(
   source: 'LAST_CLOSING' | 'NONE';
   fromDate: BusinessDate | null;
 }> {
-  // the last day that was closed WITH a closing count: a day a Manager closed for a BA who forgot
-  // has none, and must not hand the next BA an empty starting count
+  // the last day that was closed WITH a closing count: a day a Manager closed for a DA who forgot
+  // has none, and must not hand the next DA an empty starting count
   const [latest] = await db
     .select({ id: shifts.id, date: shifts.businessDate })
     .from(shifts)
@@ -251,7 +251,7 @@ export type OpenShiftInput = {
 };
 
 /**
- * Starts the BA's work day at an outlet of their region with the opening stock count. A retry of
+ * Starts the DA's work day at an outlet of their region with the opening stock count. A retry of
  * the same request (same client id) returns the work day that already exists.
  */
 export async function openShift(
@@ -377,7 +377,7 @@ export async function closeShift(
 }
 
 /**
- * Corrects a stock count. A BA may correct the opening count of their own open work day; a
+ * Corrects a stock count. A DA may correct the opening count of their own open work day; a
  * Manager may correct any count of any work day, with a reason. Old and new numbers are audited.
  */
 export async function updateCounts(
@@ -422,7 +422,7 @@ export async function updateCounts(
 }
 
 /**
- * Manager only: closes a work day that the BA never closed. The reason is required and audited.
+ * Manager only: closes a work day that the DA never closed. The reason is required and audited.
  * There is no closing count (nobody counted); the day is closed so it stops showing as open, and a
  * Manager can add the count later with a stock correction. The sales stay as they were recorded.
  */
@@ -457,7 +457,7 @@ export async function closeShiftForBa(
   return toShiftDto(db, row);
 }
 
-/** Manager only: opens a closed work day again so the BA can close it with new numbers. */
+/** Manager only: opens a closed work day again so the DA can close it with new numbers. */
 export async function reopenShift(
   db: Db,
   context: RequestContext,
@@ -501,7 +501,7 @@ export async function getShiftDetail(db: Db, actor: Actor, id: string): Promise<
   };
 }
 
-/** The BA's own work days, newest first, with totals. Read only. */
+/** The DA's own work days, newest first, with totals. Read only. */
 export async function listHistory(
   db: Db,
   baId: string,

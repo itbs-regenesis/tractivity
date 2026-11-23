@@ -415,7 +415,7 @@ describe('keeping the flags tidy', () => {
   });
 });
 
-describe('a BA far above the others', () => {
+describe('a DA far above the others', () => {
   it('is flagged for the month, and only on the high side', async () => {
     const region = await createRegion(db);
     const outlets = [
@@ -426,11 +426,11 @@ describe('a BA far above the others', () => {
     const [p] = (await createProducts(db, 1)) as [string];
     const bas = [];
     for (let i = 0; i < 7; i++) bas.push(await createBa(db, region.id));
-    // six BAs sell 10 to 12 a day, the seventh sells 40
+    // six DA sell 10 to 12 a day, the seventh sells 40
     for (const [i, ba] of bas.entries()) {
       for (const d of ['2026-07-02', '2026-07-03', '2026-07-06', '2026-07-07']) {
         const outletId = (outlets[i % 3] as { id: string }).id;
-        // an outlet may have one BA a day, so each BA gets their own outlet on their own days
+        // an outlet may have one DA a day, so each DA gets their own outlet on their own days
         const own = await createOutlet(db, region.id);
         void outletId;
         const shiftId = await rawShift(db, { baId: ba.id, outletId: own.id, date: d });
@@ -471,7 +471,7 @@ describe('a BA far above the others', () => {
 });
 
 describe('reading and marking', () => {
-  it('lists with filters, summarizes the new ones, and lets Manager and SPV mark them; a BA cannot', async () => {
+  it('lists with filters, summarizes the new ones, and lets Manager and SPV mark them; a DA cannot', async () => {
     const s = await setup();
     const shiftId = await day(s, '2026-06-10', {
       closing: [

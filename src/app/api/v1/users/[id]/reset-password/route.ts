@@ -9,7 +9,7 @@ export const POST = route(
     path: '/users/{id}/reset-password',
     access: STAFF,
     tag: 'Users',
-    summary: 'Set a new temporary password (an SPV can do this for BA accounts only)',
+    summary: 'Set a new temporary password (an SPV can do this for DA accounts only)',
     params: idParams,
     response: credentialDto,
   },

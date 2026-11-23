@@ -1,4 +1,4 @@
-/** Text for the BA screens. These speak to the BA as "kamu". */
+/** Text for the DA screens. These speak to the DA as "kamu". */
 export const idBa = {
   today: {
     title: 'Hari Ini',
@@ -36,7 +36,7 @@ export const idBa = {
     chooseOutlet: 'Pilih outlet',
     outletHint: 'Pilih outlet tempat kamu bertugas hari ini.',
     lastUsed: 'Terakhir kamu pakai',
-    taken: 'Dipakai BA lain hari ini',
+    taken: 'Dipakai DA lain hari ini',
     noOutlets: 'Belum ada outlet di wilayah kamu.',
     noOutletsHint: 'Hubungi atasan kamu untuk menambahkannya.',
     next: 'Hitung stok awal',

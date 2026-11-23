@@ -153,7 +153,7 @@ describe('what the SPV may take', () => {
     expect(String(log.body)).not.toContain('+6281234567890');
   });
 
-  it('cannot take the whole workbook, and a BA cannot take anything', async () => {
+  it('cannot take the whole workbook, and a DA cannot take anything', async () => {
     const w = await world();
     expect(
       (await call('GET', '/exports/all', { cookie: await sessionCookie(db, w.spv), query: RANGE }))

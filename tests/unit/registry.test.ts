@@ -79,7 +79,7 @@ describe('the route registry', () => {
       if (spec.path.startsWith('/system/') || spec.path.endsWith('/set-password')) {
         expect(access, `${spec.method} ${spec.path}`).toEqual(['SUPERADMIN']);
       }
-      // nothing a BA may do is a Superadmin only route, and the SPV never gets a Superadmin route
+      // nothing a DA may do is a Superadmin only route, and the SPV never gets a Superadmin route
       if (access.includes('SUPERADMIN') && !access.includes('MANAGER')) {
         expect(access).toEqual(['SUPERADMIN']);
       }

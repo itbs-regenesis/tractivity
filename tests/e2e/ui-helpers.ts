@@ -25,7 +25,7 @@ export async function setScheme(page: Page, scheme: 'light' | 'dark') {
 
 /**
  * A sale starts with a question about the customer (D99). Most tests are about something else, so
- * they skip it the way a BA does when the customer prefers not to be recorded.
+ * they skip it the way a DA does when the customer prefers not to be recorded.
  */
 export async function skipCustomer(page: Page) {
   await page.getByRole('button', { name: 'Lewati, pelanggan tidak berkenan' }).click();

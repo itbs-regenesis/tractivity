@@ -11,7 +11,7 @@ export const POST = route(
     access: BA_OR_MANAGER,
     tag: 'Sales',
     summary:
-      'Void a sale: a BA their own on the same day (no reason needed in the cancel window), a Manager any sale with a reason',
+      'Void a sale: a DA their own on the same day (no reason needed in the cancel window), a Manager any sale with a reason',
     params: idParams,
     body: voidSaleBody,
     response: saleDto,

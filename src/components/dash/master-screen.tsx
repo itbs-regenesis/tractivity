@@ -176,7 +176,7 @@ function RegionsTab() {
               },
               {
                 key: 'bas',
-                header: 'BA',
+                header: 'DA',
                 align: 'right',
                 sortValue: (r) => r.baCount,
                 cell: (r) => r.baCount,

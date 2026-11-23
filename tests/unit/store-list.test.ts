@@ -34,7 +34,7 @@ describe('store coverage list', () => {
     expect(rows[4]?.ba).toBe('Syafika Yahya');
   });
 
-  it('leaves online channels out and plans regions, outlets and BAs', () => {
+  it('leaves online channels out and plans regions, outlets and DA', () => {
     const plan = planStoreList(readStoreListGrid(grid));
     expect(plan.skipped).toEqual([{ store: 'GUARD ECOMM SHOPEE', reason: 'online_area' }]);
     expect(plan.regions).toEqual(['BOGOR', 'JAKARTA BARAT', 'JAKARTA PUSAT']);
@@ -59,7 +59,7 @@ describe('store coverage list', () => {
     expect(parseBaCsv(plan.basCsv).issues).toEqual([]);
   });
 
-  it('keeps one region for a BA listed in two areas and says so', () => {
+  it('keeps one region for a DA listed in two areas and says so', () => {
     const plan = planStoreList([
       { store: 'A', area: 'BALI', ba: 'ANI' },
       { store: 'B', area: 'JATIM', ba: 'Ani' },

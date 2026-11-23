@@ -14,7 +14,7 @@ type State =
   | { status: 'error'; error: unknown };
 
 /**
- * The BA's work day. It loads from the server and keeps the last good answer on the device, so the
+ * The DA's work day. It loads from the server and keeps the last good answer on the device, so the
  * screens still work with no signal: the answer is then the saved one with everything waiting in
  * the outbox laid on top of it.
  */

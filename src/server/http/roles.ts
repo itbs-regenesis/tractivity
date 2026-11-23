@@ -6,7 +6,7 @@ export const MANAGER_ONLY = ['MANAGER', 'SUPERADMIN'] as const satisfies readonl
 /** Manager, SPV and Superadmin: everyone who sees the dashboard. */
 export const STAFF = ['MANAGER', 'SPV', 'SUPERADMIN'] as const satisfies readonly UserRole[];
 export const BA_ONLY = ['BA'] as const satisfies readonly UserRole[];
-/** BA and Manager: the people who may change work data. */
+/** DA and Manager: the people who may change work data. */
 export const BA_OR_MANAGER = ['BA', 'MANAGER', 'SUPERADMIN'] as const satisfies readonly UserRole[];
 export const ANY_ROLE = [
   'MANAGER',

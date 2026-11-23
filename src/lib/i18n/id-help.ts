@@ -1,5 +1,5 @@
 /**
- * The help page (D117): short questions and answers for the two audiences. BA screens say "kamu",
+ * The help page (D117): short questions and answers for the two audiences. DA screens say "kamu",
  * the dashboard says "Anda". Every answer describes what the app does today; when a screen changes,
  * its answer changes here.
  */
@@ -17,7 +17,7 @@ export const idHelp = {
   ba: [
     {
       q: 'Bagaimana memulai hari kerja?',
-      a: 'Buka Hari Ini, pilih outlet tempat kamu bertugas, pilih shift (Pagi 08.00 - 17.00, Middle 11.00 - 20.00, atau Siang 14.00 - 22.00), lalu hitung stok awal semua produk dan simpan. Setelah itu kamu bisa mencatat penjualan. Satu BA hanya membuka satu outlet per hari, dan satu outlet hanya punya satu BA per hari.',
+      a: 'Buka Hari Ini, pilih outlet tempat kamu bertugas, pilih shift (Pagi 08.00 - 17.00, Middle 11.00 - 20.00, atau Siang 14.00 - 22.00), lalu hitung stok awal semua produk dan simpan. Setelah itu kamu bisa mencatat penjualan. Satu DA hanya membuka satu outlet per hari, dan satu outlet hanya punya satu DA per hari.',
     },
     {
       q: 'Bagaimana mencatat penjualan?',
@@ -52,11 +52,11 @@ export const idHelp = {
   staff: [
     {
       q: 'Bagaimana membaca halaman Capaian?',
-      a: 'Skor tiap BA adalah rata-rata tertimbang capaian setiap KPI, dengan bobot dan batas capaian yang ditetapkan di KPI. Warna mengikuti ambang di Pengaturan: merah di bawah batas merah, hijau mulai batas hijau, kuning di antaranya.',
+      a: 'Skor tiap DA adalah rata-rata tertimbang capaian setiap KPI, dengan bobot dan batas capaian yang ditetapkan di KPI. Warna mengikuti ambang di Pengaturan: merah di bawah batas merah, hijau mulai batas hijau, kuning di antaranya.',
     },
     {
       q: 'Bagaimana membuat KPI dan target?',
-      a: 'Hanya Manager. Buka KPI dan target, pilih KPI baru, tentukan metrik dan periodenya, lalu tambahkan target untuk semua BA atau untuk BA atau outlet tertentu. Perubahan berlaku mulai tanggal yang dipilih dan tidak mengubah periode yang sudah lewat.',
+      a: 'Hanya Manager. Buka KPI dan target, pilih KPI baru, tentukan metrik dan periodenya, lalu tambahkan target untuk semua DA atau untuk DA atau outlet tertentu. Perubahan berlaku mulai tanggal yang dipilih dan tidak mengubah periode yang sudah lewat.',
     },
     {
       q: 'Apa arti "Sementara" pada bulan di Ringkasan?',
@@ -64,19 +64,19 @@ export const idHelp = {
     },
     {
       q: 'Apakah Verifikasi Guardian membuktikan penjualan?',
-      a: 'Tidak. Verifikasi membatasi klaim BA sampai sebesar yang tertulis di laporan Guardian untuk tiap outlet dan produk (yang dipakai adalah yang lebih kecil). Ini batas atas, bukan bukti bahwa penjualan benar terjadi.',
+      a: 'Tidak. Verifikasi membatasi klaim DA sampai sebesar yang tertulis di laporan Guardian untuk tiap outlet dan produk (yang dipakai adalah yang lebih kecil). Ini batas atas, bukan bukti bahwa penjualan benar terjadi.',
     },
     {
       q: 'Bagaimana mengekspor data?',
       a: 'Hanya Manager. Buka Ekspor data: satu berkas Excel berisi semua data, atau tiap jenis sebagai Excel atau CSV. Setiap unduhan tercatat di log audit. Dari Ringkasan, tombol Ekspor mengunduh peringkat dan log penjualan untuk periode yang sedang dilihat.',
     },
     {
-      q: 'Bagaimana mengelola akun BA?',
-      a: 'Buka Pengguna. Anda bisa membuat akun, mengatur ulang kata sandi (sementara dan wajib diganti), dan menonaktifkan akun. SPV hanya mengelola akun BA; akun Manager dan SPV hanya diurus Manager.',
+      q: 'Bagaimana mengelola akun DA?',
+      a: 'Buka Pengguna. Anda bisa membuat akun, mengatur ulang kata sandi (sementara dan wajib diganti), dan menonaktifkan akun. SPV hanya mengelola akun DA; akun Manager dan SPV hanya diurus Manager.',
     },
     {
       q: 'Bagaimana menandai hari tidak bekerja?',
-      a: 'Manager membuka Hari libur, memilih BA dan tanggal, lalu menandai. Target yang proporsional memperhitungkan hari itu. SPV hanya dapat melihatnya.',
+      a: 'Manager membuka Hari libur, memilih DA dan tanggal, lalu menandai. Target yang proporsional memperhitungkan hari itu. SPV hanya dapat melihatnya.',
     },
     {
       q: 'Bagaimana keamanan akun Manager dan SPV?',
@@ -84,7 +84,7 @@ export const idHelp = {
     },
     {
       q: 'Bagaimana membaca Stok realtime?',
-      a: 'Stok realtime menampilkan perkiraan stok tiap toko: hitungan terakhir (stok awal atau akhir BA, atau hitungan SPV) dikurangi penjualan sesudahnya. Pengiriman barang dan pemindahan stok tidak tercatat di sana, jadi hitung ulang di toko untuk memastikan. Di tampilan Per produk, saran pemindahan menunjukkan toko yang berlebih dan lambat sebagai sumber untuk toko yang habis.',
+      a: 'Stok realtime menampilkan perkiraan stok tiap toko: hitungan terakhir (stok awal atau akhir DA, atau hitungan SPV) dikurangi penjualan sesudahnya. Pengiriman barang dan pemindahan stok tidak tercatat di sana, jadi hitung ulang di toko untuk memastikan. Di tampilan Per produk, saran pemindahan menunjukkan toko yang berlebih dan lambat sebagai sumber untuk toko yang habis.',
     },
     {
       q: 'Bagaimana mengisi scorecard toko?',
@@ -96,7 +96,7 @@ export const idHelp = {
     },
     {
       q: 'Apa isi halaman Aktivitas?',
-      a: 'Catatan terbaru BA dan SPV dalam 14 hari terakhir: hari kerja dibuka atau ditutup, penjualan, Data traffic, kunjungan stok, dan scorecard. Halaman memperbarui diri tiap beberapa detik; saring menurut jenis atau wilayah.',
+      a: 'Catatan terbaru DA dan SPV dalam 14 hari terakhir: hari kerja dibuka atau ditutup, penjualan, Data traffic, kunjungan stok, dan scorecard. Halaman memperbarui diri tiap beberapa detik; saring menurut jenis atau wilayah.',
     },
     {
       q: 'Apa isi halaman Wawasan?',
@@ -104,7 +104,7 @@ export const idHelp = {
     },
     {
       q: 'Bagaimana mengaktifkan notifikasi?',
-      a: 'Buka Akun, bagian Notifikasi, lalu ketuk Aktifkan di perangkat ini dan izinkan di dialog peramban. Setelah itu pengingat dan kabar penting tiba walau aplikasi ditutup. BA mendapat pengingat mulai kerja 10 menit sebelum shift dan pengingat tutup hari; SPV dan Manager mendapat kabar BA belum mulai, temuan baru, dan scorecard rendah. Tiap jenis bisa dimatikan sendiri-sendiri. Di iPhone dan iPad, tambahkan aplikasi ke Layar Utama lebih dulu.',
+      a: 'Buka Akun, bagian Notifikasi, lalu ketuk Aktifkan di perangkat ini dan izinkan di dialog peramban. Setelah itu pengingat dan kabar penting tiba walau aplikasi ditutup. DA mendapat pengingat mulai kerja 10 menit sebelum shift dan pengingat tutup hari; SPV dan Manager mendapat kabar DA belum mulai, temuan baru, dan scorecard rendah. Tiap jenis bisa dimatikan sendiri-sendiri. Di iPhone dan iPad, tambahkan aplikasi ke Layar Utama lebih dulu.',
     },
     {
       q: 'Mengapa tampilan terang berubah gelap di peramban saya?',

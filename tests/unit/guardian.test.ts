@@ -427,7 +427,7 @@ describe('reconcile: claims versus Guardian', () => {
     });
   });
 
-  it('shares Guardian quantity between BAs who claimed the same outlet and product', () => {
+  it('shares Guardian quantity between DA who claimed the same outlet and product', () => {
     const rows = reconcile(
       [claim('o1', 'p1', 'b1', 6), claim('o1', 'p1', 'b2', 4)],
       [report('o1', 'p1', 5)],
@@ -439,7 +439,7 @@ describe('reconcile: claims versus Guardian', () => {
     expect(rows.reduce((s, r) => s + r.verified, 0)).toBe(5);
   });
 
-  it('keeps Guardian lines nobody claimed, with no BA', () => {
+  it('keeps Guardian lines nobody claimed, with no DA', () => {
     const rows = reconcile([], [report('o1', 'p1', 9)]);
     expect(rows).toEqual([
       {
@@ -475,7 +475,7 @@ describe('reconcile: claims versus Guardian', () => {
     );
     fc.assert(
       fc.property(arbClaims, arbReport, (claims, guardian) => {
-        // one claim per outlet, product and BA, as the database grouping gives
+        // one claim per outlet, product and DA, as the database grouping gives
         const merged = new Map<string, ClaimRow>();
         for (const c of claims) {
           const k = `${c.outletId}|${c.productId}|${c.baId}`;

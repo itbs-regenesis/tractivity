@@ -10,7 +10,7 @@ export const GET = route(
     path: '/regions',
     access: STAFF,
     tag: 'Master data',
-    summary: 'List regions with outlet and BA counts',
+    summary: 'List regions with outlet and DA counts',
     query: z.object({ includeInactive: z.enum(['true', 'false']).default('false') }),
     response: z.object({ items: z.array(regionDto) }),
   },

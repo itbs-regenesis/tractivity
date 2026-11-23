@@ -1,5 +1,5 @@
 /**
- * What a competitor is doing at a shop, as tags the BA taps (D138), next to the free text of D130.
+ * What a competitor is doing at a shop, as tags the DA taps (D138), next to the free text of D130.
  * A tag is "BRAND:TYPE". Counting tags per month tells the Manager which brand pushes which kind of
  * activity, which free text cannot do.
  */

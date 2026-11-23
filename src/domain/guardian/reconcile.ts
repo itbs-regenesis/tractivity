@@ -41,11 +41,11 @@ export function allocateProportionally(total: number, weights: ReadonlyArray<num
 const key = (outletId: string, productId: string) => `${outletId}|${productId}`;
 
 /**
- * Claims versus Guardian per outlet x product x BA (spec section 8). Verified is the smaller of the
- * claim and Guardian's quantity; when several BAs claimed the same outlet and product in the month,
+ * Claims versus Guardian per outlet x product x DA (spec section 8). Verified is the smaller of the
+ * claim and Guardian's quantity; when several DA claimed the same outlet and product in the month,
  * Guardian's quantity is shared in proportion to their claims. A claim on an outlet and product
  * with no row in the report is TIDAK_ADA_DI_LAPORAN, a claim above Guardian's quantity is MELEBIHI.
- * This limits claims, it does not prove them: Guardian also sells to people no BA served.
+ * This limits claims, it does not prove them: Guardian also sells to people no DA served.
  */
 export function reconcile(
   claims: ReadonlyArray<ClaimRow>,

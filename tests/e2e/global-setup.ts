@@ -67,7 +67,7 @@ async function createPerson(db: Db, hash: string, person: Person): Promise<strin
     isDummy: true,
   });
   if (person.role === 'BA') {
-    // a region and two outlets of their own, so no test ever meets another BA's outlet
+    // a region and two outlets of their own, so no test ever meets another DA's outlet
     const regionId = newId();
     await db
       .insert(regions)

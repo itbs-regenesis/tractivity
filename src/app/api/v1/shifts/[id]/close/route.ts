@@ -11,7 +11,7 @@ export const POST = route(
     access: MANAGER_ONLY,
     tag: 'Work day',
     summary:
-      'Close a work day on behalf of the BA who forgot (Manager, with a reason; no closing count)',
+      'Close a work day on behalf of the DA who forgot (Manager, with a reason; no closing count)',
     params: idParams,
     body: reasonBody,
     response: shiftDto,

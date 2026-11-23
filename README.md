@@ -1,7 +1,7 @@
 # Tractivity
 
 **Regenesis Retail Productivity Tracker**: aplikasi web progresif (PWA) untuk mengukur produktivitas
-Brand Ambassador (BA) Uriage di outlet Guardian di Indonesia terhadap target yang ditetapkan Manager.
+Derma Advisor (DA) Uriage di outlet Guardian di Indonesia terhadap target yang ditetapkan Manager.
 
 Tractivity bukan sistem kasir dan bukan sistem pengelolaan stok. Tidak ada harga, diskon, promosi,
 faktur, pesanan, retur, persetujuan, lokasi GPS, prospek, maupun notifikasi dorong. Aplikasi dipasang
@@ -23,8 +23,8 @@ sendiri (self hosted) di server perusahaan dan tidak memakai layanan pihak ketig
 
 | Peran | Yang dapat dilakukan |
 |---|---|
-| **BA** | Memilih shift (Pagi, Middle, Siang), menghitung stok awal, mencatat tiap pelanggan dan transaksinya, mengisi Data Traffic (termasuk lama stok kosong dan aktivitas kompetitor), menghitung stok akhir, melihat performa dan riwayat sendiri. Bekerja juga saat sinyal putus; catatan terkirim sendiri. |
-| **SPV** | Memantau semua BA dan outlet, melihat stok perkiraan tiap toko secara langsung beserta saran pemindahan stok, mengisi scorecard toko (dengan foto), menghitung stok di toko, melihat hasil klasifikasi toko dan aktivitas terbaru. |
+| **DA** | Memilih shift (Pagi, Middle, Siang), menghitung stok awal, mencatat tiap pelanggan dan transaksinya, mengisi Data Traffic (termasuk lama stok kosong dan aktivitas kompetitor), menghitung stok akhir, melihat performa dan riwayat sendiri. Bekerja juga saat sinyal putus; catatan terkirim sendiri. |
+| **SPV** | Memantau semua DA dan outlet, melihat stok perkiraan tiap toko secara langsung beserta saran pemindahan stok, mengisi scorecard toko (dengan foto), menghitung stok di toko, melihat hasil klasifikasi toko dan aktivitas terbaru. |
 | **Manager** | Semua yang dapat dilihat SPV, ditambah KPI dan target, hari tidak bekerja, koreksi (dengan alasan dan tercatat), impor dan rekonsiliasi laporan Guardian, data master, ekspor data, pengaturan, log audit, penyusun pertanyaan scorecard, dan penyusun klasifikasi toko (variabel, kelas, aturan). |
 | **Superadmin** | Semua yang dapat dilakukan Manager, ditambah mengatur kata sandi akun mana pun, melihat dan mengeluarkan sesi, membuka kunci akun, membaca percobaan masuk, serta melihat kondisi sistem, basis data, cadangan, dan data uji. |
 
@@ -56,7 +56,7 @@ hanya untuk pengembangan dan `pnpm purge:dummy` menghapus tepat data itu saja. `
 menghentikan basis data.
 
 Data nyata dan data contoh tidak boleh berada dalam satu basis data. Untuk memuat data pilot nyata
-(SKU, wilayah, outlet, akun BA, Manager, SPV) dan menyiapkan akun uji, lihat bagian 9 di
+(SKU, wilayah, outlet, akun DA, Manager, SPV) dan menyiapkan akun uji, lihat bagian 9 di
 [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Perintah

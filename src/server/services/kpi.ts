@@ -133,7 +133,7 @@ export async function loadVersions(
   return { kpis: kpiRows.map(toKpiVersion), targets: targetRows.map(toTargetVersion) };
 }
 
-/** Day level facts between two dates (inclusive), for the given BAs or all of them. */
+/** Day level facts between two dates (inclusive), for the given DA or all of them. */
 export async function loadFacts(
   db: Db | Tx,
   from: BusinessDate,
@@ -251,7 +251,7 @@ const minDate = (dates: BusinessDate[]): BusinessDate =>
 const maxDate = (dates: BusinessDate[]): BusinessDate =>
   dates.reduce((max, d) => (d > max ? d : max));
 
-/** The BA's own cards: today, this week, this month and any special range running today. */
+/** The DA's own cards: today, this week, this month and any special range running today. */
 export async function performanceFor(db: Db, baId: string, now: Date): Promise<PerformanceDto> {
   const today = businessDateOf(now);
   const thresholds = await thresholdsOf(db);
@@ -293,7 +293,7 @@ export async function performanceFor(db: Db, baId: string, now: Date): Promise<P
   };
 }
 
-/** Attainment of every (matching) BA for one period type, for the dashboard table. */
+/** Attainment of every (matching) DA for one period type, for the dashboard table. */
 export async function attainmentFor(
   db: Db,
   query: {
@@ -753,7 +753,7 @@ const targetAudit = (t: TargetRow) => ({
   validTo: t.validTo,
 });
 
-/** Creates one target per destination: every BA, every outlet, or every pair (bulk action). */
+/** Creates one target per destination: every DA, every outlet, or every pair (bulk action). */
 export async function createTargets(
   db: Db,
   context: RequestContext,
@@ -1025,7 +1025,7 @@ export async function listNonWorking(
   }));
 }
 
-/** Marks days off for several BAs at once. Days already marked are left as they are. */
+/** Marks days off for several DA at once. Days already marked are left as they are. */
 export async function markNonWorking(
   db: Db,
   context: RequestContext,

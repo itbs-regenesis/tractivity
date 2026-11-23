@@ -15,7 +15,7 @@ test.describe('notification settings', () => {
     await expect(card).toBeVisible();
     await expect(page.getByText('Pengingat mulai kerja')).toBeVisible();
     await expect(page.getByText('Pengingat tutup hari')).toBeVisible();
-    // a BA is never offered the supervisor's kinds
+    // a DA is never offered the supervisor's kinds
     await expect(page.getByText('Perlu dilihat')).toHaveCount(0);
 
     const close = page.getByRole('switch', { name: 'Pengingat tutup hari' });
@@ -33,7 +33,7 @@ test.describe('notification settings', () => {
     await startAs(page, info, 'spv');
     await page.goto('/dasbor/akun');
     await expect(page.getByRole('heading', { name: 'Notifikasi' })).toBeVisible();
-    for (const label of ['BA belum mulai kerja', 'Perlu dilihat', 'Scorecard rendah']) {
+    for (const label of ['DA belum mulai kerja', 'Perlu dilihat', 'Scorecard rendah']) {
       await expect(page.getByRole('switch', { name: label })).toBeVisible();
     }
     await expect(page.getByText('Pengingat mulai kerja')).toHaveCount(0);

@@ -9,7 +9,7 @@ export const GET = route(
     path: '/traffic/today',
     access: BA_ONLY,
     tag: 'Data Traffic',
-    summary: 'The BA own Data Traffic of today with the Uriage purchases of their sales log',
+    summary: 'The DA own Data Traffic of today with the Uriage purchases of their sales log',
     response: trafficTodayDto,
   },
   async ({ db, user, now }) => ({ data: await trafficToday(db, user, now) }),

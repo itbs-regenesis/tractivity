@@ -17,7 +17,7 @@ export type OccurredAt = {
 
 /**
  * The server clock is authoritative. A device time is used as the event time only when it is
- * plausible: not older than a day (a BA cannot backdate) and not ahead of the server by more than
+ * plausible: not older than a day (a DA cannot backdate) and not ahead of the server by more than
  * ordinary drift. This lets a sale made offline in the evening and synced the next morning still
  * belong to its own work day, while a wrong tablet clock can never move data to another day.
  */
@@ -39,7 +39,7 @@ export function syncLagMinutes(clientTime: Date | null, serverTime: Date): numbe
   return Math.floor((serverTime.getTime() - clientTime.getTime()) / MINUTE_MS);
 }
 
-/** True while a BA can still cancel a saved sale without giving a reason. */
+/** True while a DA can still cancel a saved sale without giving a reason. */
 export function withinCancelWindow(serverTime: Date, now: Date, windowMinutes: number): boolean {
   return now.getTime() - serverTime.getTime() <= windowMinutes * MINUTE_MS;
 }
@@ -49,7 +49,7 @@ export type VoidVerdict =
   | { ok: false; reason: 'not_owner' | 'already_voided' | 'other_day' };
 
 /**
- * A BA may void their own sale on the day it belongs to; inside the cancel window no reason is
+ * A DA may void their own sale on the day it belongs to; inside the cancel window no reason is
  * needed, after it a reason is required. A Manager may void any sale, always with a reason.
  */
 export function judgeVoid(input: {

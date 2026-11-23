@@ -45,7 +45,7 @@ for (const scheme of SCHEMES) {
       await expectNoA11yViolations(page, `/login (${scheme})`);
     });
 
-    test('the BA screens', async ({ page }, info) => {
+    test('the DA screens', async ({ page }, info) => {
       test.setTimeout(90_000);
       await startAs(page, info, 'baView');
       await ensureDayOpen(page.request);

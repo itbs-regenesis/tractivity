@@ -1,5 +1,5 @@
 /**
- * The outbox: things the BA did that have not reached the server yet (opening the day, a sale,
+ * The outbox: things the DA did that have not reached the server yet (opening the day, a sale,
  * closing the day). Every item has a client id, and the server treats a repeat of the same id as
  * the same request, so sending twice can never create two sales.
  *
@@ -16,7 +16,7 @@ export type OpenPayload = {
   clientTime: string;
   counts: Array<{ productId: string; qty: number }>;
 };
-/** What the BA asked about the customer: the name and number, or that they declined. */
+/** What the DA asked about the customer: the name and number, or that they declined. */
 export type CustomerPayload = { declined: true } | { name: string; phone: string };
 export type SalePayload = {
   clientUuid: string;
@@ -33,9 +33,9 @@ export type TrafficPayload = {
   browsing: number;
   storeUriageTransactions: number | null;
   note?: string;
-  /** How long a product has been out of stock, in the BA's words. */
+  /** How long a product has been out of stock, in the DA's words. */
   stockOutNote?: string;
-  /** What competitors are doing: promo, gift with purchase and so on, in the BA's words. */
+  /** What competitors are doing: promo, gift with purchase and so on, in the DA's words. */
   competitorActivity?: string;
   competitorTags?: string[];
 };
@@ -51,7 +51,7 @@ export type ClosePayload = {
 type Base = {
   id: string;
   createdAt: string;
-  /** Whose item it is. A tablet shared by two BAs never sends one BA's data as the other's. */
+  /** Whose item it is. A tablet shared by two DA never sends one DA's data as the other's. */
   userId: string;
   status: 'pending' | 'failed';
   error?: string;

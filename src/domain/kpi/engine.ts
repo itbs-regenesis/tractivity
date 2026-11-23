@@ -22,12 +22,12 @@ const RATIO_METRICS: ReadonlySet<KpiMetric> = new Set(['unit_per_transaksi']);
 export type ActualQuery = {
   kpi: Pick<KpiVersion, 'metric' | 'productId' | 'productRange'>;
   baId: string;
-  /** Count only this outlet. Null counts every outlet the BA worked at. */
+  /** Count only this outlet. Null counts every outlet the DA worked at. */
   outletId: string | null;
   window: DateWindow;
 };
 
-/** The measured value of a KPI metric for one BA over a window. */
+/** The measured value of a KPI metric for one DA over a window. */
 export function actualFor(facts: Facts, query: ActualQuery): number {
   const { kpi, baId, outletId, window } = query;
   const inScope = (f: { baId: string; outletId: string; date: BusinessDate }) =>
@@ -67,7 +67,7 @@ export function statusFor(pct: number, thresholds: Thresholds): StatusColor {
 
 /**
  * The target after the optional proportional rule: scaled by the share of the window's days the
- * BA was expected to work. Returns null when no day is left (nothing to measure).
+ * DA was expected to work. Returns null when no day is left (nothing to measure).
  */
 export function effectiveTarget(
   target: Pick<TargetVersion, 'value' | 'proportional'>,
@@ -96,8 +96,8 @@ type Scoped = {
 };
 
 /**
- * The most specific tier that has a target for this BA wins as a whole: BA and outlet, then BA,
- * then outlet (only outlets the BA worked at in the window), then everyone.
+ * The most specific tier that has a target for this DA wins as a whole: DA and outlet, then DA,
+ * then outlet (only outlets the DA worked at in the window), then everyone.
  */
 export function resolveScope<T extends Scoped>(candidates: T[], baId: string, facts: Facts): T[] {
   const tier = (scope: TargetScope, extra: (c: T) => boolean = () => true) =>
@@ -159,7 +159,7 @@ export type EvalInput = {
   rangeFilter?: DateWindow;
   kpis: KpiVersion[];
   targets: TargetVersion[];
-  /** Facts for this BA (other BAs' rows are ignored). */
+  /** Facts for this DA (other DA' rows are ignored). */
   facts: Facts;
   thresholds: Thresholds;
 };
@@ -202,7 +202,7 @@ function buildCandidates(input: EvalInput): Candidate[] {
 }
 
 /**
- * Evaluates every KPI of one period type for one BA. The version of a KPI and of a target is the
+ * Evaluates every KPI of one period type for one DA. The version of a KPI and of a target is the
  * one in force on `min(end of the period, today)`; the most specific target tier wins; the
  * combined score is the weighted mean of the capped attainments.
  */

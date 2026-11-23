@@ -1,6 +1,6 @@
 # Rencana uji QA dan audit (Retail Tracker)
 
-Untuk penguji manual. Urutannya sengaja berurutan: data disiapkan Manager, dipakai BA, dibaca SPV dan Manager,
+Untuk penguji manual. Urutannya sengaja berurutan: data disiapkan Manager, dipakai DA, dibaca SPV dan Manager,
 lalu hak akses diuji silang. Centang tiap butir. Tulis temuan: langkah, hasil yang diharapkan, hasil nyata, tangkapan
 layar, jam kejadian (supaya bisa dicocokkan dengan Log audit).
 
@@ -9,13 +9,13 @@ layar, jam kejadian (supaya bisa dicocokkan dengan Log audit).
 | | |
 |---|---|
 | Jalankan | `pnpm dev:up` lalu buka `http://localhost:3000` (atau alamat server uji) |
-| Data contoh | `pnpm seed:dummy` (90 hari riwayat, 10 BA). Untuk uji dari kosong: `pnpm db:reset`, `pnpm db:seed`, `pnpm manager:create` |
+| Data contoh | `pnpm seed:dummy` (90 hari riwayat, 10 DA). Untuk uji dari kosong: `pnpm db:reset`, `pnpm db:seed`, `pnpm manager:create` |
 | Akun contoh | kata sandi semua akun `Uriage-Contoh-2026`; `manager1`, `manager2`, `spv1`, `ba01` sampai `ba10`; kunci 2FA staf `JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP` (tambahkan manual di Google Authenticator) |
-| Perangkat | BA: tablet Android Chrome (atau Chrome DevTools mode ponsel 390x844). Manager dan SPV: laptop. Siapkan satu ponsel untuk autentikator |
-| Dua peramban | Pakai dua profil/jendela samaran: satu untuk Manager, satu untuk BA, supaya sesi tidak bertabrakan |
+| Perangkat | DA: tablet Android Chrome (atau Chrome DevTools mode ponsel 390x844). Manager dan SPV: laptop. Siapkan satu ponsel untuk autentikator |
+| Dua peramban | Pakai dua profil/jendela samaran: satu untuk Manager, satu untuk DA, supaya sesi tidak bertabrakan |
 | Tulis catatan | Jam kejadian penting; log audit (`/dasbor/audit`) dipakai sebagai pembanding |
 
-Catatan: BA hanya bisa membuka hari bila punya wilayah dan outlet. Data contoh sudah menyiapkannya.
+Catatan: DA hanya bisa membuka hari bila punya wilayah dan outlet. Data contoh sudah menyiapkannya.
 
 ---
 
@@ -45,24 +45,24 @@ Catatan: BA hanya bisa membuka hari bila punya wilayah dan outlet. Data contoh s
 - [ ] **Impor CSV** untuk wilayah, outlet, produk: mode periksa dulu, lalu jalankan; baris salah dilaporkan dengan nomor baris.
 
 ### A4. Pengguna (`/dasbor/pengguna`)
-- [ ] Akun baru BA (wajib satu wilayah), SPV, Manager. Kata sandi sementara tampil **sekali**; **Salin** dan **Salin petunjuk login** (tempel di catatan: berisi alamat, nama pengguna, sandi).
-- [ ] **Impor BA dari CSV**: periksa dulu, jalankan, **Unduh daftar (CSV)** (buka di Excel: sel sandi yang diawali `=` harus tampil sebagai teks).
+- [ ] Akun baru DA (wajib satu wilayah), SPV, Manager. Kata sandi sementara tampil **sekali**; **Salin** dan **Salin petunjuk login** (tempel di catatan: berisi alamat, nama pengguna, sandi).
+- [ ] **Impor DA dari CSV**: periksa dulu, jalankan, **Unduh daftar (CSV)** (buka di Excel: sel sandi yang diawali `=` harus tampil sebagai teks).
 - [ ] Filter peran/wilayah, cari nama. Kolom 2FA menampilkan Aktif/Belum aktif dengan ikon.
 - [ ] Reset kata sandi, Reset 2FA (hanya Manager), Nonaktifkan/Aktifkan. Akun nonaktif: sesinya langsung mati; masuknya ditolak dengan pesan yang sama seperti kata sandi salah.
 - [ ] Manager aktif terakhir tidak bisa dinonaktifkan; diri sendiri tidak bisa mengubah peran/status.
 
 ### A5. KPI dan target (`/dasbor/kpi`)
 - [ ] Buat KPI tiap metrik (unit terjual, per produk/range, transaksi, unit per transaksi, hari aktif) dan periode (hari, minggu, bulan, rentang tanggal).
-- [ ] Buat target: semua BA, satu outlet, satu BA, BA di outlet tertentu; bobot, batas atas skor, proporsional. Cek yang paling spesifik menang.
+- [ ] Buat target: semua DA, satu outlet, satu DA, DA di outlet tertentu; bobot, batas atas skor, proporsional. Cek yang paling spesifik menang.
 - [ ] Ubah target dengan tanggal berlaku ke depan: periode lalu tidak berubah. Tanggal lampau butuh centang **Koreksi surut** dan alasan.
-- [ ] **Riwayat versi**, **Salin ke BA/outlet lain**, **Nonaktifkan**. Form belum tersentuh ditutup tanpa pertanyaan; form berisi ditutup dengan konfirmasi.
+- [ ] **Riwayat versi**, **Salin ke DA/outlet lain**, **Nonaktifkan**. Form belum tersentuh ditutup tanpa pertanyaan; form berisi ditutup dengan konfirmasi.
 
 ### A6. Hari libur (`/dasbor/hari-libur`)
-- [ ] Tandai satu/banyak BA, rentang tanggal, alasan. Hapus tanda: konfirmasi lalu toast. Target proporsional memperhitungkannya (cek di Capaian).
+- [ ] Tandai satu/banyak DA, rentang tanggal, alasan. Hapus tanda: konfirmasi lalu toast. Target proporsional memperhitungkannya (cek di Capaian).
 
 ---
 
-## B. Sisi BA (tablet, login `ba01`)
+## B. Sisi DA (tablet, login `ba01`)
 
 ### B1. Masuk pertama dan pemasangan
 - [ ] Akun baru: ganti kata sandi wajib (aturan 10 karakter, sandi umum ditolak, tidak boleh memuat nama pengguna).
@@ -70,7 +70,7 @@ Catatan: BA hanya bisa membuka hari bila punya wilayah dan outlet. Data contoh s
 - [ ] Tema terang/gelap lewat tombol di atas.
 
 ### B2. Mulai hari kerja (`/ba/mulai`)
-- [ ] Hari Ini: tombol utama "Mulai hari kerja". Pilih outlet (outlet yang dipakai BA lain hari ini terkunci; "Terakhir kamu pakai" sudah terpilih).
+- [ ] Hari Ini: tombol utama "Mulai hari kerja". Pilih outlet (outlet yang dipakai DA lain hari ini terkunci; "Terakhir kamu pakai" sudah terpilih).
 - [ ] Hitung stok 31 produk per range. Angka awal dari stok akhir terakhir. **Sama seperti kemarin**, **Isi sisanya 0**.
 - [ ] **Uji stok 0**: ketuk **-** sampai 0; ketik 0; produk berisi 0 tampil "Kosong" dengan ikon, berbeda dari "belum dihitung". Tombol Mulai aktif hanya bila semua produk punya angka (0 sah). Coba mulai dengan semua 0.
 - [ ] Angka negatif, desimal, di atas batas: ditolak jelas. Pindah halaman dengan hitungan belum selesai: peringatan.
@@ -89,7 +89,7 @@ Catatan: BA hanya bisa membuka hari bila punya wilayah dan outlet. Data contoh s
 - [ ] Offline ganti jam perangkat ±beberapa jam: jam transaksi di server tetap jam server.
 
 ### B5. Performa dan Riwayat
-- [ ] `/ba/performa`: kartu Hari ini/Minggu ini/Bulan ini dengan capaian, target, persen, status (warna + ikon + kata), skor gabungan. Tidak ada nama BA lain.
+- [ ] `/ba/performa`: kartu Hari ini/Minggu ini/Bulan ini dengan capaian, target, persen, status (warna + ikon + kata), skor gabungan. Tidak ada nama DA lain.
 - [ ] `/ba/riwayat`: per hari stok awal, stok akhir, transaksi; batal beralasan hanya hari yang sama; hari lalu hanya baca.
 
 ### B6. Selesai hari kerja
@@ -102,13 +102,13 @@ Catatan: BA hanya bisa membuka hari bila punya wilayah dan outlet. Data contoh s
 ## C. Sisi SPV (login `spv1`)
 
 - [ ] Masuk dengan 2FA. Menu dasbor lengkap kecuali yang bukan haknya.
-- [ ] **Ringkasan**: filter satu baris (Bulan ini, Semua wilayah...), tombol Filter, **Terapkan**, **Atur ulang**; panel Hari ini live (jual dari tablet BA, muncul ≤ 15 detik tanpa muat ulang); grafik, **Lihat sebagai tabel**; peringkat BA/outlet/wilayah/produk.
-- [ ] **Ekspor** CSV dan Excel (buka di Excel; nama BA/alasan batal yang diawali `=` tampil sebagai teks). Menekan ekspor berulang cepat: "Tunggu N dtk".
-- [ ] **Capaian**: skor dan KPI per BA, klik nama untuk rincian; warna selalu disertai kata.
-- [ ] **Penjualan**: melihat log; tombol Batalkan/Koreksi/Tambah/Koreksi stok/Buka kembali/Tutup atas nama BA **tidak ada** untuk SPV.
+- [ ] **Ringkasan**: filter satu baris (Bulan ini, Semua wilayah...), tombol Filter, **Terapkan**, **Atur ulang**; panel Hari ini live (jual dari tablet DA, muncul ≤ 15 detik tanpa muat ulang); grafik, **Lihat sebagai tabel**; peringkat DA/outlet/wilayah/produk.
+- [ ] **Ekspor** CSV dan Excel (buka di Excel; nama DA/alasan batal yang diawali `=` tampil sebagai teks). Menekan ekspor berulang cepat: "Tunggu N dtk".
+- [ ] **Capaian**: skor dan KPI per DA, klik nama untuk rincian; warna selalu disertai kata.
+- [ ] **Penjualan**: melihat log; tombol Batalkan/Koreksi/Tambah/Koreksi stok/Buka kembali/Tutup atas nama DA **tidak ada** untuk SPV.
 - [ ] **Perlu dilihat**: tandai Dilihat/Abaikan (toast Urungkan). Tanda hanya informasi.
 - [ ] **Verifikasi**: hanya melihat hasil (tanpa unggah).
-- [ ] KPI/Hari libur: hanya melihat. Pengguna: hanya akun BA (buat, reset sandi, nonaktifkan); Manager/SPV tidak tampil atau ditolak.
+- [ ] KPI/Hari libur: hanya melihat. Pengguna: hanya akun DA (buat, reset sandi, nonaktifkan); Manager/SPV tidak tampil atau ditolak.
 - [ ] Tidak ada menu Data master, Pengaturan, Log audit. Ketik alamatnya langsung: halaman "tidak punya akses" (403).
 
 ---
@@ -117,8 +117,8 @@ Catatan: BA hanya bisa membuka hari bila punya wilayah dan outlet. Data contoh s
 
 ### D1. Penjualan dan hari kerja (`/dasbor/penjualan`)
 - [ ] **Batalkan** transaksi (alasan wajib ≥ 3 huruf), **Koreksi** (diganti transaksi baru, yang lama tetap terlihat batal), **Tambah transaksi** terlewat.
-- [ ] **Koreksi stok** awal/akhir hari (alasan wajib). **Buka kembali** hari tertutup: BA bisa menghitung ulang dan menutup.
-- [ ] **Tutup atas nama BA** untuk hari yang terlupa (alasan wajib; tanpa stok akhir). Hari berikutnya BA tidak mendapat isian stok kosong.
+- [ ] **Koreksi stok** awal/akhir hari (alasan wajib). **Buka kembali** hari tertutup: DA bisa menghitung ulang dan menutup.
+- [ ] **Tutup atas nama DA** untuk hari yang terlupa (alasan wajib; tanpa stok akhir). Hari berikutnya DA tidak mendapat isian stok kosong.
 - [ ] Semua tercatat di Log audit (sebelum/sesudah, alasan, pelaku).
 
 ### D2. Perlu dilihat (anomali)
@@ -139,10 +139,10 @@ Catatan: BA hanya bisa membuka hari bila punya wilayah dan outlet. Data contoh s
 
 ## E. Uji silang hak akses dan ketahanan (semua sisi)
 
-- [ ] BA mengetik `/dasbor`: halaman 403 dengan tombol "Ke Hari Ini". SPV membuka `/dasbor/pengaturan`: 403.
+- [ ] DA mengetik `/dasbor`: halaman 403 dengan tombol "Ke Hari Ini". SPV membuka `/dasbor/pengaturan`: 403.
 - [ ] Tanpa masuk: semua halaman mengarah ke `/login`. Halaman tidak ada: 404 ramah.
-- [ ] Dua BA memilih outlet yang sama di hari yang sama: yang kedua ditolak.
-- [ ] Matikan server/DB (`pnpm dev:down`) saat BA membuka layar: halaman "gangguan" yang menunggu dan pulih sendiri; catatan BA tidak hilang.
+- [ ] Dua DA memilih outlet yang sama di hari yang sama: yang kedua ditolak.
+- [ ] Matikan server/DB (`pnpm dev:down`) saat DA membuka layar: halaman "gangguan" yang menunggu dan pulih sendiri; catatan DA tidak hilang.
 - [ ] `MAINTENANCE=on`: halaman pemeliharaan 503.
 - [ ] Mode gelap dan terang di semua halaman; reduce motion di sistem operasi: tidak ada animasi.
 - [ ] Papan ketik: Tab di halaman masuk, dialog mengunci fokus dan Esc menutup, fokus terlihat.
@@ -158,20 +158,20 @@ e2e), 16 temuan keamanan sudah diperbaiki. Namun saya tidak bisa menjamin bebas 
 ketahui, terbagi menurut jenisnya.
 
 ## 1. Belum diuji sama sekali (risiko terbesar)
-1. **Tablet BA sungguhan** (sentuhan, kecepatan Chrome tablet itu, versi Chrome lama, cahaya toko, label ikon layar utama).
+1. **Tablet DA sungguhan** (sentuhan, kecepatan Chrome tablet itu, versi Chrome lama, cahaya toko, label ikon layar utama).
 2. **Pindai QR 2FA** dengan aplikasi autentikator nyata dan **cetak kode pemulihan ke kertas**.
 3. **Cloudflare Tunnel / Caddy dengan domain nyata** (alamat klien `TRUSTED_PROXY`, HTTPS, penolakan `TRUSTED_PROXY` salah).
 4. **Server Ubuntu nyata** (diuji di Docker Desktop Windows).
 5. **Format laporan Guardian asli**: pemetaan fleksibel dan diuji dengan berkas berantakan buatan, bukan berkas asli.
-6. **Firefox dan Safari** (tablet BA memakai Chrome, jadi prioritas rendah); pembaca layar manual (hanya axe otomatis).
+6. **Firefox dan Safari** (tablet DA memakai Chrome, jadi prioritas rendah); pembaca layar manual (hanya axe otomatis).
 7. **Jaringan seluler toko** dan beban di atas 100 penulis serentak.
 
 ## 2. Keterbatasan yang diketahui (bukan bug, tetapi mungkin ingin diubah)
-- Satu BA per outlet per hari; tidak ada dua BA di outlet ramai.
+- Satu DA per outlet per hari; tidak ada dua DA di outlet ramai.
 - Live memakai polling 15 detik, bukan push server.
 - Tidak ada email: lupa sandi diselesaikan oleh Manager/SPV; ponsel + kode pemulihan hilang: reset 2FA oleh Manager atau CLI.
-- BA tidak bisa mengubah transaksi; hanya batal lalu catat ulang (5 menit tanpa alasan, sesudahnya dengan alasan, hari yang sama).
-- "Tutup atas nama BA" menutup tanpa stok akhir; stok akhir bisa ditambahkan Manager lewat Koreksi stok.
+- DA tidak bisa mengubah transaksi; hanya batal lalu catat ulang (5 menit tanpa alasan, sesudahnya dengan alasan, hari yang sama).
+- "Tutup atas nama DA" menutup tanpa stok akhir; stok akhir bisa ditambahkan Manager lewat Koreksi stok.
 - Stok tidak dikelola (restock/retur/harga tidak ada, sesuai spesifikasi), jadi penjualan untuk produk bersaldo 0 dibolehkan dan hanya diberi penanda/anomali.
 - Cadangan harian ada di server yang sama; **menyalin keluar server harus dilakukan manual**.
 - Pembatas laju di memori satu proses: bila nanti ada banyak replika, harus dipindah ke basis data (`docs/SCALING.md`).
@@ -183,28 +183,28 @@ ketahui, terbagi menurut jenisnya.
 ## 3. Cacat kecil / kekurangan yang saya ketahui
 | # | Hal | Dampak |
 |---|---|---|
-| 1 | Dasbor: pada Fast 3G + CPU 4x ada 12 long task (terpanjang 1,1 detik) dan CLS 0,087; long task saat muat dasbor 657 ms (sebelumnya 371 ms) | Dasbor terasa berat di perangkat/jaringan sangat lemah; BA tidak terkena |
+| 1 | Dasbor: pada Fast 3G + CPU 4x ada 12 long task (terpanjang 1,1 detik) dan CLS 0,087; long task saat muat dasbor 657 ms (sebelumnya 371 ms) | Dasbor terasa berat di perangkat/jaringan sangat lemah; DA tidak terkena |
 | 2 | Lonjakan 100 penulis serentak: p95 tulis penjualan 393 ms (ambang 300) | Jauh di atas beban nyata (13 orang); tidak ada galat |
 | 3 | `TRACE` dijawab 500 polos oleh Next (tidak memantulkan isi); Caddy menolaknya, Tunnel tidak | Hanya bising di log |
 | 4 | 405 tanpa header `Allow` (perilaku Next) | Tidak berdampak keamanan |
 | 5 | Pada Docker Desktop Windows `docker stop` memutus unduhan yang sedang berjalan (hanya artefak platform; `docker kill -s TERM` bersih) | Tidak ada di server Linux |
 | 6 | 57 temuan paket OS Debian (tanpa perbaikan tersedia) dan 1 advis `uuid` sedang di `exceljs` | Tidak terjangkau; bangun ulang citra tiap bulan dengan `--pull` |
-| 7 | Catatan BA yang belum terkirim hilang bila data situs Chrome dihapus sebelum "Semua tersimpan" | Dijelaskan di panduan BA; tidak bisa dicegah oleh aplikasi |
-| 8 | Bila saat offline outlet ternyata sudah dipakai BA lain, hari yang antre ditolak server dan tampil "gagal dikirim" | Perlu keputusan atasan; tidak ada penyelesaian otomatis |
+| 7 | Catatan DA yang belum terkirim hilang bila data situs Chrome dihapus sebelum "Semua tersimpan" | Dijelaskan di panduan DA; tidak bisa dicegah oleh aplikasi |
+| 8 | Bila saat offline outlet ternyata sudah dipakai DA lain, hari yang antre ditolak server dan tampil "gagal dikirim" | Perlu keputusan atasan; tidak ada penyelesaian otomatis |
 
 ## 4. Fitur yang sengaja tidak dibangun (SPEC bagian 13)
 Pesanan/sales order, harga, promosi, faktur, manajemen stok, restock, retur, persetujuan, GPS, leads, notifikasi push,
 UI pemindai barcode.
 
 ## 5. Usulan pengembangan berikutnya (urut manfaat)
-1. Uji pilot di 2 sampai 3 tablet BA sebelum rilis penuh; catat temuan dengan daftar di atas.
+1. Uji pilot di 2 sampai 3 tablet DA sebelum rilis penuh; catat temuan dengan daftar di atas.
 2. Salin cadangan keluar server otomatis (misalnya ke penyimpanan kantor) dan pantau kegagalannya.
-3. Peringatan "hari belum ditutup" untuk BA/SPV (notifikasi dalam aplikasi atau push) dan ringkasan harian untuk SPV.
+3. Peringatan "hari belum ditutup" untuk DA/SPV (notifikasi dalam aplikasi atau push) dan ringkasan harian untuk SPV.
 4. Passkey (WebAuthn) sebagai alternatif kode 2FA; reset kata sandi mandiri bila email ditambahkan.
 5. Dasbor lebih ringan di perangkat lemah (muat popover/dialog lambat, kartu menggantikan tabel di ponsel).
 6. Pipeline CI (lint, tipe, tes, pemindaian) pada setiap perubahan.
 7. Dukungan format pivot Guardian dan impor langsung dari berkas asli setelah contoh nyata diperoleh.
-8. Pemilih dua BA per outlet bila bisnis membutuhkannya (perubahan aturan inti, perlu keputusan).
+8. Pemilih dua DA per outlet bila bisnis membutuhkannya (perubahan aturan inti, perlu keputusan).
 9. Replika `app` dan penghitung laju di basis data bila pengguna naik beberapa kali lipat.
 
 Dokumen terkait: `docs/PANDUAN_PENGGUNA.md` (panduan dua halaman), `docs/REPORT_REVISI_1.md` (bukti dan angka),
@@ -226,7 +226,7 @@ contoh punya pelanggan, data traffic dan hitungan stok SPV.
 | R5 | Login dan Kode autentikasi | Hanya judul, bidang, tombol, satu baris bantuan kecil abu-abu |
 | R6 | Dasbor, gulir halaman Ringkasan, Penjualan, Data traffic | Baris filter **tidak** ikut melayang; tidak ada jendela filter; ganti wilayah langsung berlaku |
 
-### BA
+### DA
 | # | Langkah | Hasil yang benar |
 |---|---|---|
 | R7 | Jual: layar pertama | Menanyakan nama dan nomor HP pelanggan, tombol Lanjut mati sampai keduanya terisi, ada "Lewati, pelanggan tidak berkenan" |
@@ -250,8 +250,8 @@ contoh punya pelanggan, data traffic dan hitungan stok SPV.
 | # | Langkah | Hasil yang benar |
 |---|---|---|
 | R19 | Penjualan | Kolom Pelanggan: nama dan nomor; "Tidak berkenan dicatat" untuk yang dilewati; jam diambil di bawah jam dicatat |
-| R20 | Data traffic | Corong (datang, di-approach, melihat-lihat, membeli) dengan persen; tabel per hari; "Selisih" bila angka kasir dan catatan BA berbeda; tombol Versi membuka riwayat |
+| R20 | Data traffic | Corong (datang, di-approach, melihat-lihat, membeli) dengan persen; tabel per hari; "Selisih" bila angka kasir dan catatan DA berbeda; tombol Versi membuka riwayat |
 | R21 | Stok toko dan Ringkasan | Toko Perlu restock dan Menipis paling atas; batas menipis diatur di Pengaturan |
-| R22 | Capaian | Kartu per BA (skor besar, bilah, KPI yang bisa dibuka), ringkasan hijau, kuning, merah, urutan bisa diganti |
+| R22 | Capaian | Kartu per DA (skor besar, bilah, KPI yang bisa dibuka), ringkasan hijau, kuning, merah, urutan bisa diganti |
 | R23 | Ekspor data, Unduh semua (Excel) | Satu berkas, satu lembar per jenis data, termasuk Pelanggan, Data traffic, Stok toko, Pengguna, Log audit |
 | R24 | Buka Log audit | Ada "export.downloaded" dengan penanda data pribadi; nomor HP tidak ada di log |

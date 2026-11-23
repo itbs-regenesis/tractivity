@@ -29,7 +29,7 @@ describe('clock helpers', () => {
 });
 
 describe('when a reminder is due', () => {
-  it('reminds a morning BA only in the ten minutes before 08.00', () => {
+  it('reminds a morning DA only in the ten minutes before 08.00', () => {
     expect(reminderDue(at('07:49'), 'PAGI')).toBe(false);
     expect(reminderDue(at('07:50'), 'PAGI')).toBe(true);
     expect(reminderDue(at('07:59'), 'PAGI')).toBe(true);
@@ -49,7 +49,7 @@ describe('when a reminder is due', () => {
     expect(closeDue(at('17:30'), 'PAGI')).toBe(false);
   });
 
-  it('reports a BA who has not started between 30 minutes and two hours after the start', () => {
+  it('reports a DA who has not started between 30 minutes and two hours after the start', () => {
     expect(lateDue(at('08:29'), 'PAGI')).toBe(false);
     expect(lateDue(at('08:30'), 'PAGI')).toBe(true);
     expect(lateDue(at('09:59'), 'PAGI')).toBe(true);
@@ -62,16 +62,16 @@ describe('expectedToWork', () => {
   const mondays = ['2026-11-09', '2026-11-02', '2026-10-26'];
   const tuesdays = ['2026-11-10', '2026-11-03', '2026-10-27', '2026-10-20'];
 
-  it('expects a BA with little history every day', () => {
+  it('expects a DA with little history every day', () => {
     expect(expectedToWork(['2026-11-10'], '2026-11-16')).toBe(true);
     expect(expectedToWork([], '2026-11-16')).toBe(true);
   });
 
-  it('does not expect a BA who never works on that weekday', () => {
+  it('does not expect a DA who never works on that weekday', () => {
     expect(expectedToWork(tuesdays, '2026-11-16')).toBe(false);
   });
 
-  it('expects a BA who worked that weekday before', () => {
+  it('expects a DA who worked that weekday before', () => {
     expect(expectedToWork([...mondays, ...tuesdays], '2026-11-16')).toBe(true);
   });
 });

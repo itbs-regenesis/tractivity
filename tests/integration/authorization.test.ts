@@ -88,7 +88,7 @@ describe('every endpoint, every kind of caller', () => {
         Array.isArray(spec.access) && spec.access.includes('MANAGER') ? 'MANAGER' : 'SPV';
       const user = await makeUser(db, { role, totp: 'off' });
       const response = await probe(spec, await sessionCookie(db, user));
-      if (Array.isArray(spec.access) && !spec.access.includes(role)) return; // BA only routes
+      if (Array.isArray(spec.access) && !spec.access.includes(role)) return; // DA only routes
       if (spec.allowSetup) {
         expect(NOT_AUTH_ERROR(response.status), `status ${response.status}`).toBe(true);
       } else {
@@ -160,7 +160,7 @@ describe('spec section 3: who may do what', () => {
   const forbidden = (response: { status: number; body: { code?: string } }, code = 'FORBIDDEN') =>
     expect([response.status, response.body.code]).toEqual([403, code]);
 
-  it('dashboards: a BA sees none of them', async () => {
+  it('dashboards: a DA sees none of them', async () => {
     for (const path of [
       '/analytics/overview',
       '/analytics/ba-ranking',
@@ -312,7 +312,7 @@ describe('spec section 3: who may do what', () => {
     expect(view.body.status).toBe('SEMENTARA');
   });
 
-  it('opening, closing and selling are for BAs only, not for Manager or SPV', async () => {
+  it('opening, closing and selling are for DA only, not for Manager or SPV', async () => {
     const counts = [{ productId: newId(), qty: 1 }];
     for (const who of ['manager', 'spv']) {
       forbidden(
@@ -336,7 +336,7 @@ describe('spec section 3: who may do what', () => {
     }
   });
 
-  it('corrections: a Manager with a reason; an SPV never; a BA only on their own current day', async () => {
+  it('corrections: a Manager with a reason; an SPV never; a DA only on their own current day', async () => {
     forbidden(
       await call('POST', '/sales/{id}/void', {
         cookie: cookies.spv as string,
@@ -378,7 +378,7 @@ describe('spec section 3: who may do what', () => {
         body: { kind: 'BUKA', counts: [{ productId: newId(), qty: 1 }], reason: 'uji' },
       }),
     );
-    // another BA cannot see or void this sale
+    // another DA cannot see or void this sale
     expect(
       (
         await call('GET', '/sales/{id}', {
@@ -405,7 +405,7 @@ describe('spec section 3: who may do what', () => {
     ).toBe(404);
   });
 
-  it('accounts: an SPV manages BA accounts and nothing else', async () => {
+  it('accounts: an SPV manages DA accounts and nothing else', async () => {
     const make = (role: UserRole) => ({
       username: `x${newId().slice(0, 8)}`,
       fullName: 'Orang Uji',

@@ -13,9 +13,9 @@ import { forgetDevice } from '@/lib/push-client';
 import { markLeaving } from '@/lib/session-flag';
 
 /**
- * Signing out asks first, in every role. For a BA whose work queue still holds something, the
+ * Signing out asks first, in every role. For a DA whose work queue still holds something, the
  * dialog says exactly what happens to it: the queue belongs to the user and stays on this tablet
- * (D52), so nothing is lost, but it is only sent after the same BA signs in again with a signal.
+ * (D52), so nothing is lost, but it is only sent after the same DA signs in again with a signal.
  */
 export function SignOutButton({ variant = 'staff' }: { variant?: 'ba' | 'staff' }) {
   const router = useRouter();

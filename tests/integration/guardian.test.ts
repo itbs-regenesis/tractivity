@@ -279,7 +279,7 @@ describe('importing a Guardian report end to end', () => {
       expect(row(c.outlet_id as string, c.product_id as string)?.claimed).toBe(c.n);
     }
 
-    // verified share per BA and overall
+    // verified share per DA and overall
     expect(recon.body.overall).toEqual({ claimed: 19, verified: 15, ratio: 15 / 19 });
     const perBa = Object.fromEntries(recon.body.perBa.map((p: { baId: string }) => [p.baId, p]));
     expect(perBa[w.a.id]).toMatchObject({ claimed: 16, verified: 12 });

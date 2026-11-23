@@ -101,7 +101,7 @@ test.describe('the keyboard alone', () => {
     await expect(more).toBeFocused();
   });
 
-  test('every control on the BA screens can be reached by Tab and shows a focus ring', async ({
+  test('every control on the DA screens can be reached by Tab and shows a focus ring', async ({
     page,
   }, info) => {
     // 60 key presses on each of three screens, each checked for a visible ring: long by design

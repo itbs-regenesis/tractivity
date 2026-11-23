@@ -1011,3 +1011,22 @@ unique index on our name already existed; the unique index on `lower(guardian_na
 `seedProducts` applies it only to products whose name still equals the Guardian name, so a name a Manager chose later survives
 every re-run of `seed:production` or `pilot:init`. Spellings are the owner's, copied exactly ("Age aboslute serum 30ml",
 "Baridederm cica cleansing gel"): they are listed as open items for the owner to correct in Data master if they are typos.
+
+**D150. Terminology: BA becomes DA (Derma Advisor) for people, `BA` stays in code.** The user facing term for the field role is
+**DA, short for Derma Advisor** (never Beauty Advisor, Dermo Advisor or Brand Ambassador). It is changed in every UI label,
+heading, menu entry, button, empty state, validation and error message, push notification text, export header, the help and user
+guide pages, OpenAPI descriptions, QA documents and prose comments. The internal identifiers do NOT change in this revision:
+the role code `BA` (database enum, API payloads), table and column names such as `ba_id`, route paths such as `/ba/...`,
+TypeScript names, permission keys, cookie and storage keys, and the offline queue schema. Renaming them would break live sessions,
+the offline queue on tablets and API consumers for no benefit to the user. A rename of identifiers is a later and separate
+migration. The term lives in one module, `src/lib/role-labels.ts` (`DA_TERM`, `ROLE_LABELS`, `ROLE_SHORT_LABELS`); the role
+label shown in the account screens and the user list comes from it. Dictionary strings in `src/lib/i18n` name the role in prose
+with the literal text "DA", because the dictionary is itself the one place for UI text; `pnpm check:rules` keeps that true:
+rule `no-beauty-advisor` (the old names, outside comments) and rule `no-standalone-ba` (a string or JSX text in `src/lib/i18n`,
+`src/components` or `src/app` that has the word BA next to other words, or `header|label|title|text: 'BA'`). An exact string
+`'BA'` is the role code and is reviewed by hand. Intentionally left: the Guardian coverage sheet is called `COVERAGE BA` and its
+column `NAMA BA` (owner files, matched by text); the audit `source` value `dermo-advisor` written by the history importer (a
+stored identifier, not read by people); the Postgres trigger message "only a user with role BA"; historical documents
+(`SPEC.md`, `DECISIONS.md` before D149, `REPORT_*`, `PROGRESS.md`) which record what was decided at the time. The built in
+classification variable "Rata-rata pengunjung toko per hari (Data Traffic ...)" is stored in the database: its label is
+refreshed in R6.

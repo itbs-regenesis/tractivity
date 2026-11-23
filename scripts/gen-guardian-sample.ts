@@ -1,7 +1,7 @@
 // Writes docs/contoh_laporan_guardian.csv: a made up Guardian monthly report built from the demo
 // data (pnpm seed:dummy), for trying the import on the Verifikasi page. Names are spelled the way
 // a real report might (capitals, a "GUARDIAN" prefix, small typos) so the name matching has work
-// to do, and the quantities are mostly a little below or above what the BAs claimed.
+// to do, and the quantities are mostly a little below or above what the DA claimed.
 //   pnpm tsx --env-file=.env scripts/gen-guardian-sample.ts [YYYY-MM] [--messy]
 // With --messy it also writes untidy variants (title lines, totals, returns, merged cells, several
 // sheets, a pivot table) for trying how the importer copes; see scripts/lib/messy-report.ts.
@@ -43,7 +43,7 @@ try {
   const out: string[][] = [['Nama Toko', 'Nama Produk', 'Jumlah', 'Tanggal']];
   for (const row of rows) {
     const h = hash(`${row.outlet}|${row.product}`);
-    if (h % 17 === 0) continue; // sold by a BA, but not in the Guardian report at all
+    if (h % 17 === 0) continue; // sold by a DA, but not in the Guardian report at all
     // most lines match or are a little lower; some are higher than the claim
     const factor = [1, 1, 0.9, 1.1, 0.75, 1.25, 1][h % 7] as number;
     const units = Math.max(1, Math.round(row.units * factor));

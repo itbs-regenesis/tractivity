@@ -11,7 +11,7 @@ export function metricValue(metric: EvalItemDto['metric'], value: number): strin
     : formatAmount(value);
 }
 
-/** One KPI of a BA: what was reached against the target, with the colour, the bar and the words. */
+/** One KPI of a DA: what was reached against the target, with the colour, the bar and the words. */
 export function KpiItemCard({ item }: { item: EvalItemDto }) {
   const label = t.kpi.status[item.status ?? 'red'];
   const words = item.status ? t.ba.perf.status[item.status] : '';

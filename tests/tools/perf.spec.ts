@@ -6,7 +6,7 @@ import { accountsFor } from '../e2e/accounts';
 import { ensureDayOpen, signInAs } from '../e2e/auth-helpers';
 import { ORIGIN } from '../e2e/env';
 
-// Performance numbers for the BA screens (phone, CPU slowed down) and the dashboard (tablet
+// Performance numbers for the DA screens (phone, CPU slowed down) and the dashboard (tablet
 // landscape, CPU slowed down): JavaScript transferred, load time, LCP, CLS, long tasks and the
 // slowest interaction while moving between pages. METRICS_LABEL names the output file.
 const LABEL = process.env.METRICS_LABEL ?? 'baseline';
@@ -153,7 +153,7 @@ async function scenario(
 
 test('performance numbers', async ({ browser }) => {
   const ba = await scenario(
-    'BA (telepon)',
+    'DA (telepon)',
     browser,
     { width: 390, height: 844, mobile: true },
     a.baView,

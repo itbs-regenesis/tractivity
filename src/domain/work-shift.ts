@@ -1,8 +1,8 @@
 import type { WorkShiftKey } from './enums';
 
 /**
- * The three work shifts a BA picks from when starting the day (D128). The hours are information
- * for the people who read the dashboard, not a rule: the server does not stop a BA who works
+ * The three work shifts a DA picks from when starting the day (D128). The hours are information
+ * for the people who read the dashboard, not a rule: the server does not stop a DA who works
  * outside them.
  */
 export const WORK_SHIFTS: Record<WorkShiftKey, { label: string; start: string; end: string }> = {

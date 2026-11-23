@@ -9,7 +9,7 @@ describe('handover text', () => {
     origin: 'https://tracker.example.com/',
   };
 
-  it('tells a BA the address, name and password, in the informal form', () => {
+  it('tells a DA the address, name and password, in the informal form', () => {
     const text = handoverText({ ...base, role: 'BA' });
     expect(text).toContain('Halo Siti Aminah,');
     expect(text).toContain('Alamat: https://tracker.example.com/login');

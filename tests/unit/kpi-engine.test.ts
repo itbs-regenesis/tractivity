@@ -109,7 +109,7 @@ describe('actualFor: every metric', () => {
   const q = (k: Partial<KpiVersion>, over = {}) =>
     actualFor(facts, { kpi: kpi(k), baId: 'b1', outletId: null, window: october, ...over });
 
-  it('counts units sold for one BA only', () => {
+  it('counts units sold for one DA only', () => {
     expect(q({ metric: 'unit_terjual' })).toBe(34);
   });
 
@@ -318,24 +318,24 @@ describe('scope priority: the most specific target wins', () => {
       thresholds: THRESHOLDS,
     }).items.map((i) => i.targetId);
 
-  it('BA and outlet beats BA beats outlet beats everyone', () => {
+  it('DA and outlet beats DA beats outlet beats everyone', () => {
     expect(pick([all, outletO1, ba, baOutletO1])).toEqual(['bo1']);
     expect(pick([all, outletO1, ba])).toEqual(['ba']);
     expect(pick([all, outletO1])).toEqual(['o1']);
     expect(pick([all])).toEqual(['all']);
   });
 
-  it('ignores targets that belong to another BA', () => {
+  it('ignores targets that belong to another DA', () => {
     expect(pick([all, otherBa])).toEqual(['all']);
     expect(pick([all, otherBa], 'b2')).toEqual(['ob']);
   });
 
-  it('an outlet target applies only to a BA who worked there in the period', () => {
+  it('an outlet target applies only to a DA who worked there in the period', () => {
     const o9 = target({ id: 'o9', scope: 'OUTLET', outletId: 'o9', value: 5 });
     expect(pick([all, o9])).toEqual(['all']);
   });
 
-  it('a BA and outlet target counts that outlet only, one item per outlet', () => {
+  it('a DA and outlet target counts that outlet only, one item per outlet', () => {
     const result = evaluateBa({
       baId: 'b1',
       today: d('2026-10-20'),
@@ -452,7 +452,7 @@ describe('proportional option: days off scale the target', () => {
     expect(effectiveTarget(t, 'unit_terjual', october, 31)).toBeNull();
   });
 
-  it('is applied by evaluateBa using the BA own days off and drops the item from the score', () => {
+  it('is applied by evaluateBa using the DA own days off and drops the item from the score', () => {
     const off = Array.from({ length: 31 }, (_, i) => ({
       baId: 'b1',
       date: `2026-10-${String(i + 1).padStart(2, '0')}` as BusinessDate,

@@ -440,7 +440,7 @@ export async function confirmMatch(
 
 // ---- reconciliation -----------------------------------------------------------------------------
 
-/** Claimed units per outlet, product and BA in a month (voided sales left out). */
+/** Claimed units per outlet, product and DA in a month (voided sales left out). */
 export async function claimsForMonth(db: Db | Tx, month: YearMonth) {
   const { start, end } = monthBounds(month);
   const first = businessDateOf(start);
@@ -461,7 +461,7 @@ export async function claimsForMonth(db: Db | Tx, month: YearMonth) {
 }
 
 /**
- * Step 3: reconciles the BAs' claims for the month with the report and marks the report FINAL. An
+ * Step 3: reconciles the DA' claims for the month with the report and marks the report FINAL. An
  * earlier final report of the same month is replaced. Names left unmatched are not counted: the
  * summary says how many rows that was.
  */
@@ -604,7 +604,7 @@ export async function reconciliation(db: Db, month: YearMonth): Promise<Reconcil
   };
 }
 
-/** Verified share per BA and month over all final reports (the per BA, per month view). */
+/** Verified share per DA and month over all final reports (the per DA, per month view). */
 export async function ratioHistory(db: Db) {
   const rows = await db
     .select({

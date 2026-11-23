@@ -158,7 +158,7 @@ describe('analytics match independent SQL', () => {
     ]);
   });
 
-  it('BA ranking by units, with active days and units per day', async () => {
+  it('DA ranking by units, with active days and units per day', async () => {
     const s = await seed();
     const rows = await rankBas(db, range(s, '2026-02-01', '2026-03-31'));
     expect(rows.map((r) => r.baId)).toEqual([s.b.id, s.a.id]);
@@ -217,7 +217,7 @@ describe('analytics match independent SQL', () => {
     expect(nothing).toEqual([]);
   });
 
-  it('filters combine: region, outlet and BA', async () => {
+  it('filters combine: region, outlet and DA', async () => {
     const s = await seed();
     const onlyA = await overview(db, range(s, '2026-02-01', '2026-03-31', { baId: s.a.id }));
     expect(onlyA.units).toBe(15);
@@ -332,7 +332,7 @@ describe('the endpoints', () => {
 });
 
 describe('exports', () => {
-  it('a CSV ranking opens in Excel: BOM, quoted text, one row per BA', async () => {
+  it('a CSV ranking opens in Excel: BOM, quoted text, one row per DA', async () => {
     const s = await seed();
     const manager = await makeUser(db, { role: 'MANAGER' });
     const cookie = await sessionCookie(db, manager);
@@ -349,7 +349,7 @@ describe('exports', () => {
     // reading a response as text drops the BOM; toCsv itself is checked in the unit tests
     const lines = (response.body as string).trim().split('\r\n');
     expect(lines[0]).toBe(
-      'Peringkat,BA,Wilayah,Unit terjual,Transaksi,Hari aktif,Unit per hari aktif',
+      'Peringkat,DA,Wilayah,Unit terjual,Transaksi,Hari aktif,Unit per hari aktif',
     );
     expect(lines).toHaveLength(3);
     expect(lines[1]?.split(',')[3]).toBe('20');
@@ -399,7 +399,7 @@ describe('exports', () => {
     expect(audit.some((a) => a.action === 'export.downloaded')).toBe(true);
   });
 
-  it('a BA is refused and an unknown export does not exist', async () => {
+  it('a DA is refused and an unknown export does not exist', async () => {
     const region = await createRegion(db);
     const ba = await createBa(db, region.id);
     const q = { from: '2026-03-01', to: '2026-03-31', format: 'csv' };

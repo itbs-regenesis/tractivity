@@ -3,7 +3,7 @@ import { startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
 import { skipCustomer } from './ui-helpers';
 
-// One BA works through a whole day, so these steps share state and run in order.
+// One DA works through a whole day, so these steps share state and run in order.
 test.describe.configure({ mode: 'serial' });
 
 /** The product shown first in a count list, from the accessible name of its number box. */
@@ -12,10 +12,10 @@ async function firstProductName(page: Page): Promise<string> {
   return label.replace(/^Jumlah /, '').trim();
 }
 
-test.describe('a BA works one whole day', () => {
+test.describe('a DA works one whole day', () => {
   let product = '';
 
-  test('today asks the BA to start the day first', async ({ page }, info) => {
+  test('today asks the DA to start the day first', async ({ page }, info) => {
     await startAs(page, info, 'baFlow');
     await page.goto('/ba');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Halo,');

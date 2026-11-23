@@ -269,7 +269,7 @@ describe('products', () => {
   });
 });
 
-describe('importing BA accounts', () => {
+describe('importing DA accounts', () => {
   it('creates accounts with temporary passwords, assigns the region, and updates existing ones', async () => {
     const cookie = await manager();
     const region = await createRegion(db);
@@ -327,7 +327,7 @@ describe('importing BA accounts', () => {
     const refused = await call('POST', '/users/import', {
       cookie,
       body: {
-        csv: `username,full_name,region\n${manager2.username},Bukan BA,${region.name}\n${u}9,Wilayah Salah,Tidak Ada`,
+        csv: `username,full_name,region\n${manager2.username},Bukan DA,${region.name}\n${u}9,Wilayah Salah,Tidak Ada`,
       },
     });
     expect(refused.body.issues).toEqual([

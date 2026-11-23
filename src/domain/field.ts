@@ -22,9 +22,9 @@ export function trafficProblem(figures: TrafficFigures): TrafficProblem | null {
 }
 
 export type FunnelDay = {
-  /** The newest figures of the day, null when the BA has not entered any. */
+  /** The newest figures of the day, null when the DA has not entered any. */
   current: (TrafficFigures & { storeUriageTransactions: number | null }) | null;
-  /** Uriage purchases in the BA's sales log, not voided. */
+  /** Uriage purchases in the DA's sales log, not voided. */
   uriageTransactions: number;
 };
 

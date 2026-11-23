@@ -9,7 +9,7 @@ export const POST = route(
     path: '/sales/manual',
     access: MANAGER_ONLY,
     tag: 'Sales',
-    summary: 'Add a sale to a BA work day, open or closed (Manager, with a reason)',
+    summary: 'Add a sale to a DA work day, open or closed (Manager, with a reason)',
     body: managerSaleBody,
     response: saleDto,
     successStatus: 201,

@@ -11,7 +11,7 @@ async function fillLogin(page: Page, username: string, password: string) {
 }
 
 test.describe('sign in', () => {
-  test('a BA signs in with a password and lands on Hari Ini', async ({ page }, info) => {
+  test('a DA signs in with a password and lands on Hari Ini', async ({ page }, info) => {
     await fillLogin(page, accountFor(info, 'baView'), E2E_PASSWORD);
     await expect(page).toHaveURL(/\/ba$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Halo,');
@@ -132,9 +132,9 @@ test.describe('who may see what', () => {
     }
   });
 
-  test('a BA cannot open the dashboard, and the API says 403', async ({ page }, info) => {
+  test('a DA cannot open the dashboard, and the API says 403', async ({ page }, info) => {
     await startAs(page, info, 'baView');
-    // a clear 403 page (not a silent redirect) with a button back to the BA's own home
+    // a clear 403 page (not a silent redirect) with a button back to the DA's own home
     const page403 = await page.goto('/dasbor');
     expect(page403?.status()).toBe(403);
     await expect(

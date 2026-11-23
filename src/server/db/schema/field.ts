@@ -18,7 +18,7 @@ import { outlets } from './org';
 import { sales, shifts } from './work';
 
 /*
- * Field data: what the BA and the SPV record on the shop floor besides sales (D99 to D102).
+ * Field data: what the DA and the SPV record on the shop floor besides sales (D99 to D102).
  *
  * Every table here keeps two clocks, so a record can always be traced (D103):
  *   captured_at  when the thing was seen or counted, as reported by the device and bounded by the
@@ -30,7 +30,7 @@ import { sales, shifts } from './work';
  */
 
 /**
- * The customer of a sale, when the BA asked for the name and phone number. One row per new sale:
+ * The customer of a sale, when the DA asked for the name and phone number. One row per new sale:
  * either the customer gave both (declined = false) or did not want to be recorded (declined =
  * true, no name or number). Sales from before this existed have no row. Personal data: only the
  * Manager reads the phone number, and every export of it is audited.
@@ -63,11 +63,11 @@ export const saleCustomers = pgTable(
 );
 
 /**
- * Data Traffic of one work day: how many people came to the shop, how many the BA approached, how
+ * Data Traffic of one work day: how many people came to the shop, how many the DA approached, how
  * many only looked around at the Uriage counter, and how many Uriage purchases the shop itself
- * counted. A BA keeps the numbers up to date during the day; every save is a NEW revision, the
+ * counted. A DA keeps the numbers up to date during the day; every save is a NEW revision, the
  * latest revision is the current figure and the earlier ones stay as history.
- * The number of Uriage transactions in the BA's own sales log is computed when it is read, never
+ * The number of Uriage transactions in the DA's own sales log is computed when it is read, never
  * stored, so it cannot drift from the sales.
  */
 export const trafficReports = pgTable(
@@ -88,14 +88,14 @@ export const trafficReports = pgTable(
     businessDate: day().notNull(),
     /** People who walked into the shop today. */
     visitors: integer().notNull(),
-    /** People the BA spoke to or invited to the Uriage counter. */
+    /** People the DA spoke to or invited to the Uriage counter. */
     approached: integer().notNull(),
     /** People who stopped to look at the Uriage counter without buying. */
     browsing: integer().notNull(),
     /** Uriage purchases the shop counted itself (the cashier's figure); null = not known. */
     storeUriageTransactions: integer(),
     note: text(),
-    /** How long a product has been out of stock at the shop, in the BA's own words (D129). */
+    /** How long a product has been out of stock at the shop, in the DA's own words (D129). */
     stockOutNote: text(),
     /** What competitors are doing at the shop: promo, gift with purchase and so on (D129). */
     competitorActivity: text(),

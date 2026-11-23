@@ -1,11 +1,11 @@
 /**
- * Plans the import of the Dermo Advisor (BA) daily report history (launch of 2026-11-23).
+ * Plans the import of the Derma Advisor (DA) daily report history (launch of 2026-11-23).
  * Pure: it reads a grid of cells and the three mapping tables and returns what would be written,
  * plus one outcome per source row so the owner can check every decision. Nothing here touches a
  * database. See docs/launch/DATA_HISTORY_TEMUAN.md for the findings behind each rule.
  *
  * Rules in short: a Masuk row becomes one closed shift with one sale (all units of the day), the
- * closing stock the BA typed, an opening stock derived as closing plus sold, and one traffic
+ * closing stock the DA typed, an opening stock derived as closing plus sold, and one traffic
  * report. An OFF row becomes a non working day. Nothing is invented: a number that cannot be read
  * with certainty is dropped and flagged.
  */
@@ -144,7 +144,7 @@ function workShiftOf(text: string): WorkShiftKey | null {
 }
 
 /**
- * The business date of a report. The date the BA typed wins when it lies within 14 days before to
+ * The business date of a report. The date the DA typed wins when it lies within 14 days before to
  * 1 day after the day the form was submitted. A typed date outside that window with day and month
  * swapped inside it is taken as swapped ("2026-06-11" for 11 June typed in the US order).
  */
@@ -259,7 +259,7 @@ export function planDaHistory(grid: HistoryGrid, maps: Maps, options: DaPlanOpti
 
     const baDecision = lookupName(maps.bas, daName);
     if (!baDecision || 'skip' in baDecision) {
-      outcome('DILEWATI', `BA tidak dipetakan: ${daName}`, flags, { businessDate: date });
+      outcome('DILEWATI', `DA tidak dipetakan: ${daName}`, flags, { businessDate: date });
       continue;
     }
     const baUsername = baDecision.target;
@@ -376,7 +376,7 @@ export function planDaHistory(grid: HistoryGrid, maps: Maps, options: DaPlanOpti
     if (visitors.kind === 'number' && approached.kind === 'number') {
       const noteParts = ['Data history'];
       if (reportedTransactions !== null) {
-        noteParts.push(`transaksi dilaporkan BA ${reportedTransactions}`);
+        noteParts.push(`transaksi dilaporkan DA ${reportedTransactions}`);
       }
       traffic = {
         visitors: visitors.value,
@@ -416,7 +416,7 @@ export function planDaHistory(grid: HistoryGrid, maps: Maps, options: DaPlanOpti
     });
   }
 
-  // Collisions: one shift per BA and day and one per outlet and day. The latest submission wins.
+  // Collisions: one shift per DA and day and one per outlet and day. The latest submission wins.
   const keep = new Map<string, DaShiftPlan>();
   const dropped: { plan: DaShiftPlan; reason: string; flag?: DaFlag }[] = [];
   const later = (a: DaShiftPlan, b: DaShiftPlan) => (a.submittedAt >= b.submittedAt ? a : b);
@@ -430,7 +430,7 @@ export function planDaHistory(grid: HistoryGrid, maps: Maps, options: DaPlanOpti
     const winner = later(existing, plan);
     const loser = winner === existing ? plan : existing;
     keep.set(key, winner);
-    dropped.push({ plan: loser, reason: 'BA dan tanggal sama, laporan yang lebih baru dipakai' });
+    dropped.push({ plan: loser, reason: 'DA dan tanggal sama, laporan yang lebih baru dipakai' });
   }
   const byOutlet = new Map<string, DaShiftPlan>();
   for (const plan of keep.values()) {
@@ -479,7 +479,7 @@ export function planDaHistory(grid: HistoryGrid, maps: Maps, options: DaPlanOpti
     });
   }
 
-  // OFF rows: one per BA and day, and never on a day the BA also worked
+  // OFF rows: one per DA and day, and never on a day the DA also worked
   const offKeep = new Map<string, DaOffPlan>();
   for (const off of offs) {
     const key = `${off.baUsername}|${off.businessDate}`;

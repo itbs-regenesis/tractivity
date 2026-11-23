@@ -9,7 +9,7 @@ export const GET = route(
     path: '/users',
     access: STAFF,
     tag: 'Users',
-    summary: 'List accounts (an SPV sees BA accounts only)',
+    summary: 'List accounts (an SPV sees DA accounts only)',
     query: userListQuery,
     response: page(userDto),
   },
@@ -23,7 +23,7 @@ export const POST = route(
     access: STAFF,
     tag: 'Users',
     summary:
-      'Create an account (an SPV can create BA accounts only). The temporary password is returned once',
+      'Create an account (an SPV can create DA accounts only). The temporary password is returned once',
     body: createUserBody,
     response: credentialDto,
     successStatus: 201,

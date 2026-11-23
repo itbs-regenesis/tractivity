@@ -19,7 +19,7 @@ export const isStaffRole = (role: UserRole): boolean => role !== 'BA';
 export const isManagerRole = (role: UserRole): boolean =>
   role === 'MANAGER' || role === 'SUPERADMIN';
 
-/** The three work shifts a BA chooses from when starting the day (D128). */
+/** The three work shifts a DA chooses from when starting the day (D128). */
 export const WORK_SHIFT_KEYS = ['PAGI', 'MIDDLE', 'SIANG'] as const;
 export type WorkShiftKey = (typeof WORK_SHIFT_KEYS)[number];
 
@@ -45,7 +45,7 @@ export type KpiMetric = (typeof KPI_METRICS)[number];
 export const KPI_PERIODS = ['DAILY', 'WEEKLY', 'MONTHLY', 'RANGE'] as const;
 export type KpiPeriod = (typeof KPI_PERIODS)[number];
 
-/** Most specific first: BA_OUTLET beats BA beats OUTLET beats ALL. */
+/** Most specific first: BA_OUTLET beats DA beats OUTLET beats ALL. */
 export const TARGET_SCOPES = ['ALL', 'OUTLET', 'BA', 'BA_OUTLET'] as const;
 export type TargetScope = (typeof TARGET_SCOPES)[number];
 

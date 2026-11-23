@@ -16,7 +16,7 @@ export const GET = route(
     limit: 'heavy',
     tag: 'Data Traffic',
     summary:
-      'Data Traffic per work day (newest figures, Uriage purchases from the BA sales log) and the funnel over the period',
+      'Data Traffic per work day (newest figures, Uriage purchases from the DA sales log) and the funnel over the period',
     query: trafficListQuery,
     response: trafficListDto,
   },
@@ -30,7 +30,7 @@ export const POST = route(
     access: BA_ONLY,
     tag: 'Data Traffic',
     summary:
-      'The BA saves the Data Traffic figures of their work day as a new revision (idempotent on clientUuid)',
+      'The DA saves the Data Traffic figures of their work day as a new revision (idempotent on clientUuid)',
     body: trafficBody,
     response: trafficTodayDto,
     successStatus: 201,

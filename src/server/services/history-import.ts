@@ -89,7 +89,7 @@ export type HistoryImportReport = {
   created: Counts;
   /** Groups skipped because they were imported before. */
   alreadyThere: { shifts: number; scorecards: number; stockVisits: number; nonWorkingDays: number };
-  /** Work days skipped because a different shift of that BA or outlet holds the day. */
+  /** Work days skipped because a different shift of that DA or outlet holds the day. */
   blocked: { sourceRow: number; reason: string }[];
   scorecardIssues: { sourceRow: number; issues: string[] }[];
   anomalies: { checked: number; flagged: number; ignored: number } | null;
@@ -205,7 +205,7 @@ export async function importHistory(
   const fields = await listScorecardFields(db, false);
 
   const body = async (tx: Tx, write: boolean) => {
-    // ---- Dermo Advisor days
+    // ---- Derma Advisor days
     for (const plan of input.da.shifts) {
       const baId = idOf(lookups.users, plan.baUsername);
       const outletId = idOf(lookups.outlets, plan.outletName);
@@ -231,7 +231,7 @@ export async function importHistory(
       if (taken) {
         report.blocked.push({
           sourceRow: plan.sourceRow,
-          reason: 'Hari itu sudah dipegang shift lain untuk BA atau toko yang sama',
+          reason: 'Hari itu sudah dipegang shift lain untuk DA atau toko yang sama',
         });
         continue;
       }

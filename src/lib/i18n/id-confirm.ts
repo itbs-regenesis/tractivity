@@ -3,7 +3,7 @@ import { BRAND } from '@/lib/brand';
 /**
  * Text of every "are you sure?" dialog and of the toasts that follow. Each dialog says what will
  * happen in a sentence or two and uses a specific verb on its button, never "OK". Dashboard texts
- * use the neutral form; the BA texts say "kamu".
+ * use the neutral form; the DA texts say "kamu".
  */
 export const idConfirm = {
   discard: {
@@ -85,7 +85,7 @@ export const idConfirm = {
   daysOff: {
     addTitle: 'Tandai hari tidak bekerja?',
     addBody:
-      '{people} BA, {range}. Target yang proporsional dihitung ulang tanpa hari itu. BA tetap bisa bekerja pada hari itu.',
+      '{people} DA, {range}. Target yang proporsional dihitung ulang tanpa hari itu. DA tetap bisa bekerja pada hari itu.',
     addConfirm: 'Tandai',
     removeTitle: 'Hapus tanda hari tidak bekerja?',
     removeBody:
@@ -145,7 +145,7 @@ export const idConfirm = {
     title: 'Simpan impor {kind}?',
     body: '{created} baru dan {updated} diperbarui. Tercatat di log audit.',
     confirm: 'Simpan impor',
-    kind: { regions: 'wilayah', outlets: 'outlet', products: 'produk', users: 'akun BA' },
+    kind: { regions: 'wilayah', outlets: 'outlet', products: 'produk', users: 'akun DA' },
   },
 
   shift: {
@@ -155,7 +155,7 @@ export const idConfirm = {
     closeForTitle: 'Tutup hari kerja {name} atas namanya?',
     closeForBody:
       'Hari kerja {date} di {outlet} ditutup memakai stok akhir yang Anda isi. Tercatat di log audit dengan alasan Anda.',
-    closeForConfirm: 'Ya, tutup atas nama BA',
+    closeForConfirm: 'Ya, tutup atas nama DA',
     closeForReason: 'Alasan',
     closeForDone: 'Hari kerja ditutup',
   },

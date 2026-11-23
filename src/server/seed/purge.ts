@@ -38,7 +38,7 @@ export async function purgeDummy(
         union select id::text from anomaly_flags where is_dummy
         union select id::text from guardian_reports where is_dummy`;
 
-      // flags computed later for a demo BA (a recompute after the seed) are not marked, but belong to it
+      // flags computed later for a demo DA (a recompute after the seed) are not marked, but belong to it
       await count(
         'anomaly_flags',
         tx`delete from anomaly_flags where is_dummy or ba_id in (select id from dummy_users)`,

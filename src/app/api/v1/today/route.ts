@@ -9,7 +9,7 @@ export const GET = route(
     path: '/today',
     access: BA_ONLY,
     tag: 'Work day',
-    summary: 'The BA work day state: region outlets, today shift, limits and the product list',
+    summary: 'The DA work day state: region outlets, today shift, limits and the product list',
     response: todayDto,
   },
   async ({ db, user, now }) => ({ data: await getToday(db, user, now) }),

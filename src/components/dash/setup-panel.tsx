@@ -11,7 +11,7 @@ type Step = { key: string; done: boolean; title: string; detail: string; href: s
 /**
  * "Langkah awal" (D115): what the Manager still has to do before the numbers on this page mean
  * anything, worked out from the data itself on the server (services/setup.ts): KPIs with a target
- * (without them the Capaian page has nothing to score), every BA signed in once, and a first sale.
+ * (without them the Capaian page has nothing to score), every DA signed in once, and a first sale.
  * It disappears by itself when all three are done, so a running installation never sees it. Manager
  * only: the SPV cannot fix any of the three. It has no state and fetches nothing.
  */

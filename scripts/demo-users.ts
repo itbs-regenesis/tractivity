@@ -1,6 +1,6 @@
-// Creates three demo accounts (Manager, SPV, BA) for presentations. Run it from the server once
-// the pilot data is loaded (the BA needs a region to exist).
-//   pnpm demo:users                       (BA joins the first active region by name)
+// Creates three demo accounts (Manager, SPV, DA) for presentations. Run it from the server once
+// the pilot data is loaded (the DA needs a region to exist).
+//   pnpm demo:users                       (DA joins the first active region by name)
 //   pnpm demo:users -- --region "JABODETABEK"
 // The accounts are ordinary accounts (not flagged as demo data), so pilot:init and purge:dummy
 // are not affected. Each one gets a temporary password that is printed once and must be changed
@@ -30,7 +30,7 @@ if (!url) fail('DATABASE_URL is not set');
 const accounts = [
   { username: 'demo.manager', fullName: 'Demo Manager', role: 'MANAGER' as const },
   { username: 'demo.supervisor', fullName: 'Demo Supervisor', role: 'SPV' as const },
-  { username: 'demo.ba', fullName: 'Demo BA', role: 'BA' as const },
+  { username: 'demo.ba', fullName: 'Demo DA', role: 'BA' as const },
 ];
 
 const sql = postgres(url, { max: 2, onnotice: () => {} });

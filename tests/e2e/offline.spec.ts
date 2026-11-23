@@ -5,7 +5,7 @@ import { CSRF_HEADER, ORIGIN } from './env';
 import { expect, test } from './fixtures';
 import { skipCustomer } from './ui-helpers';
 
-// Both tests use the same BA and the same work day, so they run in order and count relative to
+// Both tests use the same DA and the same work day, so they run in order and count relative to
 // what was already recorded.
 test.describe.configure({ mode: 'serial' });
 

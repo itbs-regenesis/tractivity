@@ -19,7 +19,7 @@ import {
 } from '../db/schema';
 
 /*
- * The activity feed: what BAs and supervisors recorded, newest first, read straight from the
+ * The activity feed: what DA and supervisors recorded, newest first, read straight from the
  * records (D130). Nothing is stored for the feed itself, so it can never disagree with the data.
  * Each kind is read with the same cut off, merged, sorted and trimmed to the page size.
  */

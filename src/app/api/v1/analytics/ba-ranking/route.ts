@@ -11,7 +11,7 @@ export const GET = route(
     access: STAFF,
     limit: 'heavy',
     tag: 'Analytics',
-    summary: 'BAs ranked by units sold',
+    summary: 'DA ranked by units sold',
     query: analyticsQuery,
     response: z.object({ items: z.array(baRankDto) }),
   },

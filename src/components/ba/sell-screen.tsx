@@ -69,7 +69,7 @@ export function SellScreen() {
   const [saved, setSaved] = useState<Saved | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [cancelNote, setCancelNote] = useState<string | null>(null);
-  // The customer is asked first (D99). null = not asked yet for this sale; the BA either fills the
+  // The customer is asked first (D99). null = not asked yet for this sale; the DA either fills the
   // name and number or skips, and only then picks products.
   const [customer, setCustomer] = useState<CustomerPayload | null>(null);
   const [nameText, setNameText] = useState('');

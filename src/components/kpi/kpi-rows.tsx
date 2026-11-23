@@ -15,7 +15,7 @@ const TEXT: Record<Status, string> = {
 /**
  * The combined score as the first thing on the screen: the figure in large type, its status in
  * colour, icon and words, and a track that shows where the red and green thresholds are, so the
- * BA sees how far to the next colour and not only the colour.
+ * DA sees how far to the next colour and not only the colour.
  */
 export function ScoreHero({
   group,

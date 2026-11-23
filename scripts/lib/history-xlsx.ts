@@ -69,7 +69,7 @@ export function renderPlans(da: DaPlan, spv: SpvPlan): string[] {
     `Hasil per baris: DIIMPOR ${by('DIIMPOR')}, LIBUR ${by('LIBUR')}, DIGANTIKAN ${by('DIGANTIKAN')}, KONFLIK ${by('KONFLIK')}, DILEWATI ${by('DILEWATI')}`,
   );
   say();
-  say('| Baris | BA | Tanggal | Toko | Hasil | Unit | Stok tutup | Traffic | Catatan |');
+  say('| Baris | DA | Tanggal | Toko | Hasil | Unit | Stok tutup | Traffic | Catatan |');
   say('|---|---|---|---|---|---|---|---|---|');
   for (const o of da.outcomes) {
     const shift = da.shifts.find((s) => s.sourceRow === o.sourceRow);

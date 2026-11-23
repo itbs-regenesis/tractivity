@@ -11,7 +11,7 @@ export const GET = route(
     access: STAFF,
     limit: 'heavy',
     tag: 'Guardian',
-    summary: 'Claims versus Guardian per outlet, product and BA for a month (view only for an SPV)',
+    summary: 'Claims versus Guardian per outlet, product and DA for a month (view only for an SPV)',
     query: reconciliationQuery,
     response: reconciliationDto,
   },

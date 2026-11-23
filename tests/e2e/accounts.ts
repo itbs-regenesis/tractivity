@@ -7,8 +7,8 @@ export const E2E_NEW_PASSWORD = 'Teh-Tarik-E2E-2027';
 
 /**
  * Every Playwright project (phone, desktop) has its own accounts, regions and outlets, so the two
- * run at the same time on one database without touching each other. A BA works one outlet per day
- * and an outlet has one BA per day, so each BA below also has an outlet pair of their own.
+ * run at the same time on one database without touching each other. A DA works one outlet per day
+ * and an outlet has one DA per day, so each DA below also has an outlet pair of their own.
  */
 export function accountsFor(project: Project) {
   return {

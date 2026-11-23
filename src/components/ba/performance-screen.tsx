@@ -16,9 +16,9 @@ import { cn } from '@/lib/utils';
 type Key = 'daily' | 'weekly' | 'monthly' | 'ranges';
 
 /**
- * The BA's own progress: one period at a time (today, this week, this month, a special range), the
+ * The DA's own progress: one period at a time (today, this week, this month, a special range), the
  * combined score first and large, then every KPI of that period as a compact row. Only their own
- * figures: no ranking, no names of other BAs.
+ * figures: no ranking, no names of other DA.
  */
 export function PerformanceScreen() {
   const { status, data, reload } = useAsync(() => api<PerformanceDto>('GET', '/performance'), []);

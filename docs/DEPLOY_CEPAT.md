@@ -1,7 +1,7 @@
 # Pasang Tractivity di server sendiri: jalur cepat
 
 Untuk: server on premise Anda, diakses lewat OpenVPN, dan alamat **https://tractivity.regenesis.co.id** yang bisa
-dibuka dari tablet BA dan laptop Manager di mana saja. Panduan lengkap dan alasan di balik tiap langkah ada di
+dibuka dari tablet DA dan laptop Manager di mana saja. Panduan lengkap dan alasan di balik tiap langkah ada di
 `docs/DEPLOY.md`; yang ini hanya jalannya, dengan satu skrip pemasang (`docker/ops/install.sh`) dan satu skrip
 pemeriksa (`docker/ops/doctor.sh`).
 
@@ -15,7 +15,7 @@ Tablet BA, laptop Manager dan SPV  ---- internet (HTTPS) ---->  tractivity.regen
 Anda (admin)  ---- OpenVPN ---->  jaringan kantor  ---->  SSH ke server  (tidak pernah dibuka ke internet)
 ```
 
-- **Aplikasi harus bisa dibuka tanpa VPN.** BA bekerja di toko Guardian, bukan di kantor; memasang VPN di tiap tablet
+- **Aplikasi harus bisa dibuka tanpa VPN.** DA bekerja di toko Guardian, bukan di kantor; memasang VPN di tiap tablet
   rumit dan tidak perlu. Yang melindungi aplikasi: HTTPS, kata sandi, 2FA untuk Manager dan SPV, penguncian akun,
   pembatas laju dan semua pengamanan di `docs/DEPLOY.md` bagian 13.
 - **VPN hanya untuk Anda**: untuk SSH ke server, mengunggah kode, dan memeriksa. Port SSH tidak dibuka ke internet.
@@ -113,7 +113,7 @@ sudo bash docker/ops/install.sh --domain tractivity.regenesis.co.id --mode tunne
 Yang dikerjakannya, berurutan: memperbarui sistem; jam sinkron NTP dan zona Asia/Jakarta (kode 2FA bergantung pada jam);
 memasang Docker; firewall (hanya SSH, ditambah 80 dan 443 untuk Caddy); fail2ban; pembaruan keamanan otomatis; membuat `.env` dengan
 rahasia acak baru (tidak menimpa `.env` yang sudah ada); membangun dan menyalakan semuanya; menunggu sampai aplikasi siap;
-memuat data nyata (31 SKU, wilayah, outlet, 4 BA, Manager, SPV) bila `--pilot-xlsx` diberikan; lalu menjalankan pemeriksa.
+memuat data nyata (31 SKU, wilayah, outlet, 4 DA, Manager, SPV) bila `--pilot-xlsx` diberikan; lalu menjalankan pemeriksa.
 Aman dijalankan ulang.
 
 Pilihan tambahan: `--ssh-from 10.8.0.0/24` membatasi SSH hanya dari subnet OpenVPN Anda (ganti sesuai subnet VPN Anda). **Cek
@@ -139,7 +139,7 @@ Akun Manager pertama: isi `INITIAL_MANAGER_USERNAME` dan `INITIAL_MANAGER_NAME` 
 
 1. Tiap orang membuka alamat, masuk dengan kata sandi sementara, dan **wajib** mengganti kata sandi.
 2. Manager dan SPV lalu memasang 2FA (aplikasi autentikator seperti Google Authenticator) dan menyimpan kode pemulihan.
-3. BA memasang aplikasi di tablet: Chrome, menu titik tiga, **Instal aplikasi** (butuh HTTPS; sudah dipenuhi).
+3. DA memasang aplikasi di tablet: Chrome, menu titik tiga, **Instal aplikasi** (butuh HTTPS; sudah dipenuhi).
 4. Manager membuat KPI dan target, dan mengganti nama "John Doe" dengan nama SPV (halaman Pengguna).
 
 ## 8. Keamanan: yang sudah otomatis dan yang harus Anda atur

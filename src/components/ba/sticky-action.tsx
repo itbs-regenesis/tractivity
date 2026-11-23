@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 
 /**
- * The main action of a BA screen: always at the bottom, above the navigation bar, big enough for a
+ * The main action of a DA screen: always at the bottom, above the navigation bar, big enough for a
  * thumb. One primary action per screen. While it is on screen it raises --bottom-ui by its own
  * height, so toasts appear above it instead of covering the button.
  */

@@ -3,6 +3,19 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). Tiap revisi punya laporan
 lengkap di `docs/` dan keputusan terkait di [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
+## Revisi 8, 23 November 2026 (D149 dan seterusnya)
+
+Laporan: [`docs/REPORT_REVISI_8.md`](docs/REPORT_REVISI_8.md) (disusun di akhir revisi).
+
+### Ditambahkan
+
+- **Nama kita dan nama Guardian** untuk toko dan produk (`guardian_name`): layar memakai nama kita, pencocokan laporan Guardian
+  memakai nama Guardian. `pnpm master:names` mengisi nama kita dari berkas CSV. Migrasi `0008_revision_8_naming_layer`.
+
+### Diubah
+
+- Istilah **DA (Derma Advisor)** menggantikan BA di semua teks yang dibaca pengguna. Kode internal tetap `BA`.
+
 ## Revisi 7, 16 November 2026 (D146 sampai D148)
 
 Laporan: [`docs/REPORT_REVISI_7.md`](docs/REPORT_REVISI_7.md).

@@ -29,7 +29,7 @@ mengujinya untuk setiap peran (daftar rute dibuat oleh `pnpm registry:generate`)
 
 ## 2. Apa yang dijaga e2e
 
-- Alur BA dari awal sampai akhir (buka hari, jual, batal, tutup, antrean offline, stok 0), alur
+- Alur DA dari awal sampai akhir (buka hari, jual, batal, tutup, antrean offline, stok 0), alur
   Manager dan SPV, masuk dengan 2FA, perangkat tepercaya, penyerahan akun.
 - `fit.spec.ts`: anggaran elemen menempel (28 persen layar ponsel potret) dan detektor tabrakan (kontrol
   saling menimpa, teks meluap atau terpotong, guliran ke samping) pada 8 ukuran layar (320x568, 360x740,
@@ -63,7 +63,7 @@ Tes (otomatis, di `pnpm verify` dan e2e):
 
 | Berkas | Yang dibuktikan |
 |---|---|
-| `integration/security.test.ts` | BA tidak bisa membaca, membatalkan, menghitung atau menutup milik BA lain (jawabannya sama dengan "tidak ada"); SPV tidak bisa mengubah, menonaktifkan, mereset atau mengangkat Manager dan SPV; isian berlebih ditolak; token sesi tidak dipakai ulang dan disimpan sebagai hash; keluar mencabut sesi di server; kirim ganda bersamaan jadi satu; batas ukuran; galat tidak membocorkan isi dalam; masuk tidak membedakan nama yang tidak ada (jawaban dan waktu); kunci per alamat dengan header palsu dan alamat bersama |
+| `integration/security.test.ts` | DA tidak bisa membaca, membatalkan, menghitung atau menutup milik DA lain (jawabannya sama dengan "tidak ada"); SPV tidak bisa mengubah, menonaktifkan, mereset atau mengangkat Manager dan SPV; isian berlebih ditolak; token sesi tidak dipakai ulang dan disimpan sebagai hash; keluar mencabut sesi di server; kirim ganda bersamaan jadi satu; batas ukuran; galat tidak membocorkan isi dalam; masuk tidak membedakan nama yang tidak ada (jawaban dan waktu); kunci per alamat dengan header palsu dan alamat bersama |
 | `integration/authorization.test.ts` | Setiap rute untuk setiap peran, tanpa sesi, dengan sesi rusak, wajib ganti sandi, 2FA belum aktif, akun nonaktif, penulisan tanpa Origin |
 | `integration/trusted-devices.test.ts` | Perangkat tepercaya: hanya hash, tidak berlaku untuk akun lain, kedaluwarsa, dicabut otomatis, IDOR |
 | `integration/rate-limits.test.ts` | Pembatas laju per pengguna dan per alamat, `Retry-After`, pesan Indonesia |
@@ -98,15 +98,15 @@ docker exec -i tractivity-dev-db-1 psql -U postgres -d tractivity_load -f - < sc
 node scripts/load/chaos.mjs    # kontainer app dibatasi 640 MB / 1,5 CPU; DB dimatikan, app dimatikan paksa, SIGTERM
 ```
 
-Skenario k6 (`scripts/load/k6.js`): `normal` = 10 BA mencatat penjualan (jeda 10 detik, sekitar 20 kali
-lebih cepat dari BA sungguhan) dan 3 dasbor yang memuat halaman lalu polling `live` tiap 15 detik;
+Skenario k6 (`scripts/load/k6.js`): `normal` = 10 DA mencatat penjualan (jeda 10 detik, sekitar 20 kali
+lebih cepat dari DA sungguhan) dan 3 dasbor yang memuat halaman lalu polling `live` tiap 15 detik;
 `peak` = 5 kali lipat; `spike` = lonjakan ke 10 kali lipat; `soak` = `normal` selama 30 menit. Ambang
 (p95): tulis penjualan 300 ms, layar Hari Ini 300 ms, endpoint dasbor 800 ms, ekspor 5 detik.
 Hasil dan pembacaannya: `docs/reports/load/` dan `docs/SCALING.md`.
 
 ## 5. Yang tidak bisa diuji di sini
 
-Dicatat jujur di `docs/REPORT_REVISI_1.md`: tablet BA sungguhan (sentuhan, kecepatan Chrome tablet,
+Dicatat jujur di `docs/REPORT_REVISI_1.md`: tablet DA sungguhan (sentuhan, kecepatan Chrome tablet,
 tema baru di bawah cahaya toko), pemindaian QR dengan aplikasi autentikator sungguhan, pencetakan kode
 pemulihan ke kertas, Cloudflare Tunnel dan Caddy dengan domain sungguhan (alamat klien di belakangnya diuji
 dengan header, bukan dengan lalu lintas sungguhan), dan beban dari jaringan seluler toko.

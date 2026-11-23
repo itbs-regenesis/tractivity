@@ -1,4 +1,4 @@
-// Loads demo data: 10 BAs, 1 SPV, 2 Managers, 10 regions, 90 days of history, KPIs and anomalies.
+// Loads demo data: 10 DA, 1 SPV, 2 Managers, 10 regions, 90 days of history, KPIs and anomalies.
 // Everything is marked is_dummy; `pnpm purge:dummy` removes exactly that.
 //   pnpm seed:dummy [-- --reset] [--days 365]
 // For a speed test, load a long history into a separate database (pnpm load:prepare does it).

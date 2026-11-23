@@ -9,7 +9,7 @@ export const POST = route(
     path: '/users/import',
     access: MANAGER_ONLY,
     tag: 'Users',
-    summary: 'Import BA accounts from CSV (username, full_name, region; email, phone)',
+    summary: 'Import DA accounts from CSV (username, full_name, region; email, phone)',
     body: csvImportBody,
     response: importResultDto,
   },

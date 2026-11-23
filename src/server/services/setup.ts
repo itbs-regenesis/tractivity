@@ -7,7 +7,7 @@ import { listKpis } from './kpi';
 export type SetupStatus = {
   /** Active KPIs that already have at least one target. */
   kpisWithTarget: number;
-  /** Active BA accounts, and how many of them have signed in at least once. */
+  /** Active DA accounts, and how many of them have signed in at least once. */
   activeBas: number;
   signedInBas: number;
   /** Any sale at all, of any day. */

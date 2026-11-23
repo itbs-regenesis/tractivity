@@ -75,7 +75,7 @@ function Stage({
   );
 }
 
-/** The gap between what the cashier counted and what the BA logged, in words and a tag. */
+/** The gap between what the cashier counted and what the DA logged, in words and a tag. */
 function Gap({ day }: { day: TrafficDayDto }) {
   const store = day.current?.storeUriageTransactions;
   if (store === null || store === undefined)

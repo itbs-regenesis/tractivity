@@ -13,7 +13,7 @@ import { id as t } from '@/lib/i18n/id';
 import { idHelp } from '@/lib/i18n/id-help';
 import type { SessionUser } from '@/server/auth/sessions';
 
-/** The account screen shared by BA, SPV and Manager. */
+/** The account screen shared by DA, SPV and Manager. */
 export function AccountView({ user }: { user: SessionUser }) {
   return (
     <div className="mx-auto grid max-w-xl gap-6">

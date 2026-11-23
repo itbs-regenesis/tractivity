@@ -12,7 +12,7 @@ import { createScorecard } from '../services/scorecards';
 import { closeShift, openShift } from '../services/shifts';
 
 /*
- * A handful of demo records for the pilot and the QA round (D134): six work days of the BA Admin in
+ * A handful of demo records for the pilot and the QA round (D134): six work days of the DA Admin in
  * the three test stores, with sales, Data Traffic (with the two new notes), stock counts, two stock
  * visits of the SPV Admin and three scorecards. The stores are shaped on purpose so every new page
  * has something to show: store A runs out, store B has plenty and sells slowly, store C is in
@@ -133,7 +133,7 @@ export async function seedQa(db: Db, now: Date = new Date()): Promise<QaSummary>
     .orderBy(asc(outlets.name));
   if (stores.length < 3) return { ...empty, reason: 'the three test stores are missing' };
   const [already] = await db.select({ id: shifts.id }).from(shifts).where(eq(shifts.baId, ba.id));
-  if (already) return { ...empty, reason: 'BA Admin already has work days: nothing added' };
+  if (already) return { ...empty, reason: 'DA Admin already has work days: nothing added' };
   const catalogue = await db
     .select({ id: products.id, name: products.name })
     .from(products)

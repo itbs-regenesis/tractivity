@@ -14,8 +14,8 @@ type Range = { from: string; to: string };
 type Scope = { regionId?: string | undefined; outletId?: string | undefined };
 
 const STOCK_SOURCE: Record<string, string> = {
-  BA_OPEN: 'BA, stok awal',
-  BA_CLOSE: 'BA, stok akhir',
+  BA_OPEN: 'DA, stok awal',
+  BA_CLOSE: 'DA, stok akhir',
   SPV: 'SPV, kunjungan',
 };
 const STATUS: Record<string, string> = { OUT: 'Habis', LOW: 'Menipis', OK: 'Aman' };

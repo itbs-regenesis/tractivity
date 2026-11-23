@@ -1,6 +1,6 @@
 /**
  * Sheet names and column headings of the downloads (Excel and CSV files) and the texts of the
- * export page. The BA app never imports this. Sheet names stay within the 31 characters Excel
+ * export page. The DA app never imports this. Sheet names stay within the 31 characters Excel
  * allows and are unique.
  */
 export const idExport = {
@@ -15,7 +15,7 @@ export const idExport = {
     timezone: 'Zona waktu',
     note: 'Catatan',
     noteText:
-      'Hari kerja yang belum selesai bersifat sementara. Angka penjualan adalah catatan BA; verifikasi Guardian membatasi klaim, tidak membuktikannya.',
+      'Hari kerja yang belum selesai bersifat sementara. Angka penjualan adalah catatan DA; verifikasi Guardian membatasi klaim, tidak membuktikannya.',
     contents: 'Isi berkas (lembar)',
     rows: 'Jumlah baris',
   },
@@ -23,7 +23,7 @@ export const idExport = {
     traffic: 'Data traffic',
     stockVisits: 'Stok toko (SPV)',
     shifts: 'Hari kerja',
-    dailyStock: 'Stok harian BA',
+    dailyStock: 'Stok harian DA',
     customers: 'Pelanggan',
     users: 'Pengguna',
     outlets: 'Outlet',
@@ -35,7 +35,7 @@ export const idExport = {
   },
   h: {
     date: 'Tanggal kerja',
-    ba: 'BA',
+    ba: 'DA',
     outlet: 'Outlet',
     guardianName: 'Nama Guardian',
     region: 'Wilayah',
@@ -57,11 +57,11 @@ export const idExport = {
     approached: 'Di-approach',
     browsing: 'Melihat-lihat',
     storeTx: 'Transaksi Uriage menurut kasir',
-    uriageTx: 'Transaksi Uriage menurut catatan BA (hari itu)',
+    uriageTx: 'Transaksi Uriage menurut catatan DA (hari itu)',
     note: 'Catatan',
-    stockOutNote: 'Lama stok kosong (kata BA)',
-    competitorActivity: 'Aktivitas kompetitor (kata BA)',
-    competitorTags: 'Aktivitas kompetitor (pilihan BA)',
+    stockOutNote: 'Lama stok kosong (kata DA)',
+    competitorActivity: 'Aktivitas kompetitor (kata DA)',
+    competitorTags: 'Aktivitas kompetitor (pilihan DA)',
     // stock visits
     qty: 'Sisa di rak',
     low: 'Menipis',
@@ -164,7 +164,7 @@ export const idExport = {
       },
       'data-traffic': {
         title: 'Data traffic',
-        body: 'Datang, di-approach, melihat-lihat, dengan semua versi isian BA.',
+        body: 'Datang, di-approach, melihat-lihat, dengan semua versi isian DA.',
       },
       'stok-toko': {
         title: 'Stok toko (SPV)',
@@ -172,10 +172,10 @@ export const idExport = {
       },
       'hari-kerja': {
         title: 'Hari kerja',
-        body: 'Tiap hari kerja BA: outlet, jam buka dan tutup, unit dan transaksi.',
+        body: 'Tiap hari kerja DA: outlet, jam buka dan tutup, unit dan transaksi.',
       },
       'stok-harian': {
-        title: 'Stok harian BA',
+        title: 'Stok harian DA',
         body: 'Hitungan stok awal dan akhir tiap hari kerja per produk.',
       },
       scorecard: {
@@ -194,7 +194,7 @@ export const idExport = {
         title: 'Klasifikasi toko',
         body: 'Kelas tiap toko, aturan yang cocok, dan nilai tiap variabel. Selalu lengkap.',
       },
-      'ranking-ba': { title: 'Peringkat BA', body: 'Unit dan transaksi per BA.' },
+      'ranking-ba': { title: 'Peringkat DA', body: 'Unit dan transaksi per DA.' },
       'ranking-outlet': { title: 'Peringkat outlet', body: 'Unit dan transaksi per outlet.' },
       'ranking-region': { title: 'Peringkat wilayah', body: 'Unit dan transaksi per wilayah.' },
       'ranking-produk': { title: 'Produk terlaris', body: '50 produk dengan unit terbanyak.' },

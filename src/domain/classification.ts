@@ -2,7 +2,7 @@
  * Store classification (D127): a store belongs to a class (S, A, B, C or whatever the Manager
  * defines) according to rules the Manager writes. The rules compare VARIABLES of the store, which
  * are also the Manager's to define: a number typed in by hand (the mall, the sales in a day), or one
- * the system measures (the average visitors of the BA's Data Traffic, the units sold per day, the
+ * the system measures (the average visitors of the DA's Data Traffic, the units sold per day, the
  * score of the last scorecard). The engine is pure: it knows nothing of the database.
  */
 
@@ -267,7 +267,7 @@ export function variableKeyFromLabel(label: string): string {
 export const BUILTIN_VARIABLES: StoreVariableDef[] = [
   {
     key: 'traffic_pengunjung_rata',
-    label: 'Rata-rata pengunjung toko per hari (Data Traffic BA)',
+    label: 'Rata-rata pengunjung toko per hari (Data Traffic DA)',
     kind: 'NUMBER',
     unit: 'orang per hari',
     choices: [],

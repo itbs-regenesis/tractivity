@@ -141,7 +141,7 @@ describe('Masuk rows', () => {
     const result = plan(row({ transactions: 4, sold: [1, 0, 0] }));
     expect(result.shifts[0]?.flags).toContain('TRANSAKSI_LEBIH_BANYAK_DARI_UNIT');
     expect(result.shifts[0]?.sold).toHaveLength(1);
-    expect(result.shifts[0]?.traffic?.note).toContain('transaksi dilaporkan BA 4');
+    expect(result.shifts[0]?.traffic?.note).toContain('transaksi dilaporkan DA 4');
   });
 
   it('writes no traffic report when a count is text, and keeps the shift', () => {
@@ -171,7 +171,7 @@ describe('Masuk rows', () => {
     expect(result.shifts[0]?.late).toBe(true);
   });
 
-  it('skips a BA or a store that the mapping does not accept', () => {
+  it('skips a DA or a store that the mapping does not accept', () => {
     const result = plan(row({ name: 'Orang Lain' }), row({ store: 'Mall C', name: 'Dessy' }));
     expect(result.shifts).toHaveLength(0);
     expect(result.outcomes.map((o) => o.outcome)).toEqual(['DILEWATI', 'DILEWATI']);
@@ -185,7 +185,7 @@ describe('Masuk rows', () => {
 });
 
 describe('collisions and days off', () => {
-  it('keeps the later submission for the same BA and day', () => {
+  it('keeps the later submission for the same DA and day', () => {
     const result = plan(
       row({ at: '2026-11-10T18:00:00', sold: [1, 0, 0] }),
       row({ at: '2026-11-10T21:00:00', sold: [3, 0, 0] }),
@@ -195,7 +195,7 @@ describe('collisions and days off', () => {
     expect(result.outcomes.filter((o) => o.outcome === 'DIGANTIKAN')).toHaveLength(1);
   });
 
-  it('keeps one shift per outlet and day across BAs', () => {
+  it('keeps one shift per outlet and day across DA', () => {
     const result = plan(
       row({ name: 'Bobby', at: '2026-11-10T18:00:00' }),
       row({ name: 'Dessy', at: '2026-11-10T21:00:00' }),
@@ -216,14 +216,14 @@ describe('collisions and days off', () => {
     expect(result.outcomes[0]?.flags).toContain('LIBUR_TAPI_ADA_TOKO');
   });
 
-  it('lets a Masuk row win over an OFF row of the same BA and day', () => {
+  it('lets a Masuk row win over an OFF row of the same DA and day', () => {
     const result = plan(row({}), row({ attendance: 'OFF - Sakit / Libur / izin', store: null }));
     expect(result.shifts).toHaveLength(1);
     expect(result.offDays).toHaveLength(0);
     expect(result.outcomes.find((o) => o.outcome === 'KONFLIK')).toBeTruthy();
   });
 
-  it('keeps one OFF row for the same BA and day', () => {
+  it('keeps one OFF row for the same DA and day', () => {
     const off = { attendance: 'OFF - Sakit / Libur / izin', store: null } as const;
     const result = plan(row(off), row({ ...off, at: '2026-11-10T21:00:00' }));
     expect(result.offDays).toHaveLength(1);

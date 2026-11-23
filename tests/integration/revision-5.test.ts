@@ -98,7 +98,7 @@ describe('deliveries and transfers of stock', () => {
     await expectDbError(() => appSql`delete from stock_movements`);
   });
 
-  it('refuse a transfer to the same store, a delivery with a source, an unknown store, and a BA', async () => {
+  it('refuse a transfer to the same store, a delivery with a source, an unknown store, and a DA', async () => {
     const w = await world();
     const cookie = await sessionCookie(db, w.spv);
     const [p1] = w.productIds as [string];

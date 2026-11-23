@@ -70,7 +70,7 @@ export const targets = pgTable(
     weight: integer().notNull().default(1),
     /** Cap, in percent, on the attainment used by the combined score. Display stays uncapped. */
     capPct: integer().notNull().default(100),
-    /** Scale the target down by the BA's non working days in the period. */
+    /** Scale the target down by the DA's non working days in the period. */
     proportional: boolean().notNull().default(false),
     /** The date range of a RANGE period KPI. Null for daily, weekly and monthly KPIs. */
     rangeStart: day(),

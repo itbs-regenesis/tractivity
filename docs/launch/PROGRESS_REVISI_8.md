@@ -104,3 +104,36 @@ CSV rule (`field: 'name'`), updated to `nama_guardian` and re-run green; all oth
 New tests: `migration-0008.test.ts` (3), `naming-layer.test.ts` (10), `master-names.test.ts` (14 unit), extra CSV cases in
 `imports.test.ts`.
 Committed as "R1: naming layer".
+
+## R2. Terminology (BA becomes DA)
+
+### Done
+
+- `src/lib/role-labels.ts` (`DA_TERM`, `ROLE_LABELS`, `ROLE_SHORT_LABELS`); the account role labels read from it.
+- A scripted pass over string literals, JSX text and prose comments (never identifiers) in `src/lib/i18n`, `src/components`, `src/app`
+  (including the OpenAPI route summaries), `src/server`, `src/domain`, `scripts` and `tests`; Markdown pass over
+  `PANDUAN_PENGGUNA.md`, `QA_TEST_PLAN.md`, `README.md`, `DEPLOY.md`, `DEPLOY_CEPAT.md`, `TESTING.md`; the QA sheet script was
+  transformed and `pnpm qa:sheet` regenerated the sheet and its Markdown.
+- Push notification texts (`id-notify.ts`), export headers (`id-export.ts`, `exports-rev4.ts`), the default void reason ("Dibatalkan oleh
+  DA"), the importer's report texts and the QA seed messages now say DA. Tests that asserted the old texts were updated.
+- `check:rules` rules `no-beauty-advisor` and `no-standalone-ba` with unit tests (`tests/unit/check-rules.test.ts`).
+- `docs/openapi.json` regenerated.
+
+### Review of the repository wide search
+
+| Hit | Decision |
+|---|---|
+| `Beauty Advisor`, `Brand Ambassador` | None left in `src` (the old account role label "Brand Ambassador" became "Derma Advisor") |
+| `Dermo Advisor` | Left only where it quotes the Google Form header text that the history importer matches (tests and `scripts/lib/history-xlsx.ts` headings in the importer report) and in `docs/launch` documents, which describe the form by its real name |
+| `Dermo` in `source: 'dermo-advisor'` | Stored audit identifier of the importer, not read by people. Left |
+| Role code `'BA'`, `ba_id`, `/ba/...`, `BA_OUTLET`, `ba-ranking` route, cookie and storage keys, offline queue | Internal identifiers, unchanged by design (D150) |
+| `COVERAGE BA`, `NAMA BA` | Headers of the owner's Excel files, matched by text. Left |
+| Postgres trigger message "only a user with role BA" | Database text from migration 0000 to 0002, not user facing |
+| `SPEC.md`, `REPORT_*`, `PROGRESS.md`, `DECISIONS.md` (up to D148) | Historical records. Left |
+| `docs/Pre-Launch/*.pdf` | Owner's PDFs, not touched |
+
+### Things the pass could not decide by itself (checked by hand)
+
+- Exact strings `'BA'` used as column titles: `master-screen.tsx` header changed to `DA`. `scopeName.BA` and `scope.BA` values are 'DA' / 'Per DA'.
+- Existing database rows that hold the old wording: the built in classification variable label (refreshed in R6). Test accounts named
+  "BA Admin" exist only as flagged demo data and are removed by `seed:production`.

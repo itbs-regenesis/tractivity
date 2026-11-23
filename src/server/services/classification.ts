@@ -387,7 +387,7 @@ export async function computeStoreValues(
     }
   }
 
-  // measured: visitors per day from the BA's Data Traffic (newest revision of each day)
+  // measured: visitors per day from the DA's Data Traffic (newest revision of each day)
   for (const variable of active.filter((v) => v.source === 'TRAFFIC_VISITORS_AVG')) {
     const from = addDays(today, -(variable.sourceConfig.days ?? 30));
     const rows = await db

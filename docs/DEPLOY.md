@@ -8,7 +8,7 @@
 > `103.168.189.123`, buka TCP 80 dan 443, `COMPOSE_PROFILES=caddy`, `TRUSTED_PROXY=caddy`. Bagian 0 dan 5 (CGNAT dan Cloudflare Tunnel) tidak diperlukan.
 
 Panduan ini membawa Anda dari server Ubuntu kosong sampai aplikasi bisa dibuka lewat HTTPS dari
-tablet BA. Semua langkah bisa diikuti tanpa membuka berkas lain. Waktu yang dibutuhkan: sekitar
+tablet DA. Semua langkah bisa diikuti tanpa membuka berkas lain. Waktu yang dibutuhkan: sekitar
 satu sampai dua jam, belum termasuk menunggu domain aktif.
 
 Yang Anda pasang:
@@ -299,7 +299,7 @@ Semua data di aplikasi yang baru dipasang kosong. **Jangan** menjalankan `seed:d
 
 Untuk pilot, semuanya dimuat sekaligus dari berkas Excel pemilik (lembar `COVERAGE BA`), lewat pengimpor
 dan layanan yang sama dengan layar, sehingga tercatat di *Log audit*: 31 SKU dan pengaturan bawaan, wilayah
-dan outlet, akun BA, Manager (Ari Sulistianti) dan SPV (nama sementara "John Doe"; ganti di halaman
+dan outlet, akun DA, Manager (Ari Sulistianti) dan SPV (nama sementara "John Doe"; ganti di halaman
 *Pengguna* setelah nama aslinya diketahui). Penjualan tetap kosong. Langkah 8 (membuat Manager pertama)
 tidak perlu lagi, karena Manager dibuat di sini. Basis data harus **tanpa data demo**: perintah menolak
 berjalan bila ada.
@@ -335,9 +335,9 @@ Masuk sebagai Manager, lalu berurutan:
 
    Kolom CSV: `range,name,channel,rrp_idr` (wajib), `barcode_ean,serial_unique,is_active,sort_order`
    (opsional). Impor berulang aman: sel kosong tidak menghapus data.
-3. **Daftar toko dan BA dari berkas Excel** (bila Anda punya berkas "List toko" dengan lembar
+3. **Daftar toko dan DA dari berkas Excel** (bila Anda punya berkas "List toko" dengan lembar
    `COVERAGE BA`): salin berkasnya ke server, lalu jalankan pemeriksaan dan penyimpanan. Wilayah,
-   outlet dan akun BA terbuat sekaligus, kata sandi sementara tampil sekali:
+   outlet dan akun DA terbuat sekaligus, kata sandi sementara tampil sekali:
 
    ```bash
    dc run --rm -v "$PWD/LIST-TOKO.xlsx:/tmp/toko.xlsx:ro" tools node_modules/.bin/tsx scripts/import-master.ts /tmp/toko.xlsx
@@ -349,13 +349,13 @@ Masuk sebagai Manager, lalu berurutan:
 3b. **Data master, Wilayah**: tambah satu per satu, atau impor CSV dengan kolom `name`.
 4. **Data master, Outlet**: impor CSV dengan kolom `region,name,city` (wajib) dan
    `opens_at,closes_at,is_active` (opsional, jam `HH:MM`). Nama wilayah harus sudah ada.
-5. **Pengguna**: impor BA dari CSV dengan kolom `username,full_name,region` (wajib) dan
-   `email,phone`. Aplikasi menampilkan **kata sandi sementara tiap BA satu kali**. Catat atau cetak
-   dan bagikan langsung ke tiap BA. Setiap BA wajib mengganti kata sandi saat masuk pertama kali.
+5. **Pengguna**: impor DA dari CSV dengan kolom `username,full_name,region` (wajib) dan
+   `email,phone`. Aplikasi menampilkan **kata sandi sementara tiap DA satu kali**. Catat atau cetak
+   dan bagikan langsung ke tiap DA. Setiap DA wajib mengganti kata sandi saat masuk pertama kali.
    Tambahkan SPV dan Manager dari tombol *Akun baru* (hanya Manager yang boleh).
-6. **KPI dan target**: buat KPI, lalu target (bisa untuk semua BA, satu wilayah, satu outlet, atau
-   satu BA). Lihat `docs/PANDUAN_PENGGUNA.md`.
-7. **Hari libur**: tandai libur nasional dan cuti BA agar target proporsional adil.
+6. **KPI dan target**: buat KPI, lalu target (bisa untuk semua DA, satu wilayah, satu outlet, atau
+   satu DA). Lihat `docs/PANDUAN_PENGGUNA.md`.
+7. **Hari libur**: tandai libur nasional dan cuti DA agar target proporsional adil.
 
 Setiap tahap bisa diperiksa dulu ("Periksa") sebelum disimpan, dan semua perubahan masuk *Log audit*.
 
@@ -409,7 +409,7 @@ bash docker/ops/restore.sh backups/tractivity_20261027_020000.dump
 
 Skrip meminta Anda mengetik `RESTORE`, menghentikan aplikasi, membuat basis data baru, memulihkan
 isinya, menerapkan migrasi yang lebih baru bila ada, dan menyalakan aplikasi lagi. Data sesudah
-waktu cadangan tidak ikut: BA dapat mengirim ulang catatan yang masih ada di tablet mereka
+waktu cadangan tidak ikut: DA dapat mengirim ulang catatan yang masih ada di tablet mereka
 (antrean offline), dan Manager menambah yang terlewat dari layar *Penjualan*.
 
 Pindah ke mesin baru: ulangi bagian 1 sampai 5 (pakai `.env` yang sama persis), jalankan
@@ -423,7 +423,7 @@ bash docker/ops/update.sh --pull        # tanpa --pull bila kode sudah Anda sali
 
 Skrip melakukan, berurutan: cadangan, membangun gambar baru, **migrasi**, mulai ulang, lalu menunggu
 aplikasi *ready*. Bila migrasi gagal, aplikasi lama tetap berjalan dan cadangan dari langkah 1 siap
-dipakai. Lakukan di luar jam kerja BA (biasanya cukup beberapa menit).
+dipakai. Lakukan di luar jam kerja DA (biasanya cukup beberapa menit).
 
 ### 11a. Naik ke Revisi 4 di server pilot yang sudah berisi data
 
@@ -471,7 +471,7 @@ perlu alamat publik tambahan. Tanpa internet keluar, aplikasi tetap berjalan; ha
 3. Tiap pengguna mengaktifkannya sendiri di **Akun, Notifikasi** (atau lewat ajakan di layar awal). Tanpa kunci, kartu itu berkata
    notifikasi belum disiapkan.
 4. Jangan mengganti kunci tanpa alasan: semua perangkat harus berlangganan lagi (ajakan muncul sekali lagi).
-5. Yang dikirim: BA, pengingat mulai kerja 10 menit sebelum shift dan pengingat tutup hari; SPV dan Manager, BA belum mulai kerja,
+5. Yang dikirim: DA, pengingat mulai kerja 10 menit sebelum shift dan pengingat tutup hari; SPV dan Manager, DA belum mulai kerja,
    temuan baru (Perlu dilihat), dan scorecard di bawah 50 persen. Data contoh hanya memicu notifikasi ke akun contoh.
 6. Di iPhone dan iPad, notifikasi hanya bekerja setelah aplikasi ditambahkan ke Layar Utama (iOS 16.4 atau lebih baru).
 7. `NOTIFY_JOB=off` di `.env` mematikan pengecekan tiap menit (tetap bisa dikirim lewat tombol uji).
@@ -512,7 +512,7 @@ df -h /                            # sisa disk (cadangan dan basis data tumbuh)
 - **Pembatas laju**: 900 permintaan per menit per alamat, 60 per menit dari satu alamat tanpa sesi,
   120 perubahan per menit per pengguna, 8 unduhan, 120 kueri dasbor dan 6 unggahan Guardian per menit per
   pengguna. Penghitungnya di memori proses `app` (lihat `docs/SCALING.md`). Orang yang kena batas melihat
-  pemberitahuan dengan hitung mundur dan tombolnya nonaktif sementara; catatan BA yang belum terkirim
+  pemberitahuan dengan hitung mundur dan tombolnya nonaktif sementara; catatan DA yang belum terkirim
   tidak hilang.
 - **Mengganti kata sandi basis data**: ubah di `.env`, lalu di dalam PostgreSQL:
 
@@ -543,7 +543,7 @@ dasbor di bawah 50 ms, ekspor setahun di bawah 2 detik, memori `app` sekitar 300
 | Tunnel *Healthy* tetapi halaman 502 | Aplikasi belum siap: `dc ps`, `curl localhost:3000/api/ready`, `dc logs app` |
 | `/api/ready` menjawab `not_ready` dengan `migrations: pending` | Migrasi belum jalan: `dc run --rm migrate` lalu `dc up -d` |
 | Masuk berhasil tetapi permintaan ditolak (`CSRF_REJECTED`) | `APP_URL` di `.env` tidak sama persis dengan alamat yang diketik di peramban (cek `https`, huruf, tanpa garis miring di akhir). Ubah, lalu `dc up -d` |
-| BA tidak bisa masuk, "Terlalu banyak percobaan" | Tunggu 15 menit, atau Manager *Reset kata sandi* di halaman *Pengguna* |
+| DA tidak bisa masuk, "Terlalu banyak percobaan" | Tunggu 15 menit, atau Manager *Reset kata sandi* di halaman *Pengguna* |
 | Layar putih setelah pembaruan | Peramban memakai berkas lama. Tutup aplikasi sepenuhnya dan buka lagi, atau hapus data situs |
 | Aplikasi lambat atau error setelah beberapa minggu | `df -h /` (disk penuh?), `dc logs --tail 100 app`, `docker stats` |
 | `dc` tidak dikenal | Jalankan `source ~/.bashrc`, atau tulis perintah lengkapnya |

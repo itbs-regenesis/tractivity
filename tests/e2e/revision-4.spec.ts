@@ -231,7 +231,7 @@ test.describe('store classification builder', () => {
 test.describe('work shift and the two Data Traffic notes', () => {
   test.describe.configure({ mode: 'serial' });
 
-  test('the BA must choose a shift; the notes reach the Manager', async ({
+  test('the DA must choose a shift; the notes reach the Manager', async ({
     page,
     context,
   }, info) => {
@@ -347,7 +347,7 @@ test.describe('Superadmin', () => {
     await dialog.getByRole('button', { name: 'Simpan kata sandi' }).click();
     await expect(page.getByText(/Kata sandi diatur/).first()).toBeVisible();
 
-    // the BA signs in with it, and has to choose their own at once
+    // the DA signs in with it, and has to choose their own at once
     const other = await browser.newContext({ baseURL: info.project.use.baseURL as string });
     const second = await other.newPage();
     await loginViaForm(second, accountFor(info, 'baHandover'), 'Kunci-Hijau-Baru-77');

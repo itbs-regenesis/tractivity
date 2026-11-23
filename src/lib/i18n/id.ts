@@ -1,18 +1,19 @@
 import type { ErrorCode } from '@/domain/errors';
 import { BRAND } from '@/lib/brand';
+import { ROLE_LABELS } from '@/lib/role-labels';
 import { idBa } from './id-ba';
 import { idConfirm } from './id-confirm';
 
 /**
  * Single source of all user visible text (Indonesian). No string literals in components.
- * BA screens use "kamu"; Manager and SPV screens use the neutral form.
+ * DA screens use "kamu"; Manager and SPV screens use the neutral form.
  */
 export const id = {
   app: {
     name: BRAND.name,
     shortName: BRAND.name,
     tagline: BRAND.subtitle,
-    description: `${BRAND.name}, ${BRAND.subtitle}: pantau produktivitas Brand Ambassador Uriage di outlet Guardian.`,
+    description: `${BRAND.name}, ${BRAND.subtitle}: pantau produktivitas Derma Advisor Uriage di outlet Guardian.`,
   },
 
   errorPages: {
@@ -213,7 +214,7 @@ export const id = {
     CSRF_REJECTED: 'Permintaan ditolak karena asalnya tidak dikenali.',
     NO_REGION: 'Akun kamu belum punya wilayah. Hubungi atasan kamu.',
     OUTLET_NOT_ALLOWED: 'Outlet ini bukan di wilayah kamu atau sudah tidak aktif.',
-    OUTLET_TAKEN: 'Outlet ini sudah dipakai BA lain hari ini.',
+    OUTLET_TAKEN: 'Outlet ini sudah dipakai DA lain hari ini.',
     SHIFT_EXISTS: 'Kamu sudah memulai hari kerja ini.',
     SHIFT_NOT_OPEN: 'Mulai hari kerja dulu dengan menghitung stok awal.',
     SHIFT_CLOSED: 'Hari kerja ini sudah ditutup. Hubungi Manager untuk koreksi.',
@@ -355,7 +356,7 @@ export const id = {
   account: {
     title: 'Akun',
     profile: 'Profil',
-    role: { SUPERADMIN: 'Superadmin', MANAGER: 'Manager', SPV: 'SPV', BA: 'Brand Ambassador' },
+    role: ROLE_LABELS,
     roleLabel: 'Peran',
     username: 'Nama pengguna',
     security: 'Keamanan',
@@ -373,7 +374,7 @@ export const id = {
     csv: 'Unduh CSV',
     xlsx: 'Unduh Excel',
     names: {
-      rankingBa: 'Peringkat BA',
+      rankingBa: 'Peringkat DA',
       rankingOutlet: 'Peringkat outlet',
       rankingRegion: 'Peringkat wilayah',
       rankingProduct: 'Produk terlaris',
@@ -381,7 +382,7 @@ export const id = {
     },
     headers: {
       rank: 'Peringkat',
-      ba: 'BA',
+      ba: 'DA',
       outlet: 'Outlet',
       region: 'Wilayah',
       product: 'Produk',
@@ -390,7 +391,7 @@ export const id = {
       transactions: 'Transaksi',
       activeDays: 'Hari aktif',
       unitsPerDay: 'Unit per hari aktif',
-      activeBas: 'BA aktif',
+      activeBas: 'DA aktif',
       date: 'Tanggal',
       time: 'Waktu',
       qty: 'Qty',
@@ -401,7 +402,7 @@ export const id = {
     },
   },
 
-  // Names of the fixed KPI building blocks, shared by the BA and the dashboard.
+  // Names of the fixed KPI building blocks, shared by the DA and the dashboard.
   kpi: {
     metric: {
       unit_terjual: 'Unit terjual',
@@ -426,10 +427,10 @@ export const id = {
     },
     period: { DAILY: 'Harian', WEEKLY: 'Mingguan', MONTHLY: 'Bulanan', RANGE: 'Rentang tanggal' },
     scope: {
-      ALL: 'Semua BA',
+      ALL: 'Semua DA',
       OUTLET: 'Per outlet',
-      BA: 'Per BA',
-      BA_OUTLET: 'BA di outlet tertentu',
+      BA: 'Per DA',
+      BA_OUTLET: 'DA di outlet tertentu',
     },
     status: { red: 'Merah', yellow: 'Kuning', green: 'Hijau' },
   },
@@ -461,7 +462,7 @@ export const id = {
       'Periode rentang tanggal tidak bisa ditukar dengan periode lain. Buat KPI baru.',
     range_required: 'Isi rentang tanggal untuk KPI rentang.',
     range_not_allowed: 'Rentang tanggal hanya untuk KPI dengan periode rentang.',
-    unknown_or_not_a_ba: 'Ada akun yang bukan BA atau tidak ada.',
+    unknown_or_not_a_ba: 'Ada akun yang bukan DA atau tidak ada.',
     unknown: 'Pilihan tidak dikenal.',
     too_many: 'Terlalu banyak tujuan sekaligus (maksimal 200).',
     before_from: 'Tanggal akhir harus sama atau setelah tanggal awal.',

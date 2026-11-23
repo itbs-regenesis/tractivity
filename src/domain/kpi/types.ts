@@ -32,7 +32,7 @@ export type TargetVersion = {
   validTo: BusinessDate | null;
 };
 
-/** Units sold by one BA at one outlet of one product on one day (voided sales left out). */
+/** Units sold by one DA at one outlet of one product on one day (voided sales left out). */
 export type UnitFact = {
   date: BusinessDate;
   baId: string;
@@ -42,7 +42,7 @@ export type UnitFact = {
   qty: number;
 };
 
-/** Number of sales (customers) of one BA at one outlet on one day (voided sales left out). */
+/** Number of sales (customers) of one DA at one outlet on one day (voided sales left out). */
 export type TransactionFact = {
   date: BusinessDate;
   baId: string;

@@ -229,7 +229,7 @@ async function insertSale(
 }
 
 /**
- * Records one customer's purchase for the signed in BA. The server decides which work day it
+ * Records one customer's purchase for the signed in DA. The server decides which work day it
  * belongs to (from the event time) and refuses when that day was not opened or is already closed.
  * Idempotent on the client id: a retry returns the sale that already exists.
  */
@@ -313,7 +313,7 @@ function managerEventTime(businessDate: string, now: Date): Date {
     : new Date(startOfBusinessDate(businessDate as never).getTime() + 12 * 60 * 60 * 1000);
 }
 
-/** Manager only: adds a sale to a BA's work day, open or closed, with a reason. */
+/** Manager only: adds a sale to a DA's work day, open or closed, with a reason. */
 export async function createSaleForShift(
   db: Db,
   context: RequestContext,
@@ -356,7 +356,7 @@ export async function createSaleForShift(
 }
 
 /**
- * Voids a sale. A BA can void their own sale on the day it belongs to: without a reason inside the
+ * Voids a sale. A DA can void their own sale on the day it belongs to: without a reason inside the
  * cancel window, with one after it. A Manager can void any sale, always with a reason.
  */
 export async function voidSale(
@@ -389,7 +389,7 @@ export async function voidSale(
         fields: [{ path: 'reason', message: 'required' }],
       });
     }
-    const text = reason ?? 'Dibatalkan oleh BA';
+    const text = reason ?? 'Dibatalkan oleh DA';
     await tx
       .update(sales)
       .set({ voidedAt: now, voidReason: text, voidedBy: actor.id })

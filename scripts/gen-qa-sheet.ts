@@ -17,7 +17,7 @@ type Case = {
 const AREAS = {
   AK: 'Akses dan akun',
   PW: 'Perangkat dan aplikasi',
-  BA: 'BA: hari kerja dan penjualan',
+  BA: 'DA: hari kerja dan penjualan',
   SP: 'SPV',
   MG: 'Manager: pengelolaan',
   DT: 'Data, laporan dan ekspor',
@@ -43,7 +43,7 @@ const RAW: Array<[Key, Case]> = [
   // ---- AK
   C(
     'AK',
-    'BA (tablet)',
+    'DA (tablet)',
     'Masuk pertama dengan kata sandi sementara',
     '1. Buka https://tractivity.regenesis.co.id. 2. Masuk dengan nama pengguna (misal nino) dan kata sandi sementara dari Manager.',
     'Masuk berhasil lalu langsung diminta mengganti kata sandi (kata sandi saat ini, baru, ulangi). Halaman lain tidak bisa dibuka sebelum diganti.',
@@ -54,7 +54,7 @@ const RAW: Array<[Key, Case]> = [
     'BA',
     'Ganti kata sandi: aturan',
     'Isi kata sandi baru yang pendek (misal "pendek"). Lalu isi yang valid (minimal 10 karakter).',
-    'Yang pendek ditolak dengan pesan jelas. Yang valid diterima dan BA masuk ke Hari Ini.',
+    'Yang pendek ditolak dengan pesan jelas. Yang valid diterima dan DA masuk ke Hari Ini.',
     'Tinggi',
   ),
   C(
@@ -126,7 +126,7 @@ const RAW: Array<[Key, Case]> = [
     'Semua',
     'Sesi habis',
     'Biarkan aplikasi terbuka tanpa aktivitas lama (atau hapus cookie dari peramban lain), lalu lakukan tindakan.',
-    'Muncul pemberitahuan sesi berakhir dan diarahkan masuk lagi; data yang belum terkirim di tablet BA tidak hilang.',
+    'Muncul pemberitahuan sesi berakhir dan diarahkan masuk lagi; data yang belum terkirim di tablet DA tidak hilang.',
     'Tinggi',
   ),
   C(
@@ -141,15 +141,15 @@ const RAW: Array<[Key, Case]> = [
     'AK',
     'Manager',
     'Reset kata sandi dan reset 2FA',
-    'Di Pengguna: reset kata sandi seorang BA lalu minta BA itu masuk. Untuk akun staf coba Reset 2FA.',
-    'Kata sandi sementara tampil sekali, ada tombol Salin petunjuk login. BA wajib menggantinya. Semua perangkat lama akun itu keluar.',
+    'Di Pengguna: reset kata sandi seorang DA lalu minta DA itu masuk. Untuk akun staf coba Reset 2FA.',
+    'Kata sandi sementara tampil sekali, ada tombol Salin petunjuk login. DA wajib menggantinya. Semua perangkat lama akun itu keluar.',
     'Tinggi',
   ),
 
   // ---- PW
   C(
     'PW',
-    'BA (tablet Android)',
+    'DA (tablet Android)',
     'Pasang aplikasi di layar utama',
     'Di Chrome, menu titik tiga, pilih Instal aplikasi (atau Tambahkan ke layar utama). Buka dari ikon.',
     'Aplikasi terbuka layar penuh dengan nama Tractivity dan ikon burung hijau. Tema dan login tetap berfungsi.',
@@ -180,12 +180,12 @@ const RAW: Array<[Key, Case]> = [
     'Sedang',
   ),
 
-  // ---- BA
+  // ---- DA
   C(
     'BA',
-    'BA (nino)',
+    'DA (nino)',
     'Layar Hari Ini sebelum mulai',
-    'Masuk sebagai BA yang belum membuka hari.',
+    'Masuk sebagai DA yang belum membuka hari.',
     'Sapaan nama, tanggal hari ini, tombol "Mulai hari kerja". Menu Jual menjelaskan harus mulai hari kerja dulu.',
     'Tinggi',
   ),
@@ -194,7 +194,7 @@ const RAW: Array<[Key, Case]> = [
     'BA',
     'Pilihan outlet hanya di wilayahnya',
     'Buka Mulai hari kerja.',
-    'Hanya outlet di wilayah BA itu yang tampil (Nino: outlet BOGOR). Tombol Hitung stok awal mati sampai outlet dipilih.',
+    'Hanya outlet di wilayah DA itu yang tampil (Nino: outlet BOGOR). Tombol Hitung stok awal mati sampai outlet dipilih.',
     'Kritis',
   ),
   C(
@@ -208,9 +208,9 @@ const RAW: Array<[Key, Case]> = [
   C(
     'BA',
     'BA',
-    'Satu outlet satu BA per hari',
-    'BA kedua (di wilayah yang sama bila ada) mencoba membuka outlet yang sama pada hari yang sama.',
-    'Ditolak dengan pesan jelas; satu BA juga tidak bisa membuka dua outlet pada satu hari.',
+    'Satu outlet satu DA per hari',
+    'DA kedua (di wilayah yang sama bila ada) mencoba membuka outlet yang sama pada hari yang sama.',
+    'Ditolak dengan pesan jelas; satu DA juga tidak bisa membuka dua outlet pada satu hari.',
     'Tinggi',
   ),
   C(
@@ -250,7 +250,7 @@ const RAW: Array<[Key, Case]> = [
     'BA',
     'Koreksi penjualan hari ini dari Riwayat',
     'Buka Riwayat, pilih hari ini, batalkan penjualan milik sendiri.',
-    'Bisa untuk hari ini saja dan hanya milik sendiri. Hari sebelumnya tidak bisa dikoreksi BA (hubungi Manager).',
+    'Bisa untuk hari ini saja dan hanya milik sendiri. Hari sebelumnya tidak bisa dikoreksi DA (hubungi Manager).',
     'Tinggi',
   ),
   C(
@@ -290,7 +290,7 @@ const RAW: Array<[Key, Case]> = [
     'BA',
     'Riwayat',
     'Buka Riwayat.',
-    'Daftar hari kerja sebelumnya dengan ringkasan; tidak menampilkan data BA lain.',
+    'Daftar hari kerja sebelumnya dengan ringkasan; tidak menampilkan data DA lain.',
     'Sedang',
   ),
   C(
@@ -306,7 +306,7 @@ const RAW: Array<[Key, Case]> = [
     'BA',
     'Lupa menutup hari',
     'Biarkan satu hari tidak ditutup sampai besok.',
-    'Hari berikutnya ada pemberitahuan; Manager atau SPV melihatnya di Perlu dilihat dan Manager bisa menutup atas nama BA.',
+    'Hari berikutnya ada pemberitahuan; Manager atau SPV melihatnya di Perlu dilihat dan Manager bisa menutup atas nama DA.',
     'Sedang',
   ),
 
@@ -330,9 +330,9 @@ const RAW: Array<[Key, Case]> = [
   C(
     'SP',
     'SPV',
-    'Akun: hanya BA',
+    'Akun: hanya DA',
     'Di Pengguna coba membuat akun. Pilihan peran.',
-    'Hanya bisa membuat dan mengubah akun BA; tidak bisa menjadikan siapa pun Manager atau SPV, dan tidak bisa mengubah akun Manager atau SPV.',
+    'Hanya bisa membuat dan mengubah akun DA; tidak bisa menjadikan siapa pun Manager atau SPV, dan tidak bisa mengubah akun Manager atau SPV.',
     'Kritis',
   ),
   C(
@@ -358,15 +358,15 @@ const RAW: Array<[Key, Case]> = [
     'Manager',
     'Langkah awal di Ringkasan',
     'Buka Ringkasan pertama kali.',
-    'Panel Langkah awal: Buat KPI dan target, BA masuk pertama kali (x dari 4), Penjualan pertama. Langkah selesai bertanda centang; panel hilang bila semua selesai.',
+    'Panel Langkah awal: Buat KPI dan target, DA masuk pertama kali (x dari 4), Penjualan pertama. Langkah selesai bertanda centang; panel hilang bila semua selesai.',
     'Sedang',
   ),
   C(
     'MG',
     'Manager',
     'Buat KPI dan target',
-    'KPI dan target, KPI baru: pilih metrik dan periode, simpan (muncul pertanyaan konfirmasi). Tambah target untuk semua BA, lalu satu target khusus satu BA.',
-    'KPI tampil Aktif dengan tanggal mulai. Target khusus BA mengalahkan target semua BA. Perubahan berlaku mulai tanggal yang dipilih, periode lalu tidak berubah. Riwayat versi tersedia.',
+    'KPI dan target, KPI baru: pilih metrik dan periode, simpan (muncul pertanyaan konfirmasi). Tambah target untuk semua DA, lalu satu target khusus satu DA.',
+    'KPI tampil Aktif dengan tanggal mulai. Target khusus DA mengalahkan target semua DA. Perubahan berlaku mulai tanggal yang dipilih, periode lalu tidak berubah. Riwayat versi tersedia.',
     'Kritis',
   ),
   C(
@@ -374,14 +374,14 @@ const RAW: Array<[Key, Case]> = [
     'Manager',
     'Halaman Capaian',
     'Setelah ada penjualan dan KPI, buka Capaian dan ganti periode, bulan, wilayah, urutan.',
-    'Skor tiap BA dan status (merah di bawah 70 persen, hijau mulai 100 persen, kuning di antaranya) dengan ikon dan kata. Rincian per KPI terbuka.',
+    'Skor tiap DA dan status (merah di bawah 70 persen, hijau mulai 100 persen, kuning di antaranya) dengan ikon dan kata. Rincian per KPI terbuka.',
     'Tinggi',
   ),
   C(
     'MG',
     'Manager',
     'Tandai hari tidak bekerja',
-    'Hari libur, pilih BA dan tanggal, beri alasan, Tandai. Lalu hapus tanda (ada konfirmasi).',
+    'Hari libur, pilih DA dan tanggal, beri alasan, Tandai. Lalu hapus tanda (ada konfirmasi).',
     'Tanda muncul di tabel bulan itu. Target proporsional memperhitungkan hari itu. Hapus meminta konfirmasi lalu muncul "Tanda dihapus".',
     'Sedang',
   ),
@@ -389,7 +389,7 @@ const RAW: Array<[Key, Case]> = [
     'MG',
     'Manager',
     'Kelola pengguna',
-    'Pengguna: buat BA baru (wilayah wajib), Ubah nama, Nonaktifkan lalu Aktifkan lagi.',
+    'Pengguna: buat DA baru (wilayah wajib), Ubah nama, Nonaktifkan lalu Aktifkan lagi.',
     'Kata sandi sementara tampil sekali. Akun nonaktif tidak bisa masuk dan semua perangkatnya keluar. Aksi lain ada di menu titik tiga di tiap baris.',
     'Tinggi',
   ),
@@ -420,8 +420,8 @@ const RAW: Array<[Key, Case]> = [
   C(
     'MG',
     'Manager',
-    'Koreksi penjualan BA',
-    'Penjualan: pilih transaksi BA, koreksi atau batalkan dengan alasan.',
+    'Koreksi penjualan DA',
+    'Penjualan: pilih transaksi DA, koreksi atau batalkan dengan alasan.',
     'Wajib alasan; transaksi lama tetap ada bertanda batal, penggantinya baru; tercatat di Log audit dengan siapa dan kapan.',
     'Tinggi',
   ),
@@ -462,8 +462,8 @@ const RAW: Array<[Key, Case]> = [
   C(
     'DT',
     'Manager',
-    'Angka BA sama dengan angka Manager',
-    'Bandingkan "Unit terjual" di Hari Ini BA dengan baris BA itu di Peringkat BA (periode Hari ini).',
+    'Angka DA sama dengan angka Manager',
+    'Bandingkan "Unit terjual" di Hari Ini DA dengan baris DA itu di Peringkat DA (periode Hari ini).',
     'Sama.',
     'Kritis',
   ),
@@ -471,7 +471,7 @@ const RAW: Array<[Key, Case]> = [
     'DT',
     'Manager',
     'Filter dan halaman 20 baris',
-    'Penjualan atau Pengguna dengan banyak baris; ganti periode (7 hari, Bulan ini, Rentang bebas) dan Wilayah, Outlet, BA.',
+    'Penjualan atau Pengguna dengan banyak baris; ganti periode (7 hari, Bulan ini, Rentang bebas) dan Wilayah, Outlet, DA.',
     'Maksimal 20 baris per halaman dengan nomor halaman dan rentang "Menampilkan x sampai y dari z". Filter berlaku seketika dan ikut di alamat halaman.',
     'Sedang',
   ),
@@ -511,7 +511,7 @@ const RAW: Array<[Key, Case]> = [
     'DT',
     'Manager',
     'Data traffic dan stok toko di dashboard',
-    'Buka Data traffic dan Stok toko setelah BA dan SPV mengisi.',
+    'Buka Data traffic dan Stok toko setelah DA dan SPV mengisi.',
     'Corong datang, disapa, melihat-lihat, membeli dengan persentase; selisih angka kasir ditandai. Stok toko menampilkan status Perlu restock, Menipis, Belum dicek, Aman.',
     'Sedang',
   ),
@@ -520,8 +520,8 @@ const RAW: Array<[Key, Case]> = [
   C(
     'KM',
     'BA',
-    'BA tidak bisa membuka dashboard',
-    'Login BA, ketik /dasbor di peramban.',
+    'DA tidak bisa membuka dashboard',
+    'Login DA, ketik /dasbor di peramban.',
     'Ditolak (403 atau dialihkan); tidak ada data dashboard.',
     'Kritis',
   ),
@@ -577,7 +577,7 @@ const RAW: Array<[Key, Case]> = [
     'KM',
     'Manager',
     'Data pelanggan',
-    'Bandingkan tampilan nomor HP di BA (disamarkan), SPV (tidak ada), Manager (lengkap) dan Log audit (tidak memuat nomor).',
+    'Bandingkan tampilan nomor HP di DA (disamarkan), SPV (tidak ada), Manager (lengkap) dan Log audit (tidak memuat nomor).',
     'Sesuai peran.',
     'Tinggi',
   ),
@@ -651,7 +651,7 @@ const RAW: Array<[Key, Case]> = [
   // ---- KN
   C(
     'KN',
-    'BA (tablet, 4G)',
+    'DA (tablet, 4G)',
     'Kecepatan buka',
     'Buka aplikasi (sudah terpasang) dengan sinyal seluler biasa, ukur dengan jam.',
     'Hari Ini tampil dalam sekitar 3 detik pertama kali dan lebih cepat setelahnya; pindah menu terasa instan.',
@@ -659,9 +659,9 @@ const RAW: Array<[Key, Case]> = [
   ),
   C(
     'KN',
-    '4 BA bersamaan',
-    'Empat BA memakai aplikasi bersamaan',
-    'Keempat BA membuka hari dan mencatat penjualan pada waktu yang sama.',
+    '4 DA bersamaan',
+    'Empat DA memakai aplikasi bersamaan',
+    'Keempat DA membuka hari dan mencatat penjualan pada waktu yang sama.',
     'Tidak ada yang lambat atau gagal; Manager melihat keempatnya di panel Hari ini live (diperbarui tiap 15 detik).',
     'Tinggi',
   ),
@@ -670,7 +670,7 @@ const RAW: Array<[Key, Case]> = [
     'Admin',
     'Server dinyalakan ulang',
     'Restart server (sudo reboot) atau dc restart app saat tidak ada yang memakai.',
-    'Aplikasi naik sendiri; BA yang sedang offline tidak kehilangan penjualan.',
+    'Aplikasi naik sendiri; DA yang sedang offline tidak kehilangan penjualan.',
     'Tinggi',
   ),
   C(
@@ -759,8 +759,8 @@ const RAW: Array<[Key, Case]> = [
     'R4',
     'SPV',
     'Stok realtime ikut penjualan',
-    'BA menutup hari dengan stok tertentu lalu menjual 2 pcs produk itu. Buka rincian toko itu.',
-    'Stok perkiraan = hitungan terakhir dikurangi penjualan sesudahnya (penjualan yang dibatalkan tidak dihitung). Hitungan SPV yang lebih baru menggantikan hitungan BA.',
+    'DA menutup hari dengan stok tertentu lalu menjual 2 pcs produk itu. Buka rincian toko itu.',
+    'Stok perkiraan = hitungan terakhir dikurangi penjualan sesudahnya (penjualan yang dibatalkan tidak dihitung). Hitungan SPV yang lebih baru menggantikan hitungan DA.',
     'Tinggi',
   ),
   C(
@@ -832,7 +832,7 @@ const RAW: Array<[Key, Case]> = [
     'SPV',
     'Aktivitas',
     'Buka Aktivitas, saring Penjualan, buka satu catatan.',
-    'Catatan BA dan SPV terbaru di atas, berubah sendiri tanpa memuat ulang; penyaringan bekerja.',
+    'Catatan DA dan SPV terbaru di atas, berubah sendiri tanpa memuat ulang; penyaringan bekerja.',
     'Sedang',
   ),
   C(
@@ -855,7 +855,7 @@ const RAW: Array<[Key, Case]> = [
     'R4',
     'Superadmin',
     'Keluarkan sesi dan buka kunci',
-    'Sistem, Sesi masuk: keluarkan satu sesi. Salah kata sandi 5 kali pada satu akun BA, lalu Keamanan masuk, Buka kunci.',
+    'Sistem, Sesi masuk: keluarkan satu sesi. Salah kata sandi 5 kali pada satu akun DA, lalu Keamanan masuk, Buka kunci.',
     'Sesi tidak bisa mengeluarkan dirinya sendiri; sesi lain keluar. Akun terkunci muncul dan bisa masuk lagi setelah dibuka.',
     'Tinggi',
   ),
@@ -942,7 +942,7 @@ const RAW: Array<[Key, Case]> = [
   ),
   C(
     'R7',
-    'BA (tablet)',
+    'DA (tablet)',
     'Pengingat mulai kerja 10 menit sebelum shift',
     'Aktifkan notifikasi. Jangan buka hari. Pilih shift Pagi pada hari sebelumnya. Tunggu sampai pukul 07.50 (Middle 10.50, Siang 13.50) dengan aplikasi ditutup.',
     'Notifikasi "Sebentar lagi mulai kerja" tiba sekali, antara 07.50 dan 08.00. Mengetuknya membuka layar mulai hari. Tidak tiba bila hari sudah dibuka, bila Manager menandai hari itu libur, atau di hari mingguan yang memang tidak pernah Anda kerjakan.',
@@ -950,7 +950,7 @@ const RAW: Array<[Key, Case]> = [
   ),
   C(
     'R7',
-    'BA (tablet)',
+    'DA (tablet)',
     'Pengingat tutup hari',
     'Buka hari dengan shift Pagi, jangan tutup. Tunggu sampai pukul 17.00 dengan aplikasi ditutup.',
     'Notifikasi "Jangan lupa tutup hari" tiba sekali antara 17.00 dan 17.30. Tidak tiba bila hari sudah ditutup.',
@@ -959,9 +959,9 @@ const RAW: Array<[Key, Case]> = [
   C(
     'R7',
     'SPV, Manager',
-    'BA belum mulai kerja',
-    'Aktifkan notifikasi di akun SPV atau Manager. Pastikan satu BA tidak membuka hari. Tunggu 30 menit setelah jam shift BA itu.',
-    'Notifikasi "BA belum mulai kerja" dengan nama BA tiba sekali. Mengetuknya membuka Aktivitas. Tidak tiba untuk BA yang sudah mulai atau libur.',
+    'DA belum mulai kerja',
+    'Aktifkan notifikasi di akun SPV atau Manager. Pastikan satu DA tidak membuka hari. Tunggu 30 menit setelah jam shift DA itu.',
+    'Notifikasi "DA belum mulai kerja" dengan nama DA tiba sekali. Mengetuknya membuka Aktivitas. Tidak tiba untuk DA yang sudah mulai atau libur.',
     'Tinggi',
   ),
   C(
@@ -982,10 +982,10 @@ const RAW: Array<[Key, Case]> = [
   ),
   C(
     'R7',
-    'BA (tablet bersama)',
+    'DA (tablet bersama)',
     'Ganti pengguna di tablet yang sama',
-    'BA A mengaktifkan notifikasi lalu keluar. BA B masuk di tablet yang sama dan membuka layar awal.',
-    'Setelah BA A keluar, tablet tidak menerima notifikasi BA A. Setelah BA B masuk, notifikasi uji dari akun BA B tiba di tablet itu; notifikasi BA A tidak.',
+    'DA A mengaktifkan notifikasi lalu keluar. DA B masuk di tablet yang sama dan membuka layar awal.',
+    'Setelah DA A keluar, tablet tidak menerima notifikasi DA A. Setelah DA B masuk, notifikasi uji dari akun DA B tiba di tablet itu; notifikasi DA A tidak.',
     'Tinggi',
   ),
   C(
@@ -1045,11 +1045,11 @@ const lines: Array<[string, string]> = [
   ],
   [
     'Akun',
-    'BA: nino, desi, syafika.yahya, bobi.sakadewo, sekti. Manager: ari.sulistianti, dominico.adityo. SPV: sigit.purnomo. Akun uji: ba.admin, spv.admin, manager.admin. Kata sandi sementara dari Manager (berkas secrets/akun-pilot.csv di server); semua orang wajib menggantinya saat masuk pertama.',
+    'DA: nino, desi, syafika.yahya, bobi.sakadewo, sekti. Manager: ari.sulistianti, dominico.adityo. SPV: sigit.purnomo. Akun uji: ba.admin, spv.admin, manager.admin. Kata sandi sementara dari Manager (berkas secrets/akun-pilot.csv di server); semua orang wajib menggantinya saat masuk pertama.',
   ],
   [
     'Perangkat',
-    'BA: tablet Android Chrome milik perusahaan (juga coba ponsel). Manager dan SPV: laptop. Siapkan satu ponsel untuk aplikasi autentikator. Pakai dua profil atau jendela samaran agar sesi tidak bertabrakan.',
+    'DA: tablet Android Chrome milik perusahaan (juga coba ponsel). Manager dan SPV: laptop. Siapkan satu ponsel untuk aplikasi autentikator. Pakai dua profil atau jendela samaran agar sesi tidak bertabrakan.',
   ],
   [
     'Data uji',
@@ -1207,7 +1207,7 @@ await wb.xlsx.writeFile('docs/QA_PILOT_TESTING.xlsx');
 // ---- Markdown ----------------------------------------------------------------------------------
 const esc = (s: string) => s.replaceAll('|', '\\|');
 let md = `# Lembar QA pilot Tractivity\n\nUntuk penguji pilot di https://tractivity.regenesis.co.id. Berkas untuk diisi: \`docs/QA_PILOT_TESTING.xlsx\` (kasus yang sama, dengan status, catatan, sheet Temuan dan Ringkasan). Dibuat oleh \`pnpm qa:sheet\`; ubah kasus di \`scripts/gen-qa-sheet.ts\`.\n\n`;
-md += `**Akun**: BA nino, desi, syafika.yahya, bobi.sakadewo, sekti; Manager ari.sulistianti, dominico.adityo; SPV sigit.purnomo; Superadmin; akun uji ba.admin, spv.admin, manager.admin (kata sandi sementara dari administrator, wajib diganti saat masuk pertama).\n**Prioritas**: Kritis harus lulus; Tinggi harus lulus atau ada keputusan tertulis; Sedang dicatat.\n**Jumlah kasus**: ${cases.length} (${cases.filter((c) => c.priority === 'Kritis').length} kritis).\n\n`;
+md += `**Akun**: DA nino, desi, syafika.yahya, bobi.sakadewo, sekti; Manager ari.sulistianti, dominico.adityo; SPV sigit.purnomo; Superadmin; akun uji ba.admin, spv.admin, manager.admin (kata sandi sementara dari administrator, wajib diganti saat masuk pertama).\n**Prioritas**: Kritis harus lulus; Tinggi harus lulus atau ada keputusan tertulis; Sedang dicatat.\n**Jumlah kasus**: ${cases.length} (${cases.filter((c) => c.priority === 'Kritis').length} kritis).\n\n`;
 for (const name of Object.values(AREAS)) {
   md += `## ${name}\n\n| No | Peran | Skenario | Langkah | Hasil yang diharapkan | Prioritas | Lulus |\n|---|---|---|---|---|---|---|\n`;
   for (const c of cases.filter((x) => x.area === name)) {

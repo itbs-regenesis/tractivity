@@ -1,6 +1,6 @@
 /**
- * Demo data: 10 BAs, 1 SPV, 2 Managers, 10 regions with 2 to 3 generic outlets, KPIs with targets
- * and a realistic history (busier weekends, differences between BAs, days off, and a few
+ * Demo data: 10 DA, 1 SPV, 2 Managers, 10 regions with 2 to 3 generic outlets, KPIs with targets
+ * and a realistic history (busier weekends, differences between DA, days off, and a few
  * anomalies planted on purpose). Everything is marked is_dummy and `purge:dummy` removes exactly
  * that, never real data.
  *
@@ -203,7 +203,7 @@ export async function seedDummy(db: Db, options: DummyOptions = {}): Promise<Dum
   );
   await db.insert(outlets).values(outletRows);
 
-  const factors = [1.0, 0.8, 1.2, 0.7, 1.1, 0.9, 3.2, 1.0, 0.6, 1.3]; // BA 7 sells far above the rest
+  const factors = [1.0, 0.8, 1.2, 0.7, 1.1, 0.9, 3.2, 1.0, 0.6, 1.3]; // DA 7 sells far above the rest
   const baRows = Array.from({ length: 10 }, (_, i) => ({
     id: newId(),
     username: `ba${String(i + 1).padStart(2, '0')}`,
@@ -625,7 +625,7 @@ export async function seedDummy(db: Db, options: DummyOptions = {}): Promise<Dum
     longAgo,
     { isDummy: true },
   );
-  // one BA has their own, higher monthly target
+  // one DA has their own, higher monthly target
   await createTargets(
     db,
     ctx,

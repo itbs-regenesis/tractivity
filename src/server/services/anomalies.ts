@@ -183,7 +183,7 @@ export async function recomputeShift(db: Db, shiftId: string, now: Date): Promis
   });
 }
 
-/** Units per active day of every BA in a month, the input of the outlier rule. */
+/** Units per active day of every DA in a month, the input of the outlier rule. */
 export async function monthlyPerBa(db: Db | Tx, month: YearMonth) {
   const { start, end } = monthBounds(month);
   const first = businessDateOf(start);

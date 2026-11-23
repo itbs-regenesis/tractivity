@@ -11,7 +11,7 @@ export const PUT = route(
     access: BA_OR_MANAGER,
     tag: 'Work day',
     summary:
-      'Correct a stock count: a BA the opening count of an open day of their own, a Manager any count with a reason',
+      'Correct a stock count: a DA the opening count of an open day of their own, a Manager any count with a reason',
     params: idParams,
     body: updateCountsBody,
     response: shiftDetailDto,

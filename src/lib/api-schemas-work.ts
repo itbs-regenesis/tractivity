@@ -1,4 +1,4 @@
-/** API contracts for the BA's work day: shifts, stock counts, sales and the history. */
+/** API contracts for the DA's work day: shifts, stock counts, sales and the history. */
 import { z } from 'zod';
 import { SHIFT_STATUSES, STOCK_COUNT_KINDS, WORK_SHIFT_KEYS } from '@/domain/enums';
 import { catalogueItemDto, dateText, iso, page, pageQuery, uuid } from './api-schemas';
@@ -26,7 +26,7 @@ export const shiftDto = z.object({
   status: z.enum(SHIFT_STATUSES),
   openedAt: iso(),
   closedAt: iso().nullable(),
-  /** The shift the BA chose when starting the day (Pagi, Middle or Siang); null before shifts existed. */
+  /** The shift the DA chose when starting the day (Pagi, Middle or Siang); null before shifts existed. */
   workShift: z.enum(WORK_SHIFT_KEYS).nullable(),
 });
 export type ShiftDto = z.infer<typeof shiftDto>;
@@ -57,7 +57,7 @@ export const shiftListQuery = z.object({
 export const openShiftBody = z.object({
   clientUuid: uuid(),
   outletId: uuid(),
-  /** The shift the BA works today. The screen insists on it; it is optional here for queued requests of older versions. */
+  /** The shift the DA works today. The screen insists on it; it is optional here for queued requests of older versions. */
   workShift: z.enum(WORK_SHIFT_KEYS).optional(),
   /** Device time of the action, for the offline queue. */
   clientTime: iso().optional(),
@@ -71,7 +71,7 @@ export const closeShiftBody = z.object({
 export const updateCountsBody = z.object({
   kind: z.enum(STOCK_COUNT_KINDS),
   counts: z.array(countLine).min(1).max(500),
-  /** Mandatory for a Manager, optional for the BA. */
+  /** Mandatory for a Manager, optional for the DA. */
   reason: z.string().trim().min(3).max(300).optional(),
 });
 export const reasonBody = z.object({ reason: z.string().trim().min(3).max(300) });
@@ -89,7 +89,7 @@ export const todayOutletDto = z.object({
   id: uuid(),
   name: z.string(),
   city: z.string(),
-  /** Another BA already works here today. */
+  /** Another DA already works here today. */
   takenByOther: z.boolean(),
 });
 export const todayDto = z.object({
@@ -99,7 +99,7 @@ export const todayDto = z.object({
   lastOutletId: uuid().nullable(),
   /** Today's work day, or an older one that was never closed. */
   shift: shiftDto.nullable(),
-  /** An earlier work day that was never closed, if any (so the BA can close it). */
+  /** An earlier work day that was never closed, if any (so the DA can close it). */
   staleShift: shiftDto.nullable(),
   /** Products whose opening count today was 0 (an empty counter is allowed and sells). */
   openingZero: z.array(uuid()),
@@ -123,7 +123,7 @@ export const saleItemDto = z.object({
   range: z.string(),
   qty: z.number().int(),
 });
-/** What the BA sends about the customer: the name and phone number, or that they declined. */
+/** What the DA sends about the customer: the name and phone number, or that they declined. */
 export const customerInput = z.union([
   z.object({ declined: z.literal(true) }).strict(),
   z.object({ name: z.string().max(200), phone: z.string().max(40) }).strict(),
@@ -134,7 +134,7 @@ export const CUSTOMER_STATUSES = ['RECORDED', 'DECLINED', 'NONE'] as const;
 /**
  * What a sale says about its customer. NONE is a sale from before this existed or one entered by
  * a Manager without it. The name and number are only filled for people allowed to read them: the
- * Manager reads both, the BA reads their own customers' names and a masked number, the SPV only
+ * Manager reads both, the DA reads their own customers' names and a masked number, the SPV only
  * the status.
  */
 export const customerDto = z.object({
@@ -193,7 +193,7 @@ export const saleListQuery = pageQuery.extend({
   voided: z.enum(['include', 'only', 'exclude']).default('include'),
 });
 
-// ---- history (BA, read only)
+// ---- history (DA, read only)
 export const historyDayDto = z.object({
   businessDate: dateText(),
   shiftId: uuid(),

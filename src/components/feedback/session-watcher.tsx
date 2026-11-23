@@ -15,7 +15,7 @@ const signedInArea = (path: string) => path.startsWith('/ba') || path.startsWith
  *    and "Masuk lagi" takes them to the sign in page.
  *  - Following a link after the session ended makes the server send the person to the sign in
  *    page; the dialog then explains why they landed there.
- * Nothing that waits in the BA's queue is touched: it stays on the device and is sent after the
+ * Nothing that waits in the DA's queue is touched: it stays on the device and is sent after the
  * next sign in with the same account.
  */
 export function SessionWatcher() {

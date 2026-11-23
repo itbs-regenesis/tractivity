@@ -1,13 +1,13 @@
 // Loads the REAL data of the pilot into an empty (or partly loaded) database, in one command:
 //   1. the 31 SKUs of the Guardian retail price list (data/uriage_products_seed.csv) and settings
-//   2. regions, outlets and BA accounts from the owner's store list (Excel, sheet "COVERAGE BA")
+//   2. regions, outlets and DA accounts from the owner's store list (Excel, sheet "COVERAGE DA")
 //   3. the Manager and the SPV (names below, or --manager and --spv)
 // It is idempotent: what exists is left alone, only new accounts get a temporary password, and
 // every row goes through the same importers and services as the screens, so it is audited.
 // It never creates demo data and refuses to run against a database that holds demo data.
 //
-//   pnpm pilot:init -- --master "Database BA URIAGE AND STORE.xlsx"                      (check only)
-//   pnpm pilot:init -- --master "Database BA URIAGE AND STORE.xlsx" --apply --credentials-out secrets/akun-pilot.csv
+//   pnpm pilot:init -- --master "Database DA URIAGE AND STORE.xlsx"                      (check only)
+//   pnpm pilot:init -- --master "Database DA URIAGE AND STORE.xlsx" --apply --credentials-out secrets/akun-pilot.csv
 //   options: --manager "Ari Sulistianti" --spv "John Doe"
 // The Excel file and the credentials file are real data: they stay out of git. Temporary passwords
 // are printed once and written only where you ask; each person changes theirs at the first sign
@@ -81,10 +81,10 @@ try {
   }
 
   out(
-    `Store list: ${plan.regions.length} regions, ${plan.outlets} outlets, ${plan.bas.length} BA accounts`,
+    `Store list: ${plan.regions.length} regions, ${plan.outlets} outlets, ${plan.bas.length} DA accounts`,
   );
   for (const s of plan.skipped) out(`  skipped (${s.reason}): ${s.store}`);
-  for (const b of plan.bas) out(`  BA ${b.username} (${b.fullName}), region ${b.region}`);
+  for (const b of plan.bas) out(`  DA ${b.username} (${b.fullName}), region ${b.region}`);
   out(
     `Staff: Manager ${managerName} (${usernameFor(managerName)}), SPV ${spvName} (${usernameFor(spvName)})`,
   );
@@ -103,7 +103,7 @@ try {
     for (const [name, r] of [
       ['regions', regions],
       ['outlets', outlets],
-      ['BA accounts', bas],
+      ['DA accounts', bas],
     ] as const) {
       out(`${name}: ${r.created} new, ${r.updated} updated, ${r.issues.length} problems`);
     }

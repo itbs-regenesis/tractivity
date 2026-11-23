@@ -71,7 +71,7 @@ describe('the customer of a sale', () => {
     });
   });
 
-  it('the BA sees the name and a masked number, the SPV only that there is one', async () => {
+  it('the DA sees the name and a masked number, the SPV only that there is one', async () => {
     const w = await world();
     await open(db, w.ba, w.outlet.id);
     const created = await sell(w, { name: 'Pak Budi', phone: '081298765432' });
@@ -313,7 +313,7 @@ describe('Data Traffic', () => {
     expect(new Date(res.body.trail.recordedAt).getTime()).toBeGreaterThan(seen.getTime());
   });
 
-  it('only the BA can save, and the BA cannot read the staff list', async () => {
+  it('only the DA can save, and the DA cannot read the staff list', async () => {
     const w = await world();
     await open(db, w.ba, w.outlet.id);
     for (const user of [w.manager, w.spv]) {
@@ -414,7 +414,7 @@ describe('stock visits by the supervisor', () => {
     expect([400, 409]).toContain(unknown.status);
   });
 
-  it('the Manager can count too, a BA cannot', async () => {
+  it('the Manager can count too, a DA cannot', async () => {
     const w = await world();
     expect((await visit(w, w.manager)).status).toBe(201);
     const asBa = await call('POST', '/stock-visits', {

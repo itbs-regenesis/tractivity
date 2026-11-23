@@ -19,9 +19,9 @@ import { users } from './identity';
 import { outlets } from './org';
 
 /**
- * One work day of one BA at one outlet. Opening a shift records the opening stock count; closing
+ * One work day of one DA at one outlet. Opening a shift records the opening stock count; closing
  * records the closing count. The two unique constraints are the business rules "one day, one
- * outlet per BA" and "never two BAs at one outlet on the same day".
+ * outlet per DA" and "never two DA at one outlet on the same day".
  */
 export const shifts = pgTable(
   'shifts',
@@ -37,7 +37,7 @@ export const shifts = pgTable(
     openedAt: ts().notNull(),
     closedAt: ts(),
     status: text().notNull().default('OPEN'),
-    /** The shift the BA chose when starting the day (D128). Null for days before shifts existed. */
+    /** The shift the DA chose when starting the day (D128). Null for days before shifts existed. */
     workShift: text(),
     /** Client generated id of the open request, for idempotent retries from the offline queue. */
     clientUuid: uuid(),
@@ -93,7 +93,7 @@ export const sales = pgTable(
     shiftId: fk()
       .notNull()
       .references(() => shifts.id),
-    /** The BA the sale counts for. */
+    /** The DA the sale counts for. */
     baId: fk()
       .notNull()
       .references(() => users.id),
@@ -108,7 +108,7 @@ export const sales = pgTable(
     clientTime: ts(),
     /** The event time used for time of day rules: client time when plausible, else server time. */
     occurredAt: ts().notNull(),
-    /** Who recorded it: the BA, or a Manager acting on their behalf. */
+    /** Who recorded it: the DA, or a Manager acting on their behalf. */
     createdBy: fk()
       .notNull()
       .references(() => users.id),
@@ -160,7 +160,7 @@ export const saleItems = pgTable(
   ],
 );
 
-/** Days a BA is not expected to work (holiday, leave). Feeds the proportional target option. */
+/** Days a DA is not expected to work (holiday, leave). Feeds the proportional target option. */
 export const nonWorkingDays = pgTable(
   'non_working_days',
   {

@@ -37,11 +37,11 @@ export function isNotificationKind(value: string): value is NotificationKind {
   return (NOTIFICATION_KINDS as readonly string[]).includes(value);
 }
 
-/** Minutes before the start of the shift that the BA is reminded. */
+/** Minutes before the start of the shift that the DA is reminded. */
 export const REMINDER_LEAD_MINUTES = 10;
-/** A BA who has not started this long after the shift began is reported to the supervisors. */
+/** A DA who has not started this long after the shift began is reported to the supervisors. */
 export const LATE_AFTER_MINUTES = 30;
-/** ...and only for this long, so a BA who is simply off today is not reported all day. */
+/** ...and only for this long, so a DA who is simply off today is not reported all day. */
 export const LATE_UNTIL_MINUTES = 120;
 /** The reminder to close the day is sent at the end of the shift and stays due this long. */
 export const CLOSE_GRACE_MINUTES = 30;
@@ -76,7 +76,7 @@ export function closeDue(now: Date, shift: WorkShiftKey): boolean {
   return between(jakartaMinutes(now), end, end + CLOSE_GRACE_MINUTES);
 }
 
-/** The window in which a BA who has not started is reported to the supervisors. */
+/** The window in which a DA who has not started is reported to the supervisors. */
 export function lateDue(now: Date, shift: WorkShiftKey): boolean {
   const start = clockMinutes(WORK_SHIFTS[shift].start);
   return between(jakartaMinutes(now), start + LATE_AFTER_MINUTES, start + LATE_UNTIL_MINUTES);
@@ -88,8 +88,8 @@ const dayOfWeek = (date: string) => {
 };
 
 /**
- * Whether a BA is expected to work today, judged from the last four weeks: a BA who works most
- * weeks but has never worked on this weekday has that day off, and is not reminded. A BA with
+ * Whether a DA is expected to work today, judged from the last four weeks: a DA who works most
+ * weeks but has never worked on this weekday has that day off, and is not reminded. A DA with
  * little history is expected every day (it is better to remind once too often).
  */
 export function expectedToWork(recentShiftDates: readonly string[], today: string): boolean {

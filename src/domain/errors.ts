@@ -30,13 +30,13 @@ export const ERROR_CODES = [
   'RATE_LIMITED',
   /** The origin check or required header of a state changing request failed. */
   'CSRF_REJECTED',
-  /** The BA has no region yet, so there are no outlets to choose from. */
+  /** The DA has no region yet, so there are no outlets to choose from. */
   'NO_REGION',
-  /** The outlet is not in the BA's region, or is inactive. */
+  /** The outlet is not in the DA's region, or is inactive. */
   'OUTLET_NOT_ALLOWED',
-  /** Another BA already works at this outlet on this day. */
+  /** Another DA already works at this outlet on this day. */
   'OUTLET_TAKEN',
-  /** The BA already opened a work day for this date (at another outlet). */
+  /** The DA already opened a work day for this date (at another outlet). */
   'SHIFT_EXISTS',
   /** Sales need an open work day with opening stock. */
   'SHIFT_NOT_OPEN',
@@ -48,7 +48,7 @@ export const ERROR_CODES = [
   'OCCURRED_AT_INVALID',
   /** A product in the basket is inactive or unknown. details: { productIds } */
   'PRODUCT_INACTIVE',
-  /** A BA tried to void after the allowed day, or a sale that is not theirs. */
+  /** A DA tried to void after the allowed day, or a sale that is not theirs. */
   'VOID_NOT_ALLOWED',
   /** The sale is already voided. */
   'ALREADY_VOIDED',

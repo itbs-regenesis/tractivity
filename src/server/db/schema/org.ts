@@ -46,7 +46,7 @@ export const outlets = pgTable(
   ],
 );
 
-/** A BA belongs to exactly one region: the primary key on ba_id is that rule. */
+/** A DA belongs to exactly one region: the primary key on ba_id is that rule. */
 export const baRegions = pgTable(
   'ba_regions',
   {

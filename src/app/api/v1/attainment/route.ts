@@ -11,7 +11,7 @@ export const GET = route(
     access: STAFF,
     limit: 'heavy',
     tag: 'KPI',
-    summary: 'Attainment against target and combined score for every BA, for one period type',
+    summary: 'Attainment against target and combined score for every DA, for one period type',
     query: attainmentQuery,
     response: attainmentDto,
   },

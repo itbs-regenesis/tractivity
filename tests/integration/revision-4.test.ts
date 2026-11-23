@@ -129,7 +129,7 @@ describe('the Superadmin', () => {
     expect(entry).toBeDefined();
     expect(JSON.stringify(entry)).not.toContain('Hijau-Daun');
 
-    // a Manager, an SPV and a BA may not
+    // a Manager, an SPV and a DA may not
     for (const other of [w.manager, w.spv, w.ba]) {
       const denied = await call('POST', '/users/{id}/set-password', {
         cookie: await sessionCookie(db, other),
@@ -244,7 +244,7 @@ describe('the Superadmin', () => {
 });
 
 describe('the work shift and the two Data Traffic notes', () => {
-  it('stores the shift the BA chose, and nothing when none was sent', async () => {
+  it('stores the shift the DA chose, and nothing when none was sent', async () => {
     const w = await world();
     const cookie = await sessionCookie(db, w.ba);
     const today = await call('GET', '/today', { cookie });
@@ -419,7 +419,7 @@ describe('the scorecard', () => {
     ).toBe('NOT_FOUND');
   });
 
-  it('arrives as a multipart form through the route; a BA and a plain body are refused', async () => {
+  it('arrives as a multipart form through the route; a DA and a plain body are refused', async () => {
     const w = await world();
     const build = (cookie: string, form: FormData | null) => {
       const { handler } = findRoute('POST', '/scorecards');
@@ -523,7 +523,7 @@ describe('the scorecard', () => {
 });
 
 describe('the live stock of a store', () => {
-  it('is the last count minus the units sold since, by status; an SPV count newer than the BA wins', async () => {
+  it('is the last count minus the units sold since, by status; an SPV count newer than the DA wins', async () => {
     const w = await world();
     const [p1, p2, p3] = w.productIds as [string, string, string];
     const day = addDays(businessDateOf(new Date()), -1);
@@ -606,7 +606,7 @@ describe('the live stock of a store', () => {
     });
   });
 
-  it('is open to staff and closed to a BA', async () => {
+  it('is open to staff and closed to a DA', async () => {
     const w = await world();
     for (const [user, status] of [
       [w.spv, 200],
@@ -759,7 +759,7 @@ describe('the store classification builder', () => {
 });
 
 describe('the activity feed', () => {
-  it('lists what BAs and supervisors recorded, newest first, and filters by kind', async () => {
+  it('lists what DA and supervisors recorded, newest first, and filters by kind', async () => {
     const w = await world();
     await open(db, w.ba, w.outlet.id);
     const now = new Date();

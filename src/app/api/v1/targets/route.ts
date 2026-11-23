@@ -9,7 +9,7 @@ export const POST = route(
     path: '/targets',
     access: MANAGER_ONLY,
     tag: 'KPI',
-    summary: 'Create the same target for many BAs and/or outlets at once (bulk action)',
+    summary: 'Create the same target for many DA and/or outlets at once (bulk action)',
     body: targetBulkBody,
     response: targetBulkResultDto,
     successStatus: 201,

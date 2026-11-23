@@ -54,7 +54,7 @@ type SyncValue = {
 
 const SyncContext = createContext<SyncValue | null>(null);
 
-/** The sync state when there is one (BA screens), null on screens without a work queue. */
+/** The sync state when there is one (DA screens), null on screens without a work queue. */
 export function useOptionalSync(): SyncValue | null {
   return useContext(SyncContext);
 }

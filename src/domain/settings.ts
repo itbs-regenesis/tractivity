@@ -22,7 +22,7 @@ export const SETTING_SPECS = {
   max_stock_qty: { kind: 'int', min: 1, max: 100000, default: 999 },
   /** Largest quantity of one product in one sale. */
   max_sale_item_qty: { kind: 'int', min: 1, max: 1000, default: 50 },
-  /** A BA can cancel a just saved sale without a reason for this many minutes. */
+  /** A DA can cancel a just saved sale without a reason for this many minutes. */
   cancel_window_minutes: { kind: 'int', min: 0, max: 120, default: 5 },
   /** Client and server time further apart than this is flagged as a delayed sync. */
   late_sync_minutes: { kind: 'int', min: 1, max: 1440, default: 30 },
@@ -40,7 +40,7 @@ export const SETTING_SPECS = {
   low_stock_units: { kind: 'int', min: 0, max: 999, default: 3 },
   /** A shop that no supervisor counted for this many days is shown as not checked lately. */
   stock_visit_stale_days: { kind: 'int', min: 1, max: 90, default: 14 },
-  /** A BA whose units per active day exceed the others' mean by this many standard deviations. */
+  /** A DA whose units per active day exceed the others' mean by this many standard deviations. */
   outlier_sd: { kind: 'number', min: 0.5, max: 10, default: 2.5 },
 } as const satisfies Record<string, SettingSpec>;
 

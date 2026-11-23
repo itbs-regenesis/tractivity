@@ -32,8 +32,8 @@ export const currentCode = (stepsAhead = 0): string =>
 const writeHeaders = { origin: ORIGIN, 'x-requested-with': 'tractivity' };
 
 /**
- * Starts the BA's work day through the API (the UI path has its own test): counts every product
- * as `qty` at the BA's first outlet. Returns what the day was opened with.
+ * Starts the DA's work day through the API (the UI path has its own test): counts every product
+ * as `qty` at the DA's first outlet. Returns what the day was opened with.
  */
 export async function openDayViaApi(
   request: APIRequestContext,
@@ -44,7 +44,7 @@ export async function openDayViaApi(
     catalogue: Array<{ id: string }>;
   };
   const outlet = today.outlets[0];
-  if (!outlet) throw new Error('the BA has no outlet');
+  if (!outlet) throw new Error('the DA has no outlet');
   const response = await request.post('/api/v1/shifts/open', {
     headers: writeHeaders,
     data: {

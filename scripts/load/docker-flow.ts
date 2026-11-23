@@ -1,6 +1,6 @@
 // A whole working day through the PRODUCTION Docker stack, over HTTP only, the way the apps do it:
 // the first Manager signs in, changes the password, switches on 2FA; makes a region, an outlet and a
-// BA; the BA opens the day, sells, closes it; the Manager reads the dashboard, downloads the sales
+// DA; the DA opens the day, sells, closes it; the Manager reads the dashboard, downloads the sales
 // log and finds everything in the audit log. Run it against a stack started with
 //   docker compose --env-file .env.docker-test -f docker/compose.yml up -d --build
 // (see docs/TESTING.md). It prints one PASS or FAIL line per step.
@@ -101,7 +101,7 @@ async function main() {
   check(withCode.status === 200, 'sign in with password and code');
   manager = withCode.cookie as string;
 
-  // ---- master data and a BA --------------------------------------------------------------------
+  // ---- master data and a DA --------------------------------------------------------------------
   const region = await call('POST', '/regions', {
     cookie: manager,
     body: { name: 'Wilayah Docker' },
@@ -120,20 +120,20 @@ async function main() {
   );
   const created = await call('POST', '/users', {
     cookie: manager,
-    body: { username: 'ba.docker', fullName: 'BA Docker', role: 'BA', regionId: region.body.id },
+    body: { username: 'ba.docker', fullName: 'DA Docker', role: 'BA', regionId: region.body.id },
   });
   check(
     created.status === 201 && Boolean(created.body.temporaryPassword),
-    'BA account created with a temporary password',
+    'DA account created with a temporary password',
   );
 
-  // ---- the BA's day ------------------------------------------------------------------------------
+  // ---- the DA's day ------------------------------------------------------------------------------
   const baLogin = await call('POST', '/auth/login', {
     body: { username: 'ba.docker', password: created.body.temporaryPassword },
   });
   check(
     baLogin.status === 200 && baLogin.body.mustChangePassword === true,
-    'BA signs in and must change the password',
+    'DA signs in and must change the password',
   );
   const baChanged = await call('POST', '/auth/change-password', {
     cookie: baLogin.cookie,
@@ -193,7 +193,7 @@ async function main() {
     query: { from: day, to: day, format: 'csv' },
   });
   check(
-    csv.status === 200 && csv.text.includes('BA Docker') && csv.text.split('\r\n').length >= 4,
+    csv.status === 200 && csv.text.includes('DA Docker') && csv.text.split('\r\n').length >= 4,
     'the sales log downloads as CSV',
   );
   const xlsx = await fetch(
@@ -227,7 +227,7 @@ async function main() {
     'pages carry the strict CSP',
   );
   const forbidden = await call('GET', '/users', { cookie: ba });
-  check(forbidden.status === 403, 'a BA is refused the account list');
+  check(forbidden.status === 403, 'a DA is refused the account list');
 }
 
 try {

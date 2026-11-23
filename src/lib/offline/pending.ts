@@ -14,7 +14,7 @@ export const isLocalShift = (shift: ShiftDto | null): boolean =>
   shift?.id.startsWith(LOCAL_PREFIX) ?? false;
 
 /**
- * What the BA should see: the server's answer with everything still waiting in the outbox laid on
+ * What the DA should see: the server's answer with everything still waiting in the outbox laid on
  * top. An open that has not been sent shows as an open work day, pending sales add to the totals,
  * and a pending close shows the day as closed. Failed items are not counted.
  */

@@ -139,7 +139,7 @@ export const createUserBody = z.object({
   email: email.nullish(),
   phone: z.string().trim().max(30).nullish(),
   role: z.enum(USER_ROLES),
-  /** Required for a BA: a BA belongs to exactly one region. */
+  /** Required for a DA: a DA belongs to exactly one region. */
   regionId: uuid().nullish(),
 });
 export const updateUserBody = z.object({
@@ -279,7 +279,7 @@ export const importResultDto = z.object({
   created: z.number().int(),
   updated: z.number().int(),
   issues: z.array(importIssueDto),
-  /** Temporary passwords of accounts created by the import (BA import only), shown once. */
+  /** Temporary passwords of accounts created by the import (DA import only), shown once. */
   credentials: z.array(z.object({ username: z.string(), temporaryPassword: z.string() })),
 });
 export type ImportResultDto = z.infer<typeof importResultDto>;

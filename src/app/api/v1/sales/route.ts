@@ -10,7 +10,7 @@ export const GET = route(
     path: '/sales',
     access: ANY_ROLE,
     tag: 'Sales',
-    summary: 'Sales, newest first (a BA sees only their own)',
+    summary: 'Sales, newest first (a DA sees only their own)',
     query: saleListQuery,
     response: page(saleDto),
   },

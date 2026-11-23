@@ -8,7 +8,7 @@ import { ThemeToggle } from './theme-toggle';
 
 type Props = {
   theme: Theme;
-  /** Shown next to the theme button: the BA's sync indicator. */
+  /** Shown next to the theme button: the DA's sync indicator. */
   badge?: ReactNode;
 };
 

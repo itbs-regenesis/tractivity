@@ -22,7 +22,7 @@ export const PATCH = route(
     path: '/users/{id}',
     access: STAFF,
     tag: 'Users',
-    summary: 'Edit an account (an SPV can edit BA accounts only and never change a role)',
+    summary: 'Edit an account (an SPV can edit DA accounts only and never change a role)',
     params: idParams,
     body: updateUserBody,
     response: userDto,

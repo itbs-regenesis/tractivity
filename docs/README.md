@@ -24,7 +24,7 @@ pengguna, dan pengelola server; dokumen teknis untuk pengembang berbahasa Inggri
 
 | Dokumen | Isi |
 |---|---|
-| [`PANDUAN_PENGGUNA.md`](PANDUAN_PENGGUNA.md) | Panduan BA (satu halaman), Manager dan SPV (satu halaman), serta Superadmin |
+| [`PANDUAN_PENGGUNA.md`](PANDUAN_PENGGUNA.md) | Panduan DA (satu halaman), Manager dan SPV (satu halaman), serta Superadmin |
 | [`QA_PILOT_TESTING.md`](QA_PILOT_TESTING.md) | Lembar uji penerimaan untuk penguji pilot (berkas Excel dibuat dengan `pnpm qa:sheet`) |
 | [`QA_TEST_PLAN.md`](QA_TEST_PLAN.md) | Rencana uji manual terperinci |
 

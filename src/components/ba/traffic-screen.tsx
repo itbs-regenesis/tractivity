@@ -107,10 +107,10 @@ function CounterRow({
 }
 
 /**
- * Data Traffic of the BA's day: how many people came into the shop, how many were approached, how
- * many looked around the Uriage counter. The figures are running totals the BA updates through the
+ * Data Traffic of the DA's day: how many people came into the shop, how many were approached, how
+ * many looked around the Uriage counter. The figures are running totals the DA updates through the
  * day; each save is a new revision on the server. The Uriage purchases next to them come from the
- * BA's own sales log and cannot be typed.
+ * DA's own sales log and cannot be typed.
  */
 export function TrafficScreen() {
   const { enqueue, sentCount } = useSync();
@@ -128,7 +128,7 @@ export function TrafficScreen() {
   const stockOutId = useId();
   const competitorId = useId();
 
-  // Fill the form from the server once, and again after a save; never over what the BA is typing.
+  // Fill the form from the server once, and again after a save; never over what the DA is typing.
   useEffect(() => {
     if (data && !touched) setDraft(draftOf(data));
   }, [data, touched]);

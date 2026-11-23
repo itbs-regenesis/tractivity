@@ -82,8 +82,8 @@ beforeAll(async () => {
 
 const missing = () => crypto.randomUUID();
 
-describe('a BA cannot reach another BA', () => {
-  it('reading another BA sale or work day looks the same as reading one that does not exist', async () => {
+describe('a DA cannot reach another DA', () => {
+  it('reading another DA sale or work day looks the same as reading one that does not exist', async () => {
     const { cookies, saleB, shiftB } = world;
     const sale = await call('GET', '/sales/{id}', { cookie: cookies.a, params: { id: saleB.id } });
     const nothing = await call('GET', '/sales/{id}', {
@@ -107,7 +107,7 @@ describe('a BA cannot reach another BA', () => {
     expect(shift.status).toBeLessThanOrEqual(404);
   });
 
-  it('cannot void, count or close another BA work day, and nothing changes', async () => {
+  it('cannot void, count or close another DA work day, and nothing changes', async () => {
     const { cookies, saleB, shiftB, productId } = world;
     const void_ = await call('POST', '/sales/{id}/void', {
       cookie: cookies.a,
@@ -196,7 +196,7 @@ describe('a supervisor cannot touch a Manager or another supervisor', () => {
     }
   });
 
-  it('cannot promote a BA, create a Manager or SPV, or promote themselves', async () => {
+  it('cannot promote a DA, create a Manager or SPV, or promote themselves', async () => {
     const { cookies, a, spv } = world;
     const promote = await call('PATCH', '/users/{id}', {
       cookie: cookies.spv,

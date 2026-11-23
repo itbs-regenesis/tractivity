@@ -1,5 +1,5 @@
 /**
- * CSV imports for master data: products, regions, outlets and BA accounts. Pure parsing with every
+ * CSV imports for master data: products, regions, outlets and DA accounts. Pure parsing with every
  * problem reported by line, field and code, so the Manager can fix the file in one pass.
  */
 import { detectDelimiter, parseCsv } from './csv';
@@ -169,7 +169,7 @@ export function parseProductCsv(text: string) {
   };
 }
 
-// ---- regions, outlets, BAs --------------------------------------------------------------------
+// ---- regions, outlets, DA --------------------------------------------------------------------
 
 export type RegionRow = { name: string };
 
@@ -262,7 +262,7 @@ export type BaImportRow = {
 const USERNAME = /^[a-z0-9._-]{3,32}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Columns: username, full_name, region (required); email, phone. All imported accounts are BAs. */
+/** Columns: username, full_name, region (required); email, phone. All imported accounts are DA. */
 export function parseBaCsv(text: string) {
   const parsed = readTable<BaImportRow>(
     text,
