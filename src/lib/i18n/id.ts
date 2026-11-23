@@ -469,6 +469,9 @@ export const id = {
     too_many: 'Terlalu banyak tujuan sekaligus (maksimal 200).',
     before_from: 'Tanggal akhir harus sama atau setelah tanggal awal.',
     range_too_long: 'Rentang terlalu panjang (maksimal 120 hari).',
+    retroactive_needs_reason:
+      'Hari libur yang sudah lewat perlu alasan yang jelas (minimal 5 huruf), karena ikut mengubah target yang sudah berjalan.',
+    nobody_chosen: 'Pilih minimal satu DA, atau pilih Libur untuk semua DA.',
     incomplete: 'Pilih kolom outlet, produk, dan jumlah.',
     duplicate_column: 'Tiap kolom hanya boleh dipilih sekali.',
     too_large: 'Nilai terlalu besar.',

@@ -16,6 +16,7 @@ import type { Db, Tx } from '../db/client';
 import { PG_UNIQUE_VIOLATION, pgCode, pgConstraint } from '../db/errors';
 import { newId } from '../db/ids';
 import {
+  nonWorkingDays,
   outlets,
   products,
   regions,
@@ -119,6 +120,10 @@ export async function getToday(db: Db, actor: Actor, now: Date): Promise<TodayDt
     )
     .orderBy(desc(shifts.businessDate))
     .limit(1);
+  const [dayOff] = await db
+    .select({ reason: nonWorkingDays.reason })
+    .from(nonWorkingDays)
+    .where(and(eq(nonWorkingDays.baId, actor.id), eq(nonWorkingDays.businessDate, businessDate)));
   const totals = todayShift ? await shiftTotals(db, todayShift.id) : { units: 0, transactions: 0 };
   const openingZero = todayShift
     ? (
@@ -143,6 +148,7 @@ export async function getToday(db: Db, actor: Actor, now: Date): Promise<TodayDt
     shift: todayShift ? await toShiftDto(db, todayShift) : null,
     staleShift: stale ? await toShiftDto(db, stale) : null,
     openingZero,
+    dayOff: dayOff ? { reason: dayOff.reason } : null,
     units: totals.units,
     transactions: totals.transactions,
     catalogue: await activeCatalogue(db),

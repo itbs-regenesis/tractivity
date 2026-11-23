@@ -631,6 +631,7 @@ export const idAdmin = {
       TRAFFIC: 'Data Traffic',
       STOCK_VISIT: 'Kunjungan stok',
       SCORECARD: 'Scorecard',
+      DAY_OFF: 'Libur',
     } as Record<string, string>,
     summary: {
       SHIFT_OPENED: 'membuka hari kerja shift {shift}, {products} produk dihitung',
@@ -641,6 +642,7 @@ export const idAdmin = {
       STOCK_VISIT: 'menghitung stok {items} produk, {low} menipis',
       SCORECARD: 'mengisi scorecard, skor {score}',
       SCORECARD_NOSCORE: 'mengisi scorecard',
+      DAY_OFF: 'libur ({reason}). Tidak ada yang perlu diisi hari ini.',
     } as Record<string, string>,
     allKinds: 'Semua jenis',
     kindLabel: 'Jenis catatan',

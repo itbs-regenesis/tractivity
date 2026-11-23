@@ -1025,24 +1025,48 @@ export async function listNonWorking(
   }));
 }
 
-/** Marks days off for several DA at once. Days already marked are left as they are. */
+/** A day off that starts before today needs a real reason, not two letters (R7). */
+const RETROACTIVE_REASON_MIN = 5;
+
+/**
+ * Marks days off for several DA at once, or for every active DA with `allDa` ("Libur untuk semua DA",
+ * for a national holiday). Days already marked are left as they are. A day off that starts before
+ * today is retroactive: it needs a reason of at least five characters and the audit entry says so.
+ * A day off on which the DA has a work day anyway is allowed: the work counts, the day is no longer
+ * subtracted from the target (see the KPI engine), and the answer says how many days were like that.
+ */
 export async function markNonWorking(
   db: Db,
   context: RequestContext,
-  input: { baIds: string[]; from: string; to: string; reason: string },
-  extra: { isDummy?: boolean } = {},
-): Promise<{ created: number; existing: number }> {
+  input: { baIds: string[]; allDa?: boolean | undefined; from: string; to: string; reason: string },
+  extra: { isDummy?: boolean; now?: Date } = {},
+): Promise<{ created: number; existing: number; overridden: number; retroactive: boolean }> {
   const days = eachDay(parseBusinessDate(input.from), parseBusinessDate(input.to));
   if (days.length === 0) problem('to', 'before_from');
   if (days.length > 120) problem('to', 'range_too_long');
+  const today = businessDateOf(extra.now ?? new Date());
+  const retroactive = input.from < today;
+  if (retroactive && input.reason.trim().length < RETROACTIVE_REASON_MIN) {
+    problem('reason', 'retroactive_needs_reason');
+  }
   return db.transaction(async (tx) => {
+    const baIds = input.allDa
+      ? (
+          await tx
+            .select({ id: users.id })
+            .from(users)
+            .where(and(eq(users.role, 'BA'), eq(users.isActive, true)))
+        ).map((u) => u.id)
+      : [...new Set(input.baIds)];
+    if (baIds.length === 0) problem('baIds', 'nobody_chosen');
     const found = await tx
       .select({ id: users.id })
       .from(users)
-      .where(and(inArray(users.id, input.baIds), eq(users.role, 'BA')));
-    if (found.length !== new Set(input.baIds).size) problem('baIds', 'unknown_or_not_a_ba');
+      .where(and(inArray(users.id, baIds), eq(users.role, 'BA')));
+    if (found.length !== baIds.length) problem('baIds', 'unknown_or_not_a_ba');
     let created = 0;
-    for (const baId of input.baIds) {
+    const createdDays: Array<{ baId: string; businessDate: string }> = [];
+    for (const baId of baIds) {
       const inserted = await tx
         .insert(nonWorkingDays)
         .values(
@@ -1056,17 +1080,43 @@ export async function markNonWorking(
           })),
         )
         .onConflictDoNothing()
-        .returning({ id: nonWorkingDays.id });
+        .returning({ id: nonWorkingDays.id, businessDate: nonWorkingDays.businessDate });
       created += inserted.length;
+      for (const row of inserted) createdDays.push({ baId, businessDate: row.businessDate });
     }
-    const existing = input.baIds.length * days.length - created;
+    const existing = baIds.length * days.length - created;
+    // days on which the DA has a work day anyway: allowed, the work counts
+    let overridden = 0;
+    if (createdDays.length > 0) {
+      const worked = await tx
+        .select({ baId: shifts.baId, date: shifts.businessDate })
+        .from(shifts)
+        .where(
+          and(
+            inArray(shifts.baId, baIds),
+            gte(shifts.businessDate, input.from),
+            lte(shifts.businessDate, input.to),
+          ),
+        );
+      const key = (baId: string, date: string) => `${baId}:${date}`;
+      const have = new Set(worked.map((w) => key(w.baId, w.date)));
+      overridden = createdDays.filter((d) => have.has(key(d.baId, d.businessDate))).length;
+    }
     await writeAudit(tx, context, {
       action: 'non_working_day.marked',
       entityType: 'non_working_day',
-      after: { baIds: input.baIds, from: input.from, to: input.to, created },
+      after: {
+        baIds: input.allDa ? 'all' : baIds,
+        people: baIds.length,
+        from: input.from,
+        to: input.to,
+        created,
+        overridden,
+        retroactive,
+      },
       reason: input.reason,
     });
-    return { created, existing };
+    return { created, existing, overridden, retroactive };
   });
 }
 

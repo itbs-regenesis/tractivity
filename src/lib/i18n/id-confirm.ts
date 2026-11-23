@@ -73,7 +73,7 @@ export const idConfirm = {
   daysOff: {
     addTitle: 'Tandai hari tidak bekerja?',
     addBody:
-      '{people} DA, {range}. Target yang proporsional dihitung ulang tanpa hari itu. DA tetap bisa bekerja pada hari itu.',
+      '{people} DA, {range}. Pada hari itu DA tidak diingatkan dan tidak dianggap terlambat, dan target yang proporsional dihitung ulang tanpa hari itu. DA tetap bisa bekerja pada hari itu.',
     addConfirm: 'Tandai',
     removeTitle: 'Hapus tanda hari tidak bekerja?',
     removeBody:

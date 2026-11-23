@@ -148,15 +148,27 @@ export const nonWorkingListQuery = z.object({
   to: dateText(),
   baId: uuid().optional(),
 });
-export const nonWorkingBody = z.object({
-  baIds: z.array(uuid()).min(1).max(100),
-  from: dateText(),
-  to: dateText(),
-  reason: z.string().trim().min(2).max(200),
-});
+export const nonWorkingBody = z
+  .object({
+    /** The DA who are off. Left out (or empty) when `allDa` is true. */
+    baIds: z.array(uuid()).max(100).default([]),
+    /** One day off for every active DA at once (a national holiday). */
+    allDa: z.boolean().optional(),
+    from: dateText(),
+    to: dateText(),
+    reason: z.string().trim().min(2).max(200),
+  })
+  .refine((body) => body.allDa === true || body.baIds.length > 0, {
+    path: ['baIds'],
+    message: 'nobody_chosen',
+  });
 export const nonWorkingResultDto = z.object({
   created: z.number().int(),
   existing: z.number().int(),
+  /** Days on which the DA already has a work day: allowed, the work counts. */
+  overridden: z.number().int(),
+  /** The first day is before today: the reason was held to a stricter minimum and the audit says so. */
+  retroactive: z.boolean(),
 });
 
 // ---- attainment

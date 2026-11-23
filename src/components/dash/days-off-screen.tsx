@@ -42,6 +42,7 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
   );
 
   const [picked, setPicked] = useState<string[]>([]);
+  const [allDa, setAllDa] = useState(false);
   const [rangeFrom, setRangeFrom] = useState<string>(today);
   const [rangeTo, setRangeTo] = useState<string>(today);
   const [reason, setReason] = useState('');
@@ -59,17 +60,44 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
         : `${formatBusinessDate(rangeFrom, 'short')} sampai ${formatBusinessDate(rangeTo, 'short')}`;
     const ok = await confirm({
       title: t.confirm.daysOff.addTitle,
-      body: fill(t.confirm.daysOff.addBody, { people: picked.length, range }),
+      body: fill(t.confirm.daysOff.addBody, {
+        people: allDa ? baList.length : picked.length,
+        range,
+      }),
       confirmLabel: t.confirm.daysOff.addConfirm,
     });
     if (!ok) return;
     setBusy(true);
     setMessage(null);
     try {
-      const result = await api<{ created: number; existing: number }>('POST', '/non-working', {
-        body: { baIds: picked, from: rangeFrom, to: rangeTo, reason: reason.trim() },
+      const result = await api<{
+        created: number;
+        existing: number;
+        overridden: number;
+        retroactive: boolean;
+      }>('POST', '/non-working', {
+        body: {
+          baIds: allDa ? [] : picked,
+          ...(allDa && { allDa: true }),
+          from: rangeFrom,
+          to: rangeTo,
+          reason: reason.trim(),
+        },
       });
-      setMessage({ ok: true, text: fill(t.dash.daysOff.created, result) });
+      const counts = {
+        created: result.created,
+        existing: result.existing,
+        overridden: result.overridden,
+      };
+      setMessage({
+        ok: true,
+        text: [
+          fill(t.dash.daysOff.created, counts),
+          result.overridden > 0 ? fill(t.dash.daysOff.overridden, counts) : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      });
       list.reload();
     } catch (e) {
       setMessage({ ok: false, text: describeError(e) });
@@ -111,15 +139,27 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
           <h2 className="font-semibold">{t.dash.daysOff.add}</h2>
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm font-medium">{t.dash.daysOff.pickBas}</legend>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+            <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
               <input
                 type="checkbox"
-                checked={picked.length === baList.length && baList.length > 0}
-                onChange={(e) => setPicked(e.target.checked ? baList.map((b) => b.id) : [])}
+                className="size-5 accent-[var(--primary)]"
+                checked={allDa}
+                onChange={(e) => setAllDa(e.target.checked)}
               />
-              {t.dash.daysOff.allBas}
+              {t.dash.daysOff.everyone}
             </label>
-            <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+            <p className="text-xs text-muted-foreground">{t.dash.daysOff.everyoneHint}</p>
+            {allDa ? null : (
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={picked.length === baList.length && baList.length > 0}
+                  onChange={(e) => setPicked(e.target.checked ? baList.map((b) => b.id) : [])}
+                />
+                {t.dash.daysOff.allBas}
+              </label>
+            )}
+            <div className={`grid gap-1 sm:grid-cols-2 lg:grid-cols-3 ${allDa ? 'hidden' : ''}`}>
               {baList.map((b) => (
                 <label
                   key={b.id}
@@ -159,6 +199,11 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
               />
             </label>
           </div>
+          {rangeFrom < today ? (
+            <p role="note" className="text-xs text-warning">
+              {t.dash.daysOff.retroHint}
+            </p>
+          ) : null}
           {message ? (
             <p
               role={message.ok ? 'status' : 'alert'}
@@ -170,7 +215,7 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
           <Button
             type="submit"
             className="w-fit"
-            disabled={busy || picked.length === 0 || reason.trim().length < 2}
+            disabled={busy || (!allDa && picked.length === 0) || reason.trim().length < 2}
           >
             {t.dash.daysOff.save}
           </Button>

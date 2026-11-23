@@ -22,6 +22,7 @@ Laporan: [`docs/REPORT_REVISI_8.md`](docs/REPORT_REVISI_8.md) (disusun di akhir 
 - **Variabel dari data toko** untuk aturan klasifikasi: nama toko, nama Guardian, kota, dan wilayah.
 - **Periksa dampak** sebelum menyimpan aturan klasifikasi: berapa toko yang akan berubah kelas dan toko mana.
 - **Tabel nilai manual** per toko dan variabel, dengan tempel dari spreadsheet dan pratinjau.
+- **Libur untuk semua DA** (Manager dan Superadmin) dan baris **Libur** di halaman Aktivitas. Layar DA berkata "Hari ini libur. Hari libur: tidak ada yang perlu diisi". Penjelasan lengkap: `docs/launch/SKEMA_HARI_LIBUR.md`.
 
 ### Diubah
 
@@ -37,6 +38,7 @@ Laporan: [`docs/REPORT_REVISI_8.md`](docs/REPORT_REVISI_8.md) (disusun di akhir 
   berkas CSV UTF-16 atau Windows 1252 serta tanda kutip yang tersesat.
 - **Penjualan offline** tidak lagi gagal dengan halaman "offline": halaman DA dilayani dari penyimpanan perangkat.
 - Sesi tidak lagi bertahan 30 hari: berakhir menurut batas di atas.
+- **Hari libur**: hari libur yang tetap dikerjakan DA tidak lagi mengurangi target; hari libur yang sudah lewat kini wajib beralasan jelas (minimal 5 huruf) dan dicatat sebagai mundur.
 
 ## Revisi 7, 16 November 2026 (D146 sampai D148)
 

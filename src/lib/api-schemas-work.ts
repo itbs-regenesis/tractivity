@@ -103,6 +103,8 @@ export const todayDto = z.object({
   staleShift: shiftDto.nullable(),
   /** Products whose opening count today was 0 (an empty counter is allowed and sells). */
   openingZero: z.array(uuid()),
+  /** Set when today is marked as a day off for this DA: nothing needs to be filled in (R7). */
+  dayOff: z.object({ reason: z.string() }).nullable().optional(),
   /** Sales recorded in that work day. */
   units: z.number().int(),
   transactions: z.number().int(),

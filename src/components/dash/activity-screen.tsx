@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  CalendarOff,
   ClipboardCheck,
   Footprints,
   LogIn,
@@ -35,6 +36,7 @@ const ICON: Record<ActivityDto['kind'], LucideIcon> = {
   TRAFFIC: Footprints,
   STOCK_VISIT: Store,
   SCORECARD: ClipboardCheck,
+  DAY_OFF: CalendarOff,
 };
 
 const TONE: Record<ActivityDto['kind'], string> = {
@@ -44,6 +46,7 @@ const TONE: Record<ActivityDto['kind'], string> = {
   TRAFFIC: 'bg-warm-soft text-warm',
   STOCK_VISIT: 'bg-warning-soft text-warning',
   SCORECARD: 'bg-secondary text-secondary-foreground',
+  DAY_OFF: 'bg-muted text-muted-foreground',
 };
 
 const KINDS = Object.keys(a.kind) as ActivityDto['kind'][];

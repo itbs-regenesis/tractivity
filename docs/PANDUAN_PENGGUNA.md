@@ -249,6 +249,19 @@ perubahannya berlaku seketika.
 - **Tampilan**: semua halaman DA, SPV, Manager, dan Superadmin diperiksa di ponsel, tablet kecil, tablet, laptop, dan desktop.
   Tab, tombol segmen, dan tombol halaman kini cukup besar untuk jari.
 
+### Cara kerja skema hari libur
+
+**Hari libur: tidak ada yang perlu diisi.** Ini prinsip skemanya.
+
+- **DA yang libur** melihat kartu "Hari ini libur" di layar Hari Ini. Ia tidak diingatkan, tidak dilaporkan ke SPV sebagai belum mulai, dan tidak
+  menimbulkan temuan. Bila tetap bekerja, ia menekan **Tetap bekerja hari ini**; penjualannya dihitung dan harinya tidak mengurangi target.
+- **Manager dan Superadmin** menandai libur di **Hari libur**: pilih DA (atau **Libur untuk semua DA** untuk libur nasional), rentang tanggal, dan
+  alasan. Untuk tanggal yang sudah lewat, alasan wajib jelas (minimal 5 huruf) dan perubahan dicatat sebagai mundur.
+- **SPV** melihat daftar libur dan baris **Libur** di Aktivitas, tetapi tidak mengubahnya.
+- Target yang "proporsional" dikurangi sebanyak hari libur yang tidak dikerjakan.
+
+Tabel lengkap situasi demi situasi: `docs/launch/SKEMA_HARI_LIBUR.md`.
+
 ### Baru di Revisi 7
 
 - **Notifikasi**: di **Akun**, bagian Notifikasi, ketuk **Aktifkan di perangkat ini** dan izinkan di dialog peramban (atau jawab Aktifkan

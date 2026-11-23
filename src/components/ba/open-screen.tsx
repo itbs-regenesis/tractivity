@@ -131,6 +131,11 @@ export function OpenScreen() {
     return (
       <div className="grid gap-5 pb-24">
         <PageHeader title={t.ba.open.title} description={t.ba.open.outletHint} />
+        {today.dayOff ? (
+          <p role="status" className="rounded-lg bg-secondary px-3 py-2 text-sm">
+            {t.ba.today.dayOffOptional}
+          </p>
+        ) : null}
         {today.outlets.length === 0 ? (
           <EmptyState icon={Store} title={t.ba.open.noOutlets} body={t.ba.open.noOutletsHint} />
         ) : (

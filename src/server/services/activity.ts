@@ -1,5 +1,6 @@
-import { and, desc, eq, gte, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
 import { type AnyPgColumn, alias } from 'drizzle-orm/pg-core';
+import { addDays, businessDateOf } from '@/domain/dates';
 import type { UserRole } from '@/domain/enums';
 import { WORK_SHIFTS } from '@/domain/work-shift';
 import type { ActivityDto, ActivityListDto } from '@/lib/api-schemas-store';
@@ -7,7 +8,10 @@ import { fill } from '@/lib/i18n/fill';
 import { idAdmin } from '@/lib/i18n/id-admin';
 import type { Db } from '../db/client';
 import {
+  baRegions,
+  nonWorkingDays,
   outlets,
+  regions,
   saleItems,
   sales,
   scorecards,
@@ -31,6 +35,7 @@ const KINDS = [
   'TRAFFIC',
   'STOCK_VISIT',
   'SCORECARD',
+  'DAY_OFF',
 ] as const;
 type Kind = (typeof KINDS)[number];
 
@@ -283,6 +288,46 @@ export async function listActivity(
             ? fill(text.SCORECARD ?? '', { score: `${Math.round((row.yes / row.total) * 100)}%` })
             : (text.SCORECARD_NOSCORE ?? ''),
         href: `/dasbor/scorecard/${row.id}`,
+      });
+    }
+  }
+
+  // days off (R7): "Libur" is a fact about a DA and a date, so it shows with no store; a filter by
+  // store has nothing to say about it. A day off in the future is not an event yet.
+  if (want('DAY_OFF') && !filters.outletId) {
+    const todayDate = businessDateOf(now);
+    const rows = await db
+      .select({
+        date: nonWorkingDays.businessDate,
+        reason: nonWorkingDays.reason,
+        baName: users.fullName,
+        role: users.role,
+        regionName: regions.name,
+      })
+      .from(nonWorkingDays)
+      .innerJoin(users, eq(users.id, nonWorkingDays.baId))
+      .leftJoin(baRegions, eq(baRegions.baId, nonWorkingDays.baId))
+      .leftJoin(regions, eq(regions.id, baRegions.regionId))
+      .where(
+        and(
+          gte(nonWorkingDays.businessDate, addDays(todayDate, -FEED_DAYS)),
+          lte(nonWorkingDays.businessDate, todayDate),
+          filters.regionId ? eq(baRegions.regionId, filters.regionId) : undefined,
+        ),
+      )
+      .orderBy(desc(nonWorkingDays.businessDate))
+      .limit(take);
+    for (const row of rows) {
+      items.push({
+        kind: 'DAY_OFF',
+        // the start of that business day in Jakarta
+        at: new Date(`${row.date}T00:00:00+07:00`).toISOString(),
+        actorName: row.baName,
+        actorRole: row.role as UserRole,
+        outletId: null,
+        outletName: row.regionName ?? '-',
+        summary: fill(text.DAY_OFF ?? '', { reason: row.reason }),
+        href: '/dasbor/hari-libur',
       });
     }
   }

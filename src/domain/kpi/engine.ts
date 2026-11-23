@@ -221,7 +221,14 @@ export function evaluateBa(input: EvalInput): EvalResult {
     const outletId =
       target.scope === 'BA_OUTLET' || target.scope === 'OUTLET' ? target.outletId : null;
     const actual = actualFor(facts, { kpi, baId, outletId, window });
-    const off = facts.nonWorking.filter((n) => n.baId === baId && contains(window, n.date)).length;
+    // a day off on which the DA worked anyway counts as a work day: the work is in the figures and
+    // the target is not reduced for it
+    const workedDates = new Set(
+      facts.shifts.filter((s) => s.baId === baId && contains(window, s.date)).map((s) => s.date),
+    );
+    const off = facts.nonWorking.filter(
+      (n) => n.baId === baId && contains(window, n.date) && !workedDates.has(n.date),
+    ).length;
     const effective = effectiveTarget(target, kpi.metric, window, off);
     const attainment = effective === null ? null : actual / effective;
     return {

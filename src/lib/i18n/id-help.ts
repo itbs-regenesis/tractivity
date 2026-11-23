@@ -36,6 +36,10 @@ export const idHelp = {
       a: 'Setelah kamu masuk sekali saat ada sinyal, layar Hari Ini, Mulai hari kerja (hitung stok awal), Jual, Traffic, Selesai hari kerja (stok akhir) dan Riwayat bisa dibuka tanpa sinyal. Yang kamu catat disimpan di tablet dan terkirim otomatis, berurutan, saat sinyal kembali. Yang perlu sinyal: masuk dengan akun, layar Performa dan Akun, Bantuan, dan melihat angka terbaru dari server. Buka aplikasi sekali di tempat yang ada sinyal sebelum berangkat ke toko.',
     },
     {
+      q: 'Hari ini libur, apa yang harus saya isi?',
+      a: 'Tidak ada. Hari libur: tidak ada yang perlu diisi. Layar Hari Ini berkata "Hari ini libur", kamu tidak diingatkan dan tidak dianggap terlambat. Kalau kamu tetap bekerja, buka hari kerja seperti biasa lewat Tetap bekerja hari ini: penjualanmu dihitung dan hari itu tidak mengurangi targetmu.',
+    },
+    {
       q: 'Apa itu Data traffic?',
       a: 'Di layar Traffic kamu mengisi jumlah orang yang datang ke toko, yang kamu sapa (approach), dan yang melihat-lihat di counter Uriage. Angkanya total berjalan, jadi boleh kamu perbarui sepanjang hari. Ada juga dua isian bebas: sudah berapa lama stok kosong (kalau ada), dan aktivitas kompetitor seperti promo atau GWP. Tulis singkat dengan kata-katamu sendiri.',
     },
@@ -88,7 +92,11 @@ export const idHelp = {
     },
     {
       q: 'Bagaimana menandai hari tidak bekerja?',
-      a: 'Manager membuka Hari libur, memilih DA dan tanggal, lalu menandai. Target yang proporsional memperhitungkan hari itu. SPV hanya dapat melihatnya.',
+      a: 'Manager atau Superadmin membuka Hari libur, memilih DA (atau Libur untuk semua DA bagi libur nasional) dan tanggal, mengisi alasan, lalu menandai. Untuk tanggal yang sudah lewat, alasan wajib jelas (minimal 5 huruf) dan perubahan dicatat sebagai mundur di log audit. SPV hanya dapat melihatnya.',
+    },
+    {
+      q: 'Cara kerja skema hari libur',
+      a: 'Hari libur berarti tidak ada kewajiban dan tidak ada peringatan: DA yang libur tidak diingatkan, tidak dilaporkan sebagai belum mulai, tidak menimbulkan temuan, dan tampil sebagai Libur di Aktivitas; layar DA berkata Hari ini libur. Target yang proporsional dikurangi sebanyak hari libur. Kalau DA tetap bekerja pada hari libur, kerjanya dihitung penuh dan hari itu tidak lagi mengurangi target. Hari libur bisa dibuat untuk satu atau banyak DA, satu rentang tanggal, atau semua DA sekaligus. Penjelasan lengkap dengan tabelnya ada di docs/launch/SKEMA_HARI_LIBUR.md.',
     },
     {
       q: 'Bagaimana keamanan akun Anda?',

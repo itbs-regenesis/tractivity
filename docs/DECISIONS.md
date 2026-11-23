@@ -1134,3 +1134,12 @@ edited, because a typed copy of master data drifts. A rule change is looked at w
 from values that are always reduced to text first and sits inside a render boundary, because a drawing fault must never take the page down.
 How to change: remove the manual class lookup from `classifyStores` to ignore it everywhere at once; the attribute variables can be
 switched off in the Variables tab.
+
+**D159. A day off means no obligation and no alert; working on it is allowed and counts.** The reminder job, the "DA belum mulai" alert
+to staff and the anomaly rules never fire for a DA with a day off and no work day (proved in `days-off.test.ts`). A DA who works on a
+day off is never blocked: the work counts in full, and that day is no longer subtracted from a proportional target (otherwise the
+target shrank for work that was done). Only the Manager and the Superadmin create days off; an SPV reads them. A day off that starts
+before today is retroactive: reason of at least five characters, audited with `retroactive`, because it changes targets already running.
+"Libur untuk semua DA" marks the active DA of the moment with one audit entry. The DA screen and the activity feed now show the day off.
+How to change: the minimum reason length is `RETROACTIVE_REASON_MIN` in `src/server/services/kpi.ts`; to subtract worked days again, remove
+`workedDates` in `src/domain/kpi/engine.ts`.

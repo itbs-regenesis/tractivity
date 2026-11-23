@@ -382,13 +382,16 @@ export const ACTIVITY_KINDS = [
   'TRAFFIC',
   'STOCK_VISIT',
   'SCORECARD',
+  'DAY_OFF',
 ] as const;
 export const activityDto = z.object({
   kind: z.enum(ACTIVITY_KINDS),
   at: iso(),
   actorName: z.string(),
   actorRole: z.enum(USER_ROLES),
-  outletId: uuid(),
+  /** Null for a day off, which belongs to a DA and not to a store. */
+  outletId: uuid().nullable(),
+  /** The store, or for a day off the region of the DA. */
   outletName: z.string(),
   summary: z.string(),
   /** Where the record can be read in full. */

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  CalendarOff,
   ChevronRight,
   ClipboardCheck,
   MapPinOff,
@@ -127,7 +128,18 @@ export function TodayScreen() {
         </Card>
       ) : null}
 
-      {!shift ? (
+      {!shift && today.dayOff ? (
+        <EmptyState
+          icon={CalendarOff}
+          title={t.ba.today.dayOffTitle}
+          body={fill(t.ba.today.dayOffBody, { reason: today.dayOff.reason })}
+          action={
+            <Button asChild size="lg" variant="outline">
+              <Link href="/ba/mulai">{t.ba.today.dayOffStillWork}</Link>
+            </Button>
+          }
+        />
+      ) : !shift ? (
         <EmptyState
           icon={Sunrise}
           title={t.ba.today.startTitle}
@@ -140,6 +152,11 @@ export function TodayScreen() {
         />
       ) : (
         <>
+          {today.dayOff ? (
+            <p role="status" className="rounded-lg bg-secondary px-3 py-2 text-sm">
+              {t.ba.today.dayOffWorked}
+            </p>
+          ) : null}
           <section className="grid gap-3" aria-label={t.ba.today.title}>
             <p className="text-sm text-muted-foreground">
               {isLocalShift(shift)

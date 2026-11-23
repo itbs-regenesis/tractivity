@@ -28,10 +28,13 @@ export const POST = route(
     path: '/non-working',
     access: MANAGER_ONLY,
     tag: 'KPI',
-    summary: 'Mark days off (holiday, leave) for several DA',
+    summary:
+      'Mark days off (holiday, leave) for several DA, or for every active DA with allDa; a start before today needs a real reason',
     body: nonWorkingBody,
     response: nonWorkingResultDto,
     successStatus: 201,
   },
-  async ({ db, body, context }) => ({ data: await markNonWorking(db, context, body) }),
+  async ({ db, body, context, now }) => ({
+    data: await markNonWorking(db, context, body, { now }),
+  }),
 );

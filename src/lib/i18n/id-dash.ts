@@ -435,7 +435,7 @@ export const idDash = {
 
   daysOff: {
     title: 'Hari tidak bekerja',
-    hint: 'Tandai libur atau cuti DA. Dipakai oleh target yang proporsional. DA tetap bisa bekerja pada hari itu.',
+    hint: 'Hari libur: tidak ada yang perlu diisi. DA tidak diingatkan dan tidak dianggap terlambat, target yang proporsional dikurangi, dan layar DA berkata "Hari ini libur". DA tetap bisa bekerja pada hari itu; kerjanya dihitung dan harinya tidak mengurangi target.',
     viewOnly: 'Hanya Manager yang bisa menandai atau menghapus hari tidak bekerja.',
     add: 'Tandai hari tidak bekerja',
     month: 'Bulan',
@@ -446,7 +446,14 @@ export const idDash = {
     from: 'Dari',
     to: 'Sampai',
     pickBas: 'DA yang libur',
-    allBas: 'Pilih semua',
+    allBas: 'Pilih semua DA yang tampil',
+    everyone: 'Libur untuk semua DA',
+    everyoneHint:
+      'Untuk libur nasional atau cuti bersama. Berlaku untuk semua DA yang aktif hari ini; DA yang ditambahkan kemudian tidak ikut.',
+    retroHint:
+      'Tanggal ini sudah lewat. Hari libur mundur ikut mengubah target yang sudah berjalan, jadi alasan wajib jelas (minimal 5 huruf) dan perubahan ini dicatat.',
+    overridden:
+      '{overridden} hari di antaranya DA tetap bekerja: kerjanya dihitung dan harinya tidak mengurangi target.',
     save: 'Tandai',
     created: '{created} hari ditandai, {existing} sudah ada sebelumnya.',
     remove: 'Hapus tanda',

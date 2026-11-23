@@ -468,12 +468,13 @@ describe('proportional option: days off scale the target', () => {
     };
     const some = evaluateBa({
       ...base,
-      facts: { ...facts, nonWorking: off.slice(0, 31 - 15) },
+      // no work day on the days off: all of them are subtracted (a day worked anyway is not, see below)
+      facts: { ...facts, shifts: [], nonWorking: off.slice(0, 31 - 15) },
     });
     expect(some.items[0]?.target).toBeCloseTo((62 * 15) / 31);
     expect(some.items[0]?.nonWorkingDays).toBe(16);
 
-    const allOff = evaluateBa({ ...base, facts: { ...facts, nonWorking: off } });
+    const allOff = evaluateBa({ ...base, facts: { ...facts, shifts: [], nonWorking: off } });
     expect(allOff.items[0]?.target).toBeNull();
     expect(allOff.items[0]?.attainment).toBeNull();
     expect(allOff.score).toBeNull();
@@ -483,6 +484,30 @@ describe('proportional option: days off scale the target', () => {
       facts: { ...facts, nonWorking: off.map((o) => ({ ...o, baId: 'b2' })) },
     });
     expect(someoneElse.items[0]?.target).toBe(62);
+  });
+
+  it('does not subtract a day off on which the DA worked anyway (R7)', () => {
+    const offDays = ['2026-10-05', '2026-10-06', '2026-10-07'].map((date) => ({
+      baId: 'b1',
+      date: date as BusinessDate,
+    }));
+    const result = evaluateBa({
+      baId: 'b1',
+      today: d('2026-10-20'),
+      period: 'MONTHLY' as const,
+      anchor: d('2026-10-20'),
+      kpis: [kpi()],
+      targets: [target({ value: 62, proportional: true })],
+      thresholds: THRESHOLDS,
+      facts: {
+        ...facts,
+        // she worked on the 6th, which is marked as a day off
+        shifts: [{ baId: 'b1', outletId: 'o1', date: d('2026-10-06') }],
+        nonWorking: offDays,
+      },
+    });
+    expect(result.items[0]?.nonWorkingDays).toBe(2);
+    expect(result.items[0]?.target).toBeCloseTo((62 * 29) / 31);
   });
 });
 

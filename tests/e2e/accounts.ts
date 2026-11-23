@@ -42,6 +42,8 @@ export function accountsFor(project: Project) {
     baTags: `e2e-ba-tags-${project}`,
     /** Chooses a work shift when opening the day, then writes the two Data Traffic notes. */
     baShift: `e2e-ba-shift-${project}`,
+    /** Is marked as having today off, to read the day off screens (R7). */
+    baOff: `e2e-ba-off-${project}`,
     /** Dashboards, injected session. */
     manager: `e2e-mgr-${project}`,
     /** The administrator: everything a Manager does, plus the system pages and any password. */

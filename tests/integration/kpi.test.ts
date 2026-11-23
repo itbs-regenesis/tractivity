@@ -849,7 +849,7 @@ describe('days off and the proportional option', () => {
       to: '2026-05-26',
       reason: 'cuti tahunan',
     });
-    expect(marked).toEqual({ created: 7, existing: 0 });
+    expect(marked).toMatchObject({ created: 7, existing: 0, overridden: 0, retroactive: true });
     expect((await target(w.a))?.target).toBeCloseTo((31 * 24) / 31);
     expect((await target(w.a))?.nonWorkingDays).toBe(7);
     expect((await target(w.b))?.target).toBe(31); // somebody else's leave changes nothing for b
@@ -858,9 +858,9 @@ describe('days off and the proportional option', () => {
       baIds: [w.a.id],
       from: '2026-05-25',
       to: '2026-05-27',
-      reason: 'lagi',
+      reason: 'cuti lagi',
     });
-    expect(again).toEqual({ created: 1, existing: 2 });
+    expect(again).toMatchObject({ created: 1, existing: 2 });
 
     const rows = await db
       .select()
@@ -898,7 +898,7 @@ describe('days off and the proportional option', () => {
       baIds: [w.a.id],
       from: '2026-05-18',
       to: '2026-05-24',
-      reason: 'cuti',
+      reason: 'cuti bersama',
     });
     const row = (
       await attainmentFor(
@@ -919,7 +919,7 @@ describe('days off and the proportional option', () => {
           baIds: [w.a.id],
           from: '2026-05-10',
           to: '2026-05-01',
-          reason: 'x y',
+          reason: 'alasan jelas',
         }),
       ),
     ).toBe('VALIDATION_FAILED');
@@ -929,7 +929,7 @@ describe('days off and the proportional option', () => {
           baIds: [w.a.id],
           from: '2026-01-01',
           to: '2026-12-31',
-          reason: 'x y',
+          reason: 'alasan jelas',
         }),
       ),
     ).toBe('VALIDATION_FAILED');
@@ -939,7 +939,7 @@ describe('days off and the proportional option', () => {
           baIds: [w.manager.id],
           from: '2026-05-10',
           to: '2026-05-11',
-          reason: 'x y',
+          reason: 'alasan jelas',
         }),
       ),
     ).toBe('VALIDATION_FAILED');

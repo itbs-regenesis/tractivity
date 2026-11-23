@@ -306,3 +306,49 @@ The two new pages are in the accessibility and fit checks.
 
 - Keyboard paste of cells directly into the grid (Ctrl V on a cell) is not supported; the paste panel covers the same need.
 - The crash could not be reproduced (see Findings).
+
+## R7. Holiday scheme (Skema hari libur): tested, fixed, explained
+
+### Findings (current behaviour, traced in code and then proved by tests)
+
+Days off live in `non_working_days` (one row per DA and date). They were read in two places only: the KPI engine (proportional target)
+and the notification job (no reminder, no "DA belum mulai" for a DA with a day off today). Gaps against the principle "a day off means no
+obligation and no alert":
+
+1. The DA screen did not know about the day off: it showed "Mulai hari kerja" as on any day.
+2. The activity page never showed a day off, so a supervisor could not tell "off" from "absent".
+3. No way to set one day off for every DA (a national holiday needed 10 ticks and missed later accounts).
+4. A day off set for a past date accepted a two letter reason, although it silently changes targets already running.
+5. A day off on which the DA worked anyway still reduced the target, which punishes the work.
+6. Anomalies and the "belum mulai" alert were already right (no work day, no flag; the job skips a DA with a day off), but nothing proved it.
+
+### Done (D159)
+
+- `GET /today` carries `dayOff` (reason or null). The DA home shows "Hari ini libur. Hari libur: tidak ada yang perlu diisi", with a
+  secondary button "Tetap bekerja hari ini"; the open screen says opening is optional; with a shift on a day off a note says the work
+  counts. Opening a day on a day off was never blocked and is not now.
+- Activity feed: new kind `DAY_OFF` ("Libur") per DA and date, last 14 days up to today, region of the DA instead of a store
+  (`outletId` is nullable now), filter by region works, a filter by store leaves it out.
+- `markNonWorking`: `allDa: true` ("Libur untuk semua DA", active DA at that moment, one audit entry), a start before today needs a reason
+  of at least five characters and is audited with `retroactive`, the answer reports `overridden` (days on which a work day already
+  exists). `baIds` may be empty only with `allDa`.
+- KPI engine: a day off on which the DA has a work day is not subtracted from the target.
+- Texts: the Manager form says the rule in plain words and warns for a past date; the confirm dialog names the consequences; Help
+  has "Hari libur, apa yang harus saya isi?" for DA and "Cara kerja skema hari libur" for staff; `PANDUAN_PENGGUNA.md` has a section;
+  `docs/launch/SKEMA_HARI_LIBUR.md` has the table (situation, behaviour, who sees what) for the owner.
+- Imported days off (Dermo Advisor form) are ordinary rows, so all of the above applies; a test proves the DA screen and the feed.
+
+### Tests
+
+`tests/integration/days-off.test.ts` (12): nothing done on a day off (no reminder at 07:52 and 08:40, no alert to the SPV, control DA is
+reminded, no anomaly, DA screen, feed, store and region filters), working anyway, the KPI target with and without work on a day off,
+created after the day was opened, retroactive reason and audit, duplicates and overlap, a range, all DA (inactive left out, one audit entry),
+nobody chosen and not a DA, permissions (DA and SPV 403, Manager and Superadmin 201, SPV may read), imported rows. `kpi.test.ts` was
+updated: its past dates now carry reasons of five characters or more (the rule changed) and the result has the two new fields.
+`tests/e2e/days-off.spec.ts` (mobile and desktop): the DA screen, "Tetap bekerja hari ini", the SPV feed and 403, the Manager form with
+"Libur untuk semua DA". New e2e account `baOff`.
+
+### Limits
+
+- "Libur untuk semua DA" does not include DA created later. Recurring days off (every Sunday) are not a feature.
+- The proportional target only looks at days off that the DA did not work.

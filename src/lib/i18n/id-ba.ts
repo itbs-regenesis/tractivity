@@ -10,6 +10,14 @@ export const idBa = {
     startBody:
       'Hitung stok awal di outlet tempat kamu bertugas hari ini. Setelah itu kamu bisa mencatat penjualan.',
     start: 'Mulai hari kerja',
+    dayOffTitle: 'Hari ini libur',
+    dayOffBody:
+      'Hari libur: tidak ada yang perlu diisi. Kamu tidak perlu membuka hari kerja, menghitung stok, atau mengisi data traffic hari ini. Alasan: {reason}.',
+    dayOffStillWork: 'Tetap bekerja hari ini',
+    dayOffWorked:
+      'Hari ini tercatat libur, tetapi kamu bekerja. Penjualanmu tetap dihitung dan hari ini tidak mengurangi target.',
+    dayOffOptional:
+      'Hari ini libur. Membuka hari kerja tidak wajib; lanjutkan hanya kalau kamu memang bekerja.',
     openedAt: 'Dibuka pukul {time} di {outlet}',
     openedAtShift: 'Dibuka pukul {time} di {outlet}, shift {shift}',
     openedLocal: 'Dibuka di {outlet}, menunggu terkirim',
