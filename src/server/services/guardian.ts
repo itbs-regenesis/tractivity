@@ -221,8 +221,23 @@ export async function applyMapping(
         fields: [{ path: 'mapping', message: 'duplicate_column' }],
       });
     }
-    const { rows } = readRows(report.grid, mapping as ColumnMapping, report.month);
-    if (rows.length === 0) throw new AppError('FILE_UNREADABLE', { reason: 'no_rows' });
+    const read = readRows(report.grid, mapping as ColumnMapping, report.month);
+    const { rows } = read;
+    if (rows.length === 0) {
+      // say what was looked for, not only that nothing was found (R5)
+      const byReason: Record<string, number> = {};
+      for (const issue of read.issues) byReason[issue.reason] = (byReason[issue.reason] ?? 0) + 1;
+      throw new AppError('GUARDIAN_NO_ROWS', {
+        month: report.month,
+        headerLine: mapping.headerRow + 1,
+        lines: Math.max(0, report.grid.length - mapping.headerRow - 1),
+        monthsFound: read.summary.months,
+        outsideMonth: read.summary.outsideMonthRows,
+        totals: read.summary.subtotalRows,
+        problems: byReason,
+        hasDateColumn: mapping.date !== null,
+      });
+    }
 
     const candidates = await loadCandidates(tx);
     const margin = (await getSettings(tx)).guardian_match_margin;

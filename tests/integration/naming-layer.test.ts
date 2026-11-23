@@ -6,6 +6,8 @@ vi.hoisted(() => {
   process.env.RATE_LIMIT_FACTOR = '1000';
 });
 
+import postgres from 'postgres';
+import { createDb } from '../../src/server/db/client';
 import { auditLog, outlets, products } from '../../src/server/db/schema';
 import { ROUTES } from '../../src/server/http/registry';
 import { seedProducts } from '../../src/server/seed/base';
@@ -17,6 +19,7 @@ import {
 import { APP_URL, call, configureApi, freshIp, makeUser, sessionCookie } from './api-helpers';
 import { createBa, createOutlet, createRegion } from './fixtures';
 import { openConnections } from './helpers';
+import { createScratchDatabase } from './scratch-migration';
 
 const { appDb: db } = openConnections();
 beforeAll(configureApi);
@@ -207,28 +210,33 @@ describe('the naming layer (R1, D149)', () => {
   });
 
   it('seedProducts sets our names for the known products and never overwrites a later choice', async () => {
-    await seedProducts(db);
-    const [serum] = await db
-      .select()
-      .from(products)
-      .where(eq(products.guardianName, 'AGE ABSOLU SERUM B'));
-    expect(serum?.name).toBe('Age aboslute serum 30ml');
-    // a Manager renames it; a second seed run must leave that alone
-    await db
-      .update(products)
-      .set({ name: 'Age Absolu Serum 30 ml' })
-      .where(eq(products.id, serum?.id ?? ''));
-    await seedProducts(db);
-    const [again] = await db
-      .select()
-      .from(products)
-      .where(eq(products.id, serum?.id ?? ''));
-    expect(again?.name).toBe('Age Absolu Serum 30 ml');
-    // restore for other tests
-    await db
-      .update(products)
-      .set({ name: 'Age aboslute serum 30ml' })
-      .where(eq(products.id, serum?.id ?? ''));
+    // a scratch database: the 31 real products must not appear in the catalogue other tests count
+    const scratch = await createScratchDatabase('seedn', '0009_revision_8_passkeys_username');
+    const client = postgres(scratch.url, { max: 2, onnotice: () => {} });
+    try {
+      const own = createDb(client);
+      await seedProducts(own);
+      const [serum] = await own
+        .select()
+        .from(products)
+        .where(eq(products.guardianName, 'AGE ABSOLU SERUM B'));
+      expect(serum?.name).toBe('Age aboslute serum 30ml');
+      // a Manager renames it; a second seed run must leave that alone
+      await own
+        .update(products)
+        .set({ name: 'Age Absolu Serum 30 ml' })
+        .where(eq(products.id, serum?.id ?? ''));
+      await seedProducts(own);
+      const [again] = await own
+        .select()
+        .from(products)
+        .where(eq(products.id, serum?.id ?? ''));
+      expect(again?.name).toBe('Age Absolu Serum 30 ml');
+      expect((await own.select().from(products)).length).toBe(31);
+    } finally {
+      await client.end({ timeout: 5 });
+      await scratch.dispose();
+    }
   });
 
   it('master:names plans, applies and is idempotent; duplicates and unknown names are reported', async () => {

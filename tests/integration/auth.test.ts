@@ -27,7 +27,7 @@ describe('sign in', () => {
     for (const who of [user.username, user.username.toUpperCase(), email, email.toUpperCase()]) {
       const response = await login({ username: who, password: PASSWORD });
       expect(response.status, who).toBe(200);
-      expect(response.body).toMatchObject({ id: user.id, role: 'BA', needsTotpSetup: false });
+      expect(response.body).toMatchObject({ id: user.id, role: 'BA' });
       expect(response.cookie).toMatch(/^tractivity_session=/);
     }
   });

@@ -203,3 +203,53 @@ reconnect) already worked once a page was open.
 - The passkey buttons had `whitespace-nowrap` and pushed the account page 33 px wider than a phone; fixed (the e2e sign out test caught it).
 - `next build` refused 16.4.2 (advisories), pinned 16.4.6 (D156).
 - The DA layout test needed a longer timeout (one more request per page).
+
+## R5. Guardian report: "Berkas tidak bisa dibaca atau tidak ada baris data"
+
+### Root cause (what could be established)
+
+The message is the text of the error code `FILE_UNREADABLE`, and the server raised that same code for eleven different situations, so
+the owner could not tell them apart. The sample files (`contoh_laporan_guardian*.csv`, the messy `.xlsx`) read correctly, so the failure
+was not reproduced with them. Two things were found by building the test matrix:
+
+1. **A file whose dates are all outside the chosen month gave exactly this message.** `applyMapping` threw `FILE_UNREADABLE` (`no_rows`)
+   whenever zero lines were left after the month filter. The samples are dated September 2026 and the month on the screen defaults to the
+   current month, so uploading a sample "always" failed with "tidak ada baris data". This is the most likely cause of the QA failure.
+2. Two real format failures: a CSV saved by Excel as "Unicode text" (UTF-16 with a byte order mark) was refused as an unsupported type,
+   and an ANSI ("CSV (Comma delimited)") file was decoded as UTF-8 and garbled. Also a stray quote in a title line made the whole
+   file `csv_malformed`.
+
+### Done (D157)
+
+- Zero usable lines now raises `GUARDIAN_NO_ROWS` with what was looked for: the month, the header line, how many lines were read, which
+  months the date column holds, how many lines were outside the month, total lines set aside and the problem lines by reason. The screen
+  turns that into a sentence ("... 2 baris bertanggal di bulan lain (2026-09). Pilih bulan yang sesuai ...").
+- Every `FILE_UNREADABLE` and `FILE_TYPE_UNSUPPORTED` reason has its own Indonesian text (`id.fileReasons`).
+- Decoding: UTF-8 with or without BOM, UTF-16 LE and BE with BOM, and Windows 1252 when the bytes are not valid UTF-8. `.txt` and `.tsv`
+  are read as delimited text. An old `.xls`, a workbook that is not one, a zip renamed `.csv` and binary content each get a named reason.
+- A stray quote no longer loses the file: the strict parse falls back to line by line with quotes taken literally.
+- A date cell that cannot be read is named ("Baris 4: tanggal tidak dikenali") and the line is set aside (it must not slip into the wrong month).
+- The header aliases live in one file, `src/domain/guardian/aliases.ts`. Matching uses `guardian_name` (R1).
+- Tests: `tests/unit/guardian-variants.test.ts` (13: UTF-8 with and without BOM, comma, semicolon, tab, Windows 1252, UTF-16 LE and BE, title
+  block, blank lines, empty columns, total line, other header case and order, stray quote; XLSX with text and number cells, date cells and
+  serial numbers, merged title cells, formula total row, cover sheet first, rich text), `tests/integration/guardian-import.test.ts` (4), the
+  existing `guardian.test.ts` (full flow upload, map, match, finalize, reconciliation figures against an independent calculation),
+  `tests/e2e/guardian-flow.spec.ts` (the screen: upload, columns, names, finish; and the "no line in this month" message).
+
+### Header names the parser expects (to compare with the real Guardian export)
+
+A header is compared after lower casing and removing punctuation and extra blanks: first the whole header, then as a part of a longer
+title. The header row is the first of the first 15 rows that names at least two of the three required columns.
+
+| Column | Required | Recognised names |
+|---|---|---|
+| Store (Guardian name) | yes | outlet, nama outlet, kode outlet, toko, nama toko, store, store name, nama store, cabang, nama cabang, branch, lokasi, site, nama site |
+| Product (Guardian name) | yes | produk, nama produk, product, product name, item, item name, nama item, description, item description, deskripsi, deskripsi barang, barang, nama barang, artikel, article, article description, sku name, nama sku |
+| Quantity | yes | qty, quantity, jumlah, jml, unit, units, terjual, qty terjual, qty sold, sold, sales qty, sales quantity, penjualan qty, jumlah terjual, jml terjual, pcs |
+| Date | no | tanggal, date, tgl, tanggal transaksi, tgl transaksi, transaction date, sales date, tanggal penjualan, posting date |
+
+Dates read: `YYYY-MM-DD`, `dd/mm/yyyy`, `dd-mm-yyyy`, `dd/mm/yy`, `5 Sep 2026` (Indonesian or English month names), Excel serial numbers and
+Excel date cells. Quantities read: `1234`, `1.234`, `1,234`, `1.234,00`, `(5)` and `-5` as returns (netted), never fractions.
+Not supported: a pivot table (products down, stores across; the screen says how to turn it around), `.xls`, password protected workbooks.
+The real Guardian format is not yet known to us: if it differs, add the header spelling to `aliases.ts` or map the columns by hand on the
+screen (the mapping can be saved as a template).

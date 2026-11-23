@@ -1,50 +1,9 @@
 import type { BusinessDate } from '../dates';
 import { parseBusinessDate } from '../dates';
+import { HEADER_ALIASES } from './aliases';
 import type { ColumnMapping } from './mapping';
 
-/** Header words that identify each column, in Indonesian and English. */
-const SYNONYMS: Record<'outlet' | 'product' | 'qty' | 'date', string[]> = {
-  outlet: [
-    'outlet',
-    'nama outlet',
-    'toko',
-    'nama toko',
-    'store',
-    'store name',
-    'cabang',
-    'branch',
-    'lokasi',
-  ],
-  product: [
-    'produk',
-    'nama produk',
-    'product',
-    'product name',
-    'item',
-    'item name',
-    'description',
-    'deskripsi',
-    'barang',
-    'nama barang',
-    'artikel',
-    'article',
-    'sku name',
-  ],
-  qty: [
-    'qty',
-    'quantity',
-    'jumlah',
-    'unit',
-    'units',
-    'terjual',
-    'qty terjual',
-    'qty sold',
-    'sold',
-    'sales qty',
-    'penjualan qty',
-  ],
-  date: ['tanggal', 'date', 'tgl', 'tanggal transaksi'],
-};
+const SYNONYMS: Record<'outlet' | 'product' | 'qty' | 'date', readonly string[]> = HEADER_ALIASES;
 
 /** Zero-width characters and no-break spaces that spreadsheets and PDFs leave in cells. */
 export function cleanCell(cell: string): string {
@@ -74,7 +33,7 @@ export function suggestMapping(grid: ReadonlyArray<ReadonlyArray<string>>): Sugg
   let best: { row: number; found: number; mapping: ColumnMapping } | null = null;
   for (let row = 0; row < Math.min(grid.length, HEADER_SEARCH_ROWS); row++) {
     const cells = (grid[row] ?? []).map(clean);
-    const find = (synonyms: string[]): number => {
+    const find = (synonyms: readonly string[]): number => {
       const exact = cells.findIndex((c) => synonyms.includes(c));
       if (exact >= 0) return exact;
       return cells.findIndex((c) => c !== '' && synonyms.some((s) => c.includes(s)));
@@ -243,7 +202,7 @@ export type ReportRow = {
 
 export type RowIssue = {
   rowNo: number;
-  reason: 'missing_name' | 'bad_quantity' | 'net_negative';
+  reason: 'missing_name' | 'bad_quantity' | 'bad_date' | 'net_negative';
 };
 
 /** What was set aside while reading, so the screen can say so instead of dropping rows silently. */
@@ -317,7 +276,13 @@ export function readRows(
       issues.push({ rowNo, reason: 'bad_quantity' });
       continue;
     }
-    const rowDate = mapping.date !== null ? parseCellDate(cells[mapping.date] ?? '') : null;
+    const dateCell = mapping.date !== null ? (cells[mapping.date] ?? '') : '';
+    const rowDate = mapping.date !== null ? parseCellDate(dateCell) : null;
+    if (mapping.date !== null && dateCell !== '' && rowDate === null) {
+      // a date that cannot be read must not slip into the wrong month: the line is set aside and named
+      issues.push({ rowNo, reason: 'bad_date' });
+      continue;
+    }
     if (rowDate !== null) months.add(rowDate.slice(0, 7));
     if (rowDate !== null && !rowDate.startsWith(month)) {
       summary.outsideMonthRows += 1;

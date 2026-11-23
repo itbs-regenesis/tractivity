@@ -1117,3 +1117,10 @@ root param values in nested `use cache` functions), fixed in 16.4.5. This applic
 to 16.4.6 (published 2026-11-09, older than the two week release age gate; same minor, so no API change). The two remaining
 moderate advisories (`glob` and `minimatch` inside the Serwist build tool) are unchanged: they run only at build time on the
 project's own files. If a pin is too new for the age gate, pin the previous release (`pnpm-workspace.yaml`).
+
+**D157. The Guardian report import says what it looked for.** The generic `FILE_UNREADABLE` ("Berkas tidak bisa dibaca atau tidak ada baris
+data") was raised for eleven different reasons, and also when the file was fine but none of its lines belonged to the chosen month. Now every
+reason has its own text, a file with no usable line raises `GUARDIAN_NO_ROWS` with the month, the header line, the lines read, the months found
+and the problem lines by reason, and a line whose date cannot be read is named and set aside. Wrong file types stay 415
+(`FILE_TYPE_UNSUPPORTED`, now with a `reason`), unreadable content stays 422. The parser reads UTF-8, UTF-16 and Windows 1252 text, and a stray quote
+no longer loses the file. The header names are in one place, `src/domain/guardian/aliases.ts`. A bad row never fails the whole file.

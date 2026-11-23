@@ -228,6 +228,7 @@ export const id = {
     FILE_TOO_LARGE: 'Berkas terlalu besar. Maksimal {maxMb} MB.',
     FILE_TYPE_UNSUPPORTED: 'Jenis berkas tidak didukung. Gunakan CSV atau XLSX.',
     FILE_UNREADABLE: 'Berkas tidak bisa dibaca atau tidak ada baris data.',
+    GUARDIAN_NO_ROWS: 'Tidak ada baris di berkas yang masuk hitungan.',
     IMPORT_STATE: 'Langkah ini tidak bisa dilakukan pada tahap impor sekarang.',
     NOTIFICATIONS_OFF: 'Notifikasi belum disiapkan di server.',
     SERVICE_UNAVAILABLE:
@@ -402,6 +403,44 @@ export const id = {
 
   ba: idBa,
   confirm: idConfirm,
+  /** Why a file could not be read, by the reason the server gives (R5). */
+  fileReasons: {
+    empty: 'Berkas kosong. Pilih berkas laporan yang berisi data.',
+    binary_not_text:
+      'Isi berkas bukan teks. Simpan dari Excel sebagai CSV (UTF-8) atau XLSX lalu unggah lagi.',
+    xls_old_format:
+      'Format .xls lama tidak didukung. Buka di Excel, pilih Simpan sebagai, lalu pilih Excel Workbook (.xlsx) atau CSV.',
+    xlsx_not_a_workbook:
+      'Berkas berakhiran .xlsx tetapi isinya bukan buku kerja Excel. Buka di Excel lalu simpan ulang sebagai .xlsx.',
+    xlsx_unreadable:
+      'Buku kerja Excel ini rusak atau dilindungi kata sandi. Buka di Excel, hapus kata sandinya, lalu simpan ulang.',
+    xlsx_too_large_when_opened:
+      'Buku kerja ini terlalu besar saat dibuka. Pecah menjadi beberapa berkas.',
+    zip_renamed_csv:
+      'Berkas ini arsip terkompresi yang diberi nama .csv. Ekstrak dulu, lalu unggah isinya.',
+    no_sheet: 'Lembar yang dipilih tidak ada di berkas.',
+    no_rows:
+      'Berkas tidak memuat baris data. Pastikan lembar yang dibuka berisi nama toko, nama produk dan jumlah.',
+    too_many_rows: 'Berkas punya terlalu banyak baris (maksimal 100.000).',
+    too_many_cells: 'Berkas terlalu besar (terlalu banyak sel).',
+    cell_too_long: 'Ada sel yang isinya terlalu panjang. Periksa apakah kolomnya benar.',
+    csv_malformed: 'Format CSV tidak bisa dibaca. Simpan ulang dari Excel sebagai CSV (UTF-8).',
+  } as Record<string, string>,
+  noRows: {
+    looked:
+      'Tidak ada baris yang masuk hitungan untuk bulan {month}. Pembaca memakai baris {line} sebagai judul kolom dan memeriksa {lines} baris di bawahnya.',
+    otherMonths:
+      '{n} baris bertanggal di bulan lain ({months}). Pilih bulan yang sesuai, atau jangan petakan kolom Tanggal.',
+    problems: 'Baris yang dilewati: {list}.',
+    advice: 'Periksa bulan yang dipilih dan pemetaan kolom, lalu coba lagi.',
+    reason: {
+      missing_name: 'tanpa nama toko atau produk',
+      bad_quantity: 'dengan jumlah tidak terbaca',
+      bad_date: 'dengan tanggal tidak dikenali',
+      net_negative: 'dengan retur lebih banyak dari penjualan',
+    } as Record<string, string>,
+  },
+
   conflict: {
     username: 'Nama pengguna itu sudah dipakai.',
     email: 'Email itu sudah dipakai.',

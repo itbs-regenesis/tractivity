@@ -15,6 +15,8 @@ type Journal = { entries: Array<{ idx: number; tag: string }> } & Record<string,
 export type ScratchDatabase = {
   /** The schema owner, connected to the scratch database. */
   sql: ReturnType<typeof postgres>;
+  /** The connection URL of the schema owner, for tests that need a Drizzle client of their own. */
+  url: string;
   /** Applies every migration that has not been applied yet. */
   migrateToLatest: () => Promise<void>;
   dispose: () => Promise<void>;
@@ -61,6 +63,7 @@ export async function createScratchDatabase(
   const sql = postgres(migratorUrl, { max: 2, onnotice: () => {} });
   return {
     sql,
+    url: migratorUrl,
     migrateToLatest: () => runMigrations(migratorUrl),
     dispose: async () => {
       await sql.end({ timeout: 5 });

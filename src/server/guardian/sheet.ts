@@ -31,20 +31,75 @@ export function cellText(value: CellValue): string {
   return '';
 }
 
+/** Extensions read as delimited text. A .txt or .tsv from Excel ("Text (Tab delimited)") is the same thing. */
+const TEXT_EXTENSIONS = new Set(['csv', 'txt', 'tsv']);
+
 function fileKind(fileName: string, bytes: Uint8Array): 'csv' | 'xlsx' {
   const extension = fileName.toLowerCase().split('.').pop() ?? '';
   const zipped = bytes[0] === 0x50 && bytes[1] === 0x4b;
   if (extension === 'xlsx') {
     // an .xlsx is a zip archive: it starts with "PK"
-    if (!zipped) throw new AppError('FILE_TYPE_UNSUPPORTED');
+    if (!zipped) throw new AppError('FILE_TYPE_UNSUPPORTED', { reason: 'xlsx_not_a_workbook' });
     return 'xlsx';
   }
-  if (extension === 'csv') {
+  if (extension === 'xls')
+    throw new AppError('FILE_TYPE_UNSUPPORTED', { reason: 'xls_old_format' });
+  if (TEXT_EXTENSIONS.has(extension)) {
     // a zip or an old binary workbook renamed .csv is not text
-    if (zipped || bytes.subarray(0, 512).includes(0)) throw new AppError('FILE_TYPE_UNSUPPORTED');
+    if (zipped) throw new AppError('FILE_TYPE_UNSUPPORTED', { reason: 'zip_renamed_csv' });
+    const oldWorkbook = bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11;
+    if (oldWorkbook) throw new AppError('FILE_TYPE_UNSUPPORTED', { reason: 'xls_old_format' });
     return 'csv';
   }
   throw new AppError('FILE_TYPE_UNSUPPORTED');
+}
+
+/**
+ * The text of a delimited file, whatever Excel or another program saved it as: UTF-8 (with or
+ * without a byte order mark), UTF-16 with a byte order mark ("Unicode text"), or, when the bytes
+ * are not valid UTF-8, Windows 1252 (the "CSV (Comma delimited)" of Excel on a Windows with an
+ * Indonesian or English locale).
+ */
+export function decodeText(bytes: Uint8Array): { text: string; encoding: string } {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return { text: new TextDecoder('utf-16le').decode(bytes.subarray(2)), encoding: 'utf-16le' };
+  }
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return { text: new TextDecoder('utf-16be').decode(bytes.subarray(2)), encoding: 'utf-16be' };
+  }
+  if (bytes.subarray(0, 512).includes(0)) {
+    throw new AppError('FILE_TYPE_UNSUPPORTED', { reason: 'binary_not_text' });
+  }
+  try {
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes), encoding: 'utf-8' };
+  } catch {
+    return { text: new TextDecoder('windows-1252').decode(bytes), encoding: 'windows-1252' };
+  }
+}
+
+/** Lines of a text, whatever ends them, without the byte order mark. */
+function splitLines(text: string): string[] {
+  const clean = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+  return clean
+    .split(String.fromCharCode(10))
+    .map((line) => line.split(String.fromCharCode(13)).join(''));
+}
+
+/**
+ * Splits text into cells. A strict parse first; if a quote is left open somewhere (a title line
+ * with a stray quote), the whole file is not lost: it is read again line by line with quotes taken
+ * literally, so only the cells of the broken line look odd.
+ */
+function parseDelimited(text: string): string[][] {
+  const delimiter = detectDelimiter(text);
+  try {
+    return parseCsv(text, delimiter);
+  } catch {
+    const lines = splitLines(text);
+    return lines
+      .filter((line) => line.trim() !== '')
+      .map((line) => line.split(delimiter).map((cell) => cell.replace(/^"|"$/g, '')));
+  }
 }
 
 export type Workbook = {
@@ -80,12 +135,7 @@ export async function readWorkbook(
   let sheets: string[] = [];
   let chosen: string | null = null;
   if (kind === 'csv') {
-    const text = new TextDecoder('utf-8').decode(bytes);
-    try {
-      grid = parseCsv(text, detectDelimiter(text));
-    } catch {
-      throw new AppError('FILE_UNREADABLE', { reason: 'csv_malformed' });
-    }
+    grid = parseDelimited(decodeText(bytes).text);
   } else {
     assertSafeZip(bytes);
     const workbook = new ExcelJS.Workbook();

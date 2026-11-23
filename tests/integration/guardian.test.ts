@@ -487,7 +487,7 @@ describe('what the import refuses', () => {
   it('files of the wrong kind, too big, or unreadable', async () => {
     const w = await world();
     const cookie = await sessionCookie(db, w.manager);
-    expect((await upload(cookie, '2027-05', 'laporan.txt', csvBytes('a,b'))).body.code).toBe(
+    expect((await upload(cookie, '2027-05', 'laporan.doc', csvBytes('a,b'))).body.code).toBe(
       'FILE_TYPE_UNSUPPORTED',
     );
     expect((await upload(cookie, '2027-05', 'laporan.pdf', csvBytes('%PDF'))).status).toBe(415);

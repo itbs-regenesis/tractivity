@@ -332,9 +332,11 @@ export const idDash = {
     moreMonths: 'Berkas memuat lebih dari satu bulan ({months}). Hanya {month} yang dipakai.',
     returnsNetted: '{n} baris retur (angka negatif) dijumlahkan bersih per outlet dan produk.',
     filledDownRows: '{n} baris memakai nama outlet dari baris di atasnya.',
+    issueLine: 'Baris {line}: {problem}',
     issueReason: {
       missing_name: 'nama outlet atau produk kosong',
       bad_quantity: 'jumlah tidak terbaca',
+      bad_date: 'tanggal tidak dikenali',
       net_negative: 'retur lebih banyak dari penjualan, dihitung 0',
     },
     finalize: 'Selesaikan dan rekonsiliasi',

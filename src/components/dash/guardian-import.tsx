@@ -580,9 +580,8 @@ export function GuardianImport({
                 <ul className="num list-disc pl-5 text-xs">
                   {stage.summary.issues.slice(0, 5).map((issue) => (
                     <li key={`${issue.rowNo}-${issue.reason}`}>
-                      {fill(t.dash.master.issueLine, {
+                      {fill(t.dash.verify.issueLine, {
                         line: issue.rowNo,
-                        field: '-',
                         problem:
                           (t.dash.verify.issueReason as Record<string, string>)[issue.reason] ??
                           issue.reason,

@@ -58,6 +58,8 @@ export const ERROR_CODES = [
   'FILE_TYPE_UNSUPPORTED',
   /** The file could not be read or has no usable rows. details: { reason } */
   'FILE_UNREADABLE',
+  /** The columns are mapped but no line of the file counts for the chosen month. details say what was looked for. */
+  'GUARDIAN_NO_ROWS',
   /** The import is not in a state that allows this step. details: { status } */
   'IMPORT_STATE',
   /** Push notifications are not set up on this server (no VAPID keys). */

@@ -106,13 +106,15 @@ describe('zip bombs', () => {
 describe('a file that is not what its name says', () => {
   it('a zip renamed .csv, a binary renamed .csv and text renamed .xlsx are all refused', async () => {
     const zip = zipOf([{ name: 'a.xml', data: Buffer.from('<a/>') }]);
-    expect(await code(() => readSheet(zip, 'laporan.csv'))).toBe('FILE_TYPE_UNSUPPORTED:');
+    expect(await code(() => readSheet(zip, 'laporan.csv'))).toBe(
+      'FILE_TYPE_UNSUPPORTED:zip_renamed_csv',
+    );
     expect(await code(() => readSheet(new Uint8Array([1, 2, 0, 3, 4]), 'laporan.csv'))).toBe(
-      'FILE_TYPE_UNSUPPORTED:',
+      'FILE_TYPE_UNSUPPORTED:binary_not_text',
     );
     expect(
       await code(() => readSheet(new TextEncoder().encode('a,b\n1,2\n'), 'laporan.xlsx')),
-    ).toBe('FILE_TYPE_UNSUPPORTED:');
+    ).toBe('FILE_TYPE_UNSUPPORTED:xlsx_not_a_workbook');
   });
 
   it('other extensions and double extensions are refused', async () => {
