@@ -156,7 +156,7 @@ export const insightsDto = z.object({
     reports: z.number().int(),
     visitors: z.number().int(),
     approached: z.number().int(),
-    browsing: z.number().int(),
+    browsing: z.number().int().nullable(),
     approachedPercent: z.number().nullable(),
     browsingPercent: z.number().nullable(),
   }),

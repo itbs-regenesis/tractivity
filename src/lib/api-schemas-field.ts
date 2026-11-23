@@ -43,7 +43,8 @@ export const recordTrailDto = z.object({
 export const trafficFigures = z.object({
   visitors: z.number().int(),
   approached: z.number().int(),
-  browsing: z.number().int(),
+  /** People who entered the derma skincare aisle; null = not asked that day (history), never 0. */
+  browsing: z.number().int().nullable(),
   storeUriageTransactions: z.number().int().nullable(),
 });
 
@@ -77,7 +78,8 @@ export type TrafficDayDto = z.infer<typeof trafficDayDto>;
 export const trafficFunnelDto = z.object({
   visitors: z.number().int(),
   approached: z.number().int(),
-  browsing: z.number().int(),
+  /** Null when no reported day has it (the question did not exist yet). */
+  browsing: z.number().int().nullable(),
   bought: z.number().int(),
   approachRate: z.number().nullable(),
   browsingRate: z.number().nullable(),
@@ -85,6 +87,8 @@ export const trafficFunnelDto = z.object({
   /** Days with numbers, and days worked without any. */
   daysReported: z.number().int(),
   daysMissing: z.number().int(),
+  /** Reported days that have no aisle count (history); left out of its percentage. */
+  daysBrowsingNotAvailable: z.number().int(),
 });
 export type TrafficFunnelDto = z.infer<typeof trafficFunnelDto>;
 

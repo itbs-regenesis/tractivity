@@ -187,9 +187,9 @@ export const idAdmin = {
       reports: 'Laporan traffic',
       visitors: 'Pengunjung toko',
       approached: 'Didekati DA',
-      browsing: 'Melihat tanpa membeli',
+      browsing: 'Masuk lorong derma skincare',
       approachedRate: 'Didekati dari pengunjung',
-      browsingRate: 'Melihat dari pengunjung',
+      browsingRate: 'Masuk lorong dari pengunjung',
     },
     health: {
       title: 'Kesehatan kunjungan',

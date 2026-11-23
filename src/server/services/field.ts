@@ -17,6 +17,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { businessDateOf } from '@/domain/dates';
 import { AppError } from '@/domain/errors';
 import {
+  browsingOf,
   buildFunnel,
   daysBetween,
   isLowStock,
@@ -244,7 +245,7 @@ export async function trafficToday(db: Db, actor: Actor, now: Date): Promise<Tra
           revision: newest.row.revision,
           visitors: newest.row.visitors,
           approached: newest.row.approached,
-          browsing: newest.row.browsing,
+          browsing: browsingOf(newest.row),
           storeUriageTransactions: newest.row.storeUriageTransactions,
           note: newest.row.note,
           stockOutNote: newest.row.stockOutNote,
@@ -317,7 +318,7 @@ export async function listTraffic(db: Db, filters: TrafficFilters): Promise<Traf
             revision: n.row.revision,
             visitors: n.row.visitors,
             approached: n.row.approached,
-            browsing: n.row.browsing,
+            browsing: browsingOf(n.row),
             storeUriageTransactions: n.row.storeUriageTransactions,
             note: n.row.note,
             stockOutNote: n.row.stockOutNote,
@@ -351,7 +352,7 @@ export async function trafficRevisions(db: Db, shiftId: string) {
       revision: row.revision,
       visitors: row.visitors,
       approached: row.approached,
-      browsing: row.browsing,
+      browsing: browsingOf(row),
       storeUriageTransactions: row.storeUriageTransactions,
       note: row.note,
       stockOutNote: row.stockOutNote,

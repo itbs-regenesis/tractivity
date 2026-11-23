@@ -42,16 +42,19 @@ function Stage({
   share,
   of,
   step,
+  unavailable = false,
 }: {
   label: string;
   value: number;
+  /** The figure was never asked in the period (history): shown as "Tidak tersedia", not as 0. */
+  unavailable?: boolean;
   share?: number | null;
   /** The number of visitors, the full width of the bar. */
   of: number;
   /** 0 for the first stage: later stages fade a little, so the order reads without a number. */
   step: number;
 }) {
-  const width = of > 0 ? Math.min(100, (value / of) * 100) : 0;
+  const width = of > 0 && !unavailable ? Math.min(100, (value / of) * 100) : 0;
   return (
     <li className="grid gap-1.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
@@ -62,7 +65,16 @@ function Stage({
               {share === null ? '-' : fill(t.dash.traffic.ofVisitors, { pct: pct(share) })}
             </span>
           ) : null}
-          <span className="num text-xl font-bold">{formatNumber(value)}</span>
+          {unavailable ? (
+            <span
+              className="text-sm font-semibold text-muted-foreground"
+              title={t.dash.traffic.browsingNaHint}
+            >
+              {t.dash.traffic.browsingNa}
+            </span>
+          ) : (
+            <span className="num text-xl font-bold">{formatNumber(value)}</span>
+          )}
         </span>
       </div>
       <div className="h-3 overflow-hidden rounded-full bg-muted clay-inset" aria-hidden="true">
@@ -115,7 +127,7 @@ function RevisionSheet({ day, onClose }: { day: TrafficDayDto | null; onClose: (
               revision: number;
               visitors: number;
               approached: number;
-              browsing: number;
+              browsing: number | null;
               storeUriageTransactions: number | null;
               note: string | null;
               stockOutNote: string | null;
@@ -166,7 +178,9 @@ function RevisionSheet({ day, onClose }: { day: TrafficDayDto | null; onClose: (
                     </div>
                     <div>
                       <dt className="text-xs text-muted-foreground">{t.dash.traffic.browsing}</dt>
-                      <dd>{formatNumber(r.browsing)}</dd>
+                      <dd title={r.browsing === null ? t.dash.traffic.browsingNaHint : undefined}>
+                        {r.browsing === null ? t.dash.traffic.browsingNa : formatNumber(r.browsing)}
+                      </dd>
                     </div>
                     <div>
                       <dt className="text-xs text-muted-foreground">{t.dash.traffic.storeTx}</dt>
@@ -289,9 +303,10 @@ export function TrafficScreen({ today, canExport }: { today: BusinessDate; canEx
               />
               <Stage
                 label={t.dash.traffic.browsing}
-                value={f.browsing}
+                value={f.browsing ?? 0}
                 share={f.browsingRate}
                 of={f.visitors}
+                unavailable={f.browsing === null}
                 step={2}
               />
               <Stage
@@ -369,7 +384,21 @@ export function TrafficScreen({ today, canExport }: { today: BusinessDate; canEx
                   header: t.dash.traffic.browsing,
                   align: 'right',
                   sortValue: (d) => d.current?.browsing ?? -1,
-                  cell: (d) => (d.current ? formatNumber(d.current.browsing) : '-'),
+                  cell: (d) =>
+                    d.current ? (
+                      d.current.browsing === null ? (
+                        <span
+                          title={t.dash.traffic.browsingNaHint}
+                          className="text-muted-foreground"
+                        >
+                          {t.dash.traffic.browsingNa}
+                        </span>
+                      ) : (
+                        formatNumber(d.current.browsing)
+                      )
+                    ) : (
+                      '-'
+                    ),
                 },
                 {
                   key: 'uriage',

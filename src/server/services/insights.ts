@@ -1,5 +1,6 @@
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { COMPETITOR_BRANDS, COMPETITOR_TYPE_LABEL } from '@/domain/competitor';
+import { browsingOf } from '@/domain/field';
 import type { ScorecardField } from '@/domain/scorecard';
 import type { InsightsDto } from '@/lib/api-schemas-ops';
 import type { Db } from '../db/client';
@@ -124,6 +125,7 @@ export async function getInsights(
       visitors: trafficReports.visitors,
       approached: trafficReports.approached,
       browsing: trafficReports.browsing,
+      note: trafficReports.note,
       tags: trafficReports.competitorTags,
     })
     .from(trafficReports)
@@ -137,10 +139,18 @@ export async function getInsights(
   let visitors = 0;
   let approached = 0;
   let browsing = 0;
+  // history has no aisle count: those reports stay out of its percentage, never counted as 0
+  let visitorsWithAisle = 0;
+  let reportsWithAisle = 0;
   for (const r of reports) {
     visitors += r.visitors;
     approached += r.approached;
-    browsing += r.browsing;
+    const aisle = browsingOf(r);
+    if (aisle !== null) {
+      browsing += aisle;
+      visitorsWithAisle += r.visitors;
+      reportsWithAisle += 1;
+    }
     const month = String(r.businessDate).slice(0, 7);
     for (const tag of r.tags) {
       const [b, k] = tag.split(':');
@@ -204,9 +214,9 @@ export async function getInsights(
       reports: reports.length,
       visitors,
       approached,
-      browsing,
+      browsing: reportsWithAisle > 0 ? browsing : null,
       approachedPercent: pct(approached, visitors),
-      browsingPercent: pct(browsing, visitors),
+      browsingPercent: pct(browsing, visitorsWithAisle),
     },
     visits: {
       stores: plan.stores.length,

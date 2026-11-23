@@ -145,8 +145,8 @@ Hak ini ditegakkan di server; tombol yang bukan hakmu memang tidak ditampilkan.
 Hanya Manager yang bisa membaca nomor HP. Kamu melihat nama dan nomor yang disamarkan di riwayatmu.
 
 ### DA: Data traffic
-Buka **Traffic** (atau kartu Data traffic di Hari Ini). Isi: orang yang datang ke toko, yang kamu approach, yang
-melihat-lihat di counter Uriage, dan (kalau bisa dibaca dari kasir) transaksi Uriage menurut toko. Angka boleh
+Buka **Traffic** (atau kartu Data traffic di Hari Ini). Isi: orang yang datang ke toko, yang kamu approach, berapa
+orang yang masuk ke lorong derma skincare, dan (kalau bisa dibaca dari kasir) transaksi Uriage menurut toko. Angka boleh
 diperbarui sepanjang hari: tiap simpan menjadi satu versi baru. Jumlah transaksi Uriage dihitung otomatis dari
 catatan penjualanmu. Tanpa sinyal, data tersimpan di tablet dan terkirim sendiri.
 
@@ -157,7 +157,7 @@ catatan penjualanmu. Tanpa sinyal, data tersimpan di tablet dan terkirim sendiri
 4. **Simpan hitungan**. Manager langsung melihatnya. Butuh sinyal; kalau gagal, isianmu tetap di layar.
 
 ### Manager: Data traffic, Stok toko, Ekspor
-- **Data traffic**: corong dari datang, di-approach, melihat-lihat sampai membeli, lalu rincian per hari kerja per DA.
+- **Data traffic**: corong dari datang, di-approach, masuk lorong derma skincare sampai membeli, lalu rincian per hari kerja per DA.
   Selisih antara angka kasir dan catatan DA ditandai. **Versi** membuka riwayat isian (siapa, kapan diambil, kapan dicatat).
 - **Stok toko**: toko yang perlu restock dan yang menipis ada di paling atas, juga di Ringkasan. Batas "menipis"
   diatur di Pengaturan.

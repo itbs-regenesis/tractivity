@@ -68,7 +68,9 @@ test.describe('customer, Data Traffic and stock visits', () => {
     await expect(page.getByRole('button', { name: 'Simpan data traffic' })).toBeDisabled();
 
     await page.getByLabel('Orang yang kamu approach', { exact: true }).fill('18');
-    await page.getByLabel('Orang yang melihat-lihat di counter Uriage', { exact: true }).fill('7');
+    await page
+      .getByLabel('Berapa orang yang masuk ke lorong derma skincare', { exact: true })
+      .fill('7');
     await page.getByRole('button', { name: 'Simpan data traffic' }).click();
     await expect(page.getByText('Data traffic tersimpan.')).toBeVisible();
     await expect(

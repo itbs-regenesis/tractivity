@@ -9,7 +9,9 @@
  * report. An OFF row becomes a non working day. Nothing is invented: a number that cannot be read
  * with certainty is dropped and flagged.
  */
+
 import type { WorkShiftKey } from '../enums';
+import { HISTORY_TRAFFIC_NOTE_PREFIX } from '../field';
 import {
   bracketLabel,
   columnIndex,
@@ -374,7 +376,7 @@ export function planDaHistory(grid: HistoryGrid, maps: Maps, options: DaPlanOpti
     const approached = readNumber(row[col.approached]);
     let traffic: DaTrafficPlan | null = null;
     if (visitors.kind === 'number' && approached.kind === 'number') {
-      const noteParts = ['Data history'];
+      const noteParts: string[] = [HISTORY_TRAFFIC_NOTE_PREFIX];
       if (reportedTransactions !== null) {
         noteParts.push(`transaksi dilaporkan DA ${reportedTransactions}`);
       }

@@ -591,11 +591,13 @@ export const idDash = {
 
   traffic: {
     title: 'Data traffic',
-    hint: 'Jumlah orang yang datang, di-approach, dan melihat-lihat di counter Uriage, dicatat DA tiap hari kerja.',
+    hint: 'Jumlah orang yang datang, di-approach, dan masuk ke lorong derma skincare, dicatat DA tiap hari kerja. Data history sebelum 23 November tidak memuat angka lorong: tampil sebagai "tidak tersedia", bukan nol.',
     funnel: 'Dari datang sampai membeli',
     visitors: 'Datang ke toko',
     approached: 'Di-approach DA',
-    browsing: 'Melihat-lihat',
+    browsing: 'Masuk lorong derma skincare',
+    browsingNa: 'Tidak tersedia',
+    browsingNaHint: 'Tidak tersedia: formulir lama tidak menanyakan angka ini, jadi bukan nol.',
     bought: 'Membeli Uriage',
     ofVisitors: '{pct} dari yang datang',
     of: 'dari {n} hari yang diisi',

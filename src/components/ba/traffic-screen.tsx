@@ -58,7 +58,7 @@ function draftOf(data: TrafficTodayDto): Draft {
     ? {
         visitors: c.visitors,
         approached: c.approached,
-        browsing: c.browsing,
+        browsing: c.browsing ?? 0,
         storeTx: c.storeUriageTransactions === null ? '' : String(c.storeUriageTransactions),
         note: c.note ?? '',
         stockOutNote: c.stockOutNote ?? '',
@@ -256,6 +256,7 @@ export function TrafficScreen() {
         />
         <CounterRow
           label={t.ba.traffic.browsing}
+          hint={t.ba.traffic.browsingHint}
           value={draft.browsing}
           onChange={(n) => set({ browsing: n })}
           error={problem === 'browsing_over_visitors' ? t.ba.traffic.overVisitors : null}

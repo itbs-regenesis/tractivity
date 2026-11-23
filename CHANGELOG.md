@@ -38,6 +38,7 @@ Laporan: [`docs/REPORT_REVISI_8.md`](docs/REPORT_REVISI_8.md) (disusun di akhir 
   berkas CSV UTF-16 atau Windows 1252 serta tanda kutip yang tersesat.
 - **Penjualan offline** tidak lagi gagal dengan halaman "offline": halaman DA dilayani dari penyimpanan perangkat.
 - Sesi tidak lagi bertahan 30 hari: berakhir menurut batas di atas.
+- **Data traffic**: pertanyaan DA kini "Berapa orang yang masuk ke lorong derma skincare". Angka lorong dari data history (1 sampai 22 November, yang tidak pernah ditanyakan) tampil "Tidak tersedia", bukan nol, di dasbor, persentase, dan ekspor.
 - **Hari libur**: hari libur yang tetap dikerjakan DA tidak lagi mengurangi target; hari libur yang sudah lewat kini wajib beralasan jelas (minimal 5 huruf) dan dicatat sebagai mundur.
 
 ## Revisi 7, 16 November 2026 (D146 sampai D148)

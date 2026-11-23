@@ -41,7 +41,7 @@ export const idHelp = {
     },
     {
       q: 'Apa itu Data traffic?',
-      a: 'Di layar Traffic kamu mengisi jumlah orang yang datang ke toko, yang kamu sapa (approach), dan yang melihat-lihat di counter Uriage. Angkanya total berjalan, jadi boleh kamu perbarui sepanjang hari. Ada juga dua isian bebas: sudah berapa lama stok kosong (kalau ada), dan aktivitas kompetitor seperti promo atau GWP. Tulis singkat dengan kata-katamu sendiri.',
+      a: 'Di layar Traffic kamu mengisi jumlah orang yang datang ke toko, yang kamu sapa (approach), dan berapa orang yang masuk ke lorong derma skincare. Angkanya total berjalan, jadi boleh kamu perbarui sepanjang hari. Ada juga dua isian bebas: sudah berapa lama stok kosong (kalau ada), dan aktivitas kompetitor seperti promo atau GWP. Tulis singkat dengan kata-katamu sendiri.',
     },
     {
       q: 'Bagaimana menutup hari kerja?',

@@ -1143,3 +1143,10 @@ before today is retroactive: reason of at least five characters, audited with `r
 "Libur untuk semua DA" marks the active DA of the moment with one audit entry. The DA screen and the activity feed now show the day off.
 How to change: the minimum reason length is `RETROACTIVE_REASON_MIN` in `src/server/services/kpi.ts`; to subtract worked days again, remove
 `workedDates` in `src/domain/kpi/engine.ts`.
+
+**D160. `browsing` now means "people who entered the derma skincare aisle", and history has it as not available.** The stored field keeps
+its name. The imported history (1 to 22 November 2026) holds 0 there only because the old Dermo Advisor form did not ask the question. A
+row with `browsing = 0` and a note that starts with "Data history" is read as not available (null) everywhere (`browsingOf`): the funnel,
+the percentage (computed over the days that have the figure), the per day table, the exports and the insights. A real 0 from the DA app is
+shown as 0. We did not rewrite the rows (append only table) and did not make the column nullable, so no migration. How to change: if the
+importer should write a real null later, make the column nullable and drop the marker rule in `browsingOf`.

@@ -352,3 +352,26 @@ updated: its past dates now carry reasons of five characters or more (the rule c
 
 - "Libur untuk semua DA" does not include DA created later. Recurring days off (every Sunday) are not a feature.
 - The proportional target only looks at days off that the DA did not work.
+
+## R8. Traffic question wording and the aisle count that was never asked
+
+### Done (D160)
+
+- The DA question is now "Berapa orang yang masuk ke lorong derma skincare" (with a one line help text). The same words replace
+  "melihat-lihat" in the DA funnel, the Manager and SPV traffic page (funnel, per day, versions), the insights card, the exports
+  (header "Masuk lorong derma skincare"), the Help page and the user guide. The column is still `browsing`; only text changed.
+- The imported history (1 to 22 November) has `browsing = 0` because the old form never asked it. The table is append only, so nothing
+  is rewritten. The history importer already marks its rows with the note prefix "Data history" (now one constant,
+  `HISTORY_TRAFFIC_NOTE_PREFIX`), and `browsingOf()` reads such a row as null. Null means "tidak tersedia".
+- Every figure that used the value now treats null as missing: the day row and the version list show "Tidak tersedia" with an
+  explanation, the funnel shows "Tidak tersedia" instead of 0 when no reported day has it, its percentage compares like with like (the
+  aisle count of the days that have it over the visitors of those same days), the number of days without it is reported
+  (`daysBrowsingNotAvailable`), the export prints "tidak tersedia", and the insights percentage leaves those days out. A real zero typed by
+  a DA stays 0.
+- No KPI metric reads the aisle count (the five metrics are units, units per SKU, transactions, units per transaction and active days),
+  so the KPI engine needed no change; the dashboards and exports were the places a missing value could pass as zero.
+
+### Tests
+
+`tests/unit/field-rules.test.ts` (3 new), `tests/integration/traffic-unavailable.test.ts` (4: null on the day and in the funnel, like with
+like with a real day, a real zero stays zero, export and insights), the e2e DA traffic test now uses the new label.

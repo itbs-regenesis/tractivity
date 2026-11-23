@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  browsingOf,
   buildFunnel,
   daysBetween,
   isLowStock,
@@ -90,5 +91,34 @@ describe('stock watch', () => {
   it('counts whole days between business dates', () => {
     expect(daysBetween('2026-11-01', '2026-11-06')).toBe(5);
     expect(daysBetween('2026-11-06', '2026-11-01')).toBe(0);
+  });
+});
+
+describe('the aisle count that was never asked (R8)', () => {
+  const day = (browsing: number | null, visitors: number) => ({
+    current: { visitors, approached: 10, browsing, storeUriageTransactions: null },
+    uriageTransactions: 1,
+  });
+
+  it('treats an imported zero as not available, and a real zero as a zero', () => {
+    expect(browsingOf({ browsing: 0, note: 'Data history, transaksi dilaporkan DA 3' })).toBeNull();
+    expect(browsingOf({ browsing: 0, note: 'Ramai sekali' })).toBe(0);
+    expect(browsingOf({ browsing: 0, note: null })).toBe(0);
+    expect(browsingOf({ browsing: 7, note: 'Data history' })).toBe(7);
+  });
+
+  it('leaves days without the figure out of its rate and says how many there are', () => {
+    const funnel = buildFunnel([day(null, 100), day(10, 40)]);
+    expect(funnel.browsing).toBe(10);
+    expect(funnel.browsingRate).toBe(25);
+    expect(funnel.daysBrowsingNotAvailable).toBe(1);
+    expect(funnel.visitors).toBe(140);
+  });
+
+  it('has no figure and no rate when no day has it', () => {
+    const funnel = buildFunnel([day(null, 100), day(null, 50)]);
+    expect(funnel.browsing).toBeNull();
+    expect(funnel.browsingRate).toBeNull();
+    expect(funnel.daysBrowsingNotAvailable).toBe(2);
   });
 });

@@ -45,6 +45,7 @@ export const idExport = {
     transactions: 'Transaksi',
     yes: 'Ya',
     no: 'Tidak',
+    notAvailable: 'tidak tersedia',
     // metadata of every field record
     captured: 'Diambil (jam perangkat, WIB)',
     recorded: 'Dicatat (jam server, WIB)',
@@ -55,7 +56,7 @@ export const idExport = {
     newest: 'Versi terbaru',
     visitors: 'Datang ke toko',
     approached: 'Di-approach',
-    browsing: 'Melihat-lihat',
+    browsing: 'Masuk lorong derma skincare',
     storeTx: 'Transaksi Uriage menurut kasir',
     uriageTx: 'Transaksi Uriage menurut catatan DA (hari itu)',
     note: 'Catatan',
@@ -163,7 +164,7 @@ export const idExport = {
       },
       'data-traffic': {
         title: 'Data traffic',
-        body: 'Datang, di-approach, melihat-lihat, dengan semua versi isian DA.',
+        body: 'Datang, di-approach, masuk lorong derma skincare, dengan semua versi isian DA. Data history memakai "tidak tersedia" untuk angka lorong.',
       },
       'stok-toko': {
         title: 'Stok toko (SPV)',

@@ -4,7 +4,7 @@ import { competitorTagText } from '@/domain/competitor';
 import { type BusinessDate, JAKARTA_OFFSET_MS, startOfBusinessDate } from '@/domain/dates';
 import type { WorkShiftKey } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
-import { isLowStock } from '@/domain/field';
+import { browsingOf, isLowStock } from '@/domain/field';
 import { workShiftText } from '@/domain/work-shift';
 import { idExport } from '@/lib/i18n/id-export';
 import type { Db } from '../db/client';
@@ -113,7 +113,7 @@ export async function trafficTable(db: Db, range: Range, scope: Scope): Promise<
       yesNo(x.newest),
       x.r.visitors,
       x.r.approached,
-      x.r.browsing,
+      browsingOf(x.r) ?? h.notAvailable,
       x.r.storeUriageTransactions,
       x.uriageTx,
       x.r.note,

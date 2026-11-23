@@ -9035,9 +9035,16 @@
                           "maximum": 9007199254740991
                         },
                         "browsing": {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "approachedPercent": {
                           "type": ["number", "null"]
@@ -22224,9 +22231,16 @@
                           "maximum": 9007199254740991
                         },
                         "browsing": {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "bought": {
                           "type": "integer",
@@ -22251,6 +22265,11 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "daysBrowsingNotAvailable": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -22262,7 +22281,8 @@
                         "browsingRate",
                         "buyingRate",
                         "daysReported",
-                        "daysMissing"
+                        "daysMissing",
+                        "daysBrowsingNotAvailable"
                       ],
                       "additionalProperties": false
                     },
@@ -22315,9 +22335,16 @@
                                     "maximum": 9007199254740991
                                   },
                                   "browsing": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   },
                                   "storeUriageTransactions": {
                                     "anyOf": [
@@ -22603,9 +22630,16 @@
                               "maximum": 9007199254740991
                             },
                             "browsing": {
-                              "type": "integer",
-                              "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "storeUriageTransactions": {
                               "anyOf": [
@@ -22784,9 +22818,16 @@
                             "maximum": 9007199254740991
                           },
                           "browsing": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "storeUriageTransactions": {
                             "anyOf": [
@@ -22958,9 +22999,16 @@
                               "maximum": 9007199254740991
                             },
                             "browsing": {
-                              "type": "integer",
-                              "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "storeUriageTransactions": {
                               "anyOf": [

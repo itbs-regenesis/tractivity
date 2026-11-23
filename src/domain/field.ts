@@ -9,6 +9,22 @@ export type TrafficFigures = {
   browsing: number;
 };
 
+/**
+ * The history import (before the DA app asked this question) writes a note that starts with this
+ * text and stores 0 for the aisle count, because the table requires a number. That 0 is not a
+ * measurement. Rows are never rewritten (the table is append only), so the meaning is read here.
+ */
+export const HISTORY_TRAFFIC_NOTE_PREFIX = 'Data history';
+
+/**
+ * The number of people who entered the derma skincare aisle, or null when it was never asked
+ * ("tidak tersedia"). A missing value must never be shown or averaged as a real zero (R8).
+ */
+export function browsingOf(row: { browsing: number; note: string | null }): number | null {
+  if (row.browsing === 0 && row.note?.startsWith(HISTORY_TRAFFIC_NOTE_PREFIX)) return null;
+  return row.browsing;
+}
+
 export type TrafficProblem = 'approached_over_visitors' | 'browsing_over_visitors';
 
 /**
@@ -23,7 +39,13 @@ export function trafficProblem(figures: TrafficFigures): TrafficProblem | null {
 
 export type FunnelDay = {
   /** The newest figures of the day, null when the DA has not entered any. */
-  current: (TrafficFigures & { storeUriageTransactions: number | null }) | null;
+  current:
+    | (Omit<TrafficFigures, 'browsing'> & {
+        /** Null when the question was not asked that day (history). */
+        browsing: number | null;
+        storeUriageTransactions: number | null;
+      })
+    | null;
   /** Uriage purchases in the DA's sales log, not voided. */
   uriageTransactions: number;
 };
@@ -31,13 +53,16 @@ export type FunnelDay = {
 export type Funnel = {
   visitors: number;
   approached: number;
-  browsing: number;
+  /** Null when no reported day has the figure at all. */
+  browsing: number | null;
   bought: number;
   approachRate: number | null;
   browsingRate: number | null;
   buyingRate: number | null;
   daysReported: number;
   daysMissing: number;
+  /** Reported days on which the aisle count was not asked (history); they are left out of its rate. */
+  daysBrowsingNotAvailable: number;
 };
 
 /** Percentage with one decimal; null when there is nothing to divide by. */
@@ -56,6 +81,9 @@ export function buildFunnel(days: readonly FunnelDay[]): Funnel {
   let visitors = 0;
   let approached = 0;
   let browsing = 0;
+  // the visitors of the days that have an aisle count: the rate must compare like with like
+  let visitorsWithAisle = 0;
+  let daysWithAisle = 0;
   let bought = 0;
   let daysReported = 0;
   for (const day of days) {
@@ -63,19 +91,24 @@ export function buildFunnel(days: readonly FunnelDay[]): Funnel {
     daysReported += 1;
     visitors += day.current.visitors;
     approached += day.current.approached;
-    browsing += day.current.browsing;
+    if (day.current.browsing !== null) {
+      browsing += day.current.browsing;
+      visitorsWithAisle += day.current.visitors;
+      daysWithAisle += 1;
+    }
     bought += day.uriageTransactions;
   }
   return {
     visitors,
     approached,
-    browsing,
+    browsing: daysWithAisle > 0 ? browsing : null,
     bought,
     approachRate: rate(approached, visitors),
-    browsingRate: rate(browsing, visitors),
+    browsingRate: rate(browsing, visitorsWithAisle),
     buyingRate: rate(bought, visitors),
     daysReported,
     daysMissing: days.length - daysReported,
+    daysBrowsingNotAvailable: daysReported - daysWithAisle,
   };
 }
 
