@@ -171,3 +171,35 @@ also treated as activity.
   (they need the production build), see R4 and R14.
 - The offline interplay (a queue recorded by another account is kept and shown as "menunggu pemilik akun") is handled together with
   the offline work in R4.
+
+## R4. Offline sale recording
+
+### Root cause
+
+`src/app/sw.ts` registered `NetworkOnly` for every document request with the fallback `/~offline`, so every navigation of a DA who
+lost the signal (including `/ba/jual`) showed "Kamu sedang offline". The old `pwa.spec.ts` test asserted exactly that, so it was the
+reproduction (it passed at HEAD). The data layer (outbox with `client_uuid` and `client_time`, cached `/today`, sync every 15 s and on
+reconnect) already worked once a page was open.
+
+### Done (D155)
+
+- Offline shell: six DA documents kept by the service worker (NetworkFirst, exact path list, only plain 200 for the path asked, never
+  a redirect, emptied on sign out and on a new worker activation). `OfflineWarmup` asks for them after sign in.
+- The DA documents are identical for every person: `IdentityGate` asks `/api/v1/auth/me` after load and keeps the answer in
+  IndexedDB (used only when the server cannot be reached or says 401); the layout and Today screen no longer receive the user.
+- Items of another account on the same tablet stay on the device and are never sent under this one (`splitByOwner`); the sync sheet
+  says "menunggu pemilik akun".
+- Refused items stay on the device as "Ditolak" with the server's reason, with retry and discard buttons (existing behaviour, now tested).
+- Help page: "Apa saja yang bisa dipakai tanpa sinyal?" and a clearer "Tidak ada sinyal".
+- Tests: `tests/unit/outbox.test.ts` (8), `tests/e2e/offline-shell.spec.ts` (3 per project, mobile and desktop: shell offline, two sales
+  recorded offline arriving once each with their own `client_time`, no personal data in the six documents, sign out empties the shell),
+  `pwa.spec.ts` updated (account page never kept; cache holds only build assets and the six routes), `fixtures.ts` `allowOfflineNoise`.
+- Not tested here: the delayed sync anomaly (`SINKRON_TERTUNDA`) is covered by `tests/integration/anomalies.test.ts` and
+  `tests/unit/anomaly-rules.test.ts` (late sync is client time versus server time, which is what a queue produces); a 30 minute wait in
+  Playwright was not worth it. Real tablets on a weak signal were not available.
+
+### Other findings in this phase
+
+- The passkey buttons had `whitespace-nowrap` and pushed the account page 33 px wider than a phone; fixed (the e2e sign out test caught it).
+- `next build` refused 16.4.2 (advisories), pinned 16.4.6 (D156).
+- The DA layout test needed a longer timeout (one more request per page).

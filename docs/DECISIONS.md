@@ -1080,3 +1080,40 @@ characters, stored lower case and trimmed (`src/domain/username.ts`), so an emai
 to change usernames by hand later without a code change. The database check `users_username_format_chk` is widened in migration 0009
 (existing names satisfy it). Sign in is case insensitive and trims blanks; an email stored in the `email` column is still accepted as a
 fallback identifier, with the username taking priority when both match.
+
+**D155. The DA app opens offline (an offline shell), an exception to "never cache authenticated pages".**
+Root cause of the QA failure: `src/app/sw.ts` registered `NetworkOnly` for every document request with the fallback `/~offline`, so
+a DA who was already signed in and lost the signal got the page "Kamu sedang offline" for every navigation, including the sale
+form. The old tests `pwa.spec.ts` ("shows the offline page instead of serving stored pages") encoded exactly that behaviour, so they
+are the reproduction. The data layer was already offline capable (the outbox in IndexedDB with `client_uuid` and `client_time`,
+the last good answer of `/today` kept per person, the sync every 15 seconds and on reconnect); only the page documents were missing.
+
+`CLAUDE.md` forbids caching authenticated pages in the service worker, and the prompt (R4) requires that the DA routes render from
+cache. The conflict is resolved in the safer direction: what is kept is not an authenticated page but a **shell that is identical for
+every person**. The six DA documents (`/ba`, `/ba/mulai`, `/ba/jual`, `/ba/traffic`, `/ba/selesai`, `/ba/riwayat`) no longer contain
+anything about the signed in person: the layout no longer passes the user id and the Today screen no longer receives the name as a
+prop; both come from `IdentityGate`, which asks `/api/v1/auth/me` after the page has loaded and keeps the answer in IndexedDB. The
+service worker keeps those documents with a NetworkFirst strategy (a 4 second network timeout counts as no signal) in one cache,
+`tractivity-ba-shell`, under four guards: an exact list of paths (`src/lib/offline/shell.ts`); only a plain 200 for the very path
+asked, never a redirect (a signed out visitor must not store the sign in page under a DA address); the query string is ignored in
+the key; and the cache is emptied on sign out and whenever a new service worker activates (a new build changes the files the cached
+document points to). Never kept: API answers, `/ba/akun` (it shows the person), `/ba/bantuan`, `/ba/performa`, anything under
+`/dasbor`. The page asks for the six routes itself after sign in (`OfflineWarmup`, at most every 6 hours) because a route the DA
+never opened could not otherwise be opened offline. A shared tablet is safe: the identity is read from the device only when the server
+cannot be reached or says the session is over, never while the server can answer, so a second DA who signs in is never taken for the
+first one, and the sync only ever sends the items of the signed in person (`splitByOwner`); the items of the other person stay on the
+device and the sync sheet says so ("menunggu pemilik akun"). `CLAUDE.md` now lists this one exception. The tests that encoded the old
+rule were updated: `pwa.spec.ts` now checks that the account page is never kept and that the cache holds only build assets and the six
+shell routes; `offline-shell.spec.ts` (new) checks the shell offline, two sales recorded offline that arrive once each with the times
+the device wrote down, that the six documents contain nothing of the person, and that signing out empties the shell.
+Limits: a DA who never opened the app online on a device cannot start it offline; a document kept from before an update is replaced at
+the next online visit; the browser may drop a cache under storage pressure (the work queue lives in IndexedDB and is the more
+durable of the two).
+
+**D156. Next.js 16.4.6.** `next build` of 16.4.2 now stops with a security notice: `pnpm audit` reports two moderate advisories for
+`next` 16.2 to 16.4.4 (information disclosure across root params through `use cache` and `unstable_cache`, and a cache leak across
+root param values in nested `use cache` functions), fixed in 16.4.5. This application uses neither (`grep` finds no `use cache` or
+`unstable_cache`), so it was not exposed, but the build refuses to continue and a fixed patch release exists, so `next` is pinned
+to 16.4.6 (published 2026-11-09, older than the two week release age gate; same minor, so no API change). The two remaining
+moderate advisories (`glob` and `minimatch` inside the Serwist build tool) are unchanged: they run only at build time on the
+project's own files. If a pin is too new for the age gate, pin the previous release (`pnpm-workspace.yaml`).

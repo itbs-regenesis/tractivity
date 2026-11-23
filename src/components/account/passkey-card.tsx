@@ -104,6 +104,7 @@ export function PasskeyCard() {
           </div>
           <Button
             type="button"
+            className="h-auto min-h-12 whitespace-normal py-2 text-center"
             loading={busy === 'register'}
             disabled={label.trim().length < 2}
             onClick={() => void enable()}

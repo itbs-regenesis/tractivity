@@ -156,7 +156,7 @@ On Windows, Git Bash rewrites arguments that start with `/`; use `MSYS_NO_PATHCO
   chooses to give is the one exception, D147).
 - External SaaS, CDNs, Google Fonts, analytics or telemetry (Next telemetry is disabled).
 - `dangerouslySetInnerHTML` without a reviewed sanitizer.
-- Caching authenticated pages or API responses in the service worker.
+- Caching authenticated pages or API responses in the service worker. The one exception is the DA offline shell (D155): six DA documents that are identical for every person and contain nothing about who is signed in, kept in one cache, emptied on sign out.
 - Add an entry to `minimumReleaseAgeExclude` or enable install scripts without a recorded reason
   in `pnpm-workspace.yaml`. If a pin is too new, pin the previous release.
 - Read the client address anywhere but `src/server/security/client-ip.ts` (`TRUSTED_PROXY`; `pnpm check:rules` enforces it).

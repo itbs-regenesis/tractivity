@@ -26,6 +26,8 @@ for (const size of SIZES) {
     });
 
     test('DA screens fit the width', async ({ page }, info) => {
+      // each DA page now asks the server who is signed in before it shows anything (D155)
+      test.setTimeout(60_000);
       await startAs(page, info, 'baView');
       await ensureDayOpen(page.request);
       for (const path of ['/ba', '/ba/jual', '/ba/performa', '/ba/riwayat', '/ba/akun']) {

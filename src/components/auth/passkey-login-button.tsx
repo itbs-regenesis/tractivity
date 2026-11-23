@@ -54,6 +54,7 @@ export function PasskeyLoginButton({
       type="button"
       variant="outline"
       size="lg"
+      className="h-auto min-h-12 whitespace-normal py-2 text-center"
       loading={busy}
       disabled={disabled}
       onClick={() => void start()}

@@ -8,10 +8,10 @@ import { getDb } from '@/server/db/client';
 import { getTheme } from '@/server/theme';
 
 export default async function BaLayout({ children }: { children: ReactNode }) {
-  const user = await requireUser(['BA']);
+  await requireUser(['BA']);
   const policy = await sessionPolicy(getDb());
   return (
-    <BaShell theme={await getTheme()} userId={user.id}>
+    <BaShell theme={await getTheme()}>
       <IdleGuard idleMinutes={Math.round(policy.idleMs / 60000)} staff={false} />
       <NotificationGate staff={false} />
       {children}

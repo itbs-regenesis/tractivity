@@ -30,9 +30,11 @@ test.describe('too many requests', () => {
     await expect(page.getByRole('button', { name: /^Tunggu \d+ dtk$/ })).toBeDisabled();
 
     // when the wait is over the button says "Masuk" again, and works once the password is typed again
-    await expect(page.getByRole('button', { name: 'Masuk' })).toBeVisible({ timeout: 8_000 });
+    await expect(page.getByRole('button', { name: 'Masuk', exact: true })).toBeVisible({
+      timeout: 8_000,
+    });
     await page.getByLabel('Kata sandi', { exact: true }).fill('apa saja');
-    await expect(page.getByRole('button', { name: 'Masuk' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Masuk', exact: true })).toBeEnabled();
   });
 
   test('a download that is refused says so and the buttons rest', async ({ page }, info) => {

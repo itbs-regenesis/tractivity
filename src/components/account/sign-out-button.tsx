@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api-client';
 import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
+import { clearShell } from '@/lib/offline/shell';
 import { forgetDevice } from '@/lib/push-client';
 import { markLeaving } from '@/lib/session-flag';
 
@@ -28,6 +29,7 @@ export function SignOutButton({ variant = 'staff' }: { variant?: 'ba' | 'staff' 
     setBusy(true);
     try {
       await forgetDevice();
+      await clearShell();
       await api('POST', '/auth/logout');
     } finally {
       // Whatever happened to the request, leave the signed in screens.

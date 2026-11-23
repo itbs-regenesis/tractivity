@@ -16,7 +16,7 @@ import { useSync } from './sync-provider';
 
 /** The small indicator in the top bar: everything saved, sending, waiting for signal, or refused. */
 export function SyncBadge() {
-  const { items, online, flushing, discard, retry, flushNow } = useSync();
+  const { items, foreign, online, flushing, discard, retry, flushNow } = useSync();
   const [open, setOpen] = useState(false);
   const pending = items.filter((i) => i.status === 'pending');
   const failed = items.filter((i) => i.status === 'failed');
@@ -38,7 +38,7 @@ export function SyncBadge() {
     tone = 'text-info';
   }
 
-  const interactive = items.length > 0;
+  const interactive = items.length > 0 || foreign > 0;
   const content = (
     <>
       <Icon
@@ -102,6 +102,11 @@ export function SyncBadge() {
               </li>
             ))}
           </ul>
+          {foreign > 0 ? (
+            <p role="status" className="px-4 pb-3 text-sm text-muted-foreground">
+              {fill(t.ba.sync.foreign, { n: foreign })}
+            </p>
+          ) : null}
           <div className="px-4 pb-4">
             <Button className="w-full" onClick={() => void flushNow()}>
               {t.common.refresh}

@@ -105,6 +105,7 @@ export default async function globalSetup(): Promise<void> {
       const people: Person[] = [
         { username: a.baFlow, role: 'BA' },
         { username: a.baOffline, role: 'BA' },
+        { username: a.baShell, role: 'BA' },
         { username: a.baView, role: 'BA' },
         { username: a.baForced, role: 'BA', mustChangePassword: true },
         { username: a.baLock, role: 'BA' },

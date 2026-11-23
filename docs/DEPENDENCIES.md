@@ -8,7 +8,7 @@ that adds a package; remove the row when the package goes.
 
 | Package | Why it is needed | Notes |
 |---|---|---|
-| next | App framework: routing, server rendering, route handlers, `proxy.ts`, standalone output | 16.4.2 (security patch, see D50). Telemetry disabled |
+| next | App framework: routing, server rendering, route handlers, `proxy.ts`, standalone output | 16.4.6 (patch release that closes the two moderate advisories of 16.4.2 to 16.4.4 about `use cache`, which this app does not use; see D50 and D156). Telemetry disabled |
 | react, react-dom | UI runtime required by Next | |
 | zod | One source of truth for API contracts and typed config validation | 4.6.6, one copy through `overrides` |
 | pino | Structured JSON logs with redaction | Never log passwords, tokens or secrets |

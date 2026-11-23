@@ -25,6 +25,7 @@ import { formatBusinessDate, formatNumber, formatTime } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
 import { isLocalShift } from '@/lib/offline/pending';
+import { useIdentity } from './identity';
 import { useToday } from './use-today';
 
 function Loading() {
@@ -48,7 +49,8 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-export function TodayScreen({ fullName }: { fullName: string }) {
+export function TodayScreen() {
+  const { fullName } = useIdentity();
   const { status, today, offline, reload } = useToday();
   const [performance, setPerformance] = useState<PerformanceDto | null>(null);
   const [traffic, setTraffic] = useState<TrafficTodayDto | null>(null);

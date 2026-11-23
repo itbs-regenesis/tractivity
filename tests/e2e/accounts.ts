@@ -16,6 +16,8 @@ export function accountsFor(project: Project) {
     baFlow: `e2e-ba-flow-${project}`,
     /** Sells while offline and sends the same sale twice. */
     baOffline: `e2e-ba-offline-${project}`,
+    /** Opens the DA screens with no signal and records two sales (the offline shell, D155). */
+    baShell: `e2e-ba-shell-${project}`,
     /** Has not started a day: read only screens, layouts, accessibility and role checks. */
     baView: `e2e-ba-view-${project}`,
     /** Starts with a temporary password that must be changed. */

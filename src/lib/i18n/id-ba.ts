@@ -233,6 +233,11 @@ export const idBa = {
     stockEmpty: 'Belum dihitung',
   },
 
+  identity: {
+    failedTitle: 'Aplikasi belum bisa dibuka',
+    failedBody:
+      'Buka aplikasi sekali saat ada sinyal supaya perangkat ini mengenali akunmu. Setelah itu aplikasi bisa dipakai tanpa sinyal.',
+  },
   sync: {
     synced: 'Semua tersimpan',
     syncing: 'Menyinkronkan',
@@ -250,5 +255,7 @@ export const idBa = {
     },
     pending: 'Menunggu terkirim',
     failedItem: 'Ditolak',
+    foreign:
+      '{n} catatan di perangkat ini menunggu pemilik akunnya. Catatan itu tidak dikirim dengan akun lain dan tidak hilang.',
   },
 };

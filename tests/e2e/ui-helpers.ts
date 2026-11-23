@@ -7,7 +7,7 @@ export async function loginViaForm(page: Page, username: string, password = E2E_
   await page.goto('/login');
   await page.getByLabel('Nama pengguna atau email').fill(username);
   await page.getByLabel('Kata sandi', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Masuk' }).click();
+  await page.getByRole('button', { name: 'Masuk', exact: true }).click();
   await expect(page).not.toHaveURL(/\/login/);
 }
 

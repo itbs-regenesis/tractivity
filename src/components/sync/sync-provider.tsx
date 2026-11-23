@@ -21,6 +21,7 @@ import {
   type OutboxItem,
   type OutboxStorage,
   type Sender,
+  splitByOwner,
 } from '@/lib/offline/outbox';
 
 type NewItem =
@@ -40,6 +41,8 @@ export type EnqueueOutcome =
 type SyncValue = {
   userId: string;
   items: OutboxItem[];
+  /** Items on this device that belong to another account: kept, never sent under this one. */
+  foreign: number;
   online: boolean;
   flushing: boolean;
   /** Counts up after every send that reached the server, so screens know to reload. */
@@ -69,7 +72,7 @@ const shiftKey = (openUuid: string) => `shift:${openUuid}`;
 
 /** The outbox of one user: other users' items on the same device are left alone. */
 const storageFor = (userId: string): OutboxStorage => ({
-  all: async () => (await idbAll<OutboxItem>(OUTBOX)).filter((i) => i.userId === userId),
+  all: async () => splitByOwner(await idbAll<OutboxItem>(OUTBOX), userId).mine,
   put: async (item) => {
     await idbPut(OUTBOX, item);
   },
@@ -116,6 +119,7 @@ const sender: Sender = async (item, shiftId) => {
 export function SyncProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const storage = useMemo(() => storageFor(userId), [userId]);
   const [items, setItems] = useState<OutboxItem[]>([]);
+  const [foreign, setForeign] = useState(0);
   const [online, setOnline] = useState(true);
   const [flushing, setFlushing] = useState(false);
   const [sentCount, setSentCount] = useState(0);
@@ -126,8 +130,10 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
   const again = useRef(false);
 
   const reload = useCallback(async () => {
-    setItems(await storage.all());
-  }, [storage]);
+    const split = splitByOwner(await idbAll<OutboxItem>(OUTBOX), userId);
+    setItems(split.mine);
+    setForeign(split.foreign.length);
+  }, [userId]);
 
   const flushNow = useCallback(async (): Promise<void> => {
     if (running.current) {
@@ -273,6 +279,7 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
     () => ({
       userId,
       items,
+      foreign,
       online,
       flushing,
       sentCount,
@@ -282,7 +289,19 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
       counts,
       retry,
     }),
-    [userId, items, online, flushing, sentCount, enqueue, flushNow, discard, counts, retry],
+    [
+      userId,
+      items,
+      foreign,
+      online,
+      flushing,
+      sentCount,
+      enqueue,
+      flushNow,
+      discard,
+      counts,
+      retry,
+    ],
   );
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }

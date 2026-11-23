@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
+import { IdentityGate } from '@/components/ba/identity';
+import { OfflineWarmup } from '@/components/ba/offline-warmup';
 import { SyncBadge } from '@/components/sync/sync-badge';
-import { SyncProvider } from '@/components/sync/sync-provider';
 import { id } from '@/lib/i18n/id';
 import type { Theme } from '@/lib/theme';
 import { BottomNav } from './bottom-nav';
@@ -9,17 +10,10 @@ import { ShellMarker } from './shell-marker';
 import { TopBar } from './top-bar';
 
 /** DA shell: one column, sync indicator on top, bottom navigation, built for one hand and a tablet. */
-export function BaShell({
-  theme,
-  userId,
-  children,
-}: {
-  theme: Theme;
-  userId: string;
-  children: ReactNode;
-}) {
+export function BaShell({ theme, children }: { theme: Theme; children: ReactNode }) {
   return (
-    <SyncProvider userId={userId}>
+    <IdentityGate>
+      <OfflineWarmup />
       <ShellMarker kind="ba" />
       <div className="mx-auto flex min-h-dvh max-w-xl flex-col md:max-w-3xl">
         <a
@@ -35,6 +29,6 @@ export function BaShell({
         <ScrollTop />
         <BottomNav variant="ba" />
       </div>
-    </SyncProvider>
+    </IdentityGate>
   );
 }

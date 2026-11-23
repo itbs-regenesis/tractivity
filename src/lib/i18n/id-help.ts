@@ -29,7 +29,11 @@ export const idHelp = {
     },
     {
       q: 'Tidak ada sinyal, apa yang terjadi?',
-      a: 'Tetap catat seperti biasa. Penjualanmu disimpan di tablet dan terkirim sendiri begitu sinyal kembali. Tanda di pojok atas menunjukkan berapa yang masih menunggu. Jangan keluar dari akun atau menghapus data browser sebelum semuanya terkirim.',
+      a: 'Tetap catat seperti biasa. Penjualanmu disimpan di tablet dan terkirim sendiri begitu sinyal kembali, dengan waktu saat kamu mencatatnya. Tanda di pojok atas menunjukkan berapa yang masih menunggu. Jangan menghapus data browser sebelum semuanya terkirim. Kalau ada catatan yang ditolak server, catatan itu tidak hilang: buka tanda di pojok atas untuk melihat alasannya, lalu kirim ulang atau buang.',
+    },
+    {
+      q: 'Apa saja yang bisa dipakai tanpa sinyal?',
+      a: 'Setelah kamu masuk sekali saat ada sinyal, layar Hari Ini, Mulai hari kerja (hitung stok awal), Jual, Traffic, Selesai hari kerja (stok akhir) dan Riwayat bisa dibuka tanpa sinyal. Yang kamu catat disimpan di tablet dan terkirim otomatis, berurutan, saat sinyal kembali. Yang perlu sinyal: masuk dengan akun, layar Performa dan Akun, Bantuan, dan melihat angka terbaru dari server. Buka aplikasi sekali di tempat yang ada sinyal sebelum berangkat ke toko.',
     },
     {
       q: 'Apa itu Data traffic?',

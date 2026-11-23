@@ -146,3 +146,18 @@ export async function flushOutbox(
   }
   return result;
 }
+
+/**
+ * What is queued on a device belongs to the person who recorded it. After a sign in, only the
+ * items of that person are sent; the rest wait for their owner and are never sent under another
+ * account (R3.4). The split is the whole rule, kept pure so it can be tested.
+ */
+export function splitByOwner(
+  items: readonly OutboxItem[],
+  userId: string,
+): { mine: OutboxItem[]; foreign: OutboxItem[] } {
+  return {
+    mine: items.filter((item) => item.userId === userId),
+    foreign: items.filter((item) => item.userId !== userId),
+  };
+}

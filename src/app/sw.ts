@@ -1,7 +1,15 @@
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
 
-import { NetworkOnly, type PrecacheEntry, Serwist, type SerwistGlobalConfig } from 'serwist';
+import {
+  NetworkFirst,
+  NetworkOnly,
+  type PrecacheEntry,
+  Serwist,
+  type SerwistGlobalConfig,
+  type SerwistPlugin,
+} from 'serwist';
+import { isShellPath, mayKeepInShell, SHELL_CACHE, SHELL_HEADER } from '@/lib/offline/shell';
 import { parsePushData, safeTarget } from '@/lib/push-message';
 
 declare global {
@@ -15,12 +23,25 @@ declare const self: ServiceWorkerGlobalScope;
 
 /**
  * Deliberately NOT using the library's defaultCache: it stores page documents and API responses,
- * and this app shows authenticated sales and stock data. Only build assets (the precache
- * manifest) are stored; every navigation and API call goes to the network. When the network is
- * unavailable, a document request falls back to the static offline page.
- * Runtime caching of reference data (products, outlets) is added with the offline phase, scoped
- * and cleared on sign out.
+ * and this app shows authenticated sales and stock data. What is stored:
+ *  - the build assets (the precache manifest), and
+ *  - the DA offline shell (D155): the documents of six DA routes, which are identical for every
+ *    person (nothing in them says who is signed in), so a DA can open the sale form with no signal.
+ *    Only an exact list of paths may enter that cache, only a plain 200 for the very path asked
+ *    (never a redirect to the sign in page), and it is emptied when the person signs out.
+ * API answers, the account page and every dashboard page are never stored; the data the DA screens
+ * need offline lives in IndexedDB, keyed by person. Any other document goes to the network and, when
+ * the network is unavailable, falls back to the static offline page.
  */
+const shellPlugin: SerwistPlugin = {
+  cacheWillUpdate: async ({ request, response }) =>
+    mayKeepInShell(request.url, response) ? response : null,
+  // one entry per path, whatever the query string
+  cacheKeyWillBeUsed: async ({ request }) => {
+    const url = new URL(request.url);
+    return new Request(`${url.origin}${url.pathname}`);
+  },
+};
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   // A new worker waits until the page asks it to take over (it does not interrupt a task).
@@ -30,6 +51,18 @@ const serwist = new Serwist({
   // A route must match for the offline fallback to run: fallbacks fire only when a matched
   // route's handler fails. NetworkOnly stores nothing, so page documents are never cached.
   runtimeCaching: [
+    {
+      // a navigation to a DA route, or the page asking for it ahead of time (OfflineWarmup)
+      matcher: ({ request, url }) =>
+        isShellPath(url.pathname) &&
+        (request.destination === 'document' || request.headers.get(SHELL_HEADER) === '1'),
+      handler: new NetworkFirst({
+        cacheName: SHELL_CACHE,
+        // a signal that is there but too weak counts as no signal for the page itself
+        networkTimeoutSeconds: 4,
+        plugins: [shellPlugin],
+      }),
+    },
     {
       matcher: ({ request }) => request.destination === 'document',
       handler: new NetworkOnly(),
@@ -46,6 +79,12 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+// A new build changes the files the cached documents point to: start from an empty shell, the page
+// fills it again the next time it has a signal.
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.delete(SHELL_CACHE));
+});
 
 // ---- push notifications (D147) ----------------------------------------------------------------
 // The server sends { title, body, url, tag }. A notification is only a pointer to a screen: the

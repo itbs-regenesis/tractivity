@@ -7,7 +7,7 @@ async function fillLogin(page: Page, username: string, password: string) {
   await page.goto('/login');
   await page.getByLabel('Nama pengguna atau email').fill(username);
   await page.getByLabel('Kata sandi', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Masuk' }).click();
+  await page.getByRole('button', { name: 'Masuk', exact: true }).click();
 }
 
 test.describe('sign in', () => {

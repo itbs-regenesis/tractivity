@@ -46,3 +46,13 @@ export const test = base.extend<{ problems: string[] }>({
 });
 
 export { expect };
+
+/**
+ * While the signal is off, a request the service worker could not answer is logged by the browser
+ * as `net::ERR_FAILED`. That is the point of an offline test, so it is not a problem there; every
+ * other console error still is. Call it at the end of a test that switches the signal off.
+ */
+export function allowOfflineNoise(problems: string[]): void {
+  const kept = problems.filter((p) => !/Failed to load resource: net::ERR_FAILED/.test(p));
+  problems.splice(0, problems.length, ...kept);
+}

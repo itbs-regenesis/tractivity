@@ -1,5 +1,5 @@
 import { startAs } from './auth-helpers';
-import { expect, test } from './fixtures';
+import { allowOfflineNoise, expect, test } from './fixtures';
 
 test.describe('PWA', () => {
   test('links the manifest and serves the worker with root scope', async ({ page, request }) => {
@@ -24,13 +24,14 @@ test.describe('PWA', () => {
     expect(scope).toBe(`${new URL(page.url()).origin}/`);
   });
 
-  test('shows the offline page instead of serving stored pages when the network drops', async ({
+  test('shows the offline page for the account page, which is never stored', async ({
     page,
     context,
+    problems,
   }, info) => {
     await startAs(page, info, 'baView');
-    await page.goto('/ba');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Halo,');
+    await page.goto('/ba/akun');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload();
     await expect
@@ -38,18 +39,21 @@ test.describe('PWA', () => {
       .toBe(true);
 
     await context.setOffline(true);
-    await page.goto('/ba').catch(() => {
+    await page.goto('/ba/akun').catch(() => {
       // Chromium may report the offline navigation as failed even when the worker answered.
     });
     await expect(page.getByRole('heading', { name: 'Kamu sedang offline' })).toBeVisible();
 
-    // the signed in view was never stored, so none of it can appear from cache
-    await expect(page.getByText('Halo,')).toHaveCount(0);
+    // the page that shows the person was never stored, so none of it can appear from cache
+    await expect(page.getByText('Profil')).toHaveCount(0);
 
     await context.setOffline(false);
+    allowOfflineNoise(problems);
   });
 
-  test('stores only build assets, never pages or API responses', async ({ page }) => {
+  test('stores only build assets and the DA shell, never API responses or other pages', async ({
+    page,
+  }) => {
     await page.goto('/login');
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload();
@@ -68,6 +72,10 @@ test.describe('PWA', () => {
       // build assets, the offline page, the app's own icons and fonts (public, the same for everyone)
       const allowed =
         path.startsWith('/_next/static/') ||
+        // the DA offline shell: six documents that are the same for everyone (D155)
+        ['/ba', '/ba/mulai', '/ba/jual', '/ba/traffic', '/ba/selesai', '/ba/riwayat'].includes(
+          path,
+        ) ||
         path.startsWith('/icons/') ||
         path.startsWith('/fonts/') ||
         path === '/favicon.ico' ||
