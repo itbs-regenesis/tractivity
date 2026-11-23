@@ -253,3 +253,56 @@ Excel date cells. Quantities read: `1234`, `1.234`, `1,234`, `1.234,00`, `(5)` a
 Not supported: a pivot table (products down, stores across; the screen says how to turn it around), `.xls`, password protected workbooks.
 The real Guardian format is not yet known to us: if it differs, add the header spelling to `aliases.ts` or map the columns by hand on the
 screen (the mapping can be saved as a template).
+
+## R6. Store classification: fixes and the manual class
+
+### Findings
+
+The report said that "Mengapa" crashed the page. No fault was found on the server: the explain endpoint answered for every store of the
+test database, including stores with no value, no matching rule and a rule on an inactive class. The explain dialog printed whatever the
+API gave through a function that returned the raw value, so a value of an unexpected shape (an object or a list from a variable whose kind
+was edited later) would be handed to React as a child and throw while drawing, and the throw took the whole page down because no
+boundary existed. The exact crash was not reproduced; the hardening below removes the whole class of fault, and the regression tests cover
+each scenario named in the report. This is recorded honestly in the final report as "not reproduced, hardened".
+
+Other findings: the hand typed "Lokasi atau mal" variable made the store name and city a matter of typing, although both are master data;
+the rule dialog saved at once with no way to see its effect; the values tab was one variable at a time.
+
+### Done (D158)
+
+- **Read only variables from the master data** (source `OUTLET_ATTRIBUTE`): store name (our name), Guardian name, city and region. They exist
+  on every installation (created on first use and by migration `0010`), cannot be edited except switched off, and a rule can use them
+  (`Kota sama dengan Bandung`). The hand typed `lokasi` is switched off by the migration only when nobody typed a value into it.
+- **Manual class** (`store_class_overrides`): the SPV, the Manager and the Superadmin set the class of a store by hand, with a note, on the
+  new page "Klasifikasi manual" (`/dasbor/klasifikasi-manual`, one row per store, a bulk action for selected stores). It beats the rules in
+  every place the class is used (results, live stock, exports, transfer hints) until it is cleared. The computed class is always shown beside
+  it. A clear closes the row (`cleared_at`), nothing is deleted. Every set and clear is audited with before and after. A DA gets 403.
+- **Results page**: a "Manual" badge, the computed class next to the class in force, search by our name, Guardian name or city.
+- **Explanation**: one sentence at the top ("Kelas A karena aturan 1 (Bandung ramai): Kota sama dengan Bandung dan ..."), per rule the position,
+  the conditions as a phrase and, for a rule that did not match, one line per condition that failed or could not be judged; a collapsible
+  "Cara kerja klasifikasi". Every value goes through `showValueText`, which cannot throw and never returns an object. The classification
+  page and the explain dialog sit inside a `RenderBoundary` with a retry button.
+- **Rules are looked at before they are saved** (Manager): the rule dialog first calls `POST /classification/preview` (a dry run that writes
+  nothing) and shows how many stores would change class and which; only then "Simpan aturan". Any edit makes the earlier look stale.
+- **Value matrix** (Manager): stores in rows, hand typed variables in columns with the rules that use each column, inline edit that saves per
+  cell with a saved mark, arrow keys between stores, filters by region, store and "not complete", and a paste panel for a block copied from a
+  spreadsheet (header optional, empty cell skipped, "-" clears, preview with problems before anything is written). Equal values are skipped,
+  so pasting the same table twice adds nothing; one wrong value refuses the whole batch.
+- **Exports**: the classification export has the class in force, "Kelas manual" (Ya or Tidak), the computed class, the rule and the note.
+- **Demo data**: `purgeDummy` now also removes trusted devices, push subscriptions, notification settings and log, passkeys, challenges and
+  manual classes of demo accounts and stores.
+
+### Tests
+
+`tests/unit/classification-text.test.ts` (10), `tests/unit/classification-paste.test.ts` (7), `tests/integration/classification-r6.test.ts`
+(14: attribute variables, manual class precedence and clearing, audit, inactive class, bulk, permission matrix for SPV, Manager, Superadmin and
+DA, Manager only builder routes, dry run writes nothing, matrix write and skip, whole batch refused, explain for every scenario, purge),
+`tests/integration/migration-0010.test.ts` (3: from 0009 with rows, running the data part again, one open manual class per store).
+End to end (`tests/e2e/revision-4.spec.ts`, mobile and desktop): the existing builder test was updated for the two step rule dialog and the
+matrix (the rules that changed are noted in the test), a new test sets a class by hand as an SPV and takes it back, one proves a DA is refused.
+The two new pages are in the accessibility and fit checks.
+
+### Not done or limited
+
+- Keyboard paste of cells directly into the grid (Ctrl V on a cell) is not supported; the paste panel covers the same need.
+- The crash could not be reproduced (see Findings).

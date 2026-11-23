@@ -153,12 +153,26 @@ export async function classificationTable(db: Db, now: Date): Promise<Table> {
   const variables = config.variables.filter((v) => v.isActive);
   return {
     name: 'Klasifikasi toko',
-    headers: ['Toko', 'Wilayah', 'Kelas', 'Aturan yang cocok', ...variables.map((v) => v.label)],
+    headers: [
+      'Toko',
+      'Nama Guardian',
+      'Wilayah',
+      'Kelas',
+      'Kelas manual',
+      'Hasil aturan',
+      'Aturan yang cocok',
+      'Catatan kelas manual',
+      ...variables.map((v) => v.label),
+    ],
     rows: result.stores.map((s) => [
       s.outletName,
+      s.guardianName,
       s.regionName,
       s.classCode,
-      s.ruleName,
+      s.manual ? 'Ya' : 'Tidak',
+      s.computedClassCode,
+      s.manual ? null : s.ruleName,
+      s.manual?.note ?? null,
       ...variables.map((v): Cell => {
         const value = s.values[v.key];
         return typeof value === 'boolean' ? (value ? 'Ya' : 'Tidak') : (value ?? null);

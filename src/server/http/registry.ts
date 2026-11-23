@@ -37,6 +37,12 @@ import * as classificationClassesCodeRules from '@/app/api/v1/classification/cla
 import * as classificationClasses from '@/app/api/v1/classification/classes/route';
 import * as classificationConfig from '@/app/api/v1/classification/config/route';
 import * as classificationExplainId from '@/app/api/v1/classification/explain/[id]/route';
+import * as classificationManualOutletId from '@/app/api/v1/classification/manual/[outletId]/route';
+import * as classificationManualBulk from '@/app/api/v1/classification/manual/bulk/route';
+import * as classificationManual from '@/app/api/v1/classification/manual/route';
+import * as classificationMatrixBulk from '@/app/api/v1/classification/matrix/bulk/route';
+import * as classificationMatrix from '@/app/api/v1/classification/matrix/route';
+import * as classificationPreview from '@/app/api/v1/classification/preview/route';
 import * as classification from '@/app/api/v1/classification/route';
 import * as classificationStoresIdValuesKey from '@/app/api/v1/classification/stores/[id]/values/[key]/route';
 import * as classificationVariables from '@/app/api/v1/classification/variables/route';
@@ -163,6 +169,12 @@ const MODULES: Array<Record<string, unknown>> = [
   classificationClassesCodeRulesRuleId,
   classificationConfig,
   classificationExplainId,
+  classificationManual,
+  classificationManualOutletId,
+  classificationManualBulk,
+  classificationMatrix,
+  classificationMatrixBulk,
+  classificationPreview,
   classificationStoresIdValuesKey,
   classificationVariables,
   exportsKind,

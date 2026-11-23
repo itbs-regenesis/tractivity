@@ -4,6 +4,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useToast } from '@/components/feedback/feedback-provider';
 import { PageHeader } from '@/components/layout/page-header';
+import { RenderBoundary } from '@/components/states/render-boundary';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -29,6 +30,7 @@ import {
   type StoreVariableKind,
   type StoreVariableSource,
 } from '@/domain/classification';
+import { HOW_IT_WORKS, showValueText } from '@/domain/classification-text';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { RegionDto } from '@/lib/api-schemas';
@@ -37,6 +39,7 @@ import type {
   ClassificationExplainDto,
   ClassificationResultDto,
   ClassRuleBody,
+  PreviewDto,
   ScorecardFieldDto,
   StoreClassBody,
   StoreClassDto,
@@ -44,11 +47,12 @@ import type {
   StoreVariableBody,
   StoreVariableDto,
 } from '@/lib/api-schemas-store';
-import { formatNumber } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
+import { useDebouncedValue } from '@/lib/use-debounced';
 import { cn } from '@/lib/utils';
+import { MatrixTab } from './classification-matrix';
 import { FormDialog } from './form-dialog';
 import { EmptyLine, Panel } from './panels';
 import { SortableTable } from './sortable-table';
@@ -56,44 +60,49 @@ import { ClassChip } from './stock-live-screen';
 
 const a = t.admin.classification;
 
-type Value = number | string | boolean | null;
-
-function showValue(value: Value | undefined, unit?: string | null): string {
-  if (value === null || value === undefined) return '-';
+/** Any value as text. Total: an unexpected shape prints as text and never breaks the page. */
+function showValue(value: unknown, unit?: string | null): string {
   if (typeof value === 'boolean') return value ? a.values.yes : a.values.no;
-  if (typeof value === 'number') return `${formatNumber(value)}${unit ? ` ${unit}` : ''}`;
-  return value;
+  return showValueText(value, unit);
 }
 
 export function ClassificationScreen({ isManager }: { isManager: boolean }) {
   const [tab, setTab] = useState('results');
+  const [attempt, setAttempt] = useState(0);
   return (
     <div className="grid gap-6">
       <PageHeader title={a.title} description={a.subtitle} />
-      {isManager ? (
-        <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="h-auto max-w-full flex-wrap justify-start">
-            <TabsTrigger value="results">{a.tabs.results}</TabsTrigger>
-            <TabsTrigger value="variables">{a.tabs.variables}</TabsTrigger>
-            <TabsTrigger value="classes">{a.tabs.classes}</TabsTrigger>
-            <TabsTrigger value="values">{a.tabs.values}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="results" className="mt-4">
-            <ResultsTab />
-          </TabsContent>
-          <TabsContent value="variables" className="mt-4">
-            <VariablesTab />
-          </TabsContent>
-          <TabsContent value="classes" className="mt-4">
-            <ClassesTab />
-          </TabsContent>
-          <TabsContent value="values" className="mt-4">
-            <ValuesTab />
-          </TabsContent>
-        </Tabs>
-      ) : (
-        <ResultsTab />
-      )}
+      <RenderBoundary
+        key={attempt}
+        title={a.drawFailed}
+        retryLabel={a.errorRetry}
+        onRetry={() => setAttempt((n) => n + 1)}
+      >
+        {isManager ? (
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList className="h-auto max-w-full flex-wrap justify-start">
+              <TabsTrigger value="results">{a.tabs.results}</TabsTrigger>
+              <TabsTrigger value="variables">{a.tabs.variables}</TabsTrigger>
+              <TabsTrigger value="classes">{a.tabs.classes}</TabsTrigger>
+              <TabsTrigger value="values">{a.tabs.values}</TabsTrigger>
+            </TabsList>
+            <TabsContent value="results" className="mt-4">
+              <ResultsTab />
+            </TabsContent>
+            <TabsContent value="variables" className="mt-4">
+              <VariablesTab />
+            </TabsContent>
+            <TabsContent value="classes" className="mt-4">
+              <ClassesTab />
+            </TabsContent>
+            <TabsContent value="values" className="mt-4">
+              <MatrixTab />
+            </TabsContent>
+          </Tabs>
+        ) : (
+          <ResultsTab />
+        )}
+      </RenderBoundary>
     </div>
   );
 }
@@ -104,6 +113,8 @@ export function ClassificationScreen({ isManager }: { isManager: boolean }) {
 
 function ResultsTab() {
   const [regionId, setRegionId] = useState('');
+  const [search, setSearch] = useState('');
+  const query = useDebouncedValue(search.trim().toLowerCase(), 200);
   const [explainId, setExplainId] = useState<string | null>(null);
   const regions = useAsync(() => api<{ items: RegionDto[] }>('GET', '/regions'), []);
   const result = useAsync(
@@ -115,7 +126,15 @@ function ResultsTab() {
     { pollMs: 60_000 },
   );
   const regionList = regions.status === 'ready' ? regions.data.items : [];
-  const stores = result.status === 'ready' ? result.data.stores : [];
+  const allStores = result.status === 'ready' ? result.data.stores : [];
+  const stores = query
+    ? allStores.filter(
+        (r) =>
+          r.outletName.toLowerCase().includes(query) ||
+          r.guardianName.toLowerCase().includes(query) ||
+          r.city.toLowerCase().includes(query),
+      )
+    : allStores;
   const counts = result.status === 'ready' ? Object.entries(result.data.counts) : [];
 
   return (
@@ -131,6 +150,15 @@ function ResultsTab() {
               </option>
             ))}
           </NativeSelect>
+        </label>
+        <label className="grid min-w-56 gap-1 text-xs font-medium text-muted-foreground">
+          {a.results.search}
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={a.results.searchHint}
+          />
         </label>
         {counts.length > 0 ? (
           <ul className="flex flex-wrap items-center gap-2" aria-label={a.results.counts}>
@@ -177,14 +205,36 @@ function ResultsTab() {
               key: 'cls',
               header: a.results.col.cls,
               sortValue: (r) => r.classCode ?? 'zzz',
-              cell: (r) => <ClassChip code={r.classCode} />,
+              cell: (r) => (
+                <span className="inline-flex flex-wrap items-center gap-2">
+                  <ClassChip code={r.classCode} />
+                  {r.manual ? (
+                    <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary-text">
+                      {a.results.manualBadge}
+                    </span>
+                  ) : null}
+                </span>
+              ),
+            },
+            {
+              key: 'computed',
+              header: a.results.col.computed,
+              sortValue: (r) => r.computedClassCode ?? 'zzz',
+              cell: (r) =>
+                r.manual && r.computedClassCode !== r.classCode ? (
+                  <ClassChip code={r.computedClassCode} />
+                ) : (
+                  <span className="text-muted-foreground">{'-'}</span>
+                ),
             },
             {
               key: 'rule',
               header: a.results.col.rule,
               sortValue: (r) => r.ruleName ?? '',
               cell: (r) =>
-                r.ruleName ? (
+                r.manual ? (
+                  <span className="text-muted-foreground">{a.results.byManual}</span>
+                ) : r.ruleName ? (
                   r.ruleName
                 ) : (
                   <span className="text-muted-foreground">
@@ -243,70 +293,105 @@ function ExplainDialog({ outletId, onClose }: { outletId: string; onClose: () =>
           </p>
         ) : null}
         {e ? (
-          <div className="grid gap-4">
-            {e.trace.map((group) => (
-              <section key={group.classCode} className="grid gap-2">
-                <h3 className="flex items-center gap-2 text-sm">
-                  <ClassChip code={group.classCode} />
-                </h3>
-                {group.rules.map((rule) => (
-                  <div key={rule.ruleId} className="grid gap-2 rounded-2xl bg-muted/60 p-3">
-                    <p className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
-                      {rule.ruleName}
-                      <span
-                        className={cn(
-                          'rounded-full px-2.5 py-0.5 text-xs font-bold',
-                          rule.matched
-                            ? 'bg-success-soft text-success'
-                            : 'bg-muted text-muted-foreground',
-                        )}
-                      >
-                        {rule.matched ? a.explain.matched : a.explain.notMatched}
-                      </span>
-                    </p>
-                    <ul className="grid gap-1 text-sm">
-                      {rule.conditions.map((c) => (
-                        <li
-                          key={`${c.variable}:${c.op}:${String(c.expected)}`}
-                          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
+          <RenderBoundary title={a.explain.drawFailed} retryLabel={a.errorRetry}>
+            <div className="grid gap-4">
+              <p className="rounded-2xl bg-secondary/60 p-3 text-sm font-medium">{e.reason}</p>
+              {e.manual ? (
+                <p className="text-sm text-muted-foreground">
+                  {fill(a.explain.manualBy, { name: e.manual.setByName })}
+                  {e.manual.note ? ` ${a.explain.manualNote}: ${e.manual.note}` : ''}
+                  {e.computedClassCode
+                    ? ` ${fill(a.explain.computedWas, { cls: e.computedClassCode })}`
+                    : ''}
+                </p>
+              ) : null}
+              {e.trace.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{a.explain.noRules}</p>
+              ) : null}
+              {e.trace.map((group) => (
+                <section key={group.classCode} className="grid gap-2">
+                  <h3 className="flex items-center gap-2 text-sm">
+                    <ClassChip code={group.classCode} />
+                  </h3>
+                  {group.rules.map((rule) => (
+                    <div key={rule.ruleId} className="grid gap-2 rounded-2xl bg-muted/60 p-3">
+                      <p className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+                        <span>
+                          {rule.ruleName}
+                          <span className="ml-2 text-xs font-normal text-muted-foreground">
+                            {fill(a.explain.position, { n: rule.position })}
+                          </span>
+                        </span>
+                        <span
+                          className={cn(
+                            'rounded-full px-2.5 py-0.5 text-xs font-bold',
+                            rule.matched
+                              ? 'bg-success-soft text-success'
+                              : 'bg-muted text-muted-foreground',
+                          )}
                         >
-                          <span>
-                            <span className="font-medium">{c.variable}</span> {OP_LABEL[c.op]}{' '}
-                            <span className="num font-bold">
-                              {Array.isArray(c.expected)
-                                ? c.expected.join(', ')
-                                : showValue(c.expected)}
+                          {rule.matched ? a.explain.matched : a.explain.notMatched}
+                        </span>
+                      </p>
+                      <p className="text-xs text-muted-foreground">{rule.summary}</p>
+                      {!rule.matched && rule.whyNot.length > 0 ? (
+                        <ul className="grid gap-0.5 text-sm text-danger">
+                          {rule.whyNot.map((line) => (
+                            <li key={line}>{line}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      <ul className="grid gap-1 text-sm">
+                        {rule.conditions.map((c) => (
+                          <li
+                            key={`${c.variable}:${c.op}:${String(c.expected)}`}
+                            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
+                          >
+                            <span>
+                              <span className="font-medium">{c.label}</span> {OP_LABEL[c.op]}{' '}
+                              <span className="num font-bold">{showValue(c.expected)}</span>
                             </span>
-                          </span>
-                          <span className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground">
-                              {a.explain.actual}: <span className="num">{showValue(c.actual)}</span>
-                            </span>
-                            <span
-                              className={cn(
-                                'rounded-full px-2 py-0.5 text-xs font-bold',
-                                c.result === true
-                                  ? 'bg-success-soft text-success'
+                            <span className="flex items-center gap-2">
+                              <span className="text-xs text-muted-foreground">
+                                {a.explain.actual}:{' '}
+                                <span className="num">{showValue(c.actual)}</span>
+                              </span>
+                              <span
+                                className={cn(
+                                  'rounded-full px-2 py-0.5 text-xs font-bold',
+                                  c.result === true
+                                    ? 'bg-success-soft text-success'
+                                    : c.result === false
+                                      ? 'bg-danger-soft text-danger'
+                                      : 'bg-warning-soft text-warning',
+                                )}
+                              >
+                                {c.result === true
+                                  ? a.explain.pass
                                   : c.result === false
-                                    ? 'bg-danger-soft text-danger'
-                                    : 'bg-warning-soft text-warning',
-                              )}
-                            >
-                              {c.result === true
-                                ? a.explain.pass
-                                : c.result === false
-                                  ? a.explain.fail
-                                  : a.explain.unknown}
+                                    ? a.explain.fail
+                                    : a.explain.unknown}
+                              </span>
                             </span>
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </section>
-            ))}
-          </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </section>
+              ))}
+              <details className="rounded-2xl bg-muted/40 p-3 text-sm">
+                <summary className="min-h-11 cursor-pointer py-2 font-bold">
+                  {a.explain.howTitle}
+                </summary>
+                <ol className="mt-2 grid list-decimal gap-1.5 pl-5">
+                  {HOW_IT_WORKS.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ol>
+              </details>
+            </div>
+          </RenderBoundary>
         ) : null}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
@@ -506,6 +591,7 @@ function VariablesTab() {
               value={editing.label}
               onChange={(e) => set({ label: e.target.value })}
               maxLength={120}
+              disabled={editing.source === 'OUTLET_ATTRIBUTE'}
               required
             />
           </Field>
@@ -515,7 +601,9 @@ function VariablesTab() {
               disabled={Boolean(editing.key)}
               onChange={(e) => set({ source: e.target.value as StoreVariableSource })}
             >
-              {STORE_VARIABLE_SOURCES.map((s) => (
+              {STORE_VARIABLE_SOURCES.filter(
+                (s) => s !== 'OUTLET_ATTRIBUTE' || editing.source === 'OUTLET_ATTRIBUTE',
+              ).map((s) => (
                 <option key={s} value={s}>
                   {a.variables.source[s]}
                 </option>
@@ -625,11 +713,55 @@ function describeCondition(c: ClassRuleBody['conditions'][number], variables: St
   return `${v?.label ?? c.variable} ${OP_LABEL[c.op]} ${value}`;
 }
 
+/** What a change of rules would do: how many stores change class, and which. */
+function ImpactPanel({ impact }: { impact: PreviewDto }) {
+  const codes = [...new Set([...Object.keys(impact.before), ...Object.keys(impact.after)])].sort();
+  return (
+    <section
+      aria-label={a.classes.impact.title}
+      className="grid gap-2 rounded-2xl bg-secondary/60 p-3 text-sm"
+    >
+      <h3 className="font-bold">{a.classes.impact.title}</h3>
+      <p>
+        {impact.changed === 0
+          ? a.classes.impact.none
+          : fill(a.classes.impact.some, { n: impact.changed, total: impact.total })}
+      </p>
+      <ul className="flex flex-wrap gap-2">
+        {codes.map((code) => (
+          <li
+            key={code}
+            className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1"
+          >
+            <ClassChip code={code === '-' ? null : code} />
+            <span className="num">
+              {impact.before[code] ?? 0} <span aria-hidden="true">&rarr;</span>{' '}
+              <span className="sr-only">{a.classes.impact.becomes}</span>
+              <strong>{impact.after[code] ?? 0}</strong>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {impact.stores.length > 0 ? (
+        <ul className="grid max-h-40 gap-1 overflow-y-auto text-xs">
+          {impact.stores.slice(0, 40).map((row) => (
+            <li key={row.outletId}>
+              <span className="font-medium">{row.outletName}</span> ({row.regionName}):{' '}
+              {row.from ?? '-'} &rarr; {row.to ?? '-'}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
 function ClassesTab() {
   const { toast } = useToast();
   const config = useAsync(() => api<ClassificationConfigDto>('GET', '/classification/config'), []);
   const [classDraft, setClassDraft] = useState<ClassDraft | null>(null);
   const [ruleDraft, setRuleDraft] = useState<RuleDraft | null>(null);
+  const [impact, setImpact] = useState<PreviewDto | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const data = config.status === 'ready' ? config.data : null;
@@ -659,27 +791,60 @@ function ClassesTab() {
     }
   }
 
-  async function saveRule() {
-    if (!ruleDraft) return;
+  /** The rule as the form describes it, or null (with the reason shown) when it is not complete. */
+  function buildRuleBody(): ClassRuleBody | null {
+    if (!ruleDraft) return null;
     const conditions: ClassRuleBody['conditions'] = [];
     for (const c of ruleDraft.conditions) {
       const variable = variables.find((v) => v.key === c.variable);
       if (!variable || c.raw.trim() === '') {
         setError(a.classes.rule.incomplete);
-        return;
+        return null;
       }
       conditions.push(conditionFrom(c, variable));
     }
     if (conditions.length === 0) {
       setError(a.classes.rule.needOne);
-      return;
+      return null;
     }
-    const body: ClassRuleBody = {
+    return {
       name: ruleDraft.name.trim(),
       match: ruleDraft.match,
       conditions,
       isActive: ruleDraft.isActive,
     };
+  }
+
+  /** Step one: what the rule would do to the classes of the stores, nothing is saved. */
+  async function previewRule() {
+    if (!ruleDraft) return;
+    const body = buildRuleBody();
+    if (!body) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setImpact(
+        await api<PreviewDto>('POST', '/classification/preview', {
+          body: {
+            kind: 'rule',
+            classCode: ruleDraft.classCode,
+            ruleId: ruleDraft.ruleId,
+            rule: body,
+          },
+        }),
+      );
+    } catch (e) {
+      setError(describeError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Step two: save the rule. */
+  async function saveRule() {
+    if (!ruleDraft) return;
+    const body = buildRuleBody();
+    if (!body) return;
     setBusy(true);
     setError(null);
     try {
@@ -696,6 +861,7 @@ function ClassesTab() {
       }
       toast({ tone: 'success', title: a.classes.rule.saved });
       setRuleDraft(null);
+      setImpact(null);
       config.reload();
     } catch (e) {
       setError(describeError(e));
@@ -706,6 +872,7 @@ function ClassesTab() {
 
   const openRule = (storeClass: StoreClassDto, rule?: StoreClassDto['rules'][number]) => {
     setError(null);
+    setImpact(null);
     setRuleDraft({
       classCode: storeClass.code,
       ruleId: rule?.id ?? null,
@@ -724,13 +891,19 @@ function ClassesTab() {
 
   const setClass = (patch: Partial<ClassDraft>) =>
     setClassDraft((d) => (d ? { ...d, ...patch } : d));
-  const setRule = (patch: Partial<RuleDraft>) => setRuleDraft((d) => (d ? { ...d, ...patch } : d));
-  const setCond = (index: number, patch: Partial<CondDraft>) =>
+  // any change to the rule makes an earlier look at its effect out of date
+  const setRule = (patch: Partial<RuleDraft>) => {
+    setImpact(null);
+    setRuleDraft((d) => (d ? { ...d, ...patch } : d));
+  };
+  const setCond = (index: number, patch: Partial<CondDraft>) => {
+    setImpact(null);
     setRuleDraft((d) =>
       d
         ? { ...d, conditions: d.conditions.map((c, i) => (i === index ? { ...c, ...patch } : c)) }
         : d,
     );
+  };
 
   return (
     <div className="grid gap-4">
@@ -930,10 +1103,13 @@ function ClassesTab() {
           })}
           busy={busy}
           error={error}
-          submitLabel={a.classes.rule.save}
+          submitLabel={impact ? a.classes.rule.save : a.classes.rule.check}
           cancelLabel={a.classes.cancel}
-          onClose={() => setRuleDraft(null)}
-          onSubmit={() => void saveRule()}
+          onClose={() => {
+            setRuleDraft(null);
+            setImpact(null);
+          }}
+          onSubmit={() => void (impact ? saveRule() : previewRule())}
           wide
         >
           <Field label={a.classes.rule.name}>
@@ -1046,6 +1222,7 @@ function ClassesTab() {
               {a.classes.rule.activeLabel}
             </label>
           </div>
+          {impact ? <ImpactPanel impact={impact} /> : null}
         </FormDialog>
       ) : null}
     </div>
@@ -1131,195 +1308,3 @@ function ConditionValueInput({
 // ---------------------------------------------------------------------------------------------
 // Manual values
 // ---------------------------------------------------------------------------------------------
-
-function ValuesTab() {
-  const { toast } = useToast();
-  const config = useAsync(() => api<ClassificationConfigDto>('GET', '/classification/config'), []);
-  const result = useAsync(() => api<ClassificationResultDto>('GET', '/classification'), []);
-  const [key, setKey] = useState('');
-  const manual = (config.status === 'ready' ? config.data.variables : []).filter(
-    (v) => v.source === 'MANUAL' && v.isActive,
-  );
-  const variable = manual.find((v) => v.key === key) ?? manual[0];
-  const stores = result.status === 'ready' ? result.data.stores : [];
-  const status =
-    config.status === 'error' || result.status === 'error'
-      ? 'error'
-      : config.status === 'loading' || result.status === 'loading'
-        ? 'loading'
-        : 'ready';
-
-  return (
-    <div className="grid gap-4">
-      <p className="max-w-2xl text-sm text-muted-foreground">{a.values.hint}</p>
-      <Panel
-        title={a.values.title}
-        status={status}
-        onRetry={() => {
-          config.reload();
-          result.reload();
-        }}
-        errorTitle={a.values.loadFailed}
-        skeleton="table"
-      >
-        {!variable ? (
-          <EmptyLine title={a.values.noManual} />
-        ) : (
-          <div className="grid gap-4">
-            <label className="grid max-w-sm gap-1 text-xs font-medium text-muted-foreground">
-              {a.values.pickVariable}
-              <NativeSelect value={variable.key} onChange={(e) => setKey(e.target.value)}>
-                {manual.map((v) => (
-                  <option key={v.key} value={v.key}>
-                    {v.label}
-                  </option>
-                ))}
-              </NativeSelect>
-            </label>
-            <SortableTable<StoreClassificationDto>
-              caption={a.values.title}
-              rows={stores}
-              rowKey={(r) => `${variable.key}:${r.outletId}`}
-              empty={<EmptyLine title={a.results.empty} />}
-              columns={[
-                {
-                  key: 'store',
-                  header: a.values.col.store,
-                  sortValue: (r) => r.outletName,
-                  cell: (r) => <span className="font-bold">{r.outletName}</span>,
-                },
-                {
-                  key: 'region',
-                  header: a.values.col.region,
-                  sortValue: (r) => r.regionName,
-                  cell: (r) => r.regionName,
-                },
-                {
-                  key: 'value',
-                  header: a.values.col.value,
-                  cell: (r) => (
-                    <ValueEditor
-                      key={`${variable.key}:${r.outletId}:${String(r.values[variable.key] ?? '')}`}
-                      variable={variable}
-                      outletId={r.outletId}
-                      current={r.values[variable.key] ?? null}
-                      onSaved={() => {
-                        toast({ tone: 'success', title: a.values.saved });
-                        result.reload();
-                      }}
-                    />
-                  ),
-                },
-              ]}
-            />
-          </div>
-        )}
-      </Panel>
-    </div>
-  );
-}
-
-function ValueEditor({
-  variable,
-  outletId,
-  current,
-  onSaved,
-}: {
-  variable: StoreVariableDto;
-  outletId: string;
-  current: Value;
-  onSaved: () => void;
-}) {
-  const [draft, setDraft] = useState<string>(current === null ? '' : String(current));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const changed = draft !== (current === null ? '' : String(current));
-
-  async function save(next: string) {
-    setBusy(true);
-    setError(null);
-    try {
-      let value: Value;
-      if (next.trim() === '') value = null;
-      else if (variable.kind === 'NUMBER') value = Number(next);
-      else if (variable.kind === 'BOOLEAN') value = next === 'true';
-      else value = next.trim();
-      await api('PUT', `/classification/stores/${outletId}/values/${variable.key}`, {
-        body: { value },
-      });
-      onSaved();
-    } catch (e) {
-      setError(describeError(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {variable.kind === 'BOOLEAN' ? (
-        <Segmented<'true' | 'false' | ''>
-          label={variable.label}
-          value={draft === 'true' || draft === 'false' ? draft : ''}
-          onChange={(next) => {
-            setDraft(next);
-            void save(next);
-          }}
-          options={[
-            { value: 'true', label: a.values.yes },
-            { value: 'false', label: a.values.no },
-          ]}
-        />
-      ) : variable.kind === 'CHOICE' ? (
-        <NativeSelect
-          aria-label={variable.label}
-          className="min-w-44"
-          value={draft}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            void save(e.target.value);
-          }}
-        >
-          <option value="">{a.values.none}</option>
-          {variable.choices.map((choice) => (
-            <option key={choice} value={choice}>
-              {choice}
-            </option>
-          ))}
-        </NativeSelect>
-      ) : (
-        <>
-          <Input
-            aria-label={variable.label}
-            className={cn('max-w-48', variable.kind === 'NUMBER' && 'num')}
-            {...(variable.kind === 'NUMBER'
-              ? { type: 'number', inputMode: 'decimal' as const }
-              : { type: 'text', maxLength: 200 })}
-            value={draft}
-            placeholder={a.values.none}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && changed) {
-                e.preventDefault();
-                void save(draft);
-              }
-            }}
-          />
-          {variable.unit ? (
-            <span className="text-xs text-muted-foreground">{variable.unit}</span>
-          ) : null}
-          {changed ? (
-            <Button size="sm" loading={busy} onClick={() => void save(draft)}>
-              {a.values.save}
-            </Button>
-          ) : null}
-        </>
-      )}
-      {error ? (
-        <span role="alert" className="text-xs text-danger">
-          {error}
-        </span>
-      ) : null}
-    </div>
-  );
-}

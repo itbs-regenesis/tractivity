@@ -17,6 +17,7 @@ const DASH_PAGES = [
   '/dasbor/scorecard/baru',
   '/dasbor/scorecard/template',
   '/dasbor/klasifikasi',
+  '/dasbor/klasifikasi-manual',
   '/dasbor/aktivitas',
   '/dasbor/kunjungan',
   '/dasbor/wawasan',

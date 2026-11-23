@@ -82,6 +82,12 @@ const DASH_NAV: NavItem[] = [
     group: 'store',
   },
   {
+    href: '/dasbor/klasifikasi-manual',
+    label: id.nav.dash.manualClass,
+    icon: Layers,
+    group: 'store',
+  },
+  {
     href: '/dasbor/perhatian',
     label: id.nav.dash.attention,
     short: id.nav.dash.attentionShort,

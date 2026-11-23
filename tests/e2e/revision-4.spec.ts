@@ -184,22 +184,23 @@ test.describe('store classification builder', () => {
     await dialog.getByLabel('Nama aturan').fill(`Penjualan tinggi ${tag}`);
     await pickOption(page, dialog.getByLabel('Variabel'), variable);
     await dialog.getByLabel('Nilai', { exact: true }).fill('100');
+    // R6: a rule is looked at before it is saved
+    await dialog.getByRole('button', { name: 'Periksa dampak' }).click();
+    await expect(dialog.getByRole('region', { name: 'Dampak aturan ini' })).toBeVisible();
     await dialog.getByRole('button', { name: 'Simpan aturan' }).click();
     await expect(page.getByText('Aturan tersimpan')).toBeVisible();
     await expect(page.getByText(`${variable} minimal 100`)).toBeVisible();
 
     // a value for one store
     await page.getByRole('tab', { name: 'Nilai manual' }).click();
-    await pickOption(page, page.getByLabel('Pilih variabel'), variable);
     // each project sets the value of a store of its own, so the two rules never meet
     const store = tag === 'M' ? 'Outlet Contoh A1' : 'Outlet Contoh A2';
-    const input = page
-      .getByRole('row')
-      .filter({ hasText: store })
-      .getByRole('spinbutton', { name: variable });
+    const input = page.getByRole('textbox', { name: `${variable}, ${store}` });
     await input.fill('150');
     await input.press('Enter');
-    await expect(page.getByText('Nilai tersimpan')).toBeVisible();
+    await expect(
+      page.getByRole('row').filter({ hasText: store }).getByText('Tersimpan'),
+    ).toBeVisible();
 
     // that store is now in class SS, and the reason is shown rule by rule
     await page.getByRole('tab', { name: 'Hasil' }).click();
@@ -216,6 +217,49 @@ test.describe('store classification builder', () => {
     await expect(dialog).toContainText(`kelas S${tag}`);
     await expect(dialog).toContainText(`Penjualan tinggi ${tag}`);
     await expect(dialog).toContainText('Cocok');
+  });
+
+  test('an SPV sets a class by hand, it beats the rules, shows as manual and can be taken back', async ({
+    page,
+  }, info) => {
+    const store = info.project.name === 'mobile' ? 'Outlet Contoh B1' : 'Outlet Contoh B2';
+    await startAs(page, info, 'spv');
+    await page.goto('/dasbor/klasifikasi-manual');
+    await expect(page.getByRole('heading', { level: 1, name: 'Klasifikasi manual' })).toBeVisible();
+    await page.getByLabel('Cari toko').fill(store);
+    const row = page.getByRole('row').filter({ hasText: store });
+    await expect(row).toBeVisible();
+    await pickOption(page, row.getByLabel(`Kelas manual untuk ${store}`), { index: 1 });
+    await row.getByLabel(`Catatan untuk ${store}`).fill('Dipilih setelah kunjungan');
+    await row.getByRole('button', { name: 'Simpan' }).click();
+    await expect(page.getByText('Kelas tersimpan')).toBeVisible();
+    await expect(row.getByText(/Dipilih oleh/)).toBeVisible();
+
+    // the results page marks it, and the explanation says it was chosen by hand
+    await page.goto('/dasbor/klasifikasi');
+    await page.getByLabel('Cari toko').fill(store);
+    const result = page.getByRole('row').filter({ hasText: store });
+    await expect(result.getByText('Manual', { exact: true })).toBeVisible();
+    await result.getByRole('button', { name: 'Mengapa' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('dipilih manual oleh');
+    await expect(dialog.getByText('Cara kerja klasifikasi')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Tutup' }).first().click();
+
+    // taken back: the class follows the rules again
+    await page.goto('/dasbor/klasifikasi-manual');
+    await page.getByLabel('Cari toko').fill(store);
+    const again = page.getByRole('row').filter({ hasText: store });
+    await pickOption(page, again.getByLabel(`Kelas manual untuk ${store}`), 'Ikuti aturan');
+    await again.getByRole('button', { name: 'Simpan' }).click();
+    await expect(page.getByText('Kelas tersimpan')).toBeVisible();
+    await expect(again.getByText(/Dipilih oleh/)).toHaveCount(0);
+  });
+
+  test('a DA cannot open the manual class page or its API', async ({ page }, info) => {
+    await startAs(page, info, 'baView');
+    const res = await page.request.get('/api/v1/classification/manual');
+    expect(res.status()).toBe(403);
   });
 
   test('an SPV reads the results but has no builder', async ({ page }, info) => {

@@ -3416,11 +3416,48 @@
                           "outletName": {
                             "type": "string"
                           },
+                          "guardianName": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string"
+                          },
                           "regionName": {
                             "type": "string"
                           },
                           "classCode": {
                             "type": ["string", "null"]
+                          },
+                          "computedClassCode": {
+                            "type": ["string", "null"]
+                          },
+                          "manual": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "classCode": {
+                                    "type": "string"
+                                  },
+                                  "note": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "setByName": {
+                                    "type": "string"
+                                  },
+                                  "setAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                  }
+                                },
+                                "required": ["classCode", "note", "setByName", "setAt"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "ruleName": {
                             "type": ["string", "null"]
@@ -3438,8 +3475,12 @@
                         "required": [
                           "outletId",
                           "outletName",
+                          "guardianName",
+                          "city",
                           "regionName",
                           "classCode",
+                          "computedClassCode",
+                          "manual",
                           "ruleName",
                           "values"
                         ],
@@ -4188,7 +4229,8 @@
                               "TRAFFIC_VISITORS_AVG",
                               "UNITS_PER_DAY_AVG",
                               "SCORECARD_SCORE",
-                              "SCORECARD_FIELD"
+                              "SCORECARD_FIELD",
+                              "OUTLET_ATTRIBUTE"
                             ]
                           },
                           "sourceConfig": {
@@ -4201,6 +4243,10 @@
                               },
                               "fieldKey": {
                                 "type": "string"
+                              },
+                              "attribute": {
+                                "type": "string",
+                                "enum": ["name", "guardian_name", "city", "region"]
                               }
                             },
                             "additionalProperties": false
@@ -4418,8 +4464,42 @@
                     "classCode": {
                       "type": ["string", "null"]
                     },
+                    "computedClassCode": {
+                      "type": ["string", "null"]
+                    },
+                    "manual": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "classCode": {
+                              "type": "string"
+                            },
+                            "note": {
+                              "type": ["string", "null"]
+                            },
+                            "setByName": {
+                              "type": "string"
+                            },
+                            "setAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            }
+                          },
+                          "required": ["classCode", "note", "setByName", "setAt"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "ruleName": {
                       "type": ["string", "null"]
+                    },
+                    "reason": {
+                      "type": "string"
                     },
                     "values": {
                       "type": "object",
@@ -4451,8 +4531,22 @@
                                 "ruleName": {
                                   "type": "string"
                                 },
+                                "position": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "summary": {
+                                  "type": "string"
+                                },
                                 "matched": {
                                   "type": "boolean"
+                                },
+                                "whyNot": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
                                 },
                                 "conditions": {
                                   "type": "array",
@@ -4460,6 +4554,9 @@
                                     "type": "object",
                                     "properties": {
                                       "variable": {
+                                        "type": "string"
+                                      },
+                                      "label": {
                                         "type": "string"
                                       },
                                       "op": {
@@ -4501,12 +4598,27 @@
                                         "type": ["boolean", "null"]
                                       }
                                     },
-                                    "required": ["variable", "op", "expected", "actual", "result"],
+                                    "required": [
+                                      "variable",
+                                      "label",
+                                      "op",
+                                      "expected",
+                                      "actual",
+                                      "result"
+                                    ],
                                     "additionalProperties": false
                                   }
                                 }
                               },
-                              "required": ["ruleId", "ruleName", "matched", "conditions"],
+                              "required": [
+                                "ruleId",
+                                "ruleName",
+                                "position",
+                                "summary",
+                                "matched",
+                                "whyNot",
+                                "conditions"
+                              ],
                               "additionalProperties": false
                             }
                           }
@@ -4520,10 +4632,898 @@
                     "outletId",
                     "outletName",
                     "classCode",
+                    "computedClassCode",
+                    "manual",
                     "ruleName",
+                    "reason",
                     "values",
                     "trace"
                   ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {code, message, details, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message", "details", "requestId"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classification/manual": {
+      "get": {
+        "tags": ["Classification"],
+        "summary": "Every store with the class in force, the class the rules give and who set the manual class (SPV, Manager, Superadmin)",
+        "x-access": "MANAGER,SPV,SUPERADMIN",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "classes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "isDefault": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["code", "label", "isDefault"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "stores": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "outletId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "outletName": {
+                            "type": "string"
+                          },
+                          "guardianName": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string"
+                          },
+                          "regionName": {
+                            "type": "string"
+                          },
+                          "classCode": {
+                            "type": ["string", "null"]
+                          },
+                          "computedClassCode": {
+                            "type": ["string", "null"]
+                          },
+                          "manual": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "classCode": {
+                                    "type": "string"
+                                  },
+                                  "note": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "setByName": {
+                                    "type": "string"
+                                  },
+                                  "setAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                  }
+                                },
+                                "required": ["classCode", "note", "setByName", "setAt"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "ruleName": {
+                            "type": ["string", "null"]
+                          },
+                          "values": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "type": ["number", "string", "boolean", "null"]
+                            }
+                          }
+                        },
+                        "required": [
+                          "outletId",
+                          "outletName",
+                          "guardianName",
+                          "city",
+                          "regionName",
+                          "classCode",
+                          "computedClassCode",
+                          "manual",
+                          "ruleName",
+                          "values"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["generatedAt", "classes", "stores"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {code, message, details, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message", "details", "requestId"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classification/manual/{outletId}": {
+      "put": {
+        "tags": ["Classification"],
+        "summary": "Set the class of one store by hand, with an optional note; a null class clears it (SPV, Manager, Superadmin)",
+        "x-access": "MANAGER,SPV,SUPERADMIN",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "outletId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "classCode": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9]{1,4}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": ["classCode"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "changed": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "unchanged": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["changed", "unchanged"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {code, message, details, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message", "details", "requestId"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classification/manual/bulk": {
+      "post": {
+        "tags": ["Classification"],
+        "summary": "Set or clear the manual class of several stores at once (SPV, Manager, Superadmin)",
+        "x-access": "MANAGER,SPV,SUPERADMIN",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "classCode": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9]{1,4}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "outletIds": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": ["classCode", "outletIds"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "changed": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "unchanged": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["changed", "unchanged"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {code, message, details, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message", "details", "requestId"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classification/matrix": {
+      "get": {
+        "tags": ["Classification"],
+        "summary": "Stores in rows and hand typed variables in columns, with the rules that use each column",
+        "x-access": "MANAGER,SUPERADMIN",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "variables": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": ["NUMBER", "TEXT", "CHOICE", "BOOLEAN"]
+                          },
+                          "unit": {
+                            "type": ["string", "null"]
+                          },
+                          "choices": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "usedBy": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": ["key", "label", "kind", "unit", "choices", "usedBy"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "stores": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "outletId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "outletName": {
+                            "type": "string"
+                          },
+                          "regionId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "regionName": {
+                            "type": "string"
+                          },
+                          "values": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "type": ["number", "string", "boolean", "null"]
+                            }
+                          }
+                        },
+                        "required": ["outletId", "outletName", "regionId", "regionName", "values"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["variables", "stores"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {code, message, details, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message", "details", "requestId"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classification/matrix/bulk": {
+      "post": {
+        "tags": ["Classification"],
+        "summary": "Write many hand typed values at once (the matrix, or a paste from a spreadsheet); equal values are skipped",
+        "x-access": "MANAGER,SUPERADMIN",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "entries": {
+                    "minItems": 1,
+                    "maxItems": 2000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "outletId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_]{2,40}$"
+                        },
+                        "value": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["outletId", "key", "value"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["entries"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "applied": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "unchanged": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["applied", "unchanged"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {code, message, details, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message", "details", "requestId"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classification/preview": {
+      "post": {
+        "tags": ["Classification"],
+        "summary": "Dry run: which stores would change class if a rule or a class were saved like this (writes nothing)",
+        "x-access": "MANAGER,SUPERADMIN",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "rule"
+                      },
+                      "classCode": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9]{1,4}$"
+                      },
+                      "ruleId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "rule": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 80
+                          },
+                          "match": {
+                            "type": "string",
+                            "enum": ["ALL", "ANY"]
+                          },
+                          "conditions": {
+                            "minItems": 1,
+                            "maxItems": 12,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "variable": {
+                                  "type": "string",
+                                  "minLength": 2,
+                                  "maxLength": 40
+                                },
+                                "op": {
+                                  "type": "string",
+                                  "enum": ["gt", "gte", "lt", "lte", "eq", "neq", "in", "contains"]
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "maxItems": 30,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": ["variable", "op", "value"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["name", "match", "conditions", "isActive"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": ["kind", "classCode", "ruleId", "rule"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "class"
+                      },
+                      "input": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{1,4}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "rank": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000
+                          },
+                          "isDefault": {
+                            "type": "boolean"
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["code", "label", "rank", "isDefault", "isActive"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": ["kind", "input"],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "changed": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "before": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "after": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "stores": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "outletId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "outletName": {
+                            "type": "string"
+                          },
+                          "regionName": {
+                            "type": "string"
+                          },
+                          "from": {
+                            "type": ["string", "null"]
+                          },
+                          "to": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["outletId", "outletName", "regionName", "from", "to"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["total", "changed", "before", "after", "stores"],
                   "additionalProperties": false
                 }
               }
@@ -4734,7 +5734,8 @@
                       "TRAFFIC_VISITORS_AVG",
                       "UNITS_PER_DAY_AVG",
                       "SCORECARD_SCORE",
-                      "SCORECARD_FIELD"
+                      "SCORECARD_FIELD",
+                      "OUTLET_ATTRIBUTE"
                     ]
                   },
                   "sourceConfig": {
@@ -4797,7 +5798,8 @@
                         "TRAFFIC_VISITORS_AVG",
                         "UNITS_PER_DAY_AVG",
                         "SCORECARD_SCORE",
-                        "SCORECARD_FIELD"
+                        "SCORECARD_FIELD",
+                        "OUTLET_ATTRIBUTE"
                       ]
                     },
                     "sourceConfig": {
@@ -4810,6 +5812,10 @@
                         },
                         "fieldKey": {
                           "type": "string"
+                        },
+                        "attribute": {
+                          "type": "string",
+                          "enum": ["name", "guardian_name", "city", "region"]
                         }
                       },
                       "additionalProperties": false

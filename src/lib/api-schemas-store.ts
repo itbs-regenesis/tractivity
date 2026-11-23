@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import {
   CONDITION_OPS,
+  OUTLET_ATTRIBUTES,
   STORE_VARIABLE_KINDS,
   STORE_VARIABLE_SOURCES,
 } from '@/domain/classification';
@@ -210,7 +211,11 @@ export const storeVariableDto = z.object({
   unit: z.string().nullable(),
   choices: z.array(z.string()),
   source: z.enum(STORE_VARIABLE_SOURCES),
-  sourceConfig: z.object({ days: z.number().int().optional(), fieldKey: z.string().optional() }),
+  sourceConfig: z.object({
+    days: z.number().int().optional(),
+    fieldKey: z.string().optional(),
+    attribute: z.enum(OUTLET_ATTRIBUTES).optional(),
+  }),
   isActive: z.boolean(),
 });
 export type StoreVariableDto = z.infer<typeof storeVariableDto>;
@@ -292,11 +297,26 @@ export const storeVariableValueBody = z.object({
   value: z.union([z.number(), z.string().max(200), z.boolean(), z.null()]),
 });
 
+/** The class a person set for a store by their own judgement (R6). */
+export const manualClassDto = z.object({
+  classCode: z.string(),
+  note: z.string().nullable(),
+  setByName: z.string(),
+  setAt: iso(),
+});
+export type ManualClassDto = z.infer<typeof manualClassDto>;
+
 export const storeClassificationDto = z.object({
   outletId: uuid(),
   outletName: z.string(),
+  guardianName: z.string(),
+  city: z.string(),
   regionName: z.string(),
+  /** The class in force: the manual class when there is one, else the computed class. */
   classCode: z.string().nullable(),
+  /** The class the rules give, whatever a person set. */
+  computedClassCode: z.string().nullable(),
+  manual: manualClassDto.nullable(),
   ruleName: z.string().nullable(),
   /** The value of every variable that has one, by key. */
   values: z.record(z.string(), z.union([z.number(), z.string(), z.boolean(), z.null()])),
@@ -317,7 +337,11 @@ export const classificationExplainDto = z.object({
   outletId: uuid(),
   outletName: z.string(),
   classCode: z.string().nullable(),
+  computedClassCode: z.string().nullable(),
+  manual: manualClassDto.nullable(),
   ruleName: z.string().nullable(),
+  /** The answer in one sentence, for the top of the dialog. */
+  reason: z.string(),
   values: z.record(z.string(), z.union([z.number(), z.string(), z.boolean(), z.null()])),
   trace: z.array(
     z.object({
@@ -326,10 +350,17 @@ export const classificationExplainDto = z.object({
         z.object({
           ruleId: uuid(),
           ruleName: z.string(),
+          /** The place of the rule among the active rules of its class, from 1. */
+          position: z.number().int(),
+          /** The conditions as one phrase. */
+          summary: z.string(),
           matched: z.boolean(),
+          /** For a rule that did not match: what was wrong, one phrase each. */
+          whyNot: z.array(z.string()),
           conditions: z.array(
             z.object({
               variable: z.string(),
+              label: z.string(),
               op: z.enum(CONDITION_OPS),
               expected: z.union([z.number(), z.string(), z.boolean(), z.array(z.string())]),
               actual: z.union([z.number(), z.string(), z.boolean(), z.null()]),
@@ -442,3 +473,92 @@ export const loginActivityQuery = z.object({
   failedOnly: z.enum(['true', 'false']).default('false'),
   limit: z.coerce.number().int().min(1).max(200).default(60),
 });
+
+// ---- manual class, value matrix and preview (R6)
+export const manualListDto = z.object({
+  generatedAt: iso(),
+  /** The classes a person may choose (active ones), best first. */
+  classes: z.array(z.object({ code: z.string(), label: z.string(), isDefault: z.boolean() })),
+  stores: z.array(storeClassificationDto),
+});
+export type ManualListDto = z.infer<typeof manualListDto>;
+
+export const manualClassBody = z.object({
+  /** The class to set, or null to clear the manual class. */
+  classCode: z
+    .string()
+    .regex(/^[A-Za-z0-9]{1,4}$/)
+    .nullable(),
+  note: z.string().trim().max(300).optional(),
+});
+export const manualBulkBody = manualClassBody.extend({
+  outletIds: z.array(uuid()).min(1).max(200),
+});
+export const manualBulkDto = z.object({ changed: z.number().int(), unchanged: z.number().int() });
+
+export const matrixDto = z.object({
+  variables: z.array(
+    z.object({
+      key: z.string(),
+      label: z.string(),
+      kind: z.enum(STORE_VARIABLE_KINDS),
+      unit: z.string().nullable(),
+      choices: z.array(z.string()),
+      /** The rules that read this variable, as "Kelas A: nama aturan". */
+      usedBy: z.array(z.string()),
+    }),
+  ),
+  stores: z.array(
+    z.object({
+      outletId: uuid(),
+      outletName: z.string(),
+      regionId: uuid(),
+      regionName: z.string(),
+      values: z.record(z.string(), z.union([z.number(), z.string(), z.boolean(), z.null()])),
+    }),
+  ),
+});
+export type MatrixDto = z.infer<typeof matrixDto>;
+
+export const matrixBulkBody = z.object({
+  entries: z
+    .array(
+      z.object({
+        outletId: uuid(),
+        key: z.string().regex(/^[a-z0-9_]{2,40}$/),
+        value: z.union([z.number(), z.string().max(200), z.boolean(), z.null()]),
+      }),
+    )
+    .min(1)
+    .max(2000),
+});
+export const matrixBulkDto = z.object({ applied: z.number().int(), unchanged: z.number().int() });
+
+/** What a change of rules would do to the classes, before it is saved. */
+export const previewBody = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('rule'),
+    classCode: z.string().regex(/^[A-Za-z0-9]{1,4}$/),
+    /** The rule being changed, or null for a new one. */
+    ruleId: uuid().nullable(),
+    rule: classRuleBody,
+  }),
+  z.object({ kind: z.literal('class'), input: storeClassBody }),
+]);
+export const previewDto = z.object({
+  total: z.number().int(),
+  changed: z.number().int(),
+  before: z.record(z.string(), z.number().int()),
+  after: z.record(z.string(), z.number().int()),
+  stores: z.array(
+    z.object({
+      outletId: uuid(),
+      outletName: z.string(),
+      regionName: z.string(),
+      from: z.string().nullable(),
+      to: z.string().nullable(),
+    }),
+  ),
+});
+export type PreviewDto = z.infer<typeof previewDto>;
+export type PreviewBody = z.infer<typeof previewBody>;

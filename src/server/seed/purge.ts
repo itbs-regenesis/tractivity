@@ -75,6 +75,9 @@ export async function purgeDummy(
         'scorecards',
         tx`delete from scorecards where id in (select id from dummy_scorecards)`,
       );
+      await tx`delete from store_class_overrides
+        where set_by in (select id from dummy_users) or cleared_by in (select id from dummy_users)
+          or outlet_id in (select id from outlets where is_dummy)`;
       await tx`delete from store_variable_values
         where set_by in (select id from dummy_users) or outlet_id in (select id from outlets where is_dummy)`;
       await count(
@@ -99,6 +102,12 @@ export async function purgeDummy(
         or entity_id in (select id from dummy_audit_ids)`;
       await tx`delete from login_attempts where username in (select username from dummy_users)`;
       await tx`delete from recovery_codes where user_id in (select id from dummy_users)`;
+      await tx`delete from trusted_devices where user_id in (select id from dummy_users)`;
+      await tx`delete from push_subscriptions where user_id in (select id from dummy_users)`;
+      await tx`delete from notification_prefs where user_id in (select id from dummy_users)`;
+      await tx`delete from notification_log where user_id in (select id from dummy_users)`;
+      await tx`delete from passkeys where user_id in (select id from dummy_users)`;
+      await tx`delete from webauthn_challenges where user_id in (select id from dummy_users)`;
       await tx`delete from sessions where user_id in (select id from dummy_users)`;
       await tx`delete from ba_regions where ba_id in (select id from dummy_users)`;
       await count('users', tx`delete from users where is_dummy`);

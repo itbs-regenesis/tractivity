@@ -1124,3 +1124,13 @@ reason has its own text, a file with no usable line raises `GUARDIAN_NO_ROWS` wi
 and the problem lines by reason, and a line whose date cannot be read is named and set aside. Wrong file types stay 415
 (`FILE_TYPE_UNSUPPORTED`, now with a `reason`), unreadable content stays 422. The parser reads UTF-8, UTF-16 and Windows 1252 text, and a stray quote
 no longer loses the file. The header names are in one place, `src/domain/guardian/aliases.ts`. A bad row never fails the whole file.
+
+**D158. A store class can be set by hand, and the rules can read the store master data.** The class of a store is the manual class when one
+is set (SPV, Manager, Superadmin), else the best class whose rule matches, else the default class. A manual class is a row in
+`store_class_overrides` (one open row per store, closed with `cleared_at` and never deleted), always audited, and always shown next to the
+computed class so nobody loses what the rules say. Reason: the owner needs to correct a store the numbers cannot describe, without editing
+rules for one store. Four variables read the master data (name, Guardian name, city, region; source `OUTLET_ATTRIBUTE`) and cannot be
+edited, because a typed copy of master data drifts. A rule change is looked at with a dry run before it is saved. The explanation is built
+from values that are always reduced to text first and sits inside a render boundary, because a drawing fault must never take the page down.
+How to change: remove the manual class lookup from `classifyStores` to ignore it everywhere at once; the attribute variables can be
+switched off in the Variables tab.

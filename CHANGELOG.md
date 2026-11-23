@@ -11,10 +11,32 @@ Laporan: [`docs/REPORT_REVISI_8.md`](docs/REPORT_REVISI_8.md) (disusun di akhir 
 
 - **Nama kita dan nama Guardian** untuk toko dan produk (`guardian_name`): layar memakai nama kita, pencocokan laporan Guardian
   memakai nama Guardian. `pnpm master:names` mengisi nama kita dari berkas CSV. Migrasi `0008_revision_8_naming_layer`.
+- **Masuk dengan sidik jari atau wajah (passkey)** di perangkat, dan username boleh berupa alamat email. Superadmin bisa mencabut semua
+  passkey seseorang. Migrasi `0009_revision_8_passkeys_username`.
+- **Batas sesi yang nyata**: sesi berakhir setelah tidak dipakai (bawaan 20 menit) atau setelah lama kerja (bawaan 12 jam), diatur
+  Superadmin. Layar memberi peringatan 2 menit sebelumnya.
+- **Aplikasi DA terbuka tanpa sinyal**: enam halaman DA tersimpan di perangkat sehingga tablet yang sudah pernah membuka aplikasi bisa
+  membuka dan mencatat penjualan tanpa sinyal.
+- **Klasifikasi manual**: SPV, Manager, dan Superadmin memilih kelas sebuah toko dengan tangan (halaman Klasifikasi manual, dengan catatan
+  dan aksi untuk banyak toko). Hasil aturan tetap terlihat di sebelahnya. Migrasi `0010_revision_8_classification`.
+- **Variabel dari data toko** untuk aturan klasifikasi: nama toko, nama Guardian, kota, dan wilayah.
+- **Periksa dampak** sebelum menyimpan aturan klasifikasi: berapa toko yang akan berubah kelas dan toko mana.
+- **Tabel nilai manual** per toko dan variabel, dengan tempel dari spreadsheet dan pratinjau.
 
 ### Diubah
 
 - Istilah **DA (Derma Advisor)** menggantikan BA di semua teks yang dibaca pengguna. Kode internal tetap `BA`.
+- **Dua faktor (2FA) dihapus**: login memakai kata sandi atau passkey saja (D151).
+- Penjelasan "Mengapa" pada klasifikasi memberi satu kalimat jawaban, alasan per aturan yang tidak cocok, dan "Cara kerja klasifikasi";
+  kegagalan menggambar tidak lagi menjatuhkan seluruh halaman.
+- Ekspor klasifikasi memuat kelas manual, hasil aturan, dan catatan.
+
+### Diperbaiki
+
+- **Impor laporan Guardian** menyebut apa yang dicari (bulan, baris judul, bulan yang ditemukan) saat tidak ada baris yang cocok, dan membaca
+  berkas CSV UTF-16 atau Windows 1252 serta tanda kutip yang tersesat.
+- **Penjualan offline** tidak lagi gagal dengan halaman "offline": halaman DA dilayani dari penyimpanan perangkat.
+- Sesi tidak lagi bertahan 30 hari: berakhir menurut batas di atas.
 
 ## Revisi 7, 16 November 2026 (D146 sampai D148)
 

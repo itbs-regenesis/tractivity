@@ -126,6 +126,7 @@ export const id = {
       stockLive: 'Stok realtime',
       scorecard: 'Scorecard',
       classification: 'Klasifikasi toko',
+      manualClass: 'Klasifikasi manual',
       activity: 'Aktivitas',
       visits: 'Kunjungan toko',
       insights: 'Wawasan',

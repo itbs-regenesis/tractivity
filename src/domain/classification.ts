@@ -16,7 +16,13 @@ export const STORE_VARIABLE_SOURCES = [
   'UNITS_PER_DAY_AVG',
   'SCORECARD_SCORE',
   'SCORECARD_FIELD',
+  /** Read from the store master data (name, city, region): never typed, always current (R6). */
+  'OUTLET_ATTRIBUTE',
 ] as const;
+
+/** Which fact of the store master data an OUTLET_ATTRIBUTE variable reads. */
+export const OUTLET_ATTRIBUTES = ['name', 'guardian_name', 'city', 'region'] as const;
+export type OutletAttribute = (typeof OUTLET_ATTRIBUTES)[number];
 export type StoreVariableSource = (typeof STORE_VARIABLE_SOURCES)[number];
 
 export const CONDITION_OPS = ['gt', 'gte', 'lt', 'lte', 'eq', 'neq', 'in', 'contains'] as const;
@@ -53,7 +59,11 @@ export type StoreVariableDef = {
   unit: string | null;
   choices: string[];
   source: StoreVariableSource;
-  sourceConfig: { days?: number | undefined; fieldKey?: string | undefined };
+  sourceConfig: {
+    days?: number | undefined;
+    fieldKey?: string | undefined;
+    attribute?: OutletAttribute | undefined;
+  };
   isActive: boolean;
 };
 
@@ -263,6 +273,50 @@ export function variableKeyFromLabel(label: string): string {
   return slug || 'variabel';
 }
 
+/** The variables read from the store master data (R6): they need no typing and never go stale. */
+export const OUTLET_ATTRIBUTE_VARIABLES: StoreVariableDef[] = [
+  {
+    key: 'toko_nama',
+    label: 'Nama toko (nama kita)',
+    kind: 'TEXT',
+    unit: null,
+    choices: [],
+    source: 'OUTLET_ATTRIBUTE',
+    sourceConfig: { attribute: 'name' },
+    isActive: true,
+  },
+  {
+    key: 'toko_nama_guardian',
+    label: 'Nama toko menurut Guardian',
+    kind: 'TEXT',
+    unit: null,
+    choices: [],
+    source: 'OUTLET_ATTRIBUTE',
+    sourceConfig: { attribute: 'guardian_name' },
+    isActive: true,
+  },
+  {
+    key: 'toko_kota',
+    label: 'Kota toko',
+    kind: 'TEXT',
+    unit: null,
+    choices: [],
+    source: 'OUTLET_ATTRIBUTE',
+    sourceConfig: { attribute: 'city' },
+    isActive: true,
+  },
+  {
+    key: 'toko_wilayah',
+    label: 'Wilayah toko',
+    kind: 'TEXT',
+    unit: null,
+    choices: [],
+    source: 'OUTLET_ATTRIBUTE',
+    sourceConfig: { attribute: 'region' },
+    isActive: true,
+  },
+];
+
 /** The variables that exist from the start, because the system can measure them (D127). */
 export const BUILTIN_VARIABLES: StoreVariableDef[] = [
   {
@@ -315,16 +369,7 @@ export const BUILTIN_VARIABLES: StoreVariableDef[] = [
     sourceConfig: { fieldKey: 'traffic_weekend' },
     isActive: true,
   },
-  {
-    key: 'lokasi',
-    label: 'Lokasi atau mal',
-    kind: 'TEXT',
-    unit: null,
-    choices: [],
-    source: 'MANUAL',
-    sourceConfig: {},
-    isActive: true,
-  },
+  ...OUTLET_ATTRIBUTE_VARIABLES,
 ];
 
 /** The classes that exist from the start, with no rules: the Manager writes those (D127). */

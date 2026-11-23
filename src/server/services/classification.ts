@@ -7,12 +7,21 @@ import {
   classifyStore,
   coerceVariableValue,
   DEFAULT_CLASSES,
+  OUTLET_ATTRIBUTE_VARIABLES,
   type StoreClass,
   type StoreVariableDef,
   type VariableValues,
   validateRule,
   variableKeyFromLabel,
 } from '@/domain/classification';
+import {
+  describeRule,
+  explainSentence,
+  plainValue,
+  plainValues,
+  type VariableLabels,
+  whyNotMatched,
+} from '@/domain/classification-text';
 import { addDays, businessDateOf } from '@/domain/dates';
 import { AppError } from '@/domain/errors';
 import type {
@@ -20,8 +29,13 @@ import type {
   ClassificationExplainDto,
   ClassificationResultDto,
   ClassRuleBody,
+  ManualListDto,
+  MatrixDto,
+  PreviewBody,
+  PreviewDto,
   StoreClassBody,
   StoreClassDto,
+  StoreClassificationDto,
   StoreVariableBody,
   StoreVariableDto,
 } from '@/lib/api-schemas-store';
@@ -35,10 +49,12 @@ import {
   sales,
   scorecards,
   storeClasses,
+  storeClassOverrides,
   storeClassRules,
   storeVariables,
   storeVariableValues,
   trafficReports,
+  users,
 } from '../db/schema';
 import type { Actor } from './users';
 
@@ -71,6 +87,36 @@ export async function ensureClassificationDefaults(db: Db | Tx): Promise<void> {
           source: variable.source,
           sourceConfig: variable.sourceConfig,
           sortOrder: (index + 1) * 10,
+          isActive: variable.isActive,
+        })),
+      )
+      .onConflictDoNothing();
+  }
+  // the variables read from the master data exist on every installation (R6), also on one that
+  // already had its own variables before they were invented
+  const known = new Set(
+    (await db.select({ key: storeVariables.key }).from(storeVariables)).map((r) => r.key),
+  );
+  const missing = OUTLET_ATTRIBUTE_VARIABLES.filter((variable) => !known.has(variable.key));
+  if (missing.length > 0) {
+    const [last] = await db
+      .select({ order: storeVariables.sortOrder })
+      .from(storeVariables)
+      .orderBy(desc(storeVariables.sortOrder))
+      .limit(1);
+    await db
+      .insert(storeVariables)
+      .values(
+        missing.map((variable, index) => ({
+          id: newId(),
+          key: variable.key,
+          label: variable.label,
+          kind: variable.kind,
+          unit: variable.unit,
+          choices: variable.choices,
+          source: variable.source,
+          sourceConfig: variable.sourceConfig,
+          sortOrder: (last?.order ?? 0) + (index + 1) * 10,
           isActive: variable.isActive,
         })),
       )
@@ -139,22 +185,40 @@ export async function saveStoreVariable(
     bad('kind', 'must_be_number');
   }
   if (input.kind === 'CHOICE' && input.choices.length < 2) bad('choices', 'too_few');
+  if (input.source === 'OUTLET_ATTRIBUTE') {
+    // these four are made by the system and read from the master data: only switching on or off
+    const builtin = OUTLET_ATTRIBUTE_VARIABLES.find((v) => v.key === input.key);
+    if (!builtin) bad('source', 'read_only');
+  }
   return db.transaction(async (tx) => {
     await ensureClassificationDefaults(tx);
     const key = input.key ?? (await freeVariableKey(tx, variableKeyFromLabel(input.label)));
     const [before] = await tx.select().from(storeVariables).where(eq(storeVariables.key, key));
     if (!before && input.key) throw new AppError('NOT_FOUND');
     if (before && before.kind !== input.kind) bad('kind', 'cannot_change');
-    const values = {
-      label: input.label,
-      kind: input.kind,
-      unit: input.unit || null,
-      choices: input.kind === 'CHOICE' ? input.choices : [],
-      source: input.source,
-      sourceConfig: input.sourceConfig,
-      isActive: input.isActive,
-      updatedAt: now,
-    };
+    // a variable read from the master data keeps its name, kind and source: only on or off changes
+    const values =
+      before?.source === 'OUTLET_ATTRIBUTE'
+        ? {
+            label: before.label,
+            kind: before.kind,
+            unit: before.unit,
+            choices: before.choices,
+            source: before.source,
+            sourceConfig: before.sourceConfig,
+            isActive: input.isActive,
+            updatedAt: now,
+          }
+        : {
+            label: input.label,
+            kind: input.kind,
+            unit: input.unit || null,
+            choices: input.kind === 'CHOICE' ? input.choices : [],
+            source: input.source,
+            sourceConfig: input.sourceConfig,
+            isActive: input.isActive,
+            updatedAt: now,
+          };
     if (before) {
       await tx.update(storeVariables).set(values).where(eq(storeVariables.id, before.id));
     } else {
@@ -481,6 +545,32 @@ export async function computeStoreValues(
       }
     }
   }
+  // read from the store master data: always current, never typed (R6)
+  const wantsAttribute = active.filter((v) => v.source === 'OUTLET_ATTRIBUTE');
+  if (wantsAttribute.length > 0) {
+    const rows = await db
+      .select({
+        id: outlets.id,
+        name: outlets.name,
+        guardianName: outlets.guardianName,
+        city: outlets.city,
+        region: regions.name,
+      })
+      .from(outlets)
+      .innerJoin(regions, eq(regions.id, outlets.regionId))
+      .where(inArray(outlets.id, [...outletIds]));
+    for (const row of rows) {
+      const target = result.get(row.id);
+      if (!target) continue;
+      for (const variable of wantsAttribute) {
+        const attribute = variable.sourceConfig.attribute;
+        if (attribute === 'name') target[variable.key] = row.name;
+        else if (attribute === 'guardian_name') target[variable.key] = row.guardianName;
+        else if (attribute === 'city') target[variable.key] = row.city;
+        else if (attribute === 'region') target[variable.key] = row.region;
+      }
+    }
+  }
   return result;
 }
 
@@ -502,50 +592,116 @@ const toStoreClass = (classes: ClassificationConfigDto['classes']): StoreClass[]
     ),
   }));
 
-/** Every active store with its class, worked out now from the rules (D127). */
+type OverrideRow = {
+  outletId: string;
+  classCode: string;
+  note: string | null;
+  setByName: string;
+  setAt: Date;
+};
+
+/** The open manual class of each store (R6): the newest row that has not been cleared. */
+async function loadOverrides(db: Db | Tx): Promise<Map<string, OverrideRow>> {
+  const rows = await db
+    .select({
+      outletId: storeClassOverrides.outletId,
+      classCode: storeClasses.code,
+      note: storeClassOverrides.note,
+      setByName: users.fullName,
+      setAt: storeClassOverrides.setAt,
+    })
+    .from(storeClassOverrides)
+    .innerJoin(storeClasses, eq(storeClasses.id, storeClassOverrides.classId))
+    .innerJoin(users, eq(users.id, storeClassOverrides.setBy))
+    .where(isNull(storeClassOverrides.clearedAt));
+  return new Map(rows.map((row) => [row.outletId, row]));
+}
+
+const toManual = (row: OverrideRow | undefined): StoreClassificationDto['manual'] =>
+  row
+    ? {
+        classCode: row.classCode,
+        note: row.note,
+        setByName: row.setByName,
+        setAt: row.setAt.toISOString(),
+      }
+    : null;
+
+/** The label and unit of a variable by key, for the sentences. A key nobody knows is shown as it is. */
+const labelsOf =
+  (variables: readonly StoreVariableDto[]): VariableLabels =>
+  (key) => {
+    const found = variables.find((v) => v.key === key);
+    return { label: found?.label ?? key, unit: found?.unit ?? null };
+  };
+
+type StoreRow = {
+  id: string;
+  name: string;
+  guardianName: string;
+  city: string;
+  regionName: string;
+};
+
+async function activeStores(db: Db | Tx, regionId?: string): Promise<StoreRow[]> {
+  return db
+    .select({
+      id: outlets.id,
+      name: outlets.name,
+      guardianName: outlets.guardianName,
+      city: outlets.city,
+      regionName: regions.name,
+    })
+    .from(outlets)
+    .innerJoin(regions, eq(regions.id, outlets.regionId))
+    .where(and(eq(outlets.isActive, true), regionId ? eq(outlets.regionId, regionId) : undefined))
+    .orderBy(asc(regions.name), asc(outlets.name));
+}
+
+/**
+ * Every active store with its class, worked out now from the rules (D127). A class a person set by
+ * hand (R6) overrides the computed class everywhere: `classCode` is the class in force and
+ * `computedClassCode` what the rules say, so a screen can show both.
+ */
 export async function classifyStores(
   db: Db,
   now: Date,
   options: { regionId?: string | undefined } = {},
 ): Promise<ClassificationResultDto> {
   const config = await getClassificationConfig(db);
-  const rows = await db
-    .select({ id: outlets.id, name: outlets.name, regionName: regions.name })
-    .from(outlets)
-    .innerJoin(regions, eq(regions.id, outlets.regionId))
-    .where(
-      and(
-        eq(outlets.isActive, true),
-        options.regionId ? eq(outlets.regionId, options.regionId) : undefined,
-      ),
-    )
-    .orderBy(asc(regions.name), asc(outlets.name));
+  const rows = await activeStores(db, options.regionId);
   const values = await computeStoreValues(
     db,
     config.variables,
     rows.map((r) => r.id),
     now,
   );
+  const overrides = await loadOverrides(db);
   const classes = toStoreClass(config.classes);
   const counts: Record<string, number> = {};
   const stores = rows.map((row) => {
     const v = values.get(row.id) ?? {};
     const result = classifyStore(classes, v);
-    const code = result.classCode;
+    const manual = overrides.get(row.id);
+    const code = manual?.classCode ?? result.classCode;
     counts[code ?? '-'] = (counts[code ?? '-'] ?? 0) + 1;
     return {
       outletId: row.id,
       outletName: row.name,
+      guardianName: row.guardianName,
+      city: row.city,
       regionName: row.regionName,
       classCode: code,
-      ruleName: result.ruleName,
-      values: v,
+      computedClassCode: result.classCode,
+      manual: toManual(manual),
+      ruleName: manual ? null : result.ruleName,
+      values: plainValues(v),
     };
   });
   return { generatedAt: now.toISOString(), stores, counts };
 }
 
-/** One store's class with the reason: every rule, every condition, what the store has. */
+/** One store's class with the reason: a sentence, then every rule, every condition, what the store has. */
 export async function explainStore(
   db: Db,
   now: Date,
@@ -559,27 +715,355 @@ export async function explainStore(
   if (!outlet) throw new AppError('NOT_FOUND');
   const values =
     (await computeStoreValues(db, config.variables, [outletId], now)).get(outletId) ?? {};
-  const result: Classification = classifyStore(toStoreClass(config.classes), values);
+  const classes = toStoreClass(config.classes);
+  const result: Classification = classifyStore(classes, values);
+  const manual = (await loadOverrides(db)).get(outletId);
+  const labels = labelsOf(config.variables);
+  const reason = explainSentence({
+    result,
+    classes,
+    labels,
+    manual: manual
+      ? {
+          classCode: manual.classCode,
+          by: manual.setByName,
+          at: businessDateOf(manual.setAt),
+        }
+      : null,
+  });
   return {
     outletId,
     outletName: outlet.name,
-    classCode: result.classCode,
-    ruleName: result.ruleName,
-    values,
+    classCode: manual?.classCode ?? result.classCode,
+    computedClassCode: result.classCode,
+    manual: toManual(manual),
+    ruleName: manual ? null : result.ruleName,
+    reason,
+    values: plainValues(values),
     trace: result.trace.map((t) => ({
       classCode: t.classCode,
-      rules: t.rules.map((r) => ({
-        ruleId: r.ruleId,
-        ruleName: r.ruleName,
-        matched: r.matched,
-        conditions: r.conditions.map((c) => ({
-          variable: c.condition.variable,
-          op: c.condition.op,
-          expected: c.condition.value,
-          actual: c.actual,
-          result: c.result,
-        })),
-      })),
+      rules: t.rules.map((r, index) => {
+        const rule = classes.find((c) => c.code === t.classCode)?.rules.filter((x) => x.isActive)[
+          index
+        ];
+        return {
+          ruleId: r.ruleId,
+          ruleName: r.ruleName,
+          position: index + 1,
+          summary: rule ? describeRule(rule, labels) : '',
+          matched: r.matched,
+          whyNot: r.matched ? [] : whyNotMatched(r, labels),
+          conditions: r.conditions.map((c) => ({
+            variable: c.condition.variable,
+            label: labels(c.condition.variable).label,
+            op: c.condition.op,
+            expected: c.condition.value,
+            actual: plainValue(c.actual),
+            result: c.result,
+          })),
+        };
+      }),
     })),
   };
+}
+
+// ---- what a change would do, before it is saved (R6)
+
+/**
+ * Applies a proposed change to a copy of the classes and says which stores would change class and
+ * how many stores each class would hold. Nothing is written. A class a person set by hand is not
+ * affected by rules, so it is left out of the comparison.
+ */
+export async function previewClassChange(
+  db: Db,
+  now: Date,
+  change: PreviewBody,
+): Promise<PreviewDto> {
+  const config = await getClassificationConfig(db);
+  const issues =
+    change.kind === 'rule' ? validateRule(change.rule, config.variables.map(asDef)) : [];
+  if (issues.length > 0) throw new AppError('VALIDATION_FAILED', { fields: issues });
+
+  const current = toStoreClass(config.classes);
+  let proposed = current.map((c) => ({ ...c, rules: [...c.rules] }));
+  if (change.kind === 'rule') {
+    const target = proposed.find((c) => c.code.toUpperCase() === change.classCode.toUpperCase());
+    if (!target) throw new AppError('NOT_FOUND');
+    const rule: ClassRule = {
+      id: change.ruleId ?? 'preview',
+      name: change.rule.name,
+      match: change.rule.match,
+      conditions: change.rule.conditions,
+      isActive: change.rule.isActive,
+    };
+    const at = change.ruleId ? target.rules.findIndex((r) => r.id === change.ruleId) : -1;
+    if (change.ruleId && at < 0) throw new AppError('NOT_FOUND');
+    if (at >= 0) target.rules[at] = rule;
+    else target.rules.push(rule);
+  } else {
+    const code = change.input.code.toUpperCase();
+    const isDefault = change.input.isDefault && change.input.isActive;
+    proposed = proposed.map((c) => (isDefault && c.isDefault ? { ...c, isDefault: false } : c));
+    const at = proposed.findIndex((c) => c.code.toUpperCase() === code);
+    const next: StoreClass = {
+      code,
+      label: change.input.label,
+      rank: change.input.rank,
+      isDefault,
+      isActive: change.input.isActive,
+      rules: at >= 0 ? (proposed[at]?.rules ?? []) : [],
+    };
+    if (at >= 0) proposed[at] = next;
+    else proposed.push(next);
+  }
+
+  const rows = await activeStores(db);
+  const values = await computeStoreValues(
+    db,
+    config.variables,
+    rows.map((r) => r.id),
+    now,
+  );
+  const manual = await loadOverrides(db);
+  const before: Record<string, number> = {};
+  const after: Record<string, number> = {};
+  const moved: PreviewDto['stores'] = [];
+  for (const row of rows) {
+    if (manual.has(row.id)) continue; // a hand set class does not depend on the rules
+    const v = values.get(row.id) ?? {};
+    const from = classifyStore(current, v).classCode;
+    const to = classifyStore(proposed, v).classCode;
+    before[from ?? '-'] = (before[from ?? '-'] ?? 0) + 1;
+    after[to ?? '-'] = (after[to ?? '-'] ?? 0) + 1;
+    if (from !== to) {
+      moved.push({
+        outletId: row.id,
+        outletName: row.name,
+        regionName: row.regionName,
+        from,
+        to,
+      });
+    }
+  }
+  return { total: rows.length - manual.size, changed: moved.length, before, after, stores: moved };
+}
+
+// ---- the manual class (R6)
+
+/** The classes a person may choose: the active ones, best first. */
+const choosable = (config: ClassificationConfigDto) =>
+  config.classes
+    .filter((c) => c.isActive)
+    .sort((a, b) => b.rank - a.rank)
+    .map((c) => ({ code: c.code, label: c.label, isDefault: c.isDefault }));
+
+/** Every store with the class in force, the class the rules give, and who set the manual one. */
+export async function listManualClasses(db: Db, now: Date): Promise<ManualListDto> {
+  const [result, config] = await Promise.all([
+    classifyStores(db, now),
+    getClassificationConfig(db),
+  ]);
+  return { generatedAt: result.generatedAt, classes: choosable(config), stores: result.stores };
+}
+
+/**
+ * Sets (or, with a null class, clears) the manual class of stores. Allowed for the SPV, the
+ * Manager and the Superadmin (enforced at the route); every set and clear is audited with the
+ * previous class and the note. Stores that already have exactly this state are left alone.
+ */
+export async function setManualClasses(
+  db: Db,
+  context: RequestContext,
+  actor: Actor,
+  outletIds: readonly string[],
+  classCode: string | null,
+  note: string | undefined,
+  now: Date,
+): Promise<{ changed: number; unchanged: number }> {
+  return db.transaction(async (tx) => {
+    await ensureClassificationDefaults(tx);
+    let target: { id: string; code: string; isActive: boolean } | undefined;
+    if (classCode !== null) {
+      [target] = await tx
+        .select({ id: storeClasses.id, code: storeClasses.code, isActive: storeClasses.isActive })
+        .from(storeClasses)
+        .where(sql`upper(${storeClasses.code}) = ${classCode.toUpperCase()}`);
+      if (!target) throw new AppError('NOT_FOUND');
+      if (!target.isActive) {
+        throw new AppError('VALIDATION_FAILED', {
+          fields: [{ path: 'classCode', message: 'class_inactive' }],
+        });
+      }
+    }
+    const found = await tx
+      .select({ id: outlets.id })
+      .from(outlets)
+      .where(inArray(outlets.id, [...outletIds]));
+    if (found.length !== new Set(outletIds).size) throw new AppError('NOT_FOUND');
+
+    const open = await loadOverrides(tx);
+    let changed = 0;
+    let unchanged = 0;
+    for (const outletId of new Set(outletIds)) {
+      const current = open.get(outletId);
+      const sameClass = current?.classCode.toUpperCase() === target?.code.toUpperCase();
+      const sameNote = (current?.note ?? null) === (note?.trim() || null);
+      if ((!current && !target) || (current && target && sameClass && sameNote)) {
+        unchanged++;
+        continue;
+      }
+      if (current) {
+        await tx
+          .update(storeClassOverrides)
+          .set({ clearedAt: now, clearedBy: actor.id })
+          .where(
+            and(eq(storeClassOverrides.outletId, outletId), isNull(storeClassOverrides.clearedAt)),
+          );
+      }
+      if (target) {
+        await tx.insert(storeClassOverrides).values({
+          id: newId(),
+          outletId,
+          classId: target.id,
+          note: note?.trim() || null,
+          setBy: actor.id,
+          setAt: now,
+        });
+      }
+      await writeAudit(tx, context, {
+        action: target ? 'store_class.manual_set' : 'store_class.manual_cleared',
+        entityType: 'outlet',
+        entityId: outletId,
+        before: current ? { classCode: current.classCode, note: current.note } : null,
+        after: target ? { classCode: target.code, note: note?.trim() || null } : null,
+      });
+      changed++;
+    }
+    return { changed, unchanged };
+  });
+}
+
+// ---- the matrix of hand typed values (R6)
+
+/** Stores in rows, hand typed variables in columns, the newest value of each, and what uses each column. */
+export async function getValueMatrix(db: Db, now: Date): Promise<MatrixDto> {
+  const config = await getClassificationConfig(db);
+  const manual = config.variables.filter((v) => v.source === 'MANUAL' && v.isActive);
+  const rows = await db
+    .select({
+      id: outlets.id,
+      name: outlets.name,
+      regionId: outlets.regionId,
+      regionName: regions.name,
+    })
+    .from(outlets)
+    .innerJoin(regions, eq(regions.id, outlets.regionId))
+    .where(eq(outlets.isActive, true))
+    .orderBy(asc(regions.name), asc(outlets.name));
+  const values = await computeStoreValues(
+    db,
+    manual,
+    rows.map((r) => r.id),
+    now,
+  );
+  const usedBy = (key: string): string[] =>
+    config.classes.flatMap((c) =>
+      c.rules
+        .filter((r) => r.isActive && r.conditions.some((cond) => cond.variable === key))
+        .map((r) => `Kelas ${c.code}: ${r.name}`),
+    );
+  return {
+    variables: manual.map((v) => ({
+      key: v.key,
+      label: v.label,
+      kind: v.kind,
+      unit: v.unit,
+      choices: v.choices,
+      usedBy: usedBy(v.key),
+    })),
+    stores: rows.map((row) => ({
+      outletId: row.id,
+      outletName: row.name,
+      regionId: row.regionId,
+      regionName: row.regionName,
+      values: plainValues(values.get(row.id) ?? {}),
+    })),
+  };
+}
+
+/**
+ * Writes many hand typed values in one transaction, as the matrix and the paste from a spreadsheet
+ * do. A value equal to the newest one is skipped, so pasting the same table twice adds nothing.
+ * Every row that is written is audited. One bad row refuses the whole batch.
+ */
+export async function setStoreVariableValues(
+  db: Db,
+  context: RequestContext,
+  actor: Actor,
+  entries: ReadonlyArray<{
+    outletId: string;
+    key: string;
+    value: string | number | boolean | null;
+  }>,
+  now: Date,
+): Promise<{ applied: number; unchanged: number }> {
+  return db.transaction(async (tx) => {
+    await ensureClassificationDefaults(tx);
+    const variables = new Map(
+      (await tx.select().from(storeVariables)).map((row) => [row.key, row] as const),
+    );
+    const outletIds = [...new Set(entries.map((e) => e.outletId))];
+    const known = await tx
+      .select({ id: outlets.id })
+      .from(outlets)
+      .where(inArray(outlets.id, outletIds));
+    if (known.length !== outletIds.length) throw new AppError('NOT_FOUND');
+    const manualDefs = [...variables.values()]
+      .filter((v) => v.source === 'MANUAL' && v.isActive)
+      .map(toVariable);
+    const current = await computeStoreValues(tx, manualDefs, outletIds, now);
+
+    let applied = 0;
+    let unchanged = 0;
+    for (const [index, entry] of entries.entries()) {
+      const variable = variables.get(entry.key);
+      if (variable?.source !== 'MANUAL' || !variable.isActive) {
+        throw new AppError('VALIDATION_FAILED', {
+          fields: [{ path: `entries.${index}.key`, message: 'not_manual' }],
+        });
+      }
+      const value = coerceVariableValue(
+        { kind: variable.kind as StoreVariableDto['kind'], choices: variable.choices },
+        entry.value,
+      );
+      if (value === undefined) {
+        throw new AppError('VALIDATION_FAILED', {
+          fields: [{ path: `entries.${index}.value`, message: 'invalid' }],
+        });
+      }
+      const row = current.get(entry.outletId) ?? {};
+      if ((row[entry.key] ?? null) === value) {
+        unchanged++;
+        continue;
+      }
+      await tx.insert(storeVariableValues).values({
+        id: newId(),
+        outletId: entry.outletId,
+        variableId: variable.id,
+        value,
+        setBy: actor.id,
+        setAt: now,
+      });
+      row[entry.key] = value;
+      current.set(entry.outletId, row);
+      await writeAudit(tx, context, {
+        action: 'store_variable.value_set',
+        entityType: 'outlet',
+        entityId: entry.outletId,
+        after: { variable: entry.key, value },
+      });
+      applied++;
+    }
+    return { applied, unchanged };
+  });
 }

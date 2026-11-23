@@ -13,6 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import {
   type Condition,
+  type OutletAttribute,
   STORE_VARIABLE_KINDS,
   STORE_VARIABLE_SOURCES,
 } from '@/domain/classification';
@@ -133,7 +134,11 @@ export const storeVariables = pgTable(
     choices: jsonb().$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     source: text().notNull().default('MANUAL'),
     sourceConfig: jsonb()
-      .$type<{ days?: number | undefined; fieldKey?: string | undefined }>()
+      .$type<{
+        days?: number | undefined;
+        fieldKey?: string | undefined;
+        attribute?: OutletAttribute | undefined;
+      }>()
       .notNull()
       .default(sql`'{}'::jsonb`),
     sortOrder: integer().notNull().default(0),
@@ -187,6 +192,36 @@ export const storeClasses = pgTable(
       .on(t.isDefault)
       .where(sql`${t.isDefault} and ${t.isActive}`),
     check('store_classes_code_chk', sql`${t.code} ~ '^[A-Za-z0-9]{1,4}$'`),
+  ],
+);
+
+/**
+ * A class a person set for a store by their own judgement, with no metric (R6). The newest row that
+ * is not cleared is the manual class and it overrides the computed class everywhere the class is used.
+ * A row is never deleted: clearing it sets `cleared_at`.
+ */
+export const storeClassOverrides = pgTable(
+  'store_class_overrides',
+  {
+    id: pk(),
+    outletId: fk()
+      .notNull()
+      .references(() => outlets.id),
+    classId: fk()
+      .notNull()
+      .references(() => storeClasses.id),
+    note: text(),
+    setBy: fk()
+      .notNull()
+      .references(() => users.id),
+    setAt: ts().notNull().defaultNow(),
+    clearedAt: ts(),
+    clearedBy: fk().references(() => users.id),
+  },
+  (t) => [
+    // at most one open manual class per store
+    uniqueIndex('store_class_overrides_open_key').on(t.outletId).where(sql`${t.clearedAt} is null`),
+    index('store_class_overrides_outlet_idx').on(t.outletId),
   ],
 );
 

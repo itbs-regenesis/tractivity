@@ -52,6 +52,7 @@ const DASH_PAGES: Entry[] = [
   '/dasbor/scorecard/baru',
   '/dasbor/scorecard/template',
   '/dasbor/klasifikasi',
+  '/dasbor/klasifikasi-manual',
   '/dasbor/aktivitas',
   '/dasbor/kunjungan',
   '/dasbor/wawasan',

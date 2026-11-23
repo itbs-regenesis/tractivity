@@ -71,6 +71,13 @@
       "when": 1795427494125,
       "tag": "0009_revision_8_passkeys_username",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795440636769,
+      "tag": "0010_revision_8_classification",
+      "breakpoints": true
     }
   ]
 }
