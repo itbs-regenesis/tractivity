@@ -466,8 +466,10 @@ Apple), dan server mengirim pesan terenkripsi ke sana. Server Anda **perlu akses
 perlu alamat publik tambahan. Tanpa internet keluar, aplikasi tetap berjalan; hanya notifikasinya yang tidak tiba.
 
 1. Pemasangan baru lewat `install.sh` sudah membuat pasangan kunci (VAPID) di `.env`.
-2. Instalasi lama: `bash docker/ops/push-keys.sh` (lihat dulu), lalu `bash docker/ops/push-keys.sh --apply`, lalu
-   `docker compose --env-file .env -f docker/compose.yml up -d app`. `bash docker/ops/doctor.sh` menampilkan apakah kunci sudah ada.
+2. Instalasi lama (kemungkinan besar penyebab "notifikasi tidak jalan"): `bash docker/ops/push-keys.sh --check`, lalu
+   `bash docker/ops/push-keys.sh --apply`, lalu `docker compose --env-file .env -f docker/compose.yml up -d app` (bukan `restart`).
+   `bash docker/ops/doctor.sh` menampilkan apakah kunci ada, bentuknya benar, dan sudah dibaca container. Superadmin melihat statusnya di
+   **Sistem**. Panduan lengkap: `docs/runbooks/PUSH_NOTIFICATIONS.md` dan `docs/runbooks/PUSH_NOTIFIKASI.md`.
 3. Tiap pengguna mengaktifkannya sendiri di **Akun, Notifikasi** (atau lewat ajakan di layar awal). Tanpa kunci, kartu itu berkata
    notifikasi belum disiapkan.
 4. Jangan mengganti kunci tanpa alasan: semua perangkat harus berlangganan lagi (ajakan muncul sekali lagi).

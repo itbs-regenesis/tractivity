@@ -27,9 +27,52 @@ export const idNotify = {
       'Di iPhone dan iPad, tambahkan aplikasi ke layar utama lebih dulu (Bagikan, lalu Tambah ke Layar Utama), buka dari sana, baru aktifkan notifikasi.',
     denied:
       'Izin notifikasi ditolak di peramban. Buka pengaturan situs di peramban, izinkan Notifikasi, lalu muat ulang halaman.',
-    notConfigured:
-      'Notifikasi belum disiapkan di server. Minta administrator mengisi kunci VAPID (lihat panduan penyebaran).',
     failed: 'Notifikasi belum bisa diaktifkan. Coba lagi sebentar lagi.',
+    statusOn: 'Notifikasi push: aktif.',
+    statusOff: 'Notifikasi push: belum dikonfigurasi di server (kunci VAPID belum diisi).',
+    statusBroken: 'Notifikasi push: tidak bisa dipakai, kunci VAPID di server salah.',
+    adminHint: 'Beri tahu administrator. Langkahnya ada di docs/runbooks/PUSH_NOTIFICATIONS.md.',
+    jobOff: 'Pengirim otomatis dimatikan di server (NOTIFY_JOB=off): hanya tombol uji yang jalan.',
+    testFailedTitle: 'Notifikasi uji tidak terkirim',
+  },
+  statusReason: {
+    NO_KEYS: 'kunci VAPID belum diisi di server',
+    ONE_KEY_MISSING: 'hanya satu dari dua kunci VAPID yang diisi',
+    BAD_PUBLIC_KEY: 'kunci publik VAPID bukan kunci yang sah',
+    BAD_PRIVATE_KEY: 'kunci privat VAPID bukan kunci yang sah',
+    KEYS_DO_NOT_MATCH: 'kunci publik dan privat VAPID bukan pasangan',
+  } as Record<string, string>,
+  testReason: {
+    OK: 'Notifikasi uji dikirim. Biasanya tiba dalam beberapa detik.',
+    NO_DEVICES:
+      'Belum ada perangkat yang aktif untuk menerima notifikasi. Ketuk Aktifkan di perangkat ini dulu.',
+    DEVICE_GONE:
+      'Perangkat ini sudah tidak dikenal layanan push (langganan kedaluwarsa atau data peramban dihapus). Langganannya dibuang; aktifkan lagi di perangkat ini.',
+    KEYS_REFUSED:
+      'Layanan push menolak kunci server. Biasanya kunci VAPID di server berubah setelah perangkat berlangganan: matikan lalu aktifkan lagi di perangkat ini. Bila tetap gagal, beri tahu administrator.',
+    BAD_REQUEST:
+      'Layanan push menolak pesannya (kode {status}). Matikan lalu aktifkan lagi di perangkat ini.',
+    RATE_LIMITED:
+      'Layanan push meminta menunggu (terlalu banyak pesan). Coba lagi beberapa menit lagi.',
+    PUSH_SERVICE_ERROR:
+      'Layanan push sedang bermasalah (kode {status}). Itu di luar aplikasi; coba lagi nanti.',
+    UNREACHABLE:
+      'Server tidak bisa menjangkau layanan push. Administrator perlu memeriksa koneksi internet keluar dan DNS server.',
+    FAILED: 'Pengiriman gagal (kode {status}). Beri tahu administrator.',
+  } as Record<string, string>,
+  admin: {
+    title: 'Notifikasi push',
+    state: 'Status',
+    job: 'Pengirim otomatis',
+    jobRunning: 'Berjalan, terakhir {time}',
+    jobNever: 'Belum pernah berjalan sejak aplikasi menyala',
+    jobDisabled: 'Dimatikan (NOTIFY_JOB=off)',
+    jobError: 'Terakhir bermasalah: {error}',
+    devices: 'Perangkat berlangganan',
+    people: 'Orang berlangganan',
+    failing: 'Perangkat yang gagal berturut-turut',
+    sent24: 'Terkirim 24 jam terakhir',
+    howTo: 'Langkah memperbaiki ada di docs/runbooks/PUSH_NOTIFICATIONS.md.',
   },
   prompt: {
     title: 'Aktifkan notifikasi?',

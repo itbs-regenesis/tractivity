@@ -11,6 +11,7 @@ import { describeError } from '@/lib/api-error-message';
 import type { SessionRowDto, SystemInfoDto } from '@/lib/api-schemas-store';
 import { formatBytes, formatDateTime, formatNumber } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
+import { idNotify } from '@/lib/i18n/id-notify';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { cn } from '@/lib/utils';
@@ -97,6 +98,9 @@ function Overview() {
           </div>
         ) : null}
       </Panel>
+      <Panel title={idNotify.admin.title} status={info.status} onRetry={info.reload}>
+        {d ? <PushPanel push={d.push} /> : null}
+      </Panel>
       <Panel title={a.overview.config} status={info.status} onRetry={info.reload}>
         {d ? (
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -114,6 +118,52 @@ function Overview() {
           </dl>
         ) : null}
       </Panel>
+    </div>
+  );
+}
+
+function PushPanel({ push }: { push: SystemInfoDto['push'] }) {
+  const m = idNotify;
+  const why = push.status.reason ? m.statusReason[push.status.reason] : null;
+  const headline =
+    push.status.state === 'ON'
+      ? m.card.statusOn
+      : `${push.status.state === 'BROKEN' ? m.card.statusBroken : m.card.statusOff}${why ? ` (${why}).` : ''}`;
+  const job = !push.status.jobEnabled
+    ? m.admin.jobDisabled
+    : push.job.lastRunAt
+      ? fill(m.admin.jobRunning, { time: formatDateTime(new Date(push.job.lastRunAt)) })
+      : m.admin.jobNever;
+  return (
+    <div className="grid gap-3">
+      <p
+        role="status"
+        className={cn(
+          'rounded-2xl px-4 py-3 text-sm font-medium',
+          push.status.state === 'ON'
+            ? 'bg-success-soft text-success'
+            : 'bg-warning-soft text-warning',
+        )}
+      >
+        {headline}
+        {push.status.state !== 'ON' ? ` ${m.admin.howTo}` : ''}
+      </p>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label={m.admin.job} value={job} />
+        <StatCard label={m.admin.devices} value={formatNumber(push.devices)} />
+        <StatCard label={m.admin.people} value={formatNumber(push.people)} />
+        <StatCard label={m.admin.sent24} value={formatNumber(push.sentLast24h)} />
+      </div>
+      {push.failing > 0 ? (
+        <p className="text-sm text-warning">
+          {m.admin.failing}: {formatNumber(push.failing)}
+        </p>
+      ) : null}
+      {push.job.lastError && push.status.state === 'ON' ? (
+        <p role="alert" className="text-sm text-danger">
+          {fill(m.admin.jobError, { error: push.job.lastError })}
+        </p>
+      ) : null}
     </div>
   );
 }

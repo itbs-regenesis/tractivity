@@ -85,6 +85,11 @@ export function loadConfig(
 
 let cached: AppConfig | undefined;
 
+/** Forgets the memoized settings so a test that changes the environment sees the change. */
+export function resetConfig(): void {
+  cached = undefined;
+}
+
 /** Lazy and memoized so `next build` does not need runtime secrets. */
 export function getConfig(): AppConfig {
   cached ??= loadConfig();

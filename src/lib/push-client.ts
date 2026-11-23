@@ -41,6 +41,14 @@ function keyBytes(base64Url: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
+/** True when the subscription was made with this key (or the browser does not say). */
+export function sameKey(sub: Pick<PushSubscription, 'options'>, key: Uint8Array): boolean {
+  const current = sub.options?.applicationServerKey;
+  if (!current) return true;
+  const bytes = new Uint8Array(current);
+  return bytes.length === key.length && bytes.every((value, i) => value === key[i]);
+}
+
 async function registration(): Promise<ServiceWorkerRegistration | null> {
   const existing = await navigator.serviceWorker.getRegistration();
   if (existing) return existing;
@@ -76,12 +84,15 @@ export async function enablePush(publicKey: string): Promise<EnableResult> {
     if (permission !== 'granted') return permission === 'denied' ? 'denied' : 'failed';
     const reg = await registration();
     if (!reg) return 'failed';
-    const sub =
-      (await reg.pushManager.getSubscription()) ??
-      (await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: keyBytes(publicKey),
-      }));
+    const key = keyBytes(publicKey);
+    let sub = await reg.pushManager.getSubscription();
+    // a subscription made with another key (the server keys were changed) can never be written to:
+    // the push service answers 403. Start again with the key the server has now.
+    if (sub && !sameKey(sub, key)) {
+      await sub.unsubscribe().catch(() => false);
+      sub = null;
+    }
+    sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
     await api<NotificationConfigDto>('POST', '/notifications/subscriptions', { body: toBody(sub) });
     return 'ok';
   } catch {

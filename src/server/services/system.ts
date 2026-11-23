@@ -13,7 +13,17 @@ import { revokeAllSessions } from '../auth/sessions';
 import { getConfig } from '../config';
 import type { Db } from '../db/client';
 import { readExpectedMigrations } from '../db/migration-status';
-import { loginAttempts, outlets, sessions, shifts, users } from '../db/schema';
+import {
+  loginAttempts,
+  notificationLog,
+  outlets,
+  pushSubscriptions,
+  sessions,
+  shifts,
+  users,
+} from '../db/schema';
+import { notifyJobState } from '../notify-job';
+import { pushStatus } from './notifications';
 
 /*
  * What only the Superadmin may do (D125): look at the system and the database, see every session,
@@ -39,6 +49,35 @@ async function backupFiles(): Promise<SystemInfoDto['backups']> {
   } catch {
     return { folderVisible: false, files: [] };
   }
+}
+
+/** Web Push as the Superadmin needs to see it: the keys, the job, the devices and what went out. */
+async function pushFacts(db: Db, now: Date): Promise<SystemInfoDto['push']> {
+  const [devices] = await db
+    .select({
+      devices: count(),
+      people: sql<number>`count(distinct ${pushSubscriptions.userId})::int`,
+      failing: sql<number>`count(*) filter (where ${pushSubscriptions.failures} > 0)::int`,
+    })
+    .from(pushSubscriptions);
+  const [sent] = await db
+    .select({ n: sql<number>`coalesce(sum(${notificationLog.delivered}), 0)::int` })
+    .from(notificationLog)
+    .where(gt(notificationLog.sentAt, new Date(now.getTime() - 24 * 3_600_000)));
+  const job = notifyJobState();
+  return {
+    status: pushStatus(),
+    job: {
+      startedAt: job.startedAt,
+      lastRunAt: job.lastRunAt,
+      lastSent: job.lastSent,
+      lastError: job.lastError,
+    },
+    devices: devices?.devices ?? 0,
+    people: devices?.people ?? 0,
+    failing: devices?.failing ?? 0,
+    sentLast24h: sent?.n ?? 0,
+  };
 }
 
 export async function getSystemInfo(db: Db, now: Date): Promise<SystemInfoDto> {
@@ -107,6 +146,7 @@ export async function getSystemInfo(db: Db, now: Date): Promise<SystemInfoDto> {
       anomalyJob: config.ANOMALY_JOB,
       logLevel: config.LOG_LEVEL,
     },
+    push: await pushFacts(db, now),
   };
 }
 

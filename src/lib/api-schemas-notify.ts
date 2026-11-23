@@ -4,9 +4,30 @@
 import { z } from 'zod';
 import { NOTIFICATION_KINDS } from '@/domain/notifications';
 
+/** Why push cannot work, when it cannot (see src/server/push-keys.ts). */
+export const PUSH_REASONS = [
+  'NO_KEYS',
+  'ONE_KEY_MISSING',
+  'BAD_PUBLIC_KEY',
+  'BAD_PRIVATE_KEY',
+  'KEYS_DO_NOT_MATCH',
+] as const;
+
+/**
+ * The truth about the server side: ON (keys are fine), OFF (no keys at all: never set up) or BROKEN
+ * (keys are set but wrong). The job flag says whether the minute by minute check runs at all.
+ */
+export const pushStatusDto = z.object({
+  state: z.enum(['ON', 'OFF', 'BROKEN']),
+  reason: z.enum(PUSH_REASONS).nullable(),
+  jobEnabled: z.boolean(),
+});
+export type PushStatusDto = z.infer<typeof pushStatusDto>;
+
 export const notificationConfigDto = z.object({
-  /** False when the server has no VAPID keys: nothing can be sent and the card says so. */
+  /** False when the server cannot send (no keys, or wrong keys): the card says exactly why. */
   configured: z.boolean(),
+  status: pushStatusDto,
   publicKey: z.string().nullable(),
   /** The kinds this person's role may receive, and whether each one is on. */
   kinds: z.array(z.object({ kind: z.enum(NOTIFICATION_KINDS), enabled: z.boolean() })),
@@ -32,5 +53,28 @@ export const preferencesBody = z.object({
 });
 export type PreferencesBody = z.infer<typeof preferencesBody>;
 
-export const testResultDto = z.object({ sent: z.number().int() });
+/** Why a test did not arrive, in the words of what the server saw. */
+export const TEST_REASONS = [
+  'OK',
+  'NO_DEVICES',
+  'DEVICE_GONE',
+  'KEYS_REFUSED',
+  'BAD_REQUEST',
+  'RATE_LIMITED',
+  'PUSH_SERVICE_ERROR',
+  'UNREACHABLE',
+  'FAILED',
+] as const;
+export const testResultDto = z.object({
+  /** Devices that accepted the message. */
+  sent: z.number().int(),
+  /** Devices the person has subscribed. */
+  devices: z.number().int(),
+  /** OK, or the first reason a device did not accept the message. */
+  reason: z.enum(TEST_REASONS),
+  /** The status code the push service answered with, when there was one. */
+  status: z.number().int().nullable(),
+  /** Devices removed because the browser has given them up (404 or 410). */
+  removed: z.number().int(),
+});
 export type TestResultDto = z.infer<typeof testResultDto>;

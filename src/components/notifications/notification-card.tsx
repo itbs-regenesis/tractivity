@@ -6,7 +6,7 @@ import { useToast } from '@/components/feedback/feedback-provider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { api } from '@/lib/api-client';
+import { ApiError, api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { NotificationConfigDto, TestResultDto } from '@/lib/api-schemas-notify';
 import { fill } from '@/lib/i18n/fill';
@@ -98,13 +98,29 @@ export function NotificationCard({ staff }: { staff: boolean }) {
     setBusy(true);
     try {
       const result = await api<TestResultDto>('POST', '/notifications/test');
-      toast(
-        result.sent > 0
-          ? { tone: 'success', title: n.card.testSent }
-          : { tone: 'info', title: n.card.testNone },
-      );
+      // the exact reason, in the words of what the server saw (R10)
+      const text = fill(n.testReason[result.reason] ?? n.card.failed, {
+        status: result.status ?? '-',
+      });
+      toast({
+        tone:
+          result.reason === 'OK' ? 'success' : result.reason === 'NO_DEVICES' ? 'info' : 'error',
+        title: result.reason === 'OK' ? n.card.testSent : text,
+      });
+      if (result.removed > 0) {
+        // the server dropped a device the browser had given up: show the card as it is now
+        setDevice('off');
+        config.reload();
+      }
     } catch (error) {
-      toast({ tone: 'error', title: describeError(error) });
+      const reason = error instanceof ApiError ? error.details.reason : undefined;
+      toast({
+        tone: 'error',
+        title:
+          typeof reason === 'string' && n.statusReason[reason]
+            ? `${n.card.testFailedTitle}: ${n.statusReason[reason]}.`
+            : describeError(error),
+      });
     } finally {
       setBusy(false);
     }
@@ -112,8 +128,10 @@ export function NotificationCard({ staff }: { staff: boolean }) {
 
   let message: string | null = null;
   if (config.status === 'error') message = n.card.loadFailed;
-  else if (ready && !ready.configured) message = n.card.notConfigured;
-  else if (device === 'unsupported')
+  else if (ready && !ready.configured) {
+    const why = ready.status.reason ? n.statusReason[ready.status.reason] : null;
+    message = `${ready.status.state === 'BROKEN' ? n.card.statusBroken : n.card.statusOff}${why ? ` (${why}).` : ''} ${n.card.adminHint}`;
+  } else if (device === 'unsupported')
     message = needsHomeScreenInstall() ? n.card.iosHint : n.card.unsupported;
   else if (device === 'denied') message = n.card.denied;
 
@@ -128,6 +146,12 @@ export function NotificationCard({ staff }: { staff: boolean }) {
         {message ? (
           <p role="status" className="rounded-2xl bg-muted px-4 py-3 text-sm">
             {message}
+          </p>
+        ) : null}
+
+        {ready?.configured ? (
+          <p className="text-xs text-muted-foreground">
+            {n.card.statusOn} {ready.status.jobEnabled ? '' : n.card.jobOff}
           </p>
         ) : null}
 

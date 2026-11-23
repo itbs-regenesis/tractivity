@@ -348,6 +348,9 @@ test.describe('Superadmin', () => {
     await page.goto('/dasbor/sistem');
     await expect(page.getByRole('heading', { level: 1, name: 'Sistem' })).toBeVisible();
     await expect(page.getByText('PostgreSQL')).toBeVisible();
+    // push is not a silent failure: the page says whether it can work (R10)
+    await expect(page.getByRole('heading', { name: 'Notifikasi push' })).toBeVisible();
+    await expect(page.getByText('Notifikasi push: aktif.')).toBeVisible();
     await page.getByRole('tab', { name: 'Sesi masuk' }).click();
     await expect(page.getByText('Sesi ini')).toBeVisible();
     await page.getByRole('tab', { name: 'Keamanan masuk' }).click();

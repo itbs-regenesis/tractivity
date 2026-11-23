@@ -404,3 +404,48 @@ and Excel that finds no customer number, formula or customer column, the SPV wor
 filters in the audit), the audit entry of a single download with its filters. The old test "SPV cannot take the whole workbook" was
 replaced (the rule changed). `tests/e2e/field-data.spec.ts` (mobile and desktop): the SPV opens the page, sees no customer or audit
 export and no personal data badge, downloads the workbook, and the server still refuses `/exports/pelanggan`.
+
+## R10. Push notifications do not work
+
+### Findings (the chain, read and then tested)
+
+1. `install.sh` makes the VAPID pair only for a fresh install (it copies `.env.production.example` and fills it). A server installed before
+   Revision 7 has empty `VAPID_*` lines, so push is off there. This is the most likely cause of "does not work", and it was invisible:
+   the account card said so only in one sentence for every possible fault.
+2. `docker/compose.yml` passed the two keys but not `VAPID_SUBJECT`. The job runs inside the `app` service (instrumentation), so no other
+   service needs them.
+3. `.env` changes reach the container only with `up -d app`; a plain restart keeps the old environment. `doctor.sh` only looked at `.env`,
+   never at the container.
+4. "Configured" meant "two strings exist". A malformed or mismatched pair reported as working, then `setVapidDetails` threw every minute in the
+   job, and the test button answered `sent: 0` with no reason for every failure (the failure was only logged).
+5. The browser reused an existing subscription made with another key after the server keys changed; the push service answers 403 forever.
+6. The service worker `push` and `notificationclick` handlers, the public key delivery and the subscription endpoints were correct.
+
+### Done (D162)
+
+- `src/server/push-keys.ts`: `checkVapid` (shape, 65 and 32 bytes, and that the public key belongs to the private key) with five reasons.
+  `pushStatus()` is ON, OFF (no key) or BROKEN; the public key is handed out and a subscription accepted only when ON; no sender is built from
+  wrong keys, so the job no longer throws every minute.
+- The account card shows "Notifikasi push: aktif / belum dikonfigurasi di server (kunci VAPID belum diisi) / tidak bisa dipakai" with the exact
+  reason and who to tell. The test button returns `reason`, `devices`, `status` and `removed` (OK, NO_DEVICES, DEVICE_GONE, KEYS_REFUSED,
+  BAD_REQUEST, RATE_LIMITED, PUSH_SERVICE_ERROR, UNREACHABLE, FAILED) and the card shows each in plain words.
+- Superadmin, Sistem, Ringkasan: a Notifikasi push panel with the status, the job (running, last run, off), devices, people, failing devices and
+  messages of the last 24 hours. The job remembers its last run and error in memory (`notifyJobState`).
+- The browser starts a new subscription when the existing one was made with another key.
+- Ops: compose passes `VAPID_SUBJECT`; `.env` examples list it; `doctor.sh` checks presence, shape and that the container has the keys, with the
+  exact command to fix; `push-keys.sh --check`; the message says "up -d app", not restart. The outdated "2FA" remark in doctor was corrected.
+- `docs/runbooks/PUSH_NOTIFICATIONS.md` (English) and `docs/runbooks/PUSH_NOTIFIKASI.md` (short Indonesian): commands, per platform steps (Android
+  Chrome, iPhone Home Screen on iOS 16.4 or later), what each test answer means and a troubleshooting table; DEPLOY.md section 11b updated.
+
+### Tests
+
+`tests/unit/push-keys.test.ts` (5), `tests/integration/push-status.test.ts` (13: every status and reason, no sender from wrong keys, the API
+withholds the key and refuses a subscription, the test route says why, the Superadmin block, each answer of the push service for the test
+button, removal of a gone device), the existing `notifications.test.ts` (subscribe, send, expired cleanup, preferences per kind, reminders)
+still passes, `tests/e2e/revision-4.spec.ts` checks the Superadmin status line. The openssl key pipeline of `push-keys.sh` and `install.sh` was run
+on this machine and gave an 87 and 43 character pair whose public key matches the private key.
+
+### Not verified
+
+Delivery to a real device, behaviour behind a firewall that blocks the push services, and the iPhone Home Screen flow: for the session with the
+owner.

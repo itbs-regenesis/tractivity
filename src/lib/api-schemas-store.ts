@@ -13,6 +13,7 @@ import {
 import { USER_ROLES } from '@/domain/enums';
 import { SCORECARD_KINDS } from '@/domain/scorecard';
 import { dateText, iso, page, pageQuery, uuid } from './api-schemas';
+import { pushStatusDto } from './api-schemas-notify';
 
 // ---- live stock of the stores
 export const stockLineDto = z.object({
@@ -433,6 +434,20 @@ export const systemInfoDto = z.object({
     trustedProxy: z.string(),
     anomalyJob: z.string(),
     logLevel: z.string(),
+  }),
+  /** Web Push as the server sees it (R10): keys, the minute by minute job, devices and sends. */
+  push: z.object({
+    status: pushStatusDto,
+    job: z.object({
+      startedAt: iso().nullable(),
+      lastRunAt: iso().nullable(),
+      lastSent: z.number().int(),
+      lastError: z.string().nullable(),
+    }),
+    devices: z.number().int(),
+    people: z.number().int(),
+    failing: z.number().int(),
+    sentLast24h: z.number().int(),
   }),
 });
 export type SystemInfoDto = z.infer<typeof systemInfoDto>;

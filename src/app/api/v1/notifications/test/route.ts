@@ -2,7 +2,7 @@ import { AppError } from '@/domain/errors';
 import { testResultDto } from '@/lib/api-schemas-notify';
 import { route } from '@/server/http/api';
 import { ANY_ROLE } from '@/server/http/roles';
-import { createWebPushSender, sendTest } from '@/server/services/notifications';
+import { createWebPushSender, pushStatus, sendTest } from '@/server/services/notifications';
 
 export const POST = route(
   {
@@ -16,7 +16,8 @@ export const POST = route(
   },
   async ({ db, user, now }) => {
     const send = await createWebPushSender();
-    if (!send) throw new AppError('NOTIFICATIONS_OFF');
-    return { data: { sent: await sendTest(db, send, user.id, now) } };
+    // the status says why: no keys, one key, wrong keys; the person is told in the card
+    if (!send) throw new AppError('NOTIFICATIONS_OFF', { reason: pushStatus().reason });
+    return { data: await sendTest(db, send, user.id, now) };
   },
 );

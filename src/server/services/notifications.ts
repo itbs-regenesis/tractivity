@@ -16,7 +16,9 @@ import { WORK_SHIFTS } from '@/domain/work-shift';
 import type {
   NotificationConfigDto,
   PreferencesBody,
+  PushStatusDto,
   SubscribeBody,
+  TestResultDto,
 } from '@/lib/api-schemas-notify';
 import { fill } from '@/lib/i18n/fill';
 import { idNotify as n } from '@/lib/i18n/id-notify';
@@ -36,6 +38,7 @@ import {
   users,
 } from '../db/schema';
 import { getLogger } from '../logger';
+import { checkVapid } from '../push-keys';
 import type { Actor } from './users';
 
 /*
@@ -58,15 +61,30 @@ const MAX_FAILURES = 5;
 /** Anomalies and scorecards older than this are never announced (a fresh install, a restart). */
 const FRESH_HOURS = 24;
 
-export function pushConfigured(): boolean {
+/**
+ * What the server can say about push without sending anything: the keys are checked for shape and
+ * for being a pair (src/server/push-keys.ts), so a wrong key is reported as wrong and not as
+ * silence. "Configured" means ON.
+ */
+export function pushStatus(): PushStatusDto {
   const config = getConfig();
-  return Boolean(config.VAPID_PUBLIC_KEY && config.VAPID_PRIVATE_KEY);
+  const check = checkVapid({
+    publicKey: config.VAPID_PUBLIC_KEY,
+    privateKey: config.VAPID_PRIVATE_KEY,
+  });
+  const jobEnabled = config.NOTIFY_JOB === 'on';
+  if (check.ok) return { state: 'ON', reason: null, jobEnabled };
+  return { state: check.reason === 'NO_KEYS' ? 'OFF' : 'BROKEN', reason: check.reason, jobEnabled };
+}
+
+export function pushConfigured(): boolean {
+  return pushStatus().state === 'ON';
 }
 
 /** The real sender, or null when the keys are not set. Loaded lazily to keep it out of other code. */
 export async function createWebPushSender(): Promise<Sender | null> {
   const config = getConfig();
-  if (!config.VAPID_PUBLIC_KEY || !config.VAPID_PRIVATE_KEY) return null;
+  if (!config.VAPID_PUBLIC_KEY || !config.VAPID_PRIVATE_KEY || !pushConfigured()) return null;
   const webpush = await import('web-push');
   // the push services want an https address or a mailto; a plain http address (local
   // development) gets a placeholder, which is only a claim and is never used to write to anyone
@@ -108,9 +126,13 @@ export async function getNotificationConfig(
       .from(pushSubscriptions)
       .where(eq(pushSubscriptions.userId, user.id)),
   ]);
+  const status = pushStatus();
   return {
-    configured: pushConfigured(),
-    publicKey: getConfig().VAPID_PUBLIC_KEY ?? null,
+    configured: status.state === 'ON',
+    status,
+    // the public key is only handed out when the pair is right: a wrong one would make every
+    // browser subscribe to something the server can never write to
+    publicKey: status.state === 'ON' ? (getConfig().VAPID_PUBLIC_KEY ?? null) : null,
     kinds: kindsForRole(user.role).map((kind) => ({ kind, enabled: !disabled.includes(kind) })),
     devices: devices?.n ?? 0,
   };
@@ -209,43 +231,64 @@ export async function setPreferences(
 
 // ---- sending ----------------------------------------------------------------------------------
 
+/** What happened to one device when a message was sent to it. */
+export type Attempt = { ok: boolean; status: number | null; removed: boolean };
+
+/** The reason a person is told, from what the push service answered. */
+export function testReasonOf(attempt: Attempt): TestResultDto['reason'] {
+  if (attempt.ok) return 'OK';
+  const { status } = attempt;
+  if (status === 404 || status === 410) return 'DEVICE_GONE';
+  if (status === 401 || status === 403) return 'KEYS_REFUSED';
+  if (status === 400 || status === 413) return 'BAD_REQUEST';
+  if (status === 429) return 'RATE_LIMITED';
+  if (status !== null && status >= 500) return 'PUSH_SERVICE_ERROR';
+  // no answer at all: the server could not reach the push service (DNS, firewall, no internet)
+  if (status === null) return 'UNREACHABLE';
+  return 'FAILED';
+}
+
 /**
- * Sends one payload to every device of the given people who have not switched the kind off.
- * Returns how many devices accepted it.
+ * Sends one payload to every device of the given people who have not switched the kind off, and
+ * reports what happened to each device. A device the browser has given up (404 or 410) is removed.
  */
-export async function deliver(
+export async function deliverDetailed(
   db: Db,
   send: Sender,
   userIds: readonly string[],
   kind: NotificationKind,
   payload: PushPayload,
   now: Date,
-): Promise<number> {
-  if (userIds.length === 0) return 0;
+): Promise<{ delivered: number; devices: number; attempts: Attempt[] }> {
+  if (userIds.length === 0) return { delivered: 0, devices: 0, attempts: [] };
   const prefs = await db
     .select({ userId: notificationPrefs.userId, disabledKinds: notificationPrefs.disabledKinds })
     .from(notificationPrefs)
     .where(inArray(notificationPrefs.userId, [...userIds]));
   const off = new Set(prefs.filter((p) => p.disabledKinds.includes(kind)).map((p) => p.userId));
   const wanted = userIds.filter((id) => !off.has(id));
-  if (wanted.length === 0) return 0;
+  if (wanted.length === 0) return { delivered: 0, devices: 0, attempts: [] };
 
   const subs = await db
     .select()
     .from(pushSubscriptions)
     .where(inArray(pushSubscriptions.userId, wanted));
+  const attempts: Attempt[] = [];
   let delivered = 0;
   for (const sub of subs) {
     try {
       await send({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload);
       delivered += 1;
+      attempts.push({ ok: true, status: null, removed: false });
       await db
         .update(pushSubscriptions)
         .set({ lastSentAt: now, failures: 0 })
         .where(eq(pushSubscriptions.id, sub.id));
     } catch (error) {
       const status = statusOf(error);
-      if (status === 404 || status === 410 || sub.failures + 1 >= MAX_FAILURES) {
+      const removed = status === 404 || status === 410 || sub.failures + 1 >= MAX_FAILURES;
+      attempts.push({ ok: false, status, removed });
+      if (removed) {
         await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, sub.id));
       } else {
         await db
@@ -256,7 +299,19 @@ export async function deliver(
       getLogger().warn({ status }, 'push not delivered');
     }
   }
-  return delivered;
+  return { delivered, devices: subs.length, attempts };
+}
+
+/** Same as deliverDetailed, for callers that only need how many devices accepted it. */
+export async function deliver(
+  db: Db,
+  send: Sender,
+  userIds: readonly string[],
+  kind: NotificationKind,
+  payload: PushPayload,
+  now: Date,
+): Promise<number> {
+  return (await deliverDetailed(db, send, userIds, kind, payload, now)).delivered;
 }
 
 /** Records that something was decided; false when it already was (so it is not sent again). */
@@ -282,9 +337,18 @@ async function recordDelivered(db: Db, dedupeKeys: string[], delivered: number):
     .where(inArray(notificationLog.dedupeKey, dedupeKeys));
 }
 
-/** The test button: goes to the caller's own devices only, whatever their switches say. */
-export async function sendTest(db: Db, send: Sender, userId: string, now: Date): Promise<number> {
-  return deliver(
+/**
+ * The test button: goes to the caller's own devices only, whatever their switches say, and says
+ * exactly what happened (no devices, a device the browser gave up, the keys refused, no way to
+ * reach the push service) so nobody is left guessing.
+ */
+export async function sendTest(
+  db: Db,
+  send: Sender,
+  userId: string,
+  now: Date,
+): Promise<TestResultDto> {
+  const result = await deliverDetailed(
     db,
     send,
     [userId],
@@ -292,6 +356,20 @@ export async function sendTest(db: Db, send: Sender, userId: string, now: Date):
     { title: n.messages.test.title, body: n.messages.test.body, url: '/', tag: 'test' },
     now,
   );
+  const failed = result.attempts.find((attempt) => !attempt.ok);
+  const reason: TestResultDto['reason'] =
+    result.devices === 0
+      ? 'NO_DEVICES'
+      : result.delivered > 0
+        ? 'OK'
+        : testReasonOf(failed ?? { ok: false, status: null, removed: false });
+  return {
+    sent: result.delivered,
+    devices: result.devices,
+    reason,
+    status: failed?.status ?? null,
+    removed: result.attempts.filter((attempt) => attempt.removed).length,
+  };
 }
 
 // ---- what is due right now --------------------------------------------------------------------

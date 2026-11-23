@@ -28,7 +28,18 @@ case "$PROFILE:$PROXY:$EXTRA" in
   :caddy:*traefik*) ok "TRUSTED_PROXY (caddy) matches the shared Traefik front door (it writes X-Forwarded-For)" ;;
   *) warn "TRUSTED_PROXY=$PROXY does not match COMPOSE_PROFILES=$PROFILE: per address sign in locks will not work" ;;
 esac
-[ -n "$(env_value VAPID_PUBLIC_KEY)" ] && [ -n "$(env_value VAPID_PRIVATE_KEY)" ] && ok "push notifications: VAPID keys are set" || warn "push notifications are off: no VAPID keys in .env (see docs/DEPLOY.md, section Notifikasi)"
+vapid_public="$(env_value VAPID_PUBLIC_KEY)"
+vapid_private="$(env_value VAPID_PRIVATE_KEY)"
+if [ -z "$vapid_public" ] && [ -z "$vapid_private" ]; then
+  warn "push notifications are OFF: no VAPID keys in .env. Fix: bash docker/ops/push-keys.sh --apply, then docker compose --env-file .env -f docker/compose.yml up -d app (docs/runbooks/PUSH_NOTIFICATIONS.md)"
+elif [ -z "$vapid_public" ] || [ -z "$vapid_private" ]; then
+  bad "push notifications: only one of VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY is set in .env. Both are needed: bash docker/ops/push-keys.sh --apply after removing the stray line"
+elif ! echo "$vapid_public" | grep -Eq '^[A-Za-z0-9_-]{87}$' || ! echo "$vapid_private" | grep -Eq '^[A-Za-z0-9_-]{43}$'; then
+  bad "push notifications: the VAPID keys in .env have the wrong shape (public 87 characters, private 43, URL safe base64). Make a new pair: bash docker/ops/push-keys.sh --apply"
+else
+  ok "push notifications: VAPID keys are in .env and have the right shape"
+fi
+[ "$(env_value NOTIFY_JOB)" = off ] && warn "NOTIFY_JOB=off: the reminders and alerts are not sent (only the test button works)"
 [ -n "$(env_value APP_SECRET)" ] && [ "$(env_value APP_SECRET | wc -c)" -ge 33 ] && ok "APP_SECRET is long enough" || bad "APP_SECRET is missing or shorter than 32 characters"
 
 echo "Services"
@@ -51,6 +62,14 @@ if [ -n "$front" ]; then
 fi
 ready="$(curl -fsS --max-time 8 http://127.0.0.1:3000/api/ready 2>/dev/null || true)"
 echo "$ready" | grep -q '"status":"ready"' && ok "app answers ready: $ready" || bad "app is not ready: $ready"
+# the app only sees .env after "up -d app" (a plain restart keeps the old values)
+if [ -n "$vapid_public" ] && [ -n "$vapid_private" ]; then
+  if "${COMPOSE[@]}" exec -T app sh -c 'test -n "$VAPID_PUBLIC_KEY" && test -n "$VAPID_PRIVATE_KEY"' >/dev/null 2>&1; then
+    ok "the app container has the VAPID keys"
+  else
+    bad "the keys are in .env but the app container does not have them. Run: docker compose --env-file .env -f docker/compose.yml up -d app"
+  fi
+fi
 
 echo "From the internet ($APP_URL)"
 headers="$(curl -sS -I --max-time 15 "$APP_URL/login" 2>&1 || true)"
@@ -82,7 +101,7 @@ if command -v ufw >/dev/null; then
   ufw status 2>/dev/null | grep -q 'Status: active' && ok "firewall (ufw) is active" || warn "firewall (ufw) is not active"
 fi
 systemctl is-active --quiet fail2ban 2>/dev/null && ok "fail2ban is active" || warn "fail2ban is not active"
-timedatectl show -p NTPSynchronized --value 2>/dev/null | grep -q yes && ok "clock is synchronised (2FA codes depend on it)" || warn "clock is not synchronised: sudo timedatectl set-ntp true"
+timedatectl show -p NTPSynchronized --value 2>/dev/null | grep -q yes && ok "clock is synchronised (sessions and sign in by fingerprint depend on it)" || warn "clock is not synchronised: sudo timedatectl set-ntp true"
 use="$(df --output=pcent . | tail -1 | tr -dc 0-9)"
 [ "${use:-0}" -lt 85 ] && ok "disk ${use}% used" || warn "disk ${use}% used"
 

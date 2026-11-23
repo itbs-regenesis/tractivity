@@ -1156,3 +1156,9 @@ by role on the server. Manager only: customers, accounts, master data, KPIs, tar
 customer columns (the SPV sees only that a customer was recorded elsewhere in the app). The audit entry of every download names the
 person, the kind, the filters and whether personal data was in the file. How to change: add or remove a kind in
 `MANAGER_ONLY_EXPORT_KINDS` (`src/domain/export-access.ts`); the server, the workbook and the page follow.
+
+**D162. Push tells the truth about itself.** Push is "usable" only when the VAPID pair is complete, well formed and a real pair; otherwise
+the status is OFF (no key) or BROKEN (wrong key) with a reason, shown on the account card and on the Superadmin system page, and the test
+button names the exact answer of the push service. The server keeps no sender for wrong keys and hands out no public key. The job is the
+`app` service itself (no extra service), so the three variables in compose are all it needs. How to change: the reasons live in
+`src/server/push-keys.ts`; the texts in `src/lib/i18n/id-notify.ts`.

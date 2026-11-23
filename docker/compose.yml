@@ -70,10 +70,14 @@ services:
       DATABASE_URL: postgres://tractivity_app:${APP_DB_PASSWORD}@db:5432/tractivity
       LOG_LEVEL: ${LOG_LEVEL:-info}
       ANOMALY_JOB: ${ANOMALY_JOB:-on}
-      # Push notifications (D147): the key pair from install.sh or pnpm push:keys. Empty = off.
+      # Push notifications (D147): the key pair from install.sh, docker/ops/push-keys.sh or pnpm
+      # push:keys. Empty = off. The minute by minute job runs inside this service, so these three
+      # variables are all it needs. A change to .env reaches the app only after
+      # `docker compose --env-file .env -f docker/compose.yml up -d app` (restart does not re-read it).
       NOTIFY_JOB: ${NOTIFY_JOB:-on}
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       # Who writes the client address header: cloudflare (profile tunnel), caddy (profile caddy) or
       # none. Per address limits and the sign in lock read only that header (docs/DEPLOY.md).
       TRUSTED_PROXY: ${TRUSTED_PROXY:-cloudflare}

@@ -11034,6 +11034,37 @@
                     "configured": {
                       "type": "boolean"
                     },
+                    "status": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": ["ON", "OFF", "BROKEN"]
+                        },
+                        "reason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NO_KEYS",
+                                "ONE_KEY_MISSING",
+                                "BAD_PUBLIC_KEY",
+                                "BAD_PRIVATE_KEY",
+                                "KEYS_DO_NOT_MATCH"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "jobEnabled": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["state", "reason", "jobEnabled"],
+                      "additionalProperties": false
+                    },
                     "publicKey": {
                       "type": ["string", "null"]
                     },
@@ -11067,7 +11098,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": ["configured", "publicKey", "kinds", "devices"],
+                  "required": ["configured", "status", "publicKey", "kinds", "devices"],
                   "additionalProperties": false
                 }
               }
@@ -11156,6 +11187,37 @@
                     "configured": {
                       "type": "boolean"
                     },
+                    "status": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": ["ON", "OFF", "BROKEN"]
+                        },
+                        "reason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NO_KEYS",
+                                "ONE_KEY_MISSING",
+                                "BAD_PUBLIC_KEY",
+                                "BAD_PRIVATE_KEY",
+                                "KEYS_DO_NOT_MATCH"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "jobEnabled": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["state", "reason", "jobEnabled"],
+                      "additionalProperties": false
+                    },
                     "publicKey": {
                       "type": ["string", "null"]
                     },
@@ -11189,7 +11251,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": ["configured", "publicKey", "kinds", "devices"],
+                  "required": ["configured", "status", "publicKey", "kinds", "devices"],
                   "additionalProperties": false
                 }
               }
@@ -11261,6 +11323,37 @@
                     "configured": {
                       "type": "boolean"
                     },
+                    "status": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": ["ON", "OFF", "BROKEN"]
+                        },
+                        "reason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NO_KEYS",
+                                "ONE_KEY_MISSING",
+                                "BAD_PUBLIC_KEY",
+                                "BAD_PRIVATE_KEY",
+                                "KEYS_DO_NOT_MATCH"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "jobEnabled": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["state", "reason", "jobEnabled"],
+                      "additionalProperties": false
+                    },
                     "publicKey": {
                       "type": ["string", "null"]
                     },
@@ -11294,7 +11387,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": ["configured", "publicKey", "kinds", "devices"],
+                  "required": ["configured", "status", "publicKey", "kinds", "devices"],
                   "additionalProperties": false
                 }
               }
@@ -11387,6 +11480,37 @@
                     "configured": {
                       "type": "boolean"
                     },
+                    "status": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": ["ON", "OFF", "BROKEN"]
+                        },
+                        "reason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NO_KEYS",
+                                "ONE_KEY_MISSING",
+                                "BAD_PUBLIC_KEY",
+                                "BAD_PRIVATE_KEY",
+                                "KEYS_DO_NOT_MATCH"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "jobEnabled": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["state", "reason", "jobEnabled"],
+                      "additionalProperties": false
+                    },
                     "publicKey": {
                       "type": ["string", "null"]
                     },
@@ -11420,7 +11544,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": ["configured", "publicKey", "kinds", "devices"],
+                  "required": ["configured", "status", "publicKey", "kinds", "devices"],
                   "additionalProperties": false
                 }
               }
@@ -11481,9 +11605,45 @@
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
+                    },
+                    "devices": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "OK",
+                        "NO_DEVICES",
+                        "DEVICE_GONE",
+                        "KEYS_REFUSED",
+                        "BAD_REQUEST",
+                        "RATE_LIMITED",
+                        "PUSH_SERVICE_ERROR",
+                        "UNREACHABLE",
+                        "FAILED"
+                      ]
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "removed": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
-                  "required": ["sent"],
+                  "required": ["sent", "devices", "reason", "status", "removed"],
                   "additionalProperties": false
                 }
               }
@@ -20596,6 +20756,103 @@
                       },
                       "required": ["appUrl", "trustedProxy", "anomalyJob", "logLevel"],
                       "additionalProperties": false
+                    },
+                    "push": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": ["ON", "OFF", "BROKEN"]
+                            },
+                            "reason": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "NO_KEYS",
+                                    "ONE_KEY_MISSING",
+                                    "BAD_PUBLIC_KEY",
+                                    "BAD_PRIVATE_KEY",
+                                    "KEYS_DO_NOT_MATCH"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "jobEnabled": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["state", "reason", "jobEnabled"],
+                          "additionalProperties": false
+                        },
+                        "job": {
+                          "type": "object",
+                          "properties": {
+                            "startedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "lastRunAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "lastSent": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "lastError": {
+                              "type": ["string", "null"]
+                            }
+                          },
+                          "required": ["startedAt", "lastRunAt", "lastSent", "lastError"],
+                          "additionalProperties": false
+                        },
+                        "devices": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "people": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "failing": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "sentLast24h": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["status", "job", "devices", "people", "failing", "sentLast24h"],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -20605,7 +20862,8 @@
                     "tables",
                     "demoData",
                     "backups",
-                    "settings"
+                    "settings",
+                    "push"
                   ],
                   "additionalProperties": false
                 }
