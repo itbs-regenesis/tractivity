@@ -25,5 +25,7 @@ export const PATCH = route(
     body: updateSettingsBody,
     response: settingsDto,
   },
-  async ({ db, body, context }) => ({ data: await updateSettings(db, context, body) }),
+  async ({ db, body, context, user }) => ({
+    data: await updateSettings(db, context, body, user.role),
+  }),
 );

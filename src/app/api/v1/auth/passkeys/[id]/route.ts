@@ -1,25 +1,21 @@
 import { AppError } from '@/domain/errors';
 import { idParams, okDto } from '@/lib/api-schemas';
-import { revokeTrustedDevice } from '@/server/auth/trusted-devices';
+import { revokePasskey } from '@/server/auth/passkeys';
 import { route } from '@/server/http/api';
 
 export const DELETE = route(
   {
     method: 'DELETE',
-    path: '/auth/trusted-devices/{id}',
+    path: '/auth/passkeys/{id}',
     access: 'any',
     tag: 'Auth',
-    summary: 'Stop trusting one of own browsers',
+    summary: 'Stop signing in with a fingerprint or face on one of own devices',
     params: idParams,
     response: okDto,
   },
   async ({ db, now, user, params, context }) => {
-    // Only the user's own devices can be found: another user's id looks like "not found".
-    const revoked = await revokeTrustedDevice(db, context, {
-      userId: user.id,
-      deviceId: params.id,
-      now,
-    });
+    // only the own passkeys can be found: the id of someone else looks like "not found"
+    const revoked = await revokePasskey(db, context, user.id, params.id, now);
     if (!revoked) throw new AppError('NOT_FOUND');
     return { data: { ok: true } };
   },

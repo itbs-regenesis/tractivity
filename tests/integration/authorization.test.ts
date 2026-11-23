@@ -82,20 +82,6 @@ describe('every endpoint, every kind of caller', () => {
       }
     });
 
-    it(`${label}: a Manager or SPV without two factor yet`, async () => {
-      if (spec.access === 'public') return;
-      const role: UserRole =
-        Array.isArray(spec.access) && spec.access.includes('MANAGER') ? 'MANAGER' : 'SPV';
-      const user = await makeUser(db, { role, totp: 'off' });
-      const response = await probe(spec, await sessionCookie(db, user));
-      if (Array.isArray(spec.access) && !spec.access.includes(role)) return; // DA only routes
-      if (spec.allowSetup) {
-        expect(NOT_AUTH_ERROR(response.status), `status ${response.status}`).toBe(true);
-      } else {
-        expect([response.status, response.body.code]).toEqual([403, 'TOTP_SETUP_REQUIRED']);
-      }
-    });
-
     it(`${label}: a deactivated user with a session from before`, async () => {
       if (spec.access === 'public') return;
       const role: UserRole = Array.isArray(spec.access) ? (spec.access[0] as UserRole) : 'BA';
@@ -487,12 +473,6 @@ describe('spec section 3: who may do what', () => {
         })
       ).status,
     ).toBe(404);
-    forbidden(
-      await call('POST', '/users/{id}/reset-2fa', {
-        cookie: cookies.spv as string,
-        params: { id: otherManager.id },
-      }),
-    );
     forbidden(
       await call('POST', '/users/import', {
         cookie: cookies.spv as string,

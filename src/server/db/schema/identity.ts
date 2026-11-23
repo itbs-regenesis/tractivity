@@ -16,7 +16,7 @@ export const users = pgTable(
     passwordHash: text().notNull(),
     mustChangePassword: boolean().notNull().default(true),
     isActive: boolean().notNull().default(true),
-    /** AES-256-GCM sealed TOTP secret (see src/server/auth/secrets.ts). Null until enrolment starts. */
+    /** AES-256-GCM sealed TOTP secret (no longer used: two factor was removed in revision 8, the column stays so it can come back). Null until enrolment starts. */
     totpSecretEnc: text(),
     /** Set when the first code was confirmed. Enrolment is pending while the secret exists but this is null. */
     totpEnabledAt: ts(),
@@ -30,7 +30,12 @@ export const users = pgTable(
   (t) => [
     uniqueIndex('users_username_key').on(t.username),
     uniqueIndex('users_email_key').on(t.email).where(sql`${t.email} is not null`),
-    check('users_username_format_chk', sql`${t.username} ~ '^[a-z0-9._-]{3,32}$'`),
+    // letters, digits and . _ + -, optionally followed by one @domain: an email address is a
+    // valid username (R3.3)
+    check(
+      'users_username_format_chk',
+      sql`${t.username} ~ '^[a-z0-9][a-z0-9._+-]*(@[a-z0-9][a-z0-9.-]*[.][a-z]{2,})?$' and char_length(${t.username}) between 3 and 254`,
+    ),
     check('users_email_lower_chk', sql`${t.email} is null or ${t.email} = lower(${t.email})`),
     check('users_role_chk', inList(t.role, USER_ROLES)),
     index('users_role_idx').on(t.role),

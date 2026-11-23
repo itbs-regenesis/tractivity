@@ -462,7 +462,7 @@ describe('stock visits by the supervisor', () => {
     const w = await world();
     const before = await visit(w, w.spv);
     expect(before.body.lowLevel).toBe(3);
-    await updateSettings(db, context(w.manager.id), { low_stock_units: 10 });
+    await updateSettings(db, context(w.manager.id), { low_stock_units: 10 }, 'MANAGER');
     try {
       const after = await visit(w, w.spv);
       expect(after.body).toMatchObject({ lowLevel: 10, lowCount: 2 });
@@ -472,7 +472,7 @@ describe('stock visits by the supervisor', () => {
       });
       expect(old.body).toMatchObject({ lowLevel: 3, lowCount: 1 });
     } finally {
-      await updateSettings(db, context(w.manager.id), { low_stock_units: 3 });
+      await updateSettings(db, context(w.manager.id), { low_stock_units: 3 }, 'MANAGER');
     }
   });
 

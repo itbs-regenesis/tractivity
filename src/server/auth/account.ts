@@ -6,7 +6,6 @@ import type { Db } from '../db/client';
 import { users } from '../db/schema';
 import { hashPassword, verifyPassword } from './passwords';
 import { createSession, revokeAllSessions, revokeSession } from './sessions';
-import { revokeAllTrustedDevices } from './trusted-devices';
 
 export async function logout(
   db: Db,
@@ -74,11 +73,6 @@ export async function changePassword(
       userId,
       userAgent: input.userAgent ?? null,
       ip: input.ip ?? null,
-      now: input.now,
-    });
-    await revokeAllTrustedDevices(tx, context, {
-      userId,
-      reason: 'password_changed',
       now: input.now,
     });
     await writeAudit(tx, context, {

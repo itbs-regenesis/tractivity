@@ -40,6 +40,14 @@ export const idHelp = {
       a: 'Buka Hari Ini lalu pilih Tutup hari kerja. Hitung stok akhir semua produk dan simpan. Setelah ditutup, hari itu selesai dan penjualan baru tidak bisa dicatat lagi.',
     },
     {
+      q: 'Mengapa aku keluar sendiri dari aplikasi?',
+      a: 'Demi keamanan, kamu keluar otomatis setelah 20 menit layar tidak disentuh, dan paling lama 12 jam setelah masuk. Dua menit sebelumnya muncul peringatan dengan tombol Tetap masuk. Catatan yang belum terkirim tetap aman di tablet dan terkirim setelah kamu masuk lagi dengan akun yang sama. Menutup browser tanpa keluar juga mengakhiri sesi.',
+    },
+    {
+      q: 'Bagaimana masuk dengan sidik jari atau wajah?',
+      a: 'Masuk dulu dengan kata sandi, buka Akun, lalu pilih Aktifkan sidik jari atau pengenalan wajah di perangkat ini. Setelah itu di halaman masuk ada tombol Masuk dengan sidik jari atau wajah. Sidik jarimu tidak dikirim ke server. Kata sandi tetap bisa dipakai. Kalau kamu ganti ponsel atau tablet, daftarkan lagi di perangkat yang baru; bila perangkat hilang, minta Superadmin mencabutnya.',
+    },
+    {
       q: 'Lupa kata sandi?',
       a: 'Minta SPV atau Manager mengatur ulang. Kamu mendapat kata sandi sementara dan diminta membuat yang baru saat masuk.',
     },
@@ -79,8 +87,8 @@ export const idHelp = {
       a: 'Manager membuka Hari libur, memilih DA dan tanggal, lalu menandai. Target yang proporsional memperhitungkan hari itu. SPV hanya dapat melihatnya.',
     },
     {
-      q: 'Bagaimana keamanan akun Manager dan SPV?',
-      a: 'Manager dan SPV wajib memakai aplikasi autentikator (2FA) saat masuk. Di halaman Akun Anda bisa melihat perangkat yang sedang masuk dan mengeluarkan yang tidak lagi dipakai. Semua perubahan tercatat di log audit.',
+      q: 'Bagaimana keamanan akun Anda?',
+      a: 'Anda masuk dengan nama pengguna dan kata sandi. Anda bisa menambah masuk dengan sidik jari atau wajah di halaman Akun. Bila layar tidak disentuh selama 20 menit, Anda keluar otomatis dan harus masuk lagi; sesi juga berakhir paling lama 12 jam setelah masuk. Di halaman Akun Anda bisa melihat perangkat yang sedang masuk dan mengeluarkan yang tidak lagi dipakai. Semua perubahan tercatat di log audit.',
     },
     {
       q: 'Bagaimana membaca Stok realtime?',
@@ -113,6 +121,10 @@ export const idHelp = {
     {
       q: 'Apa yang bisa dilakukan Superadmin?',
       a: 'Semua yang dapat dilakukan Manager, ditambah halaman Sistem (kondisi aplikasi dan basis data, sesi masuk, akun terkunci, percobaan masuk) dan mengatur kata sandi akun mana pun dari halaman Pengguna. Akun Superadmin tidak terlihat oleh Manager.',
+    },
+    {
+      q: 'Bagaimana masuk dengan sidik jari atau wajah?',
+      a: 'Masuk dulu dengan kata sandi, buka Akun, lalu pilih Aktifkan sidik jari atau pengenalan wajah di perangkat ini dan beri nama perangkatnya. Setelah itu halaman masuk punya tombol Masuk dengan sidik jari atau wajah. Hanya perangkat yang memeriksa sidik jarinya, server hanya menyimpan kunci publik. Kata sandi tetap berlaku. Reset kata sandi oleh Manager atau Superadmin mencabut semua perangkat pengguna itu; Superadmin juga bisa mencabutnya langsung bila ponsel hilang.',
     },
     {
       q: 'Adakah pintasan keyboard?',

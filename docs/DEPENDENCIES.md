@@ -16,7 +16,7 @@ that adds a package; remove the row when the package goes.
 | drizzle-orm | Typed schema, query builder and migrator over postgres.js | Pinned to 0.45.3 |
 | uuid | UUIDv7 primary keys (time ordered), generated in the app | |
 | @node-rs/argon2 | argon2id password hashing with prebuilt binaries (no node-gyp in Docker) | Next keeps it out of the bundle on its own |
-| qrcode | QR code for the two factor enrolment. Only the module matrix is used; it is drawn as SVG, never inserted as HTML | |
+| @simplewebauthn/server, @simplewebauthn/browser | Sign in with a fingerprint or face (WebAuthn passkeys, R3.2, D152). Verifies attestation and assertion on the server; wraps `navigator.credentials` in the browser | 14.1.0 and 14.0.0, MIT, one maintained project (Matthew Miller), Node 22 or newer, no native code. Writing the CBOR, COSE and signature checks by hand would be the riskier choice. The browser package is loaded only by the sign in and account screens |
 | exceljs | XLSX reading (Guardian reports) and writing (exports) | In `serverExternalPackages`. One moderate advisory (uuid v3/v5/v6 with caller buffers) is accepted, exceljs only uses v4 (D50) |
 | recharts | Charts on the dashboard only, loaded lazily with `next/dynamic` so BA screens never carry it | |
 | radix-ui | Accessible unstyled primitives behind the shadcn/ui components (dialog, sheet, select, tabs, switch, label, slot) | Single package, tree shaken |
@@ -35,7 +35,7 @@ The offline queue uses the browser's own IndexedDB through a small wrapper in `s
 | Package | Why |
 |---|---|
 | typescript | Type checking. Held at 6.0.3 |
-| @types/node, @types/react, @types/react-dom, @types/qrcode | Type definitions |
+| @types/node, @types/react, @types/react-dom | Type definitions |
 | tailwindcss, @tailwindcss/postcss | Styling engine and its PostCSS plugin |
 | tw-animate-css | Enter and exit animation utilities used by sheet and dialog |
 | esbuild | Bundles the service worker at build time (not used at runtime) |

@@ -1,11 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { inject } from 'vitest';
 import { generateVAPIDKeys } from 'web-push';
-import { isStaffRole, type UserRole } from '../../src/domain/enums';
+import type { UserRole } from '../../src/domain/enums';
 import { hashPassword } from '../../src/server/auth/passwords';
-import { sealWith } from '../../src/server/auth/secrets';
 import { createSession } from '../../src/server/auth/sessions';
-import { generateSecret, totpAt } from '../../src/server/auth/totp';
 import type { Db } from '../../src/server/db/client';
 import { newId } from '../../src/server/db/ids';
 import { users } from '../../src/server/db/schema';
@@ -121,8 +119,6 @@ export type TestUser = {
   username: string;
   password: string;
   role: UserRole;
-  /** The base32 TOTP secret, for staff accounts that have two factor switched on. */
-  totpSecret: string | null;
 };
 
 export async function makeUser(
@@ -132,8 +128,6 @@ export async function makeUser(
     mustChangePassword?: boolean;
     isActive?: boolean;
     password?: string;
-    /** 'on' (default for Manager and SPV) is a fully set up account; 'off' has not enrolled yet. */
-    totp?: 'on' | 'off';
     username?: string;
     email?: string;
     isDummy?: boolean;
@@ -143,8 +137,6 @@ export async function makeUser(
   const username = options.username ?? `t${randomBytes(5).toString('hex')}`;
   const password = options.password ?? PASSWORD;
   const role = options.role ?? 'BA';
-  const totp = options.totp ?? (isStaffRole(role) ? 'on' : 'off');
-  const totpSecret = totp === 'on' && isStaffRole(role) ? generateSecret() : null;
   process.env.APP_SECRET ??= TEST_APP_SECRET;
   await db.insert(users).values({
     id,
@@ -155,11 +147,9 @@ export async function makeUser(
     passwordHash: await hashPassword(password),
     mustChangePassword: options.mustChangePassword ?? false,
     isActive: options.isActive ?? true,
-    totpSecretEnc: totpSecret ? sealWith(TEST_APP_SECRET, totpSecret) : null,
-    totpEnabledAt: totpSecret ? new Date() : null,
     isDummy: options.isDummy ?? false,
   });
-  return { id, username, password, role, totpSecret };
+  return { id, username, password, role };
 }
 
 /** A valid session cookie created directly: fast, and independent of the sign in rules. */
@@ -173,19 +163,10 @@ export async function sessionCookie(db: Db, user: Pick<TestUser, 'id'>): Promise
   return `tractivity_session=${token}`;
 }
 
-/**
- * Signs in through the real login route and returns the cookie to send afterwards. A Manager or
- * SPV with two factor needs a code: pass one, or let it compute the current one.
- */
-export async function signIn(user: TestUser, ip?: string, code?: string): Promise<string> {
+/** Signs in through the real login route and returns the cookie to send afterwards. */
+export async function signIn(user: TestUser, ip?: string): Promise<string> {
   const response = await call('POST', '/auth/login', {
-    body: {
-      username: user.username,
-      password: user.password,
-      ...((code ?? user.totpSecret) && {
-        code: code ?? totpAt(user.totpSecret as string, Date.now()),
-      }),
-    },
+    body: { username: user.username, password: user.password },
     ...(ip && { ip }),
   });
   if (response.status !== 200 || !response.cookie) {

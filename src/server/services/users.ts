@@ -1,12 +1,11 @@
 import { and, asc, count, eq, gt, ilike, ne, or, type SQL } from 'drizzle-orm';
-import { isManagerRole, type UserRole } from '@/domain/enums';
+import type { UserRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import type { CredentialDto, UserDto } from '@/lib/api-schemas';
 import { type RequestContext, writeAudit } from '../audit/audit';
+import { revokeAllPasskeys, revokePasskeysAndSessions } from '../auth/passkeys';
 import { generateTemporaryPassword, hashPassword } from '../auth/passwords';
 import { revokeAllSessions } from '../auth/sessions';
-import { revokeAllTrustedDevices } from '../auth/trusted-devices';
-import { resetTwoFactor } from '../auth/two-factor';
 import type { Db, Tx } from '../db/client';
 import { PG_UNIQUE_VIOLATION, pgCode, pgConstraint } from '../db/errors';
 import { newId } from '../db/ids';
@@ -33,7 +32,6 @@ export function toUserDto({ user, regionId, regionName }: Row): UserDto {
     role: user.role as UserRole,
     isActive: user.isActive,
     mustChangePassword: user.mustChangePassword,
-    totpEnabled: user.totpEnabledAt !== null,
     regionId,
     regionName,
     lastLoginAt: user.lastLoginAt ? user.lastLoginAt.toISOString() : null,
@@ -283,7 +281,6 @@ export async function updateUser(
         (patch.isActive === false && before.user.isActive) || newRole !== currentRole;
       if (privilegeChanged) {
         await revokeAllSessions(tx, id, now);
-        await revokeAllTrustedDevices(tx, context, { userId: id, reason: 'account_changed', now });
       }
 
       const after = await loadRow(tx, id);
@@ -319,7 +316,8 @@ export async function resetPassword(
       .set({ passwordHash, mustChangePassword: true, updatedAt: now })
       .where(eq(users.id, id));
     await revokeAllSessions(tx, id, now);
-    await revokeAllTrustedDevices(tx, context, { userId: id, reason: 'password_reset', now });
+    // a reset by a Manager or Superadmin also takes away every fingerprint and face sign in
+    await revokeAllPasskeys(tx, context, id, 'password_reset', now);
     await writeAudit(tx, context, {
       action: 'user.password_reset',
       entityType: 'user',
@@ -329,19 +327,21 @@ export async function resetPassword(
   });
 }
 
-/** Switches two factor off for a Manager or SPV who lost the phone and the recovery codes. */
-export async function resetUserTwoFactor(
+/**
+ * Revokes every fingerprint and face sign in of a user and ends their sessions (a lost phone).
+ * Superadmin only, enforced at the route; a reason is required and kept in the audit log.
+ */
+export async function revokeUserPasskeys(
   db: Db,
   context: RequestContext,
-  actor: Actor,
   id: string,
+  reason: string,
   now: Date,
-): Promise<UserDto> {
-  if (!isManagerRole(actor.role)) throw new AppError('ROLE_NOT_ALLOWED');
+): Promise<{ revoked: number }> {
   return db.transaction(async (tx) => {
-    const target = await loadRow(tx, id);
-    assertCanManage(actor, target.user.role as UserRole);
-    await resetTwoFactor(tx, context, id, now);
-    return toUserDto(await loadRow(tx, id));
+    const [target] = await tx.select({ id: users.id }).from(users).where(eq(users.id, id));
+    if (!target) throw new AppError('NOT_FOUND');
+    const done = await revokePasskeysAndSessions(tx, context, id, reason, now);
+    return { revoked: done.passkeys };
   });
 }

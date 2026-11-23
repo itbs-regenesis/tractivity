@@ -974,18 +974,20 @@ describe('status colours and the DA view', () => {
     const status = async () => (await performanceFor(db, w.a.id, NOW)).monthly.items[0]?.status;
     try {
       expect(await status()).toBe('yellow'); // 80 percent: from 70 to below 100
-      await updateSettings(db, w.ctx, { status_red_below: 90 });
+      await updateSettings(db, w.ctx, { status_red_below: 90 }, 'MANAGER');
       expect(await status()).toBe('red');
-      await updateSettings(db, w.ctx, { status_red_below: 50, status_green_from: 80 });
+      await updateSettings(db, w.ctx, { status_red_below: 50, status_green_from: 80 }, 'MANAGER');
       expect(await status()).toBe('green'); // exactly 80
       expect((await performanceFor(db, w.a.id, NOW)).thresholds).toEqual({
         redBelow: 50,
         greenFrom: 80,
       });
     } finally {
-      await updateSettings(db, w.ctx, { status_red_below: 70, status_green_from: 100 });
+      await updateSettings(db, w.ctx, { status_red_below: 70, status_green_from: 100 }, 'MANAGER');
     }
-    const crossed = await code(() => updateSettings(db, w.ctx, { status_red_below: 120 }));
+    const crossed = await code(() =>
+      updateSettings(db, w.ctx, { status_red_below: 120 }, 'MANAGER'),
+    );
     expect(crossed).toBe('VALIDATION_FAILED');
   });
 

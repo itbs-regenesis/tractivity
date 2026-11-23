@@ -38,18 +38,6 @@ export const idConfirm = {
     confirm: 'Ya, keluarkan',
   },
 
-  trusted: {
-    title: 'Cabut kepercayaan perangkat ini?',
-    body: 'Di perangkat itu kode 2FA diminta lagi saat masuk berikutnya.',
-    confirm: 'Ya, cabut',
-  },
-
-  recovery: {
-    title: 'Buat kode pemulihan baru?',
-    body: 'Kode pemulihan yang lama tidak berlaku lagi. Simpan yang baru di tempat aman.',
-    confirm: 'Ya, buat kode baru',
-  },
-
   kpi: {
     createTitle: 'Simpan KPI "{name}"?',
     createBody: 'KPI berlaku mulai {date}. Periode yang sudah lewat tidak berubah.',
@@ -186,6 +174,12 @@ export const idConfirm = {
   rateLimit: {
     title: 'Terlalu banyak permintaan',
     body: 'Server meminta kamu menunggu. Tombol aktif lagi dalam {n} detik. Catatan yang belum terkirim tidak hilang.',
+  },
+
+  passkey: {
+    title: 'Cabut sidik jari atau wajah di perangkat ini?',
+    body: 'Di perangkat itu kamu masuk dengan kata sandi lagi. Kamu bisa mendaftarkannya kembali kapan saja.',
+    confirm: 'Ya, cabut',
   },
 
   session: {

@@ -49,8 +49,10 @@ describe('docs/openapi.json', () => {
           !path.endsWith('/logout') &&
           !path.endsWith('/cancel') &&
           !path.endsWith('/reset-password') &&
-          !path.endsWith('/reset-2fa') &&
           !path.endsWith('/setup') &&
+          !path.endsWith('/register/options') &&
+          !path.endsWith('/login/options') &&
+          !path.endsWith('/auth/activity') &&
           !path.endsWith('/finalize') &&
           !path.endsWith('/reopen') &&
           !path.endsWith('/recompute') &&

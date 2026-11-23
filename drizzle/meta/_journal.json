@@ -64,6 +64,13 @@
       "when": 1795424313810,
       "tag": "0008_revision_8_naming_layer",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795427494125,
+      "tag": "0009_revision_8_passkeys_username",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { UserRole } from '@/domain/enums';
 import { AppError, type ErrorCode, isAppError } from '@/domain/errors';
+import { BACKGROUND_HEADER } from '@/lib/background';
 import { errorMessage } from '@/lib/i18n/errors';
 import type { RequestContext } from '../audit/audit';
 import { readSessionToken, resolveSession, type SessionUser } from '../auth/sessions';
@@ -28,7 +29,7 @@ export type RouteSpec = {
   /** OpenAPI style path below /api/v1, e.g. /products/{id} */
   path: string;
   access: Access;
-  /** Allowed while the account still has to change its password or switch on two factor. */
+  /** Allowed while the account still has to change its password. */
   allowSetup?: boolean;
   /** The body is a file, read raw up to this many bytes. Replaces `body`. */
   raw?: { maxBytes: number };
@@ -73,11 +74,10 @@ export const STATUS: Record<ErrorCode, number> = {
   UNAUTHENTICATED: 401,
   FORBIDDEN: 403,
   INVALID_CREDENTIALS: 401,
+  PASSKEY_INVALID: 401,
+  PASSKEY_UNAVAILABLE: 409,
   ACCOUNT_LOCKED: 429,
   PASSWORD_CHANGE_REQUIRED: 403,
-  TOTP_SETUP_REQUIRED: 403,
-  TOTP_REQUIRED: 401,
-  TOTP_INVALID: 401,
   WEAK_PASSWORD: 400,
   VALIDATION_FAILED: 400,
   NOT_FOUND: 404,
@@ -196,7 +196,15 @@ export function route<
       let sessionId: string | null = null;
       if (spec.access !== 'public') {
         const token = readSessionToken(request.headers.get('cookie'));
-        const resolved = token ? await resolveSession(db, token, now) : null;
+        // Only what the person did keeps a session alive (R3.4): a read is never activity (polls
+        // are reads), and a request the page made by itself says so in a header (the sync of the
+        // offline queue). The activity ping and every action of the person are writes.
+        const background = request.headers.get(BACKGROUND_HEADER) === '1';
+        const resolved = token
+          ? await resolveSession(db, token, now, {
+              touch: spec.method !== 'GET' && !background,
+            })
+          : null;
         if (!resolved) {
           tooMany(limiters.noSession.hit(`ip:${ip ?? 'unknown'}`, now.getTime()));
           throw new AppError('UNAUTHENTICATED');
@@ -207,7 +215,6 @@ export function route<
         if (user.mustChangePassword && !spec.allowSetup) {
           throw new AppError('PASSWORD_CHANGE_REQUIRED');
         }
-        if (user.needsTotpSetup && !spec.allowSetup) throw new AppError('TOTP_SETUP_REQUIRED');
         if (Array.isArray(spec.access) && !spec.access.includes(user.role)) {
           throw new AppError('FORBIDDEN');
         }

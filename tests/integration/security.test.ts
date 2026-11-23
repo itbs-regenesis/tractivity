@@ -180,10 +180,6 @@ describe('a supervisor cannot touch a Manager or another supervisor', () => {
           cookie: cookies.spv,
           params: { id: target.id },
         }),
-        await call('POST', '/users/{id}/reset-2fa', {
-          cookie: cookies.spv,
-          params: { id: target.id },
-        }),
       ];
       for (const response of attempts) {
         expect(response.status, JSON.stringify(response.body)).toBeGreaterThanOrEqual(403);

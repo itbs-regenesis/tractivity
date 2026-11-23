@@ -185,12 +185,12 @@ describe('rules on stored work days', () => {
     });
     await recomputeShift(db, shiftId, NOW);
     expect(await kinds(shiftId)).toEqual(['TRANSAKSI_BERUNTUN']);
-    await updateSettings(db, context(manager.id), { burst_count: 8 });
+    await updateSettings(db, context(manager.id), { burst_count: 8 }, 'MANAGER');
     try {
       await recomputeShift(db, shiftId, NOW);
       expect((await flagsFor(shiftId))[0]?.status).toBe('ABAIKAN'); // no longer found: resolved by itself
     } finally {
-      await updateSettings(db, context(manager.id), { burst_count: 5 });
+      await updateSettings(db, context(manager.id), { burst_count: 5 }, 'MANAGER');
     }
   });
 

@@ -1,18 +1,53 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm';
-import { isStaffRole, type UserRole } from '@/domain/enums';
+import type { UserRole } from '@/domain/enums';
+import { type RequestContext, writeAudit } from '../audit/audit';
 import type { Db, Tx } from '../db/client';
 import { newId } from '../db/ids';
 import { sessions, users } from '../db/schema';
+import { getSettings } from '../services/settings';
 
 export const SESSION_COOKIE = 'tractivity_session';
-const DAY = 24 * 60 * 60 * 1000;
-/** Rolling idle limit: a device unused this long is signed out. */
-export const SESSION_IDLE_MS = 30 * DAY;
-/** Absolute limit: even a daily used device signs in again after this. */
-export const SESSION_ABSOLUTE_MS = 90 * DAY;
-/** The expiry only moves forward when the last write is older than this (one write per hour). */
-const TOUCH_INTERVAL_MS = 60 * 60 * 1000;
+
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+
+/**
+ * How long a session lives (R3.4). Two independent limits, both enforced on the server:
+ *  - idle: a session with no activity for this long is over, even if the cookie is still there;
+ *  - absolute: a session is over this long after sign in, whatever the activity.
+ * Both are settings (`session_idle_minutes`, `session_absolute_hours`) that only the Superadmin changes.
+ */
+export type SessionPolicy = { idleMs: number; absoluteMs: number };
+export const DEFAULT_SESSION_POLICY: SessionPolicy = { idleMs: 20 * MINUTE, absoluteMs: 12 * HOUR };
+
+/** The last time written for a session moves only after this long, so a burst of calls is one write. */
+const TOUCH_INTERVAL_MS = 15 * 1000;
+
+const POLICY_CACHE_MS = 10 * 1000;
+let cachedPolicy: { at: number; policy: SessionPolicy } | null = null;
+
+/** Forgets the cached policy (tests, and the settings service after a change). */
+export function resetSessionPolicyCache(): void {
+  cachedPolicy = null;
+}
+
+/** The policy in force. Read from the settings at most once every 10 seconds per process. */
+export async function sessionPolicy(
+  db: Db | Tx,
+  nowMs: number = Date.now(),
+): Promise<SessionPolicy> {
+  if (cachedPolicy && nowMs - cachedPolicy.at < POLICY_CACHE_MS && nowMs >= cachedPolicy.at) {
+    return cachedPolicy.policy;
+  }
+  const settings = await getSettings(db);
+  const policy: SessionPolicy = {
+    idleMs: settings.session_idle_minutes * MINUTE,
+    absoluteMs: settings.session_absolute_hours * HOUR,
+  };
+  cachedPolicy = { at: nowMs, policy };
+  return policy;
+}
 
 export type SessionUser = {
   id: string;
@@ -20,10 +55,6 @@ export type SessionUser = {
   fullName: string;
   role: UserRole;
   mustChangePassword: boolean;
-  /** Two factor sign in is switched on for this account. */
-  totpEnabled: boolean;
-  /** A Manager or SPV who has not switched on two factor yet: nothing else is allowed until then. */
-  needsTotpSetup: boolean;
 };
 export type ResolvedSession = { sessionId: string; user: SessionUser };
 
@@ -37,11 +68,19 @@ export function newToken(): string {
 
 export async function createSession(
   db: Db | Tx,
-  input: { userId: string; userAgent: string | null; ip: string | null; now: Date },
+  input: {
+    userId: string;
+    userAgent: string | null;
+    ip: string | null;
+    now: Date;
+    policy?: SessionPolicy;
+  },
 ): Promise<{ token: string; sessionId: string; expiresAt: Date }> {
+  const policy = input.policy ?? (await sessionPolicy(db, input.now.getTime()));
   const token = newToken();
   const sessionId = newId();
-  const expiresAt = new Date(input.now.getTime() + SESSION_IDLE_MS);
+  // expires_at is the absolute end; the idle end moves with activity and is last_seen_at + idle
+  const expiresAt = new Date(input.now.getTime() + policy.absoluteMs);
   await db.insert(sessions).values({
     id: sessionId,
     userId: input.userId,
@@ -55,22 +94,33 @@ export async function createSession(
   return { token, sessionId, expiresAt };
 }
 
+export type ResolveOptions = {
+  /**
+   * Whether this request counts as the person being active (default true). A background request
+   * (a poll, the sync of the offline queue, a push event) passes false: it may use a live session
+   * but never keeps it alive.
+   */
+  touch?: boolean;
+  policy?: SessionPolicy;
+};
+
 /**
- * Finds the signed in user for a token, or null. A session is valid while it is not revoked, not
- * past its idle expiry, not past the absolute limit, and its user is active. Valid use slides the
- * idle expiry forward (never beyond the absolute limit).
+ * Finds the signed in user for a token, or null. A session is valid while it is not revoked, its
+ * user is active, it is younger than the absolute limit and its last activity is younger than the
+ * idle limit. An expired session is marked ended (and audited once) so it cannot come back, even if
+ * the policy is loosened later. Activity moves `last_seen_at` forward, at most every 15 seconds.
  */
 export async function resolveSession(
   db: Db | Tx,
   token: string,
   now: Date,
+  options: ResolveOptions = {},
 ): Promise<ResolvedSession | null> {
   const [row] = await db
     .select({
       sessionId: sessions.id,
       createdAt: sessions.createdAt,
       lastSeenAt: sessions.lastSeenAt,
-      expiresAt: sessions.expiresAt,
       revokedAt: sessions.revokedAt,
       id: users.id,
       username: users.username,
@@ -78,23 +128,24 @@ export async function resolveSession(
       role: users.role,
       mustChangePassword: users.mustChangePassword,
       isActive: users.isActive,
-      totpEnabledAt: users.totpEnabledAt,
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(eq(sessions.tokenHash, hashToken(token)));
 
   if (!row || row.revokedAt || !row.isActive) return null;
-  if (row.expiresAt.getTime() <= now.getTime()) return null;
-  const absoluteEnd = row.createdAt.getTime() + SESSION_ABSOLUTE_MS;
-  if (absoluteEnd <= now.getTime()) return null;
 
-  if (now.getTime() - row.lastSeenAt.getTime() >= TOUCH_INTERVAL_MS) {
-    const expiresAt = new Date(Math.min(now.getTime() + SESSION_IDLE_MS, absoluteEnd));
-    await db
-      .update(sessions)
-      .set({ lastSeenAt: now, expiresAt })
-      .where(eq(sessions.id, row.sessionId));
+  const policy = options.policy ?? (await sessionPolicy(db, now.getTime()));
+  const nowMs = now.getTime();
+  const absoluteOver = row.createdAt.getTime() + policy.absoluteMs <= nowMs;
+  const idleOver = row.lastSeenAt.getTime() + policy.idleMs <= nowMs;
+  if (absoluteOver || idleOver) {
+    await endSession(db, row.sessionId, row.id, now, absoluteOver ? 'absolute' : 'idle');
+    return null;
+  }
+
+  if (options.touch !== false && nowMs - row.lastSeenAt.getTime() >= TOUCH_INTERVAL_MS) {
+    await db.update(sessions).set({ lastSeenAt: now }).where(eq(sessions.id, row.sessionId));
   }
 
   return {
@@ -105,10 +156,31 @@ export async function resolveSession(
       fullName: row.fullName,
       role: row.role as UserRole,
       mustChangePassword: row.mustChangePassword,
-      totpEnabled: row.totpEnabledAt !== null,
-      needsTotpSetup: isStaffRole(row.role as UserRole) && row.totpEnabledAt === null,
     },
   };
+}
+
+/** Marks a session ended because its time ran out, and writes one audit entry for it. */
+async function endSession(
+  db: Db | Tx,
+  sessionId: string,
+  userId: string,
+  now: Date,
+  why: 'idle' | 'absolute',
+): Promise<void> {
+  const ended = await db
+    .update(sessions)
+    .set({ revokedAt: now })
+    .where(and(eq(sessions.id, sessionId), isNull(sessions.revokedAt)))
+    .returning({ id: sessions.id });
+  if (ended.length === 0) return; // another request ended it first
+  const context: RequestContext = { requestId: null, ip: null, actorUserId: userId };
+  await writeAudit(db, context, {
+    action: 'auth.session_expired',
+    entityType: 'session',
+    entityId: sessionId,
+    after: { why },
+  });
 }
 
 /** Revokes one of the user's own sessions. Returns false if it is not theirs or already gone. */
@@ -155,11 +227,13 @@ export type DeviceInfo = {
   lastSeenAt: Date;
 };
 
+/** The sessions of a user that are still alive under the policy: not revoked, not idle, not too old. */
 export async function listActiveSessions(
   db: Db | Tx,
   userId: string,
   now: Date,
 ): Promise<DeviceInfo[]> {
+  const policy = await sessionPolicy(db, now.getTime());
   const rows = await db
     .select({
       id: sessions.id,
@@ -167,14 +241,15 @@ export async function listActiveSessions(
       ip: sessions.ip,
       createdAt: sessions.createdAt,
       lastSeenAt: sessions.lastSeenAt,
-      expiresAt: sessions.expiresAt,
     })
     .from(sessions)
     .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
     .orderBy(desc(sessions.lastSeenAt));
-  return rows
-    .filter((r) => r.expiresAt.getTime() > now.getTime())
-    .map(({ expiresAt: _expiresAt, ...device }) => device);
+  return rows.filter(
+    (r) =>
+      r.createdAt.getTime() + policy.absoluteMs > now.getTime() &&
+      r.lastSeenAt.getTime() + policy.idleMs > now.getTime(),
+  );
 }
 
 /** Cookie helpers. The token lives only in this httpOnly cookie. */
@@ -187,9 +262,12 @@ export function readSessionToken(cookieHeader: string | null): string | null {
   return null;
 }
 
+/**
+ * A SESSION cookie: no Max-Age and no Expires, so closing the browser drops it. The server enforces
+ * the idle and absolute limits on its own, so a browser that keeps the cookie changes nothing.
+ */
 export function sessionCookie(token: string, secure: boolean): string {
-  const maxAge = Math.floor(SESSION_IDLE_MS / 1000);
-  return `${SESSION_COOKIE}=${token}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
 }
 
 export function clearedSessionCookie(secure: boolean): string {

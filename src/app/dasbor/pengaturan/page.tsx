@@ -6,6 +6,6 @@ import { requireUser } from '@/server/auth/current-user';
 export const metadata: Metadata = { title: t.dash.settings.title };
 
 export default async function Page() {
-  await requireUser(['MANAGER']);
-  return <SettingsScreen />;
+  const user = await requireUser(['MANAGER']);
+  return <SettingsScreen isSuperadmin={user.role === 'SUPERADMIN'} />;
 }

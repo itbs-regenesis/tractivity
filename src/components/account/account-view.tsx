@@ -1,9 +1,8 @@
 import { BookOpen, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { DevicesList } from '@/components/account/devices-list';
+import { PasskeyCard } from '@/components/account/passkey-card';
 import { SignOutButton } from '@/components/account/sign-out-button';
-import { TrustedDevicesList } from '@/components/account/trusted-devices-list';
-import { TwoFactorCard } from '@/components/account/two-factor-card';
 import { ChangePasswordForm } from '@/components/auth/change-password-form';
 import { PageHeader } from '@/components/layout/page-header';
 import { NotificationCard } from '@/components/notifications/notification-card';
@@ -54,28 +53,15 @@ export function AccountView({ user }: { user: SessionUser }) {
 
       <NotificationCard staff={isStaffRole(user.role)} />
 
-      {isStaffRole(user.role) ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.twoFactor.status}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <TwoFactorCard username={user.username} />
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {isStaffRole(user.role) ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.trusted.title}</CardTitle>
-            <p className="text-sm text-muted-foreground">{t.trusted.hint}</p>
-          </CardHeader>
-          <CardContent>
-            <TrustedDevicesList />
-          </CardContent>
-        </Card>
-      ) : null}
+      <Card>
+        <CardHeader>
+          <CardTitle>{t.passkey.title}</CardTitle>
+          <p className="text-sm text-muted-foreground">{t.passkey.hint}</p>
+        </CardHeader>
+        <CardContent>
+          <PasskeyCard />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

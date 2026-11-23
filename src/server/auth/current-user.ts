@@ -30,7 +30,6 @@ export const homeFor = (role: UserRole): string => (role === 'BA' ? '/ba' : '/da
 /** Where a user who has not finished account setup must go first, or null. */
 export function setupStepFor(user: SessionUser): string | null {
   if (user.mustChangePassword) return '/ganti-sandi';
-  if (user.needsTotpSetup) return '/aktifkan-2fa';
   return null;
 }
 

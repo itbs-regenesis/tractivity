@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy, Plus, TriangleAlert } from 'lucide-react';
+import { Check, Copy, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useConfirm } from '@/components/feedback/feedback-provider';
 import { PageHeader } from '@/components/layout/page-header';
@@ -109,7 +109,6 @@ function CredentialBox({
 type Edit =
   | { kind: 'form'; user: UserDto | null }
   | { kind: 'reset'; user: UserDto }
-  | { kind: 'reset2fa'; user: UserDto }
   | { kind: 'setpw'; user: UserDto };
 
 /** The roles an account of each role may hand out: a Superadmin only by a Superadmin (D125). */
@@ -381,24 +380,6 @@ export function UsersScreen({
                 cell: (u) => u.regionName ?? '-',
               },
               {
-                key: '2fa',
-                header: t.dash.users.twoFactor,
-                cell: (u) =>
-                  u.role === 'BA' ? (
-                    '-'
-                  ) : u.totpEnabled ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
-                      <Check className="size-3" aria-hidden="true" />
-                      {t.dash.users.twoFactorOn}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">
-                      <TriangleAlert className="size-3" aria-hidden="true" />
-                      {t.dash.users.twoFactorOff}
-                    </span>
-                  ),
-              },
-              {
                 key: 'login',
                 header: t.dash.users.lastLogin,
                 sortValue: (u) => u.lastLoginAt ?? '',
@@ -436,14 +417,6 @@ export function UsersScreen({
                             {
                               label: t.admin.system.password.action,
                               onSelect: () => setEdit({ kind: 'setpw', user: u }),
-                            },
-                          ]
-                        : []),
-                      ...(isManager && u.role !== 'BA'
-                        ? [
-                            {
-                              label: t.dash.users.resetTwoFactor,
-                              onSelect: () => setEdit({ kind: 'reset2fa', user: u }),
                             },
                           ]
                         : []),
@@ -571,21 +544,14 @@ export function UsersScreen({
         </Dialog>
       ) : null}
 
-      {edit?.kind === 'reset' || edit?.kind === 'reset2fa' ? (
+      {edit?.kind === 'reset' ? (
         <Dialog open onOpenChange={(open) => !open && setEdit(null)}>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {fill(
-                  edit.kind === 'reset'
-                    ? t.dash.users.resetTitle
-                    : t.dash.users.resetTwoFactorTitle,
-                  { name: edit.user.fullName },
-                )}
+                {fill(t.dash.users.resetTitle, { name: edit.user.fullName })}
               </DialogTitle>
-              <DialogDescription>
-                {edit.kind === 'reset' ? t.dash.users.resetHint : t.dash.users.resetTwoFactorHint}
-              </DialogDescription>
+              <DialogDescription>{t.dash.users.resetHint}</DialogDescription>
             </DialogHeader>
             {error ? (
               <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
@@ -601,20 +567,15 @@ export function UsersScreen({
                 disabled={busy}
                 onClick={() =>
                   void run(async () => {
-                    if (edit.kind === 'reset')
-                      setCredential(
-                        await api<CredentialDto>('POST', `/users/${edit.user.id}/reset-password`),
-                      );
-                    else {
-                      await api('POST', `/users/${edit.user.id}/reset-2fa`);
-                      setNotice(t.dash.users.saved);
-                    }
+                    setCredential(
+                      await api<CredentialDto>('POST', `/users/${edit.user.id}/reset-password`),
+                    );
                     setEdit(null);
                     list.reload();
                   })
                 }
               >
-                {edit.kind === 'reset' ? t.dash.users.resetPassword : t.dash.users.resetTwoFactor}
+                {t.dash.users.resetPassword}
               </Button>
             </DialogFooter>
           </DialogContent>

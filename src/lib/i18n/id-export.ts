@@ -96,7 +96,6 @@ export const idExport = {
     phone: 'Telepon',
     role: 'Peran',
     active: 'Aktif',
-    twoFactor: 'Verifikasi 2 langkah aktif',
     lastLogin: 'Login terakhir (WIB)',
     createdAt: 'Dibuat (WIB)',
     // outlets and products

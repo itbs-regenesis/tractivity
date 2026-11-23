@@ -6,7 +6,7 @@
 // They are for development only: never load them on the production server.
 import postgres from 'postgres';
 import { createDb } from '../src/server/db/client';
-import { DUMMY_PASSWORD, DUMMY_TOTP_SECRET, seedDummy } from '../src/server/seed/dummy';
+import { DUMMY_PASSWORD, seedDummy } from '../src/server/seed/dummy';
 import { purgeDummy } from '../src/server/seed/purge';
 
 const url = process.env.DATABASE_URL;
@@ -58,7 +58,7 @@ try {
   const summary = await seedDummy(createDb(sql), { days });
   process.stdout.write(`seed:dummy: ${JSON.stringify(summary)}\n`);
   process.stdout.write(
-    `Accounts: manager1, manager2, spv1, ba01 to ba10. Password: ${DUMMY_PASSWORD}\nTwo factor secret for manager and spv accounts: ${DUMMY_TOTP_SECRET}\n`,
+    `Accounts: manager1, manager2, spv1, ba01 to ba10. Password: ${DUMMY_PASSWORD}\n`,
   );
 } finally {
   await sql.end({ timeout: 5 });

@@ -10,7 +10,7 @@ import { ErrorState } from '@/components/states/error-state';
 import { FormSkeleton } from '@/components/states/skeletons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { SETTING_SPECS, type SettingKey } from '@/domain/settings';
+import { SETTING_SPECS, type SettingKey, SUPERADMIN_ONLY_SETTINGS } from '@/domain/settings';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { SettingsDto } from '@/lib/api-schemas';
@@ -22,7 +22,7 @@ const GROUPS: Array<{ key: keyof typeof t.dash.settings.groups; keys: SettingKey
   { key: 'status', keys: ['status_red_below', 'status_green_from'] },
   { key: 'limits', keys: ['max_stock_qty', 'max_sale_item_qty', 'cancel_window_minutes'] },
   { key: 'stock', keys: ['low_stock_units', 'stock_visit_stale_days'] },
-  { key: 'security', keys: ['trusted_device_days'] },
+  { key: 'security', keys: ['session_idle_minutes', 'session_absolute_hours'] },
   { key: 'guardian', keys: ['guardian_match_margin'] },
   {
     key: 'anomalies',
@@ -37,7 +37,19 @@ const GROUPS: Array<{ key: keyof typeof t.dash.settings.groups; keys: SettingKey
   },
 ];
 
-function Form({ initial, onSaved }: { initial: SettingsDto; onSaved: (s: SettingsDto) => void }) {
+function Form({
+  initial,
+  onSaved,
+  isSuperadmin,
+}: {
+  initial: SettingsDto;
+  onSaved: (s: SettingsDto) => void;
+  isSuperadmin: boolean;
+}) {
+  // the session limits are the Superadmin's alone: a Manager does not see them
+  const groups = GROUPS.filter(
+    (group) => isSuperadmin || !group.keys.some((key) => SUPERADMIN_ONLY_SETTINGS.includes(key)),
+  );
   const [values, setValues] = useState<Record<string, string>>(
     Object.fromEntries(Object.entries(initial).map(([k, v]) => [k, String(v)])),
   );
@@ -86,7 +98,7 @@ function Form({ initial, onSaved }: { initial: SettingsDto; onSaved: (s: Setting
 
   return (
     <form onSubmit={submit} className="grid max-w-3xl gap-6">
-      {GROUPS.map((group) => (
+      {groups.map((group) => (
         <Section
           key={group.key}
           id={`${baseId}-${group.key}`}
@@ -150,7 +162,11 @@ function Form({ initial, onSaved }: { initial: SettingsDto; onSaved: (s: Setting
             if (!ok) return;
             setValues(
               Object.fromEntries(
-                Object.entries(SETTING_SPECS).map(([k, s]) => [k, String(s.default)]),
+                Object.entries(SETTING_SPECS).map(([k, s]) =>
+                  !isSuperadmin && SUPERADMIN_ONLY_SETTINGS.includes(k as SettingKey)
+                    ? [k, String(initial[k])]
+                    : [k, String(s.default)],
+                ),
               ),
             );
           }}
@@ -162,7 +178,7 @@ function Form({ initial, onSaved }: { initial: SettingsDto; onSaved: (s: Setting
   );
 }
 
-export function SettingsScreen() {
+export function SettingsScreen({ isSuperadmin }: { isSuperadmin: boolean }) {
   const settings = useAsync(() => api<SettingsDto>('GET', '/settings'), []);
   const [version, setVersion] = useState(0);
   return (
@@ -176,6 +192,7 @@ export function SettingsScreen() {
         <Form
           key={version}
           initial={settings.data}
+          isSuperadmin={isSuperadmin}
           onSaved={() => {
             setVersion((v) => v + 1);
             settings.reload();

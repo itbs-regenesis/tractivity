@@ -24,7 +24,6 @@ export function handoverText(input: HandoverInput): string {
     '',
     ba ? t.handover.changeBa : t.handover.changeStaff,
   ];
-  if (!ba) lines.push(t.handover.twoFactor);
   return lines.join('\n');
 }
 

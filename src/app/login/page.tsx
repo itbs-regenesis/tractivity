@@ -8,16 +8,27 @@ import { getTheme } from '@/server/theme';
 
 export const metadata: Metadata = { title: t.auth.loginTitle };
 
-export default async function LoginPage() {
+/** Why the person was sent here, from the `alasan` query value the idle guard adds. */
+const NOTICES: Record<string, string> = {
+  idle: t.session.endedIdle,
+  absolute: t.session.endedAbsolute,
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ alasan?: string }>;
+}) {
   const user = await getCurrentUser().catch((error: unknown) => {
     if (isDatabaseDown(error)) redirect('/gangguan');
     throw error;
   });
   if (user) redirect(setupStepFor(user) ?? homeFor(user.role));
 
+  const { alasan } = await searchParams;
   return (
     <AuthShell theme={await getTheme()} title={t.auth.loginTitle}>
-      <LoginForm />
+      <LoginForm notice={alasan ? (NOTICES[alasan] ?? null) : null} />
     </AuthShell>
   );
 }

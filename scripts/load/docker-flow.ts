@@ -1,11 +1,12 @@
 // A whole working day through the PRODUCTION Docker stack, over HTTP only, the way the apps do it:
-// the first Manager signs in, changes the password, switches on 2FA; makes a region, an outlet and a
+// the first Manager signs in, changes the password, makes a region, an outlet and a
 // DA; the DA opens the day, sells, closes it; the Manager reads the dashboard, downloads the sales
 // log and finds everything in the audit log. Run it against a stack started with
 //   docker compose --env-file .env.docker-test -f docker/compose.yml up -d --build
 // (see docs/TESTING.md). It prints one PASS or FAIL line per step.
 //   pnpm tsx scripts/load/docker-flow.ts http://127.0.0.1:3000 <first-manager-username> <temporary-password>
-import { totpAt } from '../../src/server/auth/totp';
+
+export {};
 
 const [base = 'http://127.0.0.1:3000', username = 'budi', temporary = ''] = process.argv.slice(2);
 const NEW_PASSWORD = 'Kopi-Hangat-Docker-2026';
@@ -72,34 +73,7 @@ async function main() {
     changed.status === 200 && Boolean(changed.cookie),
     'password changed, a new session is handed out',
   );
-  let manager = changed.cookie as string;
-
-  const setup = await call('POST', '/auth/2fa/setup', { cookie: manager });
-  check(
-    setup.status === 200 && Boolean(setup.body.secret),
-    'two factor: the key and the QR code are made',
-  );
-  const confirm = await call('POST', '/auth/2fa/confirm', {
-    cookie: manager,
-    body: { code: totpAt(setup.body.secret, Date.now()) },
-  });
-  check(
-    confirm.status === 200 && confirm.body.recoveryCodes.length === 8,
-    'two factor on, eight recovery codes',
-  );
-  const secret = setup.body.secret as string;
-
-  // sign in again the way a person does: password, then the code
-  const again = await call('POST', '/auth/login', { body: { username, password: NEW_PASSWORD } });
-  check(
-    again.status === 401 && again.body.code === 'TOTP_REQUIRED',
-    'sign in now asks for the code',
-  );
-  const withCode = await call('POST', '/auth/login', {
-    body: { username, password: NEW_PASSWORD, code: totpAt(secret, Date.now() + 30_000) },
-  });
-  check(withCode.status === 200, 'sign in with password and code');
-  manager = withCode.cookie as string;
+  const manager = changed.cookie as string;
 
   // ---- master data and a DA --------------------------------------------------------------------
   const region = await call('POST', '/regions', {
@@ -210,7 +184,6 @@ async function main() {
   const actions = new Set(audit.body.items.map((a: { action: string }) => a.action));
   for (const wanted of [
     'auth.password_changed',
-    'auth.totp_enabled',
     'region.created',
     'user.created',
     'shift.opened',

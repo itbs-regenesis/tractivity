@@ -7,9 +7,9 @@ import { checkPassword } from '@/domain/password';
 import type { LoginActivityDto, SessionRowDto, SystemInfoDto } from '@/lib/api-schemas-store';
 import { type RequestContext, writeAudit } from '../audit/audit';
 import { LOCKOUT_WINDOW_MS, USER_FAILURE_LIMIT } from '../auth/login';
+import { revokeAllPasskeys } from '../auth/passkeys';
 import { hashPassword } from '../auth/passwords';
 import { revokeAllSessions } from '../auth/sessions';
-import { revokeAllTrustedDevices } from '../auth/trusted-devices';
 import { getConfig } from '../config';
 import type { Db } from '../db/client';
 import { readExpectedMigrations } from '../db/migration-status';
@@ -212,7 +212,7 @@ export async function setUserPassword(
       .set({ passwordHash, mustChangePassword: true, updatedAt: now })
       .where(eq(users.id, targetId));
     await revokeAllSessions(tx, targetId, now);
-    await revokeAllTrustedDevices(tx, context, { userId: targetId, reason: 'password_set', now });
+    await revokeAllPasskeys(tx, context, targetId, 'password_set', now);
     await writeAudit(tx, context, {
       action: 'user.password_set',
       entityType: 'user',

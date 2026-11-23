@@ -4,6 +4,7 @@
  * almost nothing to the page weight.
  */
 import { beginActivity } from './activity';
+import { BACKGROUND_HEADER } from './background';
 import { startCooldown } from './cooldown';
 
 export class ApiError extends Error {
@@ -42,7 +43,12 @@ function announceSessionEnd(status: number, code: string | undefined): void {
 export async function api<T>(
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
-  options: { body?: unknown; query?: Query } = {},
+  options: {
+    body?: unknown;
+    query?: Query;
+    /** The page does this by itself (the sync of the offline queue): it never keeps a session alive. */
+    background?: boolean;
+  } = {},
 ): Promise<T> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(options.query ?? {})) {
@@ -59,6 +65,7 @@ export async function api<T>(
       credentials: 'same-origin',
       headers: {
         'x-requested-with': 'tractivity',
+        ...(options.background && { [BACKGROUND_HEADER]: '1' }),
         ...(options.body !== undefined && { 'content-type': 'application/json' }),
       },
       ...(options.body !== undefined && { body: JSON.stringify(options.body) }),

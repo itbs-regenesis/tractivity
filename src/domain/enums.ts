@@ -7,8 +7,6 @@
 export const USER_ROLES = ['SUPERADMIN', 'MANAGER', 'SPV', 'BA'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
-/** Roles that must use TOTP two factor authentication. */
-export const TWO_FACTOR_ROLES: readonly UserRole[] = ['SUPERADMIN', 'MANAGER', 'SPV'];
 export const isStaffRole = (role: UserRole): boolean => role !== 'BA';
 
 /**

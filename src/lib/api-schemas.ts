@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import { PRODUCT_CHANNELS, USER_ROLES } from '@/domain/enums';
+import { isValidUsername } from '@/domain/username';
 
 export const iso = () => z.iso.datetime();
 export const uuid = () => z.uuid();
@@ -50,8 +51,6 @@ export const okDto = z.object({ ok: z.literal(true) });
 export const loginBody = z.object({
   username: z.string().trim().min(1).max(254),
   password: z.string().min(1).max(128),
-  code: z.string().trim().max(32).optional(),
-  rememberDevice: z.boolean().optional(),
 });
 export const changePasswordBody = z.object({
   currentPassword: z.string().min(1).max(128),
@@ -64,8 +63,6 @@ export const meDto = z.object({
   fullName: z.string(),
   role: z.enum(USER_ROLES),
   mustChangePassword: z.boolean(),
-  totpEnabled: z.boolean(),
-  needsTotpSetup: z.boolean(),
 });
 export type MeDto = z.infer<typeof meDto>;
 
@@ -79,35 +76,12 @@ export const sessionDto = z.object({
 });
 export type SessionDto = z.infer<typeof sessionDto>;
 
-export const trustedDeviceDto = z.object({
-  id: uuid(),
-  userAgent: z.string().nullable(),
-  createdAt: iso(),
-  lastUsedAt: iso(),
-  expiresAt: iso(),
-  current: z.boolean(),
-});
-export type TrustedDeviceDto = z.infer<typeof trustedDeviceDto>;
-
-export const totpSetupDto = z.object({
-  secret: z.string(),
-  uri: z.string(),
-  modules: z.array(z.array(z.boolean())),
-});
-export type TotpSetupDto = z.infer<typeof totpSetupDto>;
-export const totpCodeBody = z.object({ code: z.string().trim().min(6).max(12) });
-export const recoveryCodesDto = z.object({ recoveryCodes: z.array(z.string()) });
-export const totpStatusDto = z.object({
-  enabled: z.boolean(),
-  recoveryCodesLeft: z.number().int(),
-});
-
 // ---- users
 const username = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z0-9._-]{3,32}$/);
+  .refine(isValidUsername, { message: 'bad_username' });
 const email = z.string().trim().toLowerCase().email().max(254);
 
 export const userDto = z.object({
@@ -119,7 +93,6 @@ export const userDto = z.object({
   role: z.enum(USER_ROLES),
   isActive: z.boolean(),
   mustChangePassword: z.boolean(),
-  totpEnabled: z.boolean(),
   regionId: uuid().nullable(),
   regionName: z.string().nullable(),
   lastLoginAt: iso().nullable(),

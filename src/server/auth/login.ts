@@ -1,16 +1,12 @@
-import { and, desc, eq, gt, isNull, lt, max, or } from 'drizzle-orm';
-import { isStaffRole, type UserRole } from '@/domain/enums';
+import { and, desc, eq, gt, lt, max } from 'drizzle-orm';
+import type { UserRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import { type RequestContext, writeAudit } from '../audit/audit';
 import type { Db } from '../db/client';
 import { newId } from '../db/ids';
-import { loginAttempts, recoveryCodes, users } from '../db/schema';
-import { getSettings } from '../services/settings';
+import { loginAttempts, users } from '../db/schema';
 import { dummyHash, verifyPassword } from './passwords';
-import { open } from './secrets';
 import { createSession, type SessionUser } from './sessions';
-import { hashRecoveryCode, verifyTotp } from './totp';
-import { checkTrustedDevice, trustDevice } from './trusted-devices';
 
 /** A failure counts for this long. */
 export const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
@@ -107,15 +103,9 @@ async function ipLockedForSeconds(db: Db, ip: string, now: Date): Promise<number
 }
 
 export type LoginInput = {
-  /** Username or email, as typed. */
+  /** Username (or the email of the account), as typed. Case and surrounding blanks do not matter. */
   username: string;
   password: string;
-  /** One time code from the authenticator app, or a recovery code. Needed for Manager and SPV. */
-  code?: string | undefined;
-  /** Remember this browser so the next sign in skips the code. Only honoured after a TOTP code. */
-  rememberDevice?: boolean | undefined;
-  /** The token from the trusted device cookie, if the browser sent one. */
-  deviceToken?: string | null | undefined;
   ip: string | null;
   userAgent: string | null;
   now: Date;
@@ -125,25 +115,17 @@ export type LoginResult = {
   user: SessionUser;
   token: string;
   sessionId: string;
-  /** Set when this browser was just remembered: the cookie value and for how many days. */
-  trustedDevice?: { token: string; days: number };
 };
 
-/** A six digit code is a TOTP code; anything else is tried as a recovery code. */
-const looksLikeTotp = (code: string): boolean => /^\d{6}$/.test(code.replace(/\s/g, ''));
-
 /**
- * Signs a user in. Wrong username, wrong password and an inactive account all give the same
- * INVALID_CREDENTIALS, and cost the same time (a dummy hash is verified when there is no user).
- * Attempts are recorded outside any transaction so a failure is kept even though it throws.
+ * Signs a user in with a username and a password (R3.1: the second factor was removed, so the
+ * password is the only secret; the passkey path in `passkeys.ts` is the optional alternative).
  *
- * Manager and SPV accounts with two factor on must also give a code: without one the call fails
- * with TOTP_REQUIRED after the password was right (no failure is counted), a wrong code counts as
- * a failed attempt like a wrong password.
- *
- * A browser remembered earlier (trusted device cookie, valid for THIS user, feature on) skips the
- * code. The password is always checked. A device is remembered only when the person asks for it
- * and gave a real TOTP code (a recovery code means the phone may be lost, so it never does).
+ * Wrong username, wrong password and an inactive account all give the same INVALID_CREDENTIALS and
+ * cost the same time (a dummy hash is verified when there is no user), so nothing tells whether a
+ * username exists. Attempts are recorded outside any transaction so a failure is kept even though
+ * it throws. Failures lock the username (and, across many usernames, the address); the moment a
+ * streak reaches the limit an audit entry says so.
  */
 export async function login(
   db: Db,
@@ -165,10 +147,12 @@ export async function login(
     throw new AppError('ACCOUNT_LOCKED', { retryAfterSeconds: wait });
   }
 
-  const [user] = await db
-    .select()
-    .from(users)
-    .where(or(eq(users.username, identifier), eq(users.email, identifier)));
+  // the username is the sign in name; the email of an account is only a fallback
+  const [byName] = await db.select().from(users).where(eq(users.username, identifier));
+  const [byEmail] = byName
+    ? [undefined]
+    : await db.select().from(users).where(eq(users.email, identifier));
+  const user = byName ?? byEmail;
   const usable = user?.isActive === true;
   const ok = await verifyPassword(usable ? user.passwordHash : await dummyHash(), input.password);
 
@@ -193,87 +177,24 @@ export async function login(
         after: { username: identifier },
       },
     );
+    // the failure that completes a streak is written down once, so a guessing run is easy to find
+    const streakWait = await lockedForSeconds(db, 'username', identifier, USER_FAILURE_LIMIT, now);
+    if (streakWait > 0) {
+      await writeAudit(
+        db,
+        { ...context, actorUserId: null },
+        {
+          action: 'auth.login_streak',
+          entityType: 'user',
+          entityId: user?.id ?? null,
+          after: { username: identifier, failures: USER_FAILURE_LIMIT },
+        },
+      );
+    }
     throw new AppError('INVALID_CREDENTIALS');
   }
 
   const role = user.role as UserRole;
-  let remember: { token: string; days: number } | undefined;
-  if (isStaffRole(role) && user.totpEnabledAt !== null && user.totpSecretEnc !== null) {
-    const code = input.code?.trim() ?? '';
-    const { trusted_device_days: deviceDays } = await getSettings(db);
-    const trusted =
-      code === '' &&
-      (await checkTrustedDevice(db, {
-        userId: user.id,
-        token: input.deviceToken ?? null,
-        days: deviceDays,
-        now,
-      }));
-    if (code === '' && !trusted) {
-      throw new AppError('TOTP_REQUIRED', { trustedDeviceDays: deviceDays });
-    }
-
-    if (!trusted) {
-      let accepted = false;
-      let viaTotp = false;
-      if (looksLikeTotp(code)) {
-        const verdict = verifyTotp(
-          open(user.totpSecretEnc),
-          code,
-          now.getTime(),
-          user.totpLastStep,
-        );
-        if (verdict.ok) {
-          accepted = true;
-          viaTotp = true;
-          await db.update(users).set({ totpLastStep: verdict.step }).where(eq(users.id, user.id));
-        }
-      } else {
-        const used = await db
-          .update(recoveryCodes)
-          .set({ usedAt: now })
-          .where(
-            and(
-              eq(recoveryCodes.userId, user.id),
-              eq(recoveryCodes.codeHash, hashRecoveryCode(code)),
-              isNull(recoveryCodes.usedAt),
-            ),
-          )
-          .returning({ id: recoveryCodes.id });
-        if (used.length > 0) {
-          accepted = true;
-          await writeAudit(
-            db,
-            { ...context, actorUserId: user.id },
-            { action: 'auth.recovery_code_used', entityType: 'user', entityId: user.id },
-          );
-        }
-      }
-      if (!accepted) {
-        await record(false);
-        await writeAudit(
-          db,
-          { ...context, actorUserId: null },
-          {
-            action: 'auth.totp_failed',
-            entityType: 'user',
-            entityId: user.id,
-            after: { username: identifier },
-          },
-        );
-        throw new AppError('TOTP_INVALID');
-      }
-      if (viaTotp && input.rememberDevice === true && deviceDays > 0) {
-        const device = await trustDevice(
-          db,
-          { ...context, actorUserId: user.id },
-          { userId: user.id, userAgent: input.userAgent, days: deviceDays, now },
-        );
-        remember = { token: device.token, days: deviceDays };
-      }
-    }
-  }
-
   await record(true);
   const session = await createSession(db, {
     userId: user.id,
@@ -295,15 +216,12 @@ export async function login(
   return {
     token: session.token,
     sessionId: session.sessionId,
-    ...(remember && { trustedDevice: remember }),
     user: {
       id: user.id,
       username: user.username,
       fullName: user.fullName,
       role,
       mustChangePassword: user.mustChangePassword,
-      totpEnabled: user.totpEnabledAt !== null,
-      needsTotpSetup: isStaffRole(role) && user.totpEnabledAt === null,
     },
   };
 }

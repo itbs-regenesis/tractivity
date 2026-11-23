@@ -1,7 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import type { APIRequestContext, BrowserContext, Page, TestInfo } from '@playwright/test';
-import { totpAt } from '../../src/server/auth/totp';
-import { DUMMY_TOTP_SECRET } from '../../src/server/seed/dummy';
 import { type AccountKey, accountsFor, projectOf } from './accounts';
 import { ORIGIN } from './env';
 
@@ -24,10 +22,6 @@ export async function startAs(page: Page, testInfo: TestInfo, key: AccountKey): 
   await signInAs(page.context(), username);
   return username;
 }
-
-/** The six digit code the authenticator app would show right now for the demo staff accounts. */
-export const currentCode = (stepsAhead = 0): string =>
-  totpAt(DUMMY_TOTP_SECRET, Date.now() + stepsAhead * 30_000);
 
 const writeHeaders = { origin: ORIGIN, 'x-requested-with': 'tractivity' };
 

@@ -1,14 +1,17 @@
 import { eq } from 'drizzle-orm';
+import type { UserRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import {
   type EffectiveSettings,
   effectiveSettings,
   SETTING_KEYS,
   type SettingKey,
+  SUPERADMIN_ONLY_SETTINGS,
   settingProblem,
   thresholdsProblem,
 } from '@/domain/settings';
 import { type RequestContext, writeAudit } from '../audit/audit';
+import { resetSessionPolicyCache } from '../auth/sessions';
 import type { Db, Tx } from '../db/client';
 import { appSettings } from '../db/schema';
 
@@ -25,6 +28,7 @@ export async function updateSettings(
   db: Db,
   context: RequestContext,
   patch: Partial<Record<SettingKey, number | string>>,
+  actorRole: UserRole,
 ): Promise<EffectiveSettings> {
   const unknown = Object.keys(patch).filter((key) => !(SETTING_KEYS as string[]).includes(key));
   if (unknown.length > 0) {
@@ -40,6 +44,12 @@ export async function updateSettings(
   }
   return db.transaction(async (tx) => {
     const before = await getSettings(tx);
+    // how long anyone stays signed in is the Superadmin's decision alone: a Manager may send the
+    // whole form, but changing one of these values is refused
+    const restrictedChange = entries.some(
+      ([key, value]) => SUPERADMIN_ONLY_SETTINGS.includes(key) && before[key] !== value,
+    );
+    if (restrictedChange && actorRole !== 'SUPERADMIN') throw new AppError('FORBIDDEN');
     const after = { ...before, ...Object.fromEntries(entries) } as EffectiveSettings;
     const crossed = thresholdsProblem(after);
     if (crossed) {
@@ -64,6 +74,7 @@ export async function updateSettings(
         after: { value },
       });
     }
+    resetSessionPolicyCache();
     return after;
   });
 }

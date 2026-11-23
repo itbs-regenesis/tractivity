@@ -45,14 +45,10 @@ export function accountsFor(project: Project) {
     /** The administrator: everything a Manager does, plus the system pages and any password. */
     superadmin: `e2e-super-${project}`,
     spv: `e2e-spv-${project}`,
-    /** Sign in with a code from the authenticator, typed into the real form. */
+    /** Signs in with the username and password, typed into the real form. */
     managerLogin: `e2e-mgr-login-${project}`,
-    /** Remembers a browser so the next sign in skips the code. */
-    managerTrust: `e2e-mgr-trust-${project}`,
     /** Gets a new temporary password, to try the hand over text. */
     baHandover: `e2e-ba-handover-${project}`,
-    /** A supervisor who has not switched on two factor yet. */
-    spvNew: `e2e-spv-new-${project}`,
   };
 }
 export type AccountKey = keyof ReturnType<typeof accountsFor>;

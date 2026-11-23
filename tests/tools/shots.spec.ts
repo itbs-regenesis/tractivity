@@ -27,7 +27,6 @@ type Shot = { name: string; account: string; path: string; prepare?: 'count' | '
 const SHOTS: Shot[] = [
   { name: 'masuk', account: '', path: '/login' },
   { name: 'ganti-sandi', account: a.baForced, path: '/ganti-sandi' },
-  { name: 'aktifkan-2fa', account: a.spvNew, path: '/aktifkan-2fa' },
   { name: 'ba-hari-ini', account: a.baView, path: '/ba', prepare: 'day' },
   { name: 'ba-stok-awal', account: a.baCount, path: '/ba/mulai', prepare: 'count' },
   { name: 'ba-jual', account: a.baView, path: '/ba/jual', prepare: 'day' },

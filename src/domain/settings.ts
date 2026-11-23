@@ -34,8 +34,10 @@ export const SETTING_SPECS = {
   hours_end: { kind: 'clock', default: '22:00' },
   /** How far the best Guardian product match must lead the second best to be taken without asking. */
   guardian_match_margin: { kind: 'number', min: 0.01, max: 0.3, default: 0.05 },
-  /** A Manager or SPV can ask to skip the two factor code on a browser for this many days. 0 = never. */
-  trusted_device_days: { kind: 'int', min: 0, max: 90, default: 14 },
+  /** A session with no activity for this many minutes is over (R3.4). Superadmin only. */
+  session_idle_minutes: { kind: 'int', min: 5, max: 60, default: 20 },
+  /** A session is over this many hours after sign in, whatever the activity (R3.4). Superadmin only. */
+  session_absolute_hours: { kind: 'int', min: 1, max: 72, default: 12 },
   /** A shelf count at or below this many units is low stock (SPV stock visits). */
   low_stock_units: { kind: 'int', min: 0, max: 999, default: 3 },
   /** A shop that no supervisor counted for this many days is shown as not checked lately. */
@@ -45,6 +47,12 @@ export const SETTING_SPECS = {
 } as const satisfies Record<string, SettingSpec>;
 
 export type SettingKey = keyof typeof SETTING_SPECS;
+
+/** Settings only the Superadmin may change: they decide how long anyone stays signed in. */
+export const SUPERADMIN_ONLY_SETTINGS: readonly SettingKey[] = [
+  'session_idle_minutes',
+  'session_absolute_hours',
+];
 export const SETTING_KEYS = Object.keys(SETTING_SPECS) as SettingKey[];
 
 export type EffectiveSettings = {

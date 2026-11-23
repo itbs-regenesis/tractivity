@@ -5,6 +5,7 @@ export * from './identity';
 export * from './kpi';
 export * from './notifications';
 export * from './org';
+export * from './passkeys';
 export * from './platform';
 export * from './store';
 export * from './verification';

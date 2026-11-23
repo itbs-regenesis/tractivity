@@ -84,19 +84,26 @@ const storageFor = (userId: string): OutboxStorage => ({
 const sender: Sender = async (item, shiftId) => {
   switch (item.kind) {
     case 'open': {
-      const shift = await api<ShiftDto>('POST', '/shifts/open', { body: item.payload });
+      const shift = await api<ShiftDto>('POST', '/shifts/open', {
+        body: item.payload,
+        background: true,
+      });
       return { shiftId: shift.id };
     }
     case 'sale': {
-      const sale = await api<{ id: string }>('POST', '/sales', { body: item.payload });
+      const sale = await api<{ id: string }>('POST', '/sales', {
+        body: item.payload,
+        background: true,
+      });
       return { saleId: sale.id };
     }
     case 'traffic':
-      await api('POST', '/traffic', { body: item.payload });
+      await api('POST', '/traffic', { body: item.payload, background: true });
       return {};
     case 'close':
       await api('POST', '/shifts/close', {
         body: { shiftId, clientTime: item.payload.clientTime, counts: item.payload.counts },
+        background: true,
       });
       return {};
   }

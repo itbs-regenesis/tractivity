@@ -103,7 +103,9 @@ describe('session tokens and cookies', () => {
     expect(secure).toMatch(/HttpOnly/);
     expect(secure).toMatch(/SameSite=Lax/);
     expect(secure).toMatch(/Secure/);
-    expect(secure).toMatch(/Max-Age=2592000/); // 30 days
+    // a SESSION cookie: no Max-Age and no Expires, so closing the browser drops it (R3.4)
+    expect(secure).not.toMatch(/Max-Age/i);
+    expect(secure).not.toMatch(/Expires/i);
     expect(sessionCookie('tok', false)).not.toMatch(/Secure/);
     expect(clearedSessionCookie(true)).toMatch(/Max-Age=0/);
   });

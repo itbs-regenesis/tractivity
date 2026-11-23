@@ -19,18 +19,19 @@ import * as anomalies from '@/app/api/v1/anomalies/route';
 import * as anomaliesSummary from '@/app/api/v1/anomalies/summary/route';
 import * as attainment from '@/app/api/v1/attainment/route';
 import * as audit from '@/app/api/v1/audit/route';
-import * as auth2faConfirm from '@/app/api/v1/auth/2fa/confirm/route';
-import * as auth2faRecoveryCodes from '@/app/api/v1/auth/2fa/recovery-codes/route';
-import * as auth2fa from '@/app/api/v1/auth/2fa/route';
-import * as auth2faSetup from '@/app/api/v1/auth/2fa/setup/route';
+import * as authActivity from '@/app/api/v1/auth/activity/route';
 import * as authChangePassword from '@/app/api/v1/auth/change-password/route';
 import * as authLogin from '@/app/api/v1/auth/login/route';
 import * as authLogout from '@/app/api/v1/auth/logout/route';
 import * as authMe from '@/app/api/v1/auth/me/route';
+import * as authPasskeysId from '@/app/api/v1/auth/passkeys/[id]/route';
+import * as authPasskeysLoginOptions from '@/app/api/v1/auth/passkeys/login/options/route';
+import * as authPasskeysLogin from '@/app/api/v1/auth/passkeys/login/route';
+import * as authPasskeysRegisterOptions from '@/app/api/v1/auth/passkeys/register/options/route';
+import * as authPasskeysRegister from '@/app/api/v1/auth/passkeys/register/route';
+import * as authPasskeys from '@/app/api/v1/auth/passkeys/route';
 import * as authSessionsId from '@/app/api/v1/auth/sessions/[id]/route';
 import * as authSessions from '@/app/api/v1/auth/sessions/route';
-import * as authTrustedDevicesId from '@/app/api/v1/auth/trusted-devices/[id]/route';
-import * as authTrustedDevices from '@/app/api/v1/auth/trusted-devices/route';
 import * as classificationClassesCodeRulesRuleId from '@/app/api/v1/classification/classes/[code]/rules/[ruleId]/route';
 import * as classificationClassesCodeRules from '@/app/api/v1/classification/classes/[code]/rules/route';
 import * as classificationClasses from '@/app/api/v1/classification/classes/route';
@@ -112,8 +113,8 @@ import * as today from '@/app/api/v1/today/route';
 import * as trafficIdRevisions from '@/app/api/v1/traffic/[id]/revisions/route';
 import * as traffic from '@/app/api/v1/traffic/route';
 import * as trafficToday from '@/app/api/v1/traffic/today/route';
-import * as usersIdReset2fa from '@/app/api/v1/users/[id]/reset-2fa/route';
 import * as usersIdResetPassword from '@/app/api/v1/users/[id]/reset-password/route';
+import * as usersIdRevokePasskeys from '@/app/api/v1/users/[id]/revoke-passkeys/route';
 import * as usersId from '@/app/api/v1/users/[id]/route';
 import * as usersIdSetPassword from '@/app/api/v1/users/[id]/set-password/route';
 import * as usersImport from '@/app/api/v1/users/import/route';
@@ -143,18 +144,19 @@ const MODULES: Array<Record<string, unknown>> = [
   anomaliesSummary,
   attainment,
   audit,
-  auth2fa,
-  auth2faConfirm,
-  auth2faRecoveryCodes,
-  auth2faSetup,
+  authActivity,
   authChangePassword,
   authLogin,
   authLogout,
   authMe,
+  authPasskeys,
+  authPasskeysId,
+  authPasskeysLogin,
+  authPasskeysLoginOptions,
+  authPasskeysRegister,
+  authPasskeysRegisterOptions,
   authSessions,
   authSessionsId,
-  authTrustedDevices,
-  authTrustedDevicesId,
   classification,
   classificationClasses,
   classificationClassesCodeRules,
@@ -238,8 +240,8 @@ const MODULES: Array<Record<string, unknown>> = [
   trafficToday,
   users,
   usersId,
-  usersIdReset2fa,
   usersIdResetPassword,
+  usersIdRevokePasskeys,
   usersIdSetPassword,
   usersImport,
   visitPlan,

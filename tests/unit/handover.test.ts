@@ -19,10 +19,10 @@ describe('handover text', () => {
     expect(text).not.toContain('autentikator');
   });
 
-  it('adds the two factor step for a Manager or SPV, in the neutral form', () => {
+  it('has no two factor step for anyone, and speaks neutrally to staff', () => {
     for (const role of ['MANAGER', 'SPV'] as const) {
       const text = handoverText({ ...base, role });
-      expect(text).toContain('autentikator');
+      expect(text).not.toContain('autentikator');
       expect(text).not.toContain('kamu');
     }
   });

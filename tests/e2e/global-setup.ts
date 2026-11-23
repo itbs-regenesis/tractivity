@@ -2,13 +2,12 @@ import { readFileSync } from 'node:fs';
 import postgres from 'postgres';
 import type { UserRole } from '../../src/domain/enums';
 import { hashPassword } from '../../src/server/auth/passwords';
-import { sealWith } from '../../src/server/auth/secrets';
 import { createSession } from '../../src/server/auth/sessions';
 import { createDb, type Db } from '../../src/server/db/client';
 import { newId } from '../../src/server/db/ids';
 import { runMigrations } from '../../src/server/db/migrate';
 import { baRegions, outlets, regions, users } from '../../src/server/db/schema';
-import { DUMMY_TOTP_SECRET, seedDummy } from '../../src/server/seed/dummy';
+import { seedDummy } from '../../src/server/seed/dummy';
 import { accountsFor, E2E_PASSWORD, type Project } from './accounts';
 import {
   ADMIN_URL,
@@ -49,7 +48,6 @@ type Person = {
   username: string;
   role: UserRole;
   mustChangePassword?: boolean;
-  totp?: boolean;
 };
 
 async function createPerson(db: Db, hash: string, person: Person): Promise<string> {
@@ -62,8 +60,6 @@ async function createPerson(db: Db, hash: string, person: Person): Promise<strin
     passwordHash: hash,
     mustChangePassword: person.mustChangePassword ?? false,
     isActive: true,
-    totpSecretEnc: person.totp ? sealWith(E2E_APP_SECRET, DUMMY_TOTP_SECRET) : null,
-    totpEnabledAt: person.totp ? new Date() : null,
     isDummy: true,
   });
   if (person.role === 'BA') {
@@ -121,19 +117,17 @@ export default async function globalSetup(): Promise<void> {
         { username: a.baField, role: 'BA' },
         { username: a.baShift, role: 'BA' },
         { username: a.baTags, role: 'BA' },
-        { username: a.manager, role: 'MANAGER', totp: true },
-        { username: a.superadmin, role: 'SUPERADMIN', totp: true },
-        { username: a.spv, role: 'SPV', totp: true },
-        { username: a.managerLogin, role: 'MANAGER', totp: true },
-        { username: a.managerTrust, role: 'MANAGER', totp: true },
+        { username: a.manager, role: 'MANAGER' },
+        { username: a.superadmin, role: 'SUPERADMIN' },
+        { username: a.spv, role: 'SPV' },
+        { username: a.managerLogin, role: 'MANAGER' },
         { username: a.baHandover, role: 'BA' },
-        { username: a.spvNew, role: 'SPV', totp: false },
       ];
       for (const person of people) {
         const id = await createPerson(db, hash, person);
         // Accounts that sign in through the form need no ready made session. The forced password and
         // enrolment accounts get one too, so the design screenshots can open those pages.
-        const viaForm: string[] = [a.baLock, a.managerLogin, a.managerTrust, a.baQueue];
+        const viaForm: string[] = [a.baLock, a.managerLogin, a.baQueue];
         if (viaForm.includes(person.username)) continue;
         const { token } = await createSession(db, {
           userId: id,

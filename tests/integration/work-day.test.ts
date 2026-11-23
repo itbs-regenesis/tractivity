@@ -198,7 +198,7 @@ describe('opening the work day', () => {
 
   it('the stock limit is a setting', async () => {
     const w = await world();
-    await updateSettings(db, context(w.manager.id), { max_stock_qty: 20 });
+    await updateSettings(db, context(w.manager.id), { max_stock_qty: 20 }, 'MANAGER');
     try {
       const counts = await allCounts(db, 6);
       const cookie = await sessionCookie(db, w.a);
@@ -212,7 +212,7 @@ describe('opening the work day', () => {
       });
       expect(over.body.code).toBe('VALIDATION_FAILED');
     } finally {
-      await updateSettings(db, context(w.manager.id), { max_stock_qty: 999 });
+      await updateSettings(db, context(w.manager.id), { max_stock_qty: 999 }, 'MANAGER');
     }
   });
 
@@ -412,7 +412,7 @@ describe('voiding', () => {
   it('the window is a setting', async () => {
     const w = await world();
     await open(db, w.a, w.o1.id);
-    await updateSettings(db, context(w.manager.id), { cancel_window_minutes: 30 });
+    await updateSettings(db, context(w.manager.id), { cancel_window_minutes: 30 }, 'MANAGER');
     try {
       const now = new Date();
       const saved = await sale(w, w.a, [[0, 1]], { now: new Date(now.getTime() - 20 * 60_000) });
@@ -420,7 +420,7 @@ describe('voiding', () => {
         (await voidSale(db, context(w.a.id), actorOf(w.a), saved.id, undefined, now)).voidedAt,
       ).not.toBeNull();
     } finally {
-      await updateSettings(db, context(w.manager.id), { cancel_window_minutes: 5 });
+      await updateSettings(db, context(w.manager.id), { cancel_window_minutes: 5 }, 'MANAGER');
     }
   });
 

@@ -137,3 +137,37 @@ Committed as "R1: naming layer".
 - Exact strings `'BA'` used as column titles: `master-screen.tsx` header changed to `DA`. `scopeName.BA` and `scope.BA` values are 'DA' / 'Per DA'.
 - Existing database rows that hold the old wording: the built in classification variable label (refreshed in R6). Test accounts named
   "BA Admin" exist only as flagged demo data and are removed by `seed:production`.
+
+### R2 verification
+
+`pnpm quality` green. Full integration suite on the committed R2 tree (run in a separate git worktree): 1309 tests, one failure:
+the sales export header test expected the exact string `BA`, which the scripted pass deliberately leaves alone. Fixed (the header now
+says `DA`) and committed with the R3 work, with the hook running as always.
+
+## R3. Authentication
+
+### Root cause of the session QA failures
+
+`SESSION_IDLE_MS` was 30 days, `SESSION_ABSOLUTE_MS` 90 days, the cookie carried `Max-Age` of 30 days, and `resolveSession` slid the
+expiry forward at most once an hour on EVERY authenticated request. There was no 20 minute rule at all on the server, and a cookie with
+`Max-Age` survives closing the browser. Background polls (`useAsync` with `pollMs`) and the sync of the offline queue (every 15 s) were
+also treated as activity.
+
+### Done
+
+- R3.1: 2FA removed (D151). Deleted: `src/server/auth/{totp,two-factor,trusted-devices,secrets}.ts`, the `/auth/2fa/*`,
+  `/auth/trusted-devices*` and `/users/{id}/reset-2fa` routes, the activation page, three components, `scripts/reset-2fa.ts`
+  (`pnpm user:reset-2fa` removed), the `qrcode` dependency, `TOTP_*` error codes. Database columns and tables untouched.
+  Tightened: `auth.login_streak` audit entry when a streak completes; the username lookup prefers the username over an email.
+- R3.2: passkeys (D152): `src/server/auth/passkeys.ts`, seven routes, `PasskeyCard`, `PasskeyLoginButton`, tests with a virtual
+  authenticator (`tests/integration/virtual-authenticator.ts`, real CBOR, COSE and ES256 signatures, 13 tests).
+- R3.3: usernames (D154), `src/domain/username.ts` (5 unit tests), migration `0009` (2 migration tests).
+- R3.4: session lifetime (D153): `sessions.ts` rewritten, settings, activity heartbeat route, `IdleGuard`, login page message,
+  background header (`src/lib/background.ts`), 10 integration tests with a controllable clock.
+
+### Not done in R3
+
+- Playwright tests for the idle guard and for passkeys with a Chromium virtual authenticator are written in the e2e phase
+  (they need the production build), see R4 and R14.
+- The offline interplay (a queue recorded by another account is kept and shown as "menunggu pemilik akun") is handled together with
+  the offline work in R4.

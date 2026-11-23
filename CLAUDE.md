@@ -124,7 +124,8 @@ memory for any library API or version.
 | `pnpm db:migrate` / `pnpm db:reset` | Apply migrations (migrator role) / rebuild the local database |
 | `pnpm db:seed` | Load the 31 SKUs and default settings (idempotent) |
 | `pnpm seed:dummy` / `pnpm purge:dummy` | Load or remove demo users, outlets and 90 days of history (`is_dummy`) |
-| `pnpm manager:create` / `pnpm user:reset-2fa` | First Manager account / clear a user's 2FA (server CLI) |
+| `pnpm manager:create` | First Manager account (server CLI) |
+| `pnpm master:names` | Sets our (Regenesis) names for stores and products from CSV files, plan by default (D149) |
 | `pnpm pilot:init -- --master "<file>.xlsx" [--apply] [--credentials-out secrets/akun-pilot.csv]` | Load the REAL pilot data (31 SKUs, regions, outlets, BA accounts, Manager and SPV); check only without `--apply`; refuses a database with demo data (D116) |
 | `pnpm pilot:update [-- --apply] [--promote <username>]` | Bring a pilot database to Revision 4: rename the SPV placeholder, add BA Sekti, Manager Dominico Adityo, the Superadmin and the test accounts (flagged demo data); dry run without `--apply` (D134) |
 | `pnpm seed:qa` | Six demo work days, a stock visit pair and three scorecards in the test stores for QA (demo data, idempotent) |
@@ -173,7 +174,7 @@ not blocking: pick the most conservative and simplest option and record it in `d
 (decision, reason, how to change).
 
 Current status: stages 0 to 6 are done. Revision 1 (decisions D68 to D94, report
-`docs/REPORT_REVISI_1.md`) added the claymorphism design, dialogs and toasts, responsive pages, real use 2FA, and
+`docs/REPORT_REVISI_1.md`) added the claymorphism design, dialogs and toasts, responsive pages, real use 2FA (removed again in Revision 8, D151), and
 a test, security and resilience round. Revision 2 ("Tractivity", decisions D95 to D104, report
 `docs/REPORT_REVISI_2.md`) is the preparation for the pilot test: new name and logo, green brand, light default,
 customer capture on sales, Data Traffic, SPV stock visits, full Manager export; see `docs/PROGRESS.md`.

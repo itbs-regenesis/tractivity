@@ -16,7 +16,6 @@ import {
   startOfBusinessDate,
 } from '@/domain/dates';
 import { hashPassword } from '../auth/passwords';
-import { seal } from '../auth/secrets';
 import type { Db } from '../db/client';
 import { newId } from '../db/ids';
 import {
@@ -41,8 +40,6 @@ import { createKpi, createTargets, patchTarget } from '../services/kpi';
 import { seedProducts } from './base';
 
 export const DUMMY_PASSWORD = 'Uriage-Contoh-2026';
-/** The two factor seed of every demo Manager and SPV, so a developer can sign in. Never in production. */
-export const DUMMY_TOTP_SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 
 const FIRST = [
   'Siti',
@@ -162,7 +159,6 @@ export async function seedDummy(db: Db, options: DummyOptions = {}): Promise<Dum
 
   // ---- people, regions, outlets ------------------------------------------------------------
   const hash = options.fastPasswords ? 'x' : await hashPassword(DUMMY_PASSWORD);
-  const sealedTotp = seal(DUMMY_TOTP_SECRET);
   const person = (i: number) => `${FIRST[i % FIRST.length]} ${LAST[(i * 3) % LAST.length]}`;
   const staff = [
     { username: 'manager1', fullName: 'Rina Wijaya (Contoh)', role: 'MANAGER' },
@@ -176,8 +172,6 @@ export async function seedDummy(db: Db, options: DummyOptions = {}): Promise<Dum
     role: s.role,
     passwordHash: hash,
     mustChangePassword: false,
-    totpSecretEnc: sealedTotp,
-    totpEnabledAt: now,
     isDummy: true,
   }));
   await db.insert(users).values(staffRows);

@@ -376,7 +376,7 @@ describe('exports', () => {
     expect((sheet.getRow(1).values as string[]).slice(1)).toEqual([
       'Tanggal',
       'Waktu',
-      'BA',
+      'DA',
       'Outlet',
       'Produk',
       'Qty',

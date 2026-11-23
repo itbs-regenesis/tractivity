@@ -81,9 +81,6 @@ describe('demo data', () => {
     expect(dummies.filter((u) => u.role === 'MANAGER')).toHaveLength(2);
     expect(dummies.filter((u) => u.role === 'SPV')).toHaveLength(1);
     expect(dummies.filter((u) => u.role === 'BA')).toHaveLength(10);
-    expect(dummies.filter((u) => u.role !== 'BA').every((u) => u.totpEnabledAt !== null)).toBe(
-      true,
-    );
 
     // weekends sell more than weekdays
     const [shape] = await migratorSql`

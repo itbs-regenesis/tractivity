@@ -1030,3 +1030,53 @@ stored identifier, not read by people); the Postgres trigger message "only a use
 (`SPEC.md`, `DECISIONS.md` before D149, `REPORT_*`, `PROGRESS.md`) which record what was decided at the time. The built in
 classification variable "Rata-rata pengunjung toko per hari (Data Traffic ...)" is stored in the database: its label is
 refreshed in R6.
+
+**D151. Two factor authentication removed.** The Manager and SPV asked for it and the owner decided it: for every role the
+sign in is now a username and a password. The TOTP enrolment gate, the "activate 2FA" page, the recovery code and trusted device
+screens, the code step of the sign in form, their API routes (`/auth/2fa/*`, `/auth/trusted-devices*`, `/users/{id}/reset-2fa`),
+the services, `scripts/reset-2fa.ts` (removed, with `pnpm user:reset-2fa`), the `trusted_device_days` setting and the seal helper
+for TOTP secrets are deleted. The database columns and tables (`users.totp_*`, `recovery_codes`, `trusted_devices`) are left
+untouched on purpose, so the change can be reverted from git without a data migration; nothing reads or writes them.
+**The trade off, stated plainly:** a stolen or guessed password now opens an account, where before it also needed the phone.
+Compensating controls that stay or were tightened: argon2id hashing; the password policy (minimum length, common password
+list, not the username); a forced password change at first sign in; the lock of a username after 5 failures in 15 minutes and
+the lock of an address that fails across 10 usernames; one generic answer and equal timing whether or not the username exists; an
+audit entry for every failed sign in, now also one `auth.login_streak` entry when a streak completes; sessions revoked on a
+password change or reset; the new session limits (D153); optional fingerprint or face sign in (D152); CSRF and cookie
+protections (HttpOnly, SameSite=Lax, Secure over https). The cookie keeps its name `tractivity_session`: the `__Host-`
+prefix the prompt mentions is not in use in this code, and adding it would sign everybody out and break plain http development, so
+it is a recommendation, not part of this revision.
+
+**D152. Sign in with a fingerprint or face (passkeys).** Optional, through WebAuthn platform authenticators, with
+`@simplewebauthn/server` 14.1.0 and `@simplewebauthn/browser` 14.0.0 (MIT, Node 22 or newer, no native code; the alternative is
+hand written CBOR, COSE and signature checks, which is the riskier choice; see `docs/DEPENDENCIES.md`). Tables `passkeys` (public
+key only, counter, device label, revoked_at; never deleted) and `webauthn_challenges` (one use, five minutes, kept in the database
+so it works with more than one server process); migration `0009_revision_8_passkeys_username`. Registration is offered on the
+Account page after a password sign in; the sign in page shows "Masuk dengan sidik jari atau wajah" only where the browser and the
+device support it, with discoverable credentials and user verification required. The relying party id and the origin come from
+`APP_URL`; when the request origin differs, or the address is not https (localhost is allowed), the server refuses with
+`PASSKEY_UNAVAILABLE` and logs why. A password change by the person revokes nothing; a password reset by a Manager or Superadmin
+revokes every passkey and session of that person; the Superadmin can revoke all passkeys of a user at any time (a lost phone);
+every registration, use, failure and revocation is audited (never the key). A signature counter that was above zero and does not
+grow is refused as a possible clone. Passkeys are tied to the user id, not to the username, so renaming a username keeps them.
+Limits: they need a network (a sign in always asks the server), a person who changes phone registers again, iOS needs Safari or the
+installed app and the screen lock set up, and synced passkeys (iCloud Keychain, Google Password Manager) can show up on more than
+one device of the same person.
+
+**D153. Session lifetime.** Root cause of the two QA failures: `SESSION_IDLE_MS` was 30 days, the cookie carried `Max-Age` of 30
+days, and the expiry slid forward on every authenticated request, so neither 20 minutes of silence nor closing the browser could
+end a session. Now: settings `session_idle_minutes` (default 20, 5 to 60) and `session_absolute_hours` (default 12, 1 to 72),
+changeable by the Superadmin only (a Manager may save the form, changing one of these two is refused). The server ends a session
+that is idle or too old even if the cookie is still sent, marks it revoked and audits `auth.session_expired` once. What counts as
+activity: a page load, any request that is not a read, and `POST /auth/activity`, the heartbeat the idle guard sends (at most once a
+minute, only after the person touched the screen). Reads (polls) and anything the page marks `x-tractivity-background: 1` (the sync of
+the offline queue) never extend a session. The cookie is a session cookie (no Max-Age, no Expires). The browser side
+(`IdleGuard`) warns two minutes before the end with a button to stay, signs out at the end and returns to `/login?alasan=idle` with a
+message; it compares timestamps (shared between tabs through localStorage) so sleep and tab switches cannot miss the end, and it never
+touches the offline queue, which stays on the device and is sent only after the same person signs in again.
+
+**D154. Usernames.** The format widens to letters, digits and `. _ + -`, optionally followed by one `@` and a domain, 3 to 254
+characters, stored lower case and trimmed (`src/domain/username.ts`), so an email address is a valid username and the owner will be able
+to change usernames by hand later without a code change. The database check `users_username_format_chk` is widened in migration 0009
+(existing names satisfy it). Sign in is case insensitive and trims blanks; an email stored in the `email` column is still accepted as a
+fallback identifier, with the username taking priority when both match.

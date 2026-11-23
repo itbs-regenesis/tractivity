@@ -13,12 +13,10 @@ export const ERROR_CODES = [
   'ACCOUNT_LOCKED',
   /** The account must set a new password before doing anything else. */
   'PASSWORD_CHANGE_REQUIRED',
-  /** Manager or SPV account must switch on two factor authentication first. */
-  'TOTP_SETUP_REQUIRED',
-  /** Password was right but the account needs a one time code. The client asks for it. */
-  'TOTP_REQUIRED',
-  /** The one time code or recovery code is wrong. */
-  'TOTP_INVALID',
+  /** The fingerprint or face check failed or the credential is not known. The text is the same for every cause. */
+  'PASSKEY_INVALID',
+  /** The server cannot use passkeys: the address of the app does not match the one it is configured for. */
+  'PASSKEY_UNAVAILABLE',
   /** The new password breaks the policy. details: { reason } */
   'WEAK_PASSWORD',
   /** Request body, query or path failed validation. details: { fields } */

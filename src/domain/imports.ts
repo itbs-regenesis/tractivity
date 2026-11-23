@@ -5,6 +5,7 @@
 import { detectDelimiter, parseCsv } from './csv';
 import { isValidEan13 } from './ean13';
 import { PRODUCT_CHANNELS, type ProductChannel } from './enums';
+import { isValidUsername } from './username';
 
 export type ImportIssue = { line: number; field: string; code: string };
 
@@ -259,7 +260,6 @@ export type BaImportRow = {
   region: string;
 };
 
-const USERNAME = /^[a-z0-9._-]{3,32}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Columns: username, full_name, region (required); email, phone. All imported accounts are DA. */
@@ -272,11 +272,11 @@ export function parseBaCsv(text: string) {
       const fullName = get('full_name');
       const region = get('region');
       const email = get('email').toLowerCase();
-      if (!USERNAME.test(username)) report('username', 'bad_username');
+      if (!isValidUsername(username)) report('username', 'bad_username');
       if (!fullName) report('full_name', 'required');
       if (!region) report('region', 'required');
       if (email !== '' && !EMAIL.test(email)) report('email', 'bad_email');
-      if (!USERNAME.test(username) || !fullName || !region) return null;
+      if (!isValidUsername(username) || !fullName || !region) return null;
       return {
         username,
         fullName,

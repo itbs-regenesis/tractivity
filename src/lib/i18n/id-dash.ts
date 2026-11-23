@@ -486,7 +486,7 @@ export const idDash = {
       bad_ean13: 'barcode EAN-13 tidak valid',
       bad_boolean: 'isi dengan ya atau tidak',
       bad_clock: 'jam harus berformat HH:MM',
-      bad_username: 'huruf kecil, angka, titik, strip; 3 sampai 32 karakter',
+      bad_username: 'huruf kecil, angka, titik, strip, atau alamat email; minimal 3 karakter',
       bad_email: 'email tidak valid',
       unknown_region: 'wilayah belum ada',
       not_a_ba: 'akun itu bukan DA',
@@ -539,7 +539,8 @@ export const idDash = {
     editTitle: 'Ubah akun',
     spvNote: 'Sebagai SPV, Anda hanya mengelola akun DA.',
     username: 'Nama pengguna',
-    usernameHint: 'Huruf kecil, angka, titik, garis bawah, atau strip. 3 sampai 32 karakter.',
+    usernameHint:
+      'Huruf kecil, angka, titik, garis bawah, atau strip; boleh juga alamat email. Minimal 3 karakter.',
     fullName: 'Nama lengkap',
     email: 'Email (opsional)',
     phone: 'Telepon (opsional)',
@@ -549,9 +550,6 @@ export const idDash = {
     status: 'Status',
     active: 'Aktif',
     inactive: 'Nonaktif',
-    twoFactor: '2FA',
-    twoFactorOn: 'Aktif',
-    twoFactorOff: 'Belum aktif',
     lastLogin: 'Terakhir masuk',
     never: 'Belum pernah',
     mustChange: 'Wajib ganti sandi',
@@ -560,10 +558,6 @@ export const idDash = {
     resetTitle: 'Reset kata sandi {name}?',
     resetHint:
       'Kata sandi sementara dibuat dan semua perangkat akun ini keluar. Kata sandi tampil sekali.',
-    resetTwoFactor: 'Reset 2FA',
-    resetTwoFactorTitle: 'Reset 2FA {name}?',
-    resetTwoFactorHint:
-      'Dipakai bila ponsel dan kode pemulihan hilang. Akun keluar di semua perangkat dan mendaftar 2FA lagi saat masuk.',
     temporary: 'Kata sandi sementara',
     temporaryHint: 'Salin dan berikan ke pemilik akun. Kata sandi ini tidak akan ditampilkan lagi.',
     copy: 'Salin',
@@ -737,16 +731,19 @@ export const idDash = {
       outlier_sd: 'Simpangan baku di atas rata-rata (DA outlier)',
       low_stock_units: 'Stok menipis jika sisa (unit) kurang dari atau sama dengan',
       stock_visit_stale_days: 'Toko dianggap belum dicek setelah (hari)',
-      trusted_device_days: 'Ingat perangkat selama (hari)',
       guardian_match_margin: 'Selisih skor minimal untuk cocok otomatis',
+      session_idle_minutes: 'Keluar otomatis setelah tidak ada kegiatan (menit)',
+      session_absolute_hours: 'Masa masuk paling lama (jam)',
     },
     hints: {
       status_red_below: 'Capaian di bawah angka ini berwarna merah.',
       status_green_from: 'Capaian dari angka ini berwarna hijau; di antaranya kuning.',
       guardian_match_margin:
         'Produk dicocokkan otomatis hanya bila skornya 0,90 ke atas, angkanya sama, dan unggul sekian dari pilihan kedua. Di bawah itu Anda yang memilih. Outlet baru selalu dikonfirmasi.',
-      trusted_device_days:
-        'Manajer dan SPV bisa memilih tidak diminta kode 2FA di perangkat yang dipercaya selama sekian hari. Isi 0 untuk mematikan fitur ini.',
+      session_idle_minutes:
+        'Hanya Superadmin yang bisa mengubahnya. Orang yang tidak menyentuh layar sebegitu lama keluar otomatis. Antara 5 dan 60.',
+      session_absolute_hours:
+        'Hanya Superadmin yang bisa mengubahnya. Setelah sekian jam sejak masuk, orang harus masuk lagi, seaktif apa pun. Antara 1 dan 72.',
       hours_start: 'Dipakai bila outlet tidak punya jam buka sendiri.',
       hours_end: 'Dipakai bila outlet tidak punya jam tutup sendiri.',
     },

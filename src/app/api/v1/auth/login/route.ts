@@ -1,7 +1,6 @@
 import { loginBody, meDto } from '@/lib/api-schemas';
 import { login } from '@/server/auth/login';
 import { sessionCookie } from '@/server/auth/sessions';
-import { deviceCookie, readDeviceToken } from '@/server/auth/trusted-devices';
 import { route } from '@/server/http/api';
 
 export const POST = route(
@@ -10,7 +9,7 @@ export const POST = route(
     path: '/auth/login',
     access: 'public',
     tag: 'Auth',
-    summary: 'Sign in with username or email and password (plus a code for Manager and SPV)',
+    summary: 'Sign in with username and password',
     body: loginBody,
     response: meDto,
   },
@@ -20,19 +19,12 @@ export const POST = route(
       {
         username: body.username,
         password: body.password,
-        code: body.code,
-        rememberDevice: body.rememberDevice,
-        deviceToken: readDeviceToken(request.headers.get('cookie')),
         ip: context.ip,
         userAgent: request.headers.get('user-agent'),
         now,
       },
       { requestId: context.requestId, ip: context.ip },
     );
-    const cookies = [sessionCookie(result.token, secure)];
-    if (result.trustedDevice) {
-      cookies.push(deviceCookie(result.trustedDevice.token, result.trustedDevice.days, secure));
-    }
-    return { data: result.user, cookies };
+    return { data: result.user, cookies: [sessionCookie(result.token, secure)] };
   },
 );
