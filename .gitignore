@@ -83,3 +83,7 @@ Thumbs.db
 taste-skill/
 # the UI/UX reference material kept next to the project (a tool for the designer, not app source)
 skill/
+
+# ---- history import inputs and reports (real data, never commit)
+/data-history/
+/data/Data History/

@@ -57,7 +57,8 @@
     "qa:sheet": "tsx scripts/gen-qa-sheet.ts",
     "pilot:init": "tsx --env-file-if-exists=.env scripts/pilot-init.ts",
     "master:import": "tsx --env-file-if-exists=.env scripts/import-master.ts",
-    "purge:dummy": "tsx --env-file-if-exists=.env scripts/purge-dummy.ts"
+    "purge:dummy": "tsx --env-file-if-exists=.env scripts/purge-dummy.ts",
+    "history:import": "tsx --env-file-if-exists=.env scripts/import-history.ts"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm precommit"
