@@ -52,7 +52,7 @@ describe('store coverage list', () => {
     const outlets = parseOutletCsv(plan.outletsCsv);
     expect(outlets.issues).toEqual([]);
     expect(outlets.rows).toHaveLength(4);
-    expect(outlets.rows.find((o) => o.name.includes('CENTRAL PARK'))?.name).toBe(
+    expect(outlets.rows.find((o) => o.guardianName.includes('CENTRAL PARK'))?.guardianName).toBe(
       'GUARD MALL, CENTRAL PARK',
     ); // a comma inside a name survives the quoting
     expect(outlets.rows[0]?.city).toBe('Bogor');

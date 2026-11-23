@@ -11,7 +11,7 @@ import {
 import type { ImportResultDto, OutletDto, RegionDto } from '@/lib/api-schemas';
 import { type RequestContext, writeAudit } from '../audit/audit';
 import type { Db, Tx } from '../db/client';
-import { PG_UNIQUE_VIOLATION, pgCode } from '../db/errors';
+import { PG_UNIQUE_VIOLATION, pgCode, pgConstraint } from '../db/errors';
 import { newId } from '../db/ids';
 import { baRegions, outlets, regions, users } from '../db/schema';
 import { decodeCursor, encodeCursor } from '../http/cursor';
@@ -72,6 +72,17 @@ export async function listRegions(db: Db, includeInactive = false): Promise<Regi
     baCount: baCounts.get(row.id) ?? 0,
     isDummy: row.isDummy,
   }));
+}
+
+/** A duplicate name: ours or Guardian's, told apart by the index that refused it. */
+function conflictOutlet(error: unknown): never {
+  if (pgCode(error) === PG_UNIQUE_VIOLATION) {
+    const constraint = pgConstraint(error) ?? '';
+    throw new AppError('CONFLICT', {
+      field: constraint.includes('guardian') ? 'guardianName' : 'name',
+    });
+  }
+  throw error;
 }
 
 function conflictOn(field: string, error: unknown): never {
@@ -146,6 +157,7 @@ export const toOutletDto = ({ outlet, regionName }: OutletJoin): OutletDto => ({
   regionId: outlet.regionId,
   regionName,
   name: outlet.name,
+  guardianName: outlet.guardianName,
   city: outlet.city,
   opensAt: outlet.opensAt,
   closesAt: outlet.closesAt,
@@ -174,7 +186,12 @@ export async function listOutlets(
   if (options.regionId) conditions.push(eq(outlets.regionId, options.regionId));
   if (options.q) {
     const pattern = likePattern(options.q);
-    const match = or(ilike(outlets.name, pattern), ilike(outlets.city, pattern));
+    // either name finds the outlet (D149)
+    const match = or(
+      ilike(outlets.name, pattern),
+      ilike(outlets.guardianName, pattern),
+      ilike(outlets.city, pattern),
+    );
     if (match) conditions.push(match);
   }
   if (options.cursor) {
@@ -201,6 +218,7 @@ export async function createOutlet(
   input: {
     regionId: string;
     name: string;
+    guardianName?: string | undefined;
     city: string;
     opensAt?: string | null | undefined;
     closesAt?: string | null | undefined;
@@ -214,6 +232,7 @@ export async function createOutlet(
         id,
         regionId: input.regionId,
         name: input.name,
+        guardianName: input.guardianName ?? input.name,
         city: input.city,
         opensAt: input.opensAt ?? null,
         closesAt: input.closesAt ?? null,
@@ -225,7 +244,11 @@ export async function createOutlet(
         action: 'outlet.created',
         entityType: 'outlet',
         entityId: id,
-        after: { name: row.outlet.name, regionId: row.outlet.regionId },
+        after: {
+          name: row.outlet.name,
+          guardianName: row.outlet.guardianName,
+          regionId: row.outlet.regionId,
+        },
       });
       return toOutletDto(row);
     });
@@ -235,7 +258,7 @@ export async function createOutlet(
         fields: [{ path: 'regionId', message: 'unknown' }],
       });
     }
-    return conflictOn('name', error);
+    return conflictOutlet(error);
   }
 }
 
@@ -246,6 +269,9 @@ export async function updateOutlet(
   patch: {
     regionId?: string | undefined;
     name?: string | undefined;
+    guardianName?: string | undefined;
+    /** Required when the Guardian name changes: it is the key of the reconciliation. */
+    reason?: string | undefined;
     city?: string | undefined;
     opensAt?: string | null | undefined;
     closesAt?: string | null | undefined;
@@ -261,6 +287,15 @@ export async function updateOutlet(
       const set: Partial<typeof outlets.$inferInsert> = {};
       if (patch.regionId !== undefined) set.regionId = patch.regionId;
       if (patch.name !== undefined) set.name = patch.name;
+      const guardianChanged =
+        patch.guardianName !== undefined && patch.guardianName !== before.outlet.guardianName;
+      if (guardianChanged && !patch.reason) {
+        throw new AppError('VALIDATION_FAILED', {
+          fields: [{ path: 'reason', message: 'required' }],
+        });
+      }
+      if (guardianChanged && patch.guardianName !== undefined)
+        set.guardianName = patch.guardianName;
       if (patch.city !== undefined) set.city = patch.city;
       if (patch.opensAt !== undefined) set.opensAt = patch.opensAt;
       if (patch.closesAt !== undefined) set.closesAt = patch.closesAt;
@@ -274,6 +309,7 @@ export async function updateOutlet(
         entityId: id,
         before: toOutletDto(before),
         after: toOutletDto(after),
+        reason: guardianChanged ? (patch.reason ?? null) : null,
       });
       return toOutletDto(after);
     });
@@ -283,7 +319,7 @@ export async function updateOutlet(
         fields: [{ path: 'regionId', message: 'unknown' }],
       });
     }
-    return conflictOn('name', error);
+    return conflictOutlet(error);
   }
 }
 
@@ -363,9 +399,10 @@ export async function importOutlets(
       const [exists] = await tx
         .select({ id: outlets.id })
         .from(outlets)
-        .where(sql`lower(${outlets.name}) = ${row.name.toLowerCase()}`);
+        .where(sql`lower(${outlets.guardianName}) = ${row.guardianName.toLowerCase()}`);
       const values = {
         regionId,
+        ...(row.name !== null && { name: row.name }),
         city: row.city,
         opensAt: row.opensAt,
         closesAt: row.closesAt,
@@ -375,7 +412,12 @@ export async function importOutlets(
         await tx.update(outlets).set(values).where(eq(outlets.id, exists.id));
         updated++;
       } else {
-        await tx.insert(outlets).values({ id: newId(), name: row.name, ...values });
+        await tx.insert(outlets).values({
+          id: newId(),
+          ...values,
+          name: row.name ?? row.guardianName,
+          guardianName: row.guardianName,
+        });
         created++;
       }
     }

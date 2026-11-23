@@ -2,7 +2,7 @@ import { and, asc, eq, gt, ilike, or, type SQL, sql } from 'drizzle-orm';
 import type { ProductChannel } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
 import { type ImportIssue, parseProductCsv } from '@/domain/imports';
-import type { ImportResultDto, ProductDto } from '@/lib/api-schemas';
+import type { CatalogueItemDto, ImportResultDto, ProductDto } from '@/lib/api-schemas';
 import { type RequestContext, writeAudit } from '../audit/audit';
 import type { Db, Tx } from '../db/client';
 import { PG_UNIQUE_VIOLATION, pgCode, pgConstraint } from '../db/errors';
@@ -18,6 +18,7 @@ export const toProductDto = (row: Row): ProductDto => ({
   id: row.id,
   range: row.range,
   name: row.name,
+  guardianName: row.guardianName,
   channel: row.channel as ProductChannel,
   rrpIdr: row.rrpIdr,
   barcodeEan: row.barcodeEan,
@@ -25,6 +26,12 @@ export const toProductDto = (row: Row): ProductDto => ({
   isActive: row.isActive,
   sortOrder: row.sortOrder,
 });
+
+/** The product as a DA sees it: our name only, no Guardian name (D149). */
+export const toCatalogueItem = ({
+  guardianName: _guardianName,
+  ...item
+}: ProductDto): CatalogueItemDto => item;
 
 /** The catalogue in display order: by range, then the order the products were loaded in. */
 const displayOrder = [asc(products.range), asc(products.sortOrder), asc(products.name)];
@@ -44,7 +51,12 @@ export async function listProducts(
   if (options.range) conditions.push(eq(products.range, options.range));
   if (options.q) {
     const pattern = likePattern(options.q);
-    const match = or(ilike(products.name, pattern), ilike(products.range, pattern));
+    // either name finds the product (D149)
+    const match = or(
+      ilike(products.name, pattern),
+      ilike(products.guardianName, pattern),
+      ilike(products.range, pattern),
+    );
     if (match) conditions.push(match);
   }
   if (options.cursor) {
@@ -72,13 +84,13 @@ export async function listProducts(
 }
 
 /** Every active product in display order. Used by the stock count and the sale picker. */
-export async function activeCatalogue(db: Db | Tx): Promise<ProductDto[]> {
+export async function activeCatalogue(db: Db | Tx): Promise<CatalogueItemDto[]> {
   const rows = await db
     .select()
     .from(products)
     .where(eq(products.isActive, true))
     .orderBy(...displayOrder, asc(products.id));
-  return rows.map(toProductDto);
+  return rows.map((row) => toCatalogueItem(toProductDto(row)));
 }
 
 export async function listRanges(db: Db): Promise<string[]> {
@@ -93,7 +105,11 @@ function conflictFrom(error: unknown): never {
   if (pgCode(error) === PG_UNIQUE_VIOLATION) {
     const constraint = pgConstraint(error) ?? '';
     throw new AppError('CONFLICT', {
-      field: constraint.includes('barcode') ? 'barcodeEan' : 'name',
+      field: constraint.includes('barcode')
+        ? 'barcodeEan'
+        : constraint.includes('guardian')
+          ? 'guardianName'
+          : 'name',
     });
   }
   throw error;
@@ -105,6 +121,7 @@ export async function createProduct(
   input: {
     range: string;
     name: string;
+    guardianName?: string | undefined;
     channel: ProductChannel;
     rrpIdr?: number | null | undefined;
     barcodeEan?: string | null | undefined;
@@ -122,6 +139,7 @@ export async function createProduct(
           id: newId(),
           range: input.range,
           name: input.name,
+          guardianName: input.guardianName ?? input.name,
           channel: input.channel,
           rrpIdr: input.rrpIdr ?? null,
           barcodeEan: input.barcodeEan ?? null,
@@ -149,6 +167,9 @@ export async function updateProduct(
   patch: {
     range?: string | undefined;
     name?: string | undefined;
+    guardianName?: string | undefined;
+    /** Required when the Guardian name changes: it is the key of the reconciliation. */
+    reason?: string | undefined;
     channel?: ProductChannel | undefined;
     rrpIdr?: number | null | undefined;
     barcodeEan?: string | null | undefined;
@@ -160,7 +181,15 @@ export async function updateProduct(
     return await db.transaction(async (tx) => {
       const [before] = await tx.select().from(products).where(eq(products.id, id)).for('update');
       if (!before) throw new AppError('NOT_FOUND');
-      const defined = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));
+      const { reason, ...fields } = patch;
+      const defined = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined));
+      const guardianChanged =
+        patch.guardianName !== undefined && patch.guardianName !== before.guardianName;
+      if (guardianChanged && !reason) {
+        throw new AppError('VALIDATION_FAILED', {
+          fields: [{ path: 'reason', message: 'required' }],
+        });
+      }
       const [after] =
         Object.keys(defined).length > 0
           ? await tx.update(products).set(defined).where(eq(products.id, id)).returning()
@@ -172,6 +201,7 @@ export async function updateProduct(
         entityId: id,
         before: toProductDto(before),
         after: toProductDto(after),
+        reason: guardianChanged ? (reason ?? null) : null,
       });
       return toProductDto(after);
     });
@@ -181,8 +211,10 @@ export async function updateProduct(
 }
 
 /**
- * Creates or updates products by name from CSV text. Existing products keep their id (so history
- * stays attached) and take the new range, channel, price, barcode and active flag.
+ * Creates or updates products from CSV text, matched by the GUARDIAN name (the stable key, D149).
+ * Existing products keep their id (so history stays attached) and take the new range, channel,
+ * price, barcode and active flag. Our own name changes only when the file carries one; a new
+ * product without one takes the Guardian name until the Regenesis name is known.
  */
 export async function importProducts(
   db: Db,
@@ -204,11 +236,12 @@ export async function importProducts(
       const [exists] = await tx
         .select({ id: products.id })
         .from(products)
-        .where(sql`lower(${products.name}) = ${row.name.toLowerCase()}`);
+        .where(sql`lower(${products.guardianName}) = ${row.guardianName.toLowerCase()}`);
       // A blank cell never erases what is already stored: only filled cells change an existing product.
       const changes = {
         range: row.range,
         channel: row.channel,
+        ...(row.name !== null && { name: row.name }),
         ...(row.rrpIdr !== null && { rrpIdr: row.rrpIdr }),
         ...(row.barcodeEan !== null && { barcodeEan: row.barcodeEan }),
         ...(row.serialUnique !== null && { serialUnique: row.serialUnique }),
@@ -227,7 +260,14 @@ export async function importProducts(
         // a savepoint, so one duplicate barcode does not poison the rest of the import
         await tx.transaction(async (inner) => {
           if (exists) await inner.update(products).set(changes).where(eq(products.id, exists.id));
-          else await inner.insert(products).values({ id: newId(), name: row.name, ...fresh });
+          else {
+            await inner.insert(products).values({
+              id: newId(),
+              ...fresh,
+              name: row.name ?? row.guardianName,
+              guardianName: row.guardianName,
+            });
+          }
         });
         if (exists) updated++;
         else created++;

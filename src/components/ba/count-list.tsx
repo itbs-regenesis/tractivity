@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleDashed, PackageOpen } from 'lucide-react';
-import type { ProductDto } from '@/lib/api-schemas';
+import type { CatalogueItemDto } from '@/lib/api-schemas';
 import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
 import { QtyStepper } from './qty-stepper';
@@ -9,9 +9,9 @@ import { QtyStepper } from './qty-stepper';
 export type Counts = Record<string, number | null>;
 
 export function groupByRange(
-  products: readonly ProductDto[],
-): Array<{ range: string; items: ProductDto[] }> {
-  const groups = new Map<string, ProductDto[]>();
+  products: readonly CatalogueItemDto[],
+): Array<{ range: string; items: CatalogueItemDto[] }> {
+  const groups = new Map<string, CatalogueItemDto[]>();
   for (const product of products) {
     const list = groups.get(product.range) ?? [];
     list.push(product);
@@ -54,7 +54,7 @@ export function CountList({
   onChange,
   max,
 }: {
-  products: readonly ProductDto[];
+  products: readonly CatalogueItemDto[];
   counts: Counts;
   onChange: (productId: string, qty: number) => void;
   max: number;
@@ -110,9 +110,9 @@ export function CountList({
   );
 }
 
-export const countedCount = (products: readonly ProductDto[], counts: Counts): number =>
+export const countedCount = (products: readonly CatalogueItemDto[], counts: Counts): number =>
   products.filter((p) => counts[p.id] !== null && counts[p.id] !== undefined).length;
 
-export function toCountLines(products: readonly ProductDto[], counts: Counts) {
+export function toCountLines(products: readonly CatalogueItemDto[], counts: Counts) {
   return products.map((p) => ({ productId: p.id, qty: counts[p.id] ?? 0 }));
 }

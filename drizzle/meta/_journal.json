@@ -57,6 +57,13 @@
       "when": 1794799862966,
       "tag": "0007_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795424313810,
+      "tag": "0008_revision_8_naming_layer",
+      "breakpoints": true
     }
   ]
 }

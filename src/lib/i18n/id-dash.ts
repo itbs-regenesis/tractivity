@@ -518,6 +518,18 @@ export const idDash = {
     deactivate: 'Nonaktifkan',
     activate: 'Aktifkan',
     dummy: 'Contoh',
+    ourName: 'Nama kita (Regenesis)',
+    ourNameHint: 'Nama yang dibaca dan diketik semua pengguna Regenesis di seluruh aplikasi.',
+    guardianName: 'Nama Guardian',
+    guardianNameHint:
+      'Nama yang dipakai Guardian. Dipakai untuk mencocokkan laporan Guardian dan verifikasi. Ubah hanya bila Guardian mengganti namanya.',
+    guardianReason: 'Alasan mengubah nama Guardian',
+    guardianReasonHint:
+      'Wajib diisi, karena nama ini kunci pencocokan laporan Guardian. Alasan tercatat di log audit.',
+    unnamed: 'Belum bernama Regenesis',
+    unnamedFilter: 'Hanya yang belum bernama Regenesis',
+    unnamedCount: '{n} belum punya nama Regenesis. Namanya masih sama dengan nama Guardian.',
+    unnamedNone: 'Semua sudah punya nama Regenesis.',
   },
 
   users: {

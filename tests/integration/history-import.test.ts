@@ -41,8 +41,8 @@ async function world() {
   const skuA = `HIST A ${tag}`;
   const skuB = `HIST B ${tag}`;
   await db.insert(products).values([
-    { id: newId(), range: 'HIST', name: skuA, channel: 'RETAIL' },
-    { id: newId(), range: 'HIST', name: skuB, channel: 'RETAIL' },
+    { id: newId(), range: 'HIST', name: skuA, guardianName: skuA, channel: 'RETAIL' },
+    { id: newId(), range: 'HIST', name: skuB, guardianName: skuB, channel: 'RETAIL' },
   ]);
   const shift: DaShiftPlan = {
     sourceRow: 2,

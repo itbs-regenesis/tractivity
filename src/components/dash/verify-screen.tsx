@@ -12,6 +12,7 @@ import { formatMonth, formatNumber, formatPct } from '@/lib/format';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { GuardianImport } from './guardian-import';
+import { NamePair } from './name-pair';
 import { EmptyLine, Panel } from './panels';
 import { SortableTable } from './sortable-table';
 import type { RatioHistory } from './verify-types';
@@ -174,13 +175,15 @@ export function VerifyScreen({ today, isManager }: { today: BusinessDate; isMana
                       key: 'outlet',
                       header: t.dash.verify.outlet,
                       sortValue: (r) => r.outletName,
-                      cell: (r) => r.outletName,
+                      cell: (r) => <NamePair ours={r.outletName} guardian={r.outletGuardianName} />,
                     },
                     {
                       key: 'product',
                       header: t.dash.verify.product,
                       sortValue: (r) => r.productName,
-                      cell: (r) => r.productName,
+                      cell: (r) => (
+                        <NamePair ours={r.productName} guardian={r.productGuardianName} />
+                      ),
                     },
                     {
                       key: 'ba',

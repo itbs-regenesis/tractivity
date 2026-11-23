@@ -61,7 +61,9 @@ async function world() {
   const [a, b] = [await createBa(db, region.id), await createBa(db, region.id)];
   const mk = async (name: string) => {
     const id = newId();
-    await db.insert(products).values({ id, range: 'GRD', name, channel: 'RETAIL' });
+    await db
+      .insert(products)
+      .values({ id, range: 'GRD', name, guardianName: name, channel: 'RETAIL' });
     return id;
   };
   const serum = await mk(`${tag} serum 30ml`);

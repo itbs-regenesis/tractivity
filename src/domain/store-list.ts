@@ -104,7 +104,7 @@ export function planStoreList(rows: readonly StoreListRow[]): StoreListPlan {
       regions.map((r) => [r]),
     ),
     outletsCsv: toCsvText(
-      ['region', 'name', 'city'],
+      ['region', 'nama_guardian', 'city'],
       kept.map((r) => [r.area.toUpperCase(), r.store, titleCase(r.area)]),
     ),
     basCsv: toCsvText(

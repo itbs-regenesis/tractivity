@@ -290,9 +290,13 @@ describe('table checks', () => {
     expect(
       (
         await expectDbError(() =>
-          db
-            .insert(products)
-            .values({ id: newId(), range: 'X', name: `P${newId()}`, channel: 'GROSIR' }),
+          db.insert(products).values({
+            id: newId(),
+            range: 'X',
+            name: `P${newId()}`,
+            guardianName: `G${newId()}`,
+            channel: 'GROSIR',
+          }),
         )
       ).constraint,
     ).toBe('products_channel_chk');
@@ -303,6 +307,7 @@ describe('table checks', () => {
             id: newId(),
             range: 'X',
             name: `P${newId()}`,
+            guardianName: `G${newId()}`,
             channel: 'RETAIL',
             rrpIdr: -1,
           }),

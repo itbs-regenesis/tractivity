@@ -194,6 +194,7 @@ export async function seedDummy(db: Db, options: DummyOptions = {}): Promise<Dum
       id: newId(),
       regionId: r.id,
       name: `Outlet Contoh ${String.fromCharCode(65 + i)}${k + 1}`,
+      guardianName: `GUARD CONTOH ${String.fromCharCode(65 + i)}${k + 1}`,
       city: ['Jakarta', 'Bandung', 'Surabaya', 'Medan', 'Semarang'][i % 5] as string,
       opensAt: k === 0 ? '10:00' : null,
       closesAt: k === 0 ? '22:00' : null,

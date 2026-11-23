@@ -169,7 +169,7 @@ describe('regions and outlets', () => {
       cookie,
       body: { csv: `region,name,city\nTidak Ada,${o} 3,Solo\n${a},,Solo` },
     });
-    expect(bad.body.issues).toEqual([{ line: 3, field: 'name', code: 'required' }]);
+    expect(bad.body.issues).toEqual([{ line: 3, field: 'nama_guardian', code: 'required' }]);
     const unknown = await call('POST', '/outlets/import', {
       cookie,
       body: { csv: `region,name,city\nTidak Ada,${o} 3,Solo` },

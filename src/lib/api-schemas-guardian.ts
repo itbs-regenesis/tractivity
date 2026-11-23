@@ -103,9 +103,12 @@ export const confirmMatchBody = z.object({
 
 export const reconRowDto = z.object({
   outletId: uuid(),
+  /** OUR name; the screen shows the Guardian name beside it (D149). */
   outletName: z.string(),
+  outletGuardianName: z.string(),
   productId: uuid(),
   productName: z.string(),
+  productGuardianName: z.string(),
   baId: uuid().nullable(),
   baName: z.string().nullable(),
   claimed: z.number().int(),

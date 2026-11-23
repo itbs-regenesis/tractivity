@@ -1,7 +1,7 @@
 /** API contracts for the BA's work day: shifts, stock counts, sales and the history. */
 import { z } from 'zod';
 import { SHIFT_STATUSES, STOCK_COUNT_KINDS, WORK_SHIFT_KEYS } from '@/domain/enums';
-import { dateText, iso, page, pageQuery, productDto, uuid } from './api-schemas';
+import { catalogueItemDto, dateText, iso, page, pageQuery, uuid } from './api-schemas';
 
 export const countLine = z.object({
   productId: uuid(),
@@ -106,7 +106,7 @@ export const todayDto = z.object({
   /** Sales recorded in that work day. */
   units: z.number().int(),
   transactions: z.number().int(),
-  catalogue: z.array(productDto),
+  catalogue: z.array(catalogueItemDto),
   /** Largest allowed quantities, so the screens limit input the same way the server does. */
   limits: z.object({
     maxStockQty: z.number().int(),

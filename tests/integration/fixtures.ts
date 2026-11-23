@@ -41,6 +41,7 @@ export async function createOutlet(
   regionId: string,
   extra: {
     name?: string;
+    guardianName?: string;
     opensAt?: string | null;
     closesAt?: string | null;
     isActive?: boolean;
@@ -52,6 +53,7 @@ export async function createOutlet(
     id,
     regionId,
     name,
+    guardianName: extra.guardianName ?? name,
     city: 'Jakarta',
     opensAt: extra.opensAt ?? null,
     closesAt: extra.closesAt ?? null,
@@ -83,6 +85,7 @@ export async function createProducts(
       id,
       range,
       name: `Produk ${suffix()}`,
+      guardianName: `GUARD PRODUK ${suffix()}`,
       channel: 'RETAIL',
       sortOrder: (i + 1) * 10,
     })),

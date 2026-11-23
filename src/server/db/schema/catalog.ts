@@ -18,7 +18,10 @@ export const products = pgTable(
     id: pk(),
     /** Product range, e.g. "BARIESUN". Used for grouping and as a KPI filter. */
     range: text().notNull(),
+    /** OUR name (Regenesis). Shown on every screen, form and export a Regenesis user reads. */
     name: text().notNull(),
+    /** The name Guardian uses. The key for the Guardian report import and reconciliation. */
+    guardianName: text().notNull(),
     channel: text().notNull(),
     /** Recommended retail price in rupiah. Reference only: never used for any calculation. */
     rrpIdr: bigint({ mode: 'number' }),
@@ -32,6 +35,7 @@ export const products = pgTable(
   },
   (t) => [
     uniqueIndex('products_name_key').on(sql`lower(${t.name})`),
+    uniqueIndex('products_guardian_name_key').on(sql`lower(${t.guardianName})`),
     uniqueIndex('products_barcode_key').on(t.barcodeEan).where(sql`${t.barcodeEan} is not null`),
     index('products_range_idx').on(t.range),
     check('products_channel_chk', inList(t.channel, PRODUCT_CHANNELS)),

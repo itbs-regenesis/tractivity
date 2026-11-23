@@ -30,7 +30,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { judgeCustomer } from '@/domain/customer';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
-import type { ProductDto } from '@/lib/api-schemas';
+import type { CatalogueItemDto } from '@/lib/api-schemas';
 import { newClientUuid } from '@/lib/client-uuid';
 import { formatNumber } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
@@ -126,7 +126,7 @@ export function SellScreen() {
 
   const maxQty = today.limits.maxSaleItemQty;
   const emptyAtOpening = new Set(today.openingZero ?? []);
-  const byId = new Map<string, ProductDto>(catalogue.map((p) => [p.id, p]));
+  const byId = new Map<string, CatalogueItemDto>(catalogue.map((p) => [p.id, p]));
   const lines = Object.entries(basket)
     .filter(([, qty]) => qty > 0)
     .map(([productId, qty]) => ({ productId, qty, product: byId.get(productId) }));

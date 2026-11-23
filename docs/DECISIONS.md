@@ -985,3 +985,29 @@ nyata ada di lembar QA (area R7).
 `uuid` 14 lewat `overrides` (menutup peringatan `pnpm audit`; ekspor Excel diuji tulis dan baca); dua peringatan `glob` dan
 `minimatch` pada alat build Serwist diterima (hanya saat build, masukan milik sendiri). Tes tugas panjang tema ternyata hanya
 goyah karena beban bersama (lulus 3 dari 3 di mesin tenang); tes warna radio kini menunggu transisi selesai.
+
+## Revision 8 (launch)
+
+Decisions D149 onward are written in English (revision 8 prompt, hard rule 1); earlier entries stay in Indonesian.
+
+**D149. Naming layer: our name for display, the Guardian name for matching.** `outlets` and `products` keep `name` as OUR
+(Regenesis) name and gain `guardian_name` (not null, unique ignoring case). Every screen, form, notification and export a
+Regenesis user reads shows `name`. `guardian_name` is the key of everything matched with Guardian: the report import
+(`loadCandidates` in `src/server/services/guardian.ts`), reconciliation and verification, the CSV imports of master data and
+the `master:names` script. Migration `0008_revision_8_naming_layer`: add nullable, backfill `guardian_name = name`, then not
+null and the unique index, so an installation that already holds production data keeps every row and every id. Until our name
+is known the two are equal, and the Data master screens, a filter and `pnpm master:names` list the items that still lack a
+Regenesis name ("lacks" is derived: `name` equals `guardian_name`, ignoring case, accents and blanks; there is no extra column
+that could drift). Managers and Superadmins see both names (ours first, the Guardian name as a labelled second line); search
+finds an item by either name; the DA product list (`catalogueItemDto`) carries our name only. Changing our name needs no reason.
+Changing the Guardian name needs a reason (it is the reconciliation key) and is audited with that reason; only Manager and
+Superadmin can do it (`MANAGER_ONLY`, which includes the Superadmin). CSV imports of Data master accept `nama` (ours) and
+`nama_guardian`; the old header `name` is still accepted and means the Guardian name, so an old file can never rename anything by
+accident; a file without our name leaves existing names alone and gives a new item its Guardian name. How to change: the
+unique index on our name already existed; the unique index on `lower(guardian_name)` is `outlets_guardian_name_key` and
+`products_guardian_name_key`.
+
+`data/uriage_product_names.csv` (`guardian_name,regenesis_name`, 14 rows the owner confirmed) is the second product seed file.
+`seedProducts` applies it only to products whose name still equals the Guardian name, so a name a Manager chose later survives
+every re-run of `seed:production` or `pilot:init`. Spellings are the owner's, copied exactly ("Age aboslute serum 30ml",
+"Baridederm cica cleansing gel"): they are listed as open items for the owner to correct in Data master if they are typos.

@@ -120,7 +120,9 @@ describe('parseProductCsv', () => {
     expect(issues).toEqual([]);
     expect(rows[0]).toMatchObject({
       range: 'BARIESUN',
-      name: 'Aqua Fluid',
+      // the old header `name` means the Guardian name (D149); no own name in the file
+      guardianName: 'Aqua Fluid',
+      name: null,
       channel: 'RETAIL',
       rrpIdr: 240000,
       isActive: null,
@@ -132,7 +134,7 @@ describe('parseProductCsv', () => {
   it('accepts the columns in any order and a semicolon delimiter', () => {
     const { rows, issues } = parseProductCsv('name;channel;range;rrp_idr\nSerum;RETAIL;AGE;985000');
     expect(issues).toEqual([]);
-    expect(rows[0]).toMatchObject({ name: 'Serum', range: 'AGE' });
+    expect(rows[0]).toMatchObject({ guardianName: 'Serum', range: 'AGE' });
   });
 
   it('explains every problem with line, field and code', () => {
@@ -149,12 +151,20 @@ describe('parseProductCsv', () => {
     expect(rows).toHaveLength(0);
     expect(issues.map((i) => `${i.line}:${i.field}:${i.code}`)).toEqual([
       '2:range:required',
-      '3:name:required',
+      '3:nama_guardian:required',
       '4:channel:bad_channel',
       '5:rrp_idr:bad_number',
       '6:barcode_ean:bad_ean13',
       '7:is_active:bad_boolean',
     ]);
+  });
+
+  it('reads our own name and the Guardian name from separate columns (D149)', () => {
+    const { rows, issues } = parseProductCsv(
+      'range,nama,nama_guardian,channel\nAGE,Serum 30ml,AGE ABSOLU SERUM B,RETAIL',
+    );
+    expect(issues).toEqual([]);
+    expect(rows[0]).toMatchObject({ name: 'Serum 30ml', guardianName: 'AGE ABSOLU SERUM B' });
   });
 
   it('flags duplicate names and barcodes inside the file', () => {

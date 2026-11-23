@@ -5275,12 +5275,18 @@
                           "outletName": {
                             "type": "string"
                           },
+                          "outletGuardianName": {
+                            "type": "string"
+                          },
                           "productId": {
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
                           "productName": {
+                            "type": "string"
+                          },
+                          "productGuardianName": {
                             "type": "string"
                           },
                           "baId": {
@@ -5326,8 +5332,10 @@
                         "required": [
                           "outletId",
                           "outletName",
+                          "outletGuardianName",
                           "productId",
                           "productName",
+                          "productGuardianName",
                           "baId",
                           "baName",
                           "claimed",
@@ -10513,6 +10521,9 @@
                           "name": {
                             "type": "string"
                           },
+                          "guardianName": {
+                            "type": "string"
+                          },
                           "city": {
                             "type": "string"
                           },
@@ -10534,6 +10545,7 @@
                           "regionId",
                           "regionName",
                           "name",
+                          "guardianName",
                           "city",
                           "opensAt",
                           "closesAt",
@@ -10611,6 +10623,11 @@
                     "minLength": 2,
                     "maxLength": 120
                   },
+                  "guardianName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
                   "city": {
                     "type": "string",
                     "minLength": 2,
@@ -10669,6 +10686,9 @@
                     "name": {
                       "type": "string"
                     },
+                    "guardianName": {
+                      "type": "string"
+                    },
                     "city": {
                       "type": "string"
                     },
@@ -10690,6 +10710,7 @@
                     "regionId",
                     "regionName",
                     "name",
+                    "guardianName",
                     "city",
                     "opensAt",
                     "closesAt",
@@ -10773,6 +10794,16 @@
                     "minLength": 2,
                     "maxLength": 120
                   },
+                  "guardianName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 300
+                  },
                   "city": {
                     "type": "string",
                     "minLength": 2,
@@ -10833,6 +10864,9 @@
                     "name": {
                       "type": "string"
                     },
+                    "guardianName": {
+                      "type": "string"
+                    },
                     "city": {
                       "type": "string"
                     },
@@ -10854,6 +10888,7 @@
                     "regionId",
                     "regionName",
                     "name",
+                    "guardianName",
                     "city",
                     "opensAt",
                     "closesAt",
@@ -11752,6 +11787,9 @@
                           "name": {
                             "type": "string"
                           },
+                          "guardianName": {
+                            "type": "string"
+                          },
                           "channel": {
                             "type": "string",
                             "enum": ["RETAIL", "MEDICAL & RETAIL"]
@@ -11787,6 +11825,7 @@
                           "id",
                           "range",
                           "name",
+                          "guardianName",
                           "channel",
                           "rrpIdr",
                           "barcodeEan",
@@ -11865,6 +11904,11 @@
                     "minLength": 2,
                     "maxLength": 160
                   },
+                  "guardianName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  },
                   "channel": {
                     "type": "string",
                     "enum": ["RETAIL", "MEDICAL & RETAIL"]
@@ -11918,6 +11962,9 @@
                     "name": {
                       "type": "string"
                     },
+                    "guardianName": {
+                      "type": "string"
+                    },
                     "channel": {
                       "type": "string",
                       "enum": ["RETAIL", "MEDICAL & RETAIL"]
@@ -11953,6 +12000,7 @@
                     "id",
                     "range",
                     "name",
+                    "guardianName",
                     "channel",
                     "rrpIdr",
                     "barcodeEan",
@@ -12037,6 +12085,16 @@
                     "minLength": 2,
                     "maxLength": 160
                   },
+                  "guardianName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 300
+                  },
                   "channel": {
                     "type": "string",
                     "enum": ["RETAIL", "MEDICAL & RETAIL"]
@@ -12097,6 +12155,9 @@
                     "name": {
                       "type": "string"
                     },
+                    "guardianName": {
+                      "type": "string"
+                    },
                     "channel": {
                       "type": "string",
                       "enum": ["RETAIL", "MEDICAL & RETAIL"]
@@ -12132,6 +12193,7 @@
                     "id",
                     "range",
                     "name",
+                    "guardianName",
                     "channel",
                     "rrpIdr",
                     "barcodeEan",

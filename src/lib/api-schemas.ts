@@ -173,7 +173,10 @@ export const outletDto = z.object({
   id: uuid(),
   regionId: uuid(),
   regionName: z.string(),
+  /** OUR name (Regenesis): what every Regenesis user reads. */
   name: z.string(),
+  /** The name Guardian uses: the key of the Guardian report import (D149). */
+  guardianName: z.string(),
   city: z.string(),
   opensAt: z.string().nullable(),
   closesAt: z.string().nullable(),
@@ -188,6 +191,8 @@ export const outletListQuery = pageQuery.extend({
 export const createOutletBody = z.object({
   regionId: uuid(),
   name: z.string().trim().min(2).max(120),
+  /** Defaults to our name while the Guardian name is not known. */
+  guardianName: z.string().trim().min(2).max(120).optional(),
   city: z.string().trim().min(2).max(80),
   opensAt: clock.nullish(),
   closesAt: clock.nullish(),
@@ -195,6 +200,9 @@ export const createOutletBody = z.object({
 export const updateOutletBody = z.object({
   regionId: uuid().optional(),
   name: z.string().trim().min(2).max(120).optional(),
+  /** Changing the Guardian name needs a reason: it is the key of the reconciliation. */
+  guardianName: z.string().trim().min(2).max(120).optional(),
+  reason: z.string().trim().min(3).max(300).optional(),
   city: z.string().trim().min(2).max(80).optional(),
   opensAt: clock.nullable().optional(),
   closesAt: clock.nullable().optional(),
@@ -205,7 +213,10 @@ export const updateOutletBody = z.object({
 export const productDto = z.object({
   id: uuid(),
   range: z.string(),
+  /** OUR name (Regenesis): what every Regenesis user reads. */
   name: z.string(),
+  /** The name Guardian uses: the key of the Guardian report import (D149). */
+  guardianName: z.string(),
   channel: z.enum(PRODUCT_CHANNELS),
   rrpIdr: z.number().int().nullable(),
   barcodeEan: z.string().nullable(),
@@ -214,6 +225,9 @@ export const productDto = z.object({
   sortOrder: z.number().int(),
 });
 export type ProductDto = z.infer<typeof productDto>;
+/** What a DA sees when picking products: our name only, no Guardian name. */
+export const catalogueItemDto = productDto.omit({ guardianName: true });
+export type CatalogueItemDto = z.infer<typeof catalogueItemDto>;
 export const productListQuery = pageQuery.extend({
   includeInactive: z.enum(['true', 'false']).default('false'),
   range: z.string().trim().max(60).optional(),
@@ -221,6 +235,8 @@ export const productListQuery = pageQuery.extend({
 export const createProductBody = z.object({
   range: z.string().trim().min(1).max(60),
   name: z.string().trim().min(2).max(160),
+  /** Defaults to our name while the Guardian name is not known. */
+  guardianName: z.string().trim().min(2).max(160).optional(),
   channel: z.enum(PRODUCT_CHANNELS),
   rrpIdr: z.number().int().min(0).nullish(),
   barcodeEan: z
@@ -232,6 +248,9 @@ export const createProductBody = z.object({
 export const updateProductBody = z.object({
   range: z.string().trim().min(1).max(60).optional(),
   name: z.string().trim().min(2).max(160).optional(),
+  /** Changing the Guardian name needs a reason: it is the key of the reconciliation. */
+  guardianName: z.string().trim().min(2).max(160).optional(),
+  reason: z.string().trim().min(3).max(300).optional(),
   channel: z.enum(PRODUCT_CHANNELS).optional(),
   rrpIdr: z.number().int().min(0).nullable().optional(),
   barcodeEan: z

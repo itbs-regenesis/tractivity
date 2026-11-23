@@ -439,7 +439,9 @@ export const id = {
   conflict: {
     username: 'Nama pengguna itu sudah dipakai.',
     email: 'Email itu sudah dipakai.',
-    name: 'Nama itu sudah ada.',
+    name: 'Nama itu sudah dipakai toko atau produk lain. Pakai nama yang berbeda.',
+    guardianName:
+      'Nama Guardian itu sudah dipakai toko atau produk lain. Setiap nama Guardian hanya boleh satu.',
     barcodeEan: 'Barcode itu sudah dipakai produk lain.',
     last_manager: 'Ini Manager aktif terakhir. Buat Manager lain dulu.',
     not_current: 'Versi ini sudah bukan versi yang berlaku.',

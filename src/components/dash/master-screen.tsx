@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PRODUCT_CHANNELS } from '@/domain/enums';
+import { lacksRegenesisName } from '@/domain/master-names';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { OutletDto, ProductDto, RegionDto } from '@/lib/api-schemas';
@@ -28,6 +29,7 @@ import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { useDebouncedValue } from '@/lib/use-debounced';
 import { CsvImportButton } from './csv-import';
+import { NamePair } from './name-pair';
 import { EmptyLine, Panel } from './panels';
 import { SortableTable } from './sortable-table';
 
@@ -241,7 +243,16 @@ function OutletsTab() {
   const [q, setQ] = useState('');
   const search = useDebouncedValue(q.trim(), 300);
   const [edit, setEdit] = useState<OutletDto | 'new' | null>(null);
-  const [form, setForm] = useState({ name: '', city: '', regionId: '', opensAt: '', closesAt: '' });
+  const [unnamedOnly, setUnnamedOnly] = useState(false);
+  const [form, setForm] = useState({
+    name: '',
+    guardianName: '',
+    reason: '',
+    city: '',
+    regionId: '',
+    opensAt: '',
+    closesAt: '',
+  });
   const regions = useAsync(() => api<{ items: RegionDto[] }>('GET', '/regions'), []);
   const list = useAsync(
     () =>
@@ -255,6 +266,8 @@ function OutletsTab() {
       o === 'new'
         ? {
             name: '',
+            guardianName: '',
+            reason: '',
             city: '',
             regionId: regions.status === 'ready' ? (regions.data.items[0]?.id ?? '') : '',
             opensAt: '',
@@ -262,6 +275,8 @@ function OutletsTab() {
           }
         : {
             name: o.name,
+            guardianName: o.guardianName,
+            reason: '',
             city: o.city,
             regionId: o.regionId,
             opensAt: o.opensAt ?? '',
@@ -289,11 +304,19 @@ function OutletsTab() {
             />
             {t.dash.master.showInactive}
           </label>
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={unnamedOnly}
+              onChange={(e) => setUnnamedOnly(e.target.checked)}
+            />
+            {t.dash.master.unnamedFilter}
+          </label>
         </div>
         <div className="flex flex-wrap gap-2">
           <CsvImportButton
             endpoint="/outlets/import"
-            columns="region, name, city, opens_at, closes_at, is_active"
+            columns="region, nama, nama_guardian, city, opens_at, closes_at, is_active"
             title={`${t.dash.master.import}: ${t.dash.master.outlets}`}
             onDone={list.reload}
           />
@@ -312,7 +335,7 @@ function OutletsTab() {
         {list.status === 'ready' ? (
           <SortableTable<OutletDto>
             caption={t.dash.master.outlets}
-            rows={list.data.items}
+            rows={unnamedOnly ? list.data.items.filter(lacksRegenesisName) : list.data.items}
             rowKey={(r) => r.id}
             initialSort={{ key: 'name', direction: 'asc' }}
             empty={
@@ -327,9 +350,14 @@ function OutletsTab() {
                 header: t.dash.master.name,
                 sortValue: (r) => r.name,
                 cell: (r) => (
-                  <span>
-                    {r.name}{' '}
-                    {r.isDummy ? <Badge variant="outline">{t.dash.master.dummy}</Badge> : null}
+                  <span className="grid gap-1">
+                    <NamePair ours={r.name} guardian={r.guardianName} />
+                    <span className="flex flex-wrap gap-1">
+                      {lacksRegenesisName(r) ? (
+                        <Badge variant="outline">{t.dash.master.unnamed}</Badge>
+                      ) : null}
+                      {r.isDummy ? <Badge variant="outline">{t.dash.master.dummy}</Badge> : null}
+                    </span>
                   </span>
                 ),
               },
@@ -377,7 +405,14 @@ function OutletsTab() {
         <FormDialog
           title={edit === 'new' ? t.dash.master.outlets : `${t.dash.master.edit}: ${edit.name}`}
           onClose={() => setEdit(null)}
-          disabled={form.name.trim().length < 2 || form.city.trim().length < 2 || !form.regionId}
+          disabled={
+            form.name.trim().length < 2 ||
+            form.city.trim().length < 2 ||
+            !form.regionId ||
+            (edit !== 'new' &&
+              form.guardianName.trim() !== edit.guardianName &&
+              form.reason.trim().length < 3)
+          }
           onSave={async () => {
             const body = {
               name: form.name,
@@ -386,19 +421,53 @@ function OutletsTab() {
               opensAt: form.opensAt || null,
               closesAt: form.closesAt || null,
             };
-            if (edit === 'new') await api('POST', '/outlets', { body });
-            else await api('PATCH', `/outlets/${edit.id}`, { body });
+            if (edit === 'new') {
+              await api('POST', '/outlets', {
+                body: {
+                  ...body,
+                  ...(form.guardianName.trim() && { guardianName: form.guardianName }),
+                },
+              });
+            } else {
+              const guardianChanged = form.guardianName.trim() !== edit.guardianName;
+              await api('PATCH', `/outlets/${edit.id}`, {
+                body: {
+                  ...body,
+                  ...(guardianChanged && {
+                    guardianName: form.guardianName,
+                    reason: form.reason,
+                  }),
+                },
+              });
+            }
             setEdit(null);
             list.reload();
           }}
         >
-          <Field label={t.dash.master.name}>
+          <Field label={t.dash.master.ourName} hint={t.dash.master.ourNameHint}>
             <Input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               maxLength={120}
             />
           </Field>
+          <Field label={t.dash.master.guardianName} hint={t.dash.master.guardianNameHint}>
+            <Input
+              value={form.guardianName}
+              onChange={(e) => setForm({ ...form, guardianName: e.target.value })}
+              maxLength={120}
+              placeholder={edit === 'new' ? form.name : undefined}
+            />
+          </Field>
+          {edit !== 'new' && form.guardianName.trim() !== edit.guardianName ? (
+            <Field label={t.dash.master.guardianReason} hint={t.dash.master.guardianReasonHint}>
+              <Input
+                value={form.reason}
+                onChange={(e) => setForm({ ...form, reason: e.target.value })}
+                maxLength={300}
+              />
+            </Field>
+          ) : null}
           <Field label={t.dash.master.city}>
             <Input
               value={form.city}
@@ -460,8 +529,11 @@ function ProductsTab() {
   const [q, setQ] = useState('');
   const search = useDebouncedValue(q.trim(), 300);
   const [edit, setEdit] = useState<ProductDto | 'new' | null>(null);
+  const [unnamedOnly, setUnnamedOnly] = useState(false);
   const [form, setForm] = useState({
     name: '',
+    guardianName: '',
+    reason: '',
     range: '',
     channel: 'RETAIL' as ProductDto['channel'],
     rrp: '',
@@ -477,9 +549,19 @@ function ProductsTab() {
   const start = (p: ProductDto | 'new') => {
     setForm(
       p === 'new'
-        ? { name: '', range: '', channel: 'RETAIL', rrp: '', barcode: '' }
+        ? {
+            name: '',
+            guardianName: '',
+            reason: '',
+            range: '',
+            channel: 'RETAIL',
+            rrp: '',
+            barcode: '',
+          }
         : {
             name: p.name,
+            guardianName: p.guardianName,
+            reason: '',
             range: p.range,
             channel: p.channel,
             rrp: p.rrpIdr === null ? '' : String(p.rrpIdr),
@@ -507,11 +589,19 @@ function ProductsTab() {
             />
             {t.dash.master.showInactive}
           </label>
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={unnamedOnly}
+              onChange={(e) => setUnnamedOnly(e.target.checked)}
+            />
+            {t.dash.master.unnamedFilter}
+          </label>
         </div>
         <div className="flex flex-wrap gap-2">
           <CsvImportButton
             endpoint="/products/import"
-            columns="range, name, channel, rrp_idr, barcode_ean, is_active"
+            columns="range, nama, nama_guardian, channel, rrp_idr, barcode_ean, is_active"
             title={`${t.dash.master.import}: ${t.dash.master.products}`}
             onDone={list.reload}
           />
@@ -530,7 +620,7 @@ function ProductsTab() {
         {list.status === 'ready' ? (
           <SortableTable<ProductDto>
             caption={t.dash.master.products}
-            rows={list.data.items}
+            rows={unnamedOnly ? list.data.items.filter(lacksRegenesisName) : list.data.items}
             rowKey={(r) => r.id}
             initialSort={{ key: 'range', direction: 'asc' }}
             empty={
@@ -550,7 +640,16 @@ function ProductsTab() {
                 key: 'name',
                 header: t.dash.master.name,
                 sortValue: (r) => r.name,
-                cell: (r) => r.name,
+                cell: (r) => (
+                  <span className="grid gap-1">
+                    <NamePair ours={r.name} guardian={r.guardianName} />
+                    {lacksRegenesisName(r) ? (
+                      <Badge variant="outline" className="w-fit">
+                        {t.dash.master.unnamed}
+                      </Badge>
+                    ) : null}
+                  </span>
+                ),
               },
               {
                 key: 'channel',
@@ -591,7 +690,13 @@ function ProductsTab() {
         <FormDialog
           title={edit === 'new' ? t.dash.master.products : `${t.dash.master.edit}: ${edit.name}`}
           onClose={() => setEdit(null)}
-          disabled={form.name.trim().length < 2 || form.range.trim().length < 1}
+          disabled={
+            form.name.trim().length < 2 ||
+            form.range.trim().length < 1 ||
+            (edit !== 'new' &&
+              form.guardianName.trim() !== edit.guardianName &&
+              form.reason.trim().length < 3)
+          }
           onSave={async () => {
             const body = {
               name: form.name,
@@ -600,19 +705,50 @@ function ProductsTab() {
               rrpIdr: form.rrp === '' ? null : Number(form.rrp),
               barcodeEan: form.barcode === '' ? null : form.barcode,
             };
-            if (edit === 'new') await api('POST', '/products', { body });
-            else await api('PATCH', `/products/${edit.id}`, { body });
+            if (edit === 'new') {
+              await api('POST', '/products', {
+                body: {
+                  ...body,
+                  ...(form.guardianName.trim() && { guardianName: form.guardianName }),
+                },
+              });
+            } else {
+              const guardianChanged = form.guardianName.trim() !== edit.guardianName;
+              await api('PATCH', `/products/${edit.id}`, {
+                body: {
+                  ...body,
+                  ...(guardianChanged && { guardianName: form.guardianName, reason: form.reason }),
+                },
+              });
+            }
             setEdit(null);
             list.reload();
           }}
         >
-          <Field label={t.dash.master.name}>
+          <Field label={t.dash.master.ourName} hint={t.dash.master.ourNameHint}>
             <Input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               maxLength={160}
             />
           </Field>
+          <Field label={t.dash.master.guardianName} hint={t.dash.master.guardianNameHint}>
+            <Input
+              value={form.guardianName}
+              onChange={(e) => setForm({ ...form, guardianName: e.target.value })}
+              maxLength={160}
+              placeholder={edit === 'new' ? form.name : undefined}
+            />
+          </Field>
+          {edit !== 'new' && form.guardianName.trim() !== edit.guardianName ? (
+            <Field label={t.dash.master.guardianReason} hint={t.dash.master.guardianReasonHint}>
+              <Input
+                value={form.reason}
+                onChange={(e) => setForm({ ...form, reason: e.target.value })}
+                maxLength={300}
+              />
+            </Field>
+          ) : null}
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t.dash.master.range}>
               <Input

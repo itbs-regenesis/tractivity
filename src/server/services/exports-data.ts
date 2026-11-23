@@ -424,9 +424,10 @@ export async function outletsTable(db: Db): Promise<Table> {
     .orderBy(asc(regions.name), asc(outlets.name));
   return {
     name: idExport.names.outlets,
-    headers: [h.outlet, h.city, h.region, h.opensAt, h.closesAt, h.active],
+    headers: [h.outlet, h.guardianName, h.city, h.region, h.opensAt, h.closesAt, h.active],
     rows: rows.map((x) => [
       x.o.name,
+      x.o.guardianName,
       x.o.city,
       x.regionName,
       x.o.opensAt,
@@ -443,8 +444,16 @@ export async function productsTable(db: Db): Promise<Table> {
     .orderBy(asc(products.sortOrder), asc(products.name));
   return {
     name: idExport.names.products,
-    headers: [h.product, h.range, h.channel, h.rrp, h.active, h.sort],
-    rows: rows.map((p) => [p.name, p.range, p.channel, p.rrpIdr, yesNo(p.isActive), p.sortOrder]),
+    headers: [h.product, h.guardianName, h.range, h.channel, h.rrp, h.active, h.sort],
+    rows: rows.map((p) => [
+      p.name,
+      p.guardianName,
+      p.range,
+      p.channel,
+      p.rrpIdr,
+      yesNo(p.isActive),
+      p.sortOrder,
+    ]),
   };
 }
 

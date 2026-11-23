@@ -240,9 +240,14 @@ try {
         out(`  store ${store.name}: exists`);
       } else if (apply && regionId) {
         const id = newId();
-        await db
-          .insert(outlets)
-          .values({ id, regionId, name: store.name, city: store.city, isDummy: true });
+        await db.insert(outlets).values({
+          id,
+          regionId,
+          name: store.name,
+          guardianName: store.name,
+          city: store.city,
+          isDummy: true,
+        });
         await writeAudit(db, context, {
           action: 'outlet.created',
           entityType: 'outlet',

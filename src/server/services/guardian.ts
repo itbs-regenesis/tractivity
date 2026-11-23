@@ -162,15 +162,17 @@ export async function getUpload(db: Db, id: string): Promise<UploadResultDto> {
 // ---- matching -----------------------------------------------------------------------------------
 
 type Candidates = {
+  /** Matching is against the GUARDIAN name (D149); `ours` carries our name for display. */
   outlets: NameCandidate[];
   products: NameCandidate[];
+  ours: Map<string, string>;
   aliases: Record<NameKind, Map<string, string>>;
 };
 
 async function loadCandidates(db: Db | Tx): Promise<Candidates> {
   const [outletRows, productRows, aliasRows] = await Promise.all([
-    db.select({ id: outlets.id, name: outlets.name }).from(outlets),
-    db.select({ id: products.id, name: products.name }).from(products),
+    db.select({ id: outlets.id, name: outlets.guardianName, ours: outlets.name }).from(outlets),
+    db.select({ id: products.id, name: products.guardianName, ours: products.name }).from(products),
     db.select().from(nameAliases),
   ]);
   const aliases: Candidates['aliases'] = { OUTLET: new Map(), PRODUCT: new Map() };
@@ -178,7 +180,20 @@ async function loadCandidates(db: Db | Tx): Promise<Candidates> {
     const target = a.kind === 'OUTLET' ? a.outletId : a.productId;
     if (target) aliases[a.kind as NameKind].set(a.aliasNorm, target);
   }
-  return { outlets: outletRows, products: productRows, aliases };
+  const ours = new Map<string, string>();
+  for (const row of [...outletRows, ...productRows]) ours.set(row.id, row.ours);
+  return {
+    outlets: outletRows.map(({ id, name }) => ({ id, name })),
+    products: productRows.map(({ id, name }) => ({ id, name })),
+    ours,
+    aliases,
+  };
+}
+
+/** "Guardian name (our name)" when the two differ, so a person can tell what was matched. */
+function describeTarget(guardian: string | undefined, ours: string | undefined): string | null {
+  if (!guardian) return null;
+  return ours && ours.toLowerCase() !== guardian.toLowerCase() ? `${guardian} (${ours})` : guardian;
 }
 
 /** Step 2: applies the column mapping, turns the sheet into rows and matches the names. */
@@ -329,7 +344,9 @@ export async function matchSummary(db: Db, reportId: string): Promise<MatchSumma
           qty: entry.qty,
           matched,
           targetId: entry.id,
-          targetName: entry.id ? (names.get(entry.id) ?? null) : null,
+          targetName: entry.id
+            ? describeTarget(names.get(entry.id), candidates.ours.get(entry.id))
+            : null,
           suggestions,
         };
       })
@@ -538,7 +555,9 @@ export async function reconciliation(db: Db, month: YearMonth): Promise<Reconcil
     .select({
       result: reconciliationResults,
       outletName: outlets.name,
+      outletGuardianName: outlets.guardianName,
       productName: products.name,
+      productGuardianName: products.guardianName,
       baName: baUser.fullName,
     })
     .from(reconciliationResults)
@@ -548,19 +567,23 @@ export async function reconciliation(db: Db, month: YearMonth): Promise<Reconcil
     .where(eq(reconciliationResults.reportId, report.id))
     .orderBy(asc(outlets.name), asc(products.name));
 
-  const dtoRows = rows.map(({ result, outletName, productName, baName }) => ({
-    outletId: result.outletId,
-    outletName,
-    productId: result.productId,
-    productName,
-    baId: result.baId,
-    baName,
-    claimed: result.claimed,
-    guardianQty: result.guardianQty,
-    verified: result.verified,
-    diff: result.diff,
-    status: result.status as ReconciliationDto['rows'][number]['status'],
-  }));
+  const dtoRows = rows.map(
+    ({ result, outletName, outletGuardianName, productName, productGuardianName, baName }) => ({
+      outletId: result.outletId,
+      outletName,
+      outletGuardianName,
+      productId: result.productId,
+      productName,
+      productGuardianName,
+      baId: result.baId,
+      baName,
+      claimed: result.claimed,
+      guardianQty: result.guardianQty,
+      verified: result.verified,
+      diff: result.diff,
+      status: result.status as ReconciliationDto['rows'][number]['status'],
+    }),
+  );
   const perBaMap = new Map<string, { baName: string; claimed: number; verified: number }>();
   for (const r of dtoRows) {
     if (!r.baId) continue;

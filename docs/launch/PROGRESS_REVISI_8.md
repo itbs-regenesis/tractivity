@@ -48,3 +48,59 @@ Full integration baseline: see the entry below once it has finished.
 ## R0 commit
 
 Committed as "R0: preflight, importer baseline fixes".
+
+## R1. Naming layer
+
+### Done
+
+- Schema and migration `0008_revision_8_naming_layer` (add nullable, backfill from `name`, then not null and unique index;
+  idempotent statements). Migration test `tests/integration/migration-0008.test.ts` builds the previous schema (0007) in a
+  scratch database, inserts a store and a product, applies the rest, and checks backfill, constraints and re-running. The helper
+  `tests/integration/scratch-migration.ts` is reusable for later migrations.
+- DTOs: `outletDto` and `productDto` carry `guardianName`; `catalogueItemDto` (DA product picker) does not. Create and update
+  bodies accept `guardianName`; updating it needs `reason` (400 `VALIDATION_FAILED` otherwise) and writes it to the audit log.
+- Services: `org.ts` (outlets), `products.ts`, `guardian.ts`, new `master-names.ts`; duplicate our name and duplicate Guardian name
+  return 409 with `details.field` `name` or `guardianName` and a clear Indonesian message.
+- CSV import and export: `nama`, `nama_guardian`, legacy `name` (see D149). Exports `Wilayah dan outlet` and `Produk` have a
+  `Nama Guardian` column.
+- UI: Data master shows both names (ours first), a filter "Hanya yang belum bernama Regenesis", a badge, and the form with the
+  Guardian name and the required reason. The reconciliation screen shows both names. The Guardian matching screen says
+  "Guardian name (our name)".
+- `pnpm master:names` (plan by default, `--apply`, `--template`, `--stores`, `--products`). The template keeps the names an old
+  file already holds, so the owner's hand prepared names are not lost.
+- Seeds, fixtures and tests that insert outlets or products set both names.
+
+### Call sites reviewed
+
+| Call site | Decision |
+|---|---|
+| `src/server/services/guardian.ts` `loadCandidates` | Changed: matches on `guardian_name`. Display label shows both |
+| `src/server/services/guardian.ts` `reconciliation` | Added `outletGuardianName`, `productGuardianName` to the rows |
+| `src/domain/guardian/*` (parser, matcher) | Unchanged: they work on `{id, name}` candidates, now fed with Guardian names |
+| `src/server/services/org.ts` outlet import | Changed: matches existing outlets by `guardian_name` |
+| `src/server/services/products.ts` product import | Changed: matches existing products by `guardian_name` |
+| `src/domain/imports.ts` | New headers, legacy header kept |
+| `src/domain/store-list.ts` (coverage sheet importer) | The sheet holds Guardian store names: emits `nama_guardian` |
+| `scripts/import-master.ts`, `scripts/pilot-init.ts` | Go through the CSV importers above; no change needed |
+| `src/server/seed/base.ts` | Changed: applies the names file |
+| `src/server/seed/dummy.ts`, `scripts/pilot-update.ts`, `tests/e2e/global-setup.ts`, fixtures | Set both names |
+| `src/server/seed/qa.ts` | Selects by region, no name matching: unchanged |
+| `src/server/services/exports-data.ts` (outlets, products) | Added `Nama Guardian` column |
+| Other exports, dashboards, notifications, KPI screens | Show `name` (ours) by design; no change |
+| Audit log | Old text never rewritten. Anomaly details and export snapshots store ids or the name at the time, which is ours |
+| History importer (`src/domain/history`, `history-import.ts`) | Works on ids; its name resolution is adapted in R13 |
+
+### Decisions and deviations
+
+- Our name uniqueness: the prompt says unique among ACTIVE outlets. The existing unique index covers all rows (active or not).
+  That is stricter and already enforced by the database, so it stays (a deactivated outlet keeps its name reserved).
+- Tests that encoded the old CSV rule (`name` header required, issue field `name`) were updated: `tests/unit/imports.test.ts`
+  (legacy header now yields `guardianName`, issue field `nama_guardian`).
+
+### R1 verification
+
+`pnpm quality` green (unit tests 541 at that point). Integration: the first full run had one failure, a test that encoded the old
+CSV rule (`field: 'name'`), updated to `nama_guardian` and re-run green; all other files passed (26 files, 1309 tests).
+New tests: `migration-0008.test.ts` (3), `naming-layer.test.ts` (10), `master-names.test.ts` (14 unit), extra CSV cases in
+`imports.test.ts`.
+Committed as "R1: naming layer".

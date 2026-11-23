@@ -37,6 +37,7 @@ export const idExport = {
     date: 'Tanggal kerja',
     ba: 'BA',
     outlet: 'Outlet',
+    guardianName: 'Nama Guardian',
     region: 'Wilayah',
     product: 'Produk',
     range: 'Range',

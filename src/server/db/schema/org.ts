@@ -22,7 +22,10 @@ export const outlets = pgTable(
     regionId: fk()
       .notNull()
       .references(() => regions.id),
+    /** OUR name (Regenesis). Shown on every screen, form and export a Regenesis user reads. */
     name: text().notNull(),
+    /** The name Guardian uses. The key for the Guardian report import and reconciliation. */
+    guardianName: text().notNull(),
     city: text().notNull(),
     /** Opening time as 'HH:MM' (Asia/Jakarta). Null means unknown: the default hours apply. */
     opensAt: text(),
@@ -33,6 +36,7 @@ export const outlets = pgTable(
   },
   (t) => [
     uniqueIndex('outlets_name_key').on(sql`lower(${t.name})`),
+    uniqueIndex('outlets_guardian_name_key').on(sql`lower(${t.guardianName})`),
     index('outlets_region_idx').on(t.regionId),
     check(
       'outlets_hours_chk',

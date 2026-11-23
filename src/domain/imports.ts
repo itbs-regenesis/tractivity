@@ -87,7 +87,10 @@ function parseBool(text: string, fallback: boolean): boolean | null {
 
 export type ProductRow = {
   range: string;
-  name: string;
+  /** The name Guardian uses (the key of the import). */
+  guardianName: string;
+  /** OUR name, or null when the file has none: a new product then takes the Guardian name. */
+  name: string | null;
   channel: ProductChannel;
   rrpIdr: number | null;
   barcodeEan: string | null;
@@ -97,17 +100,23 @@ export type ProductRow = {
   sortOrder: number | null;
 };
 
-/** Columns: range, name, channel, rrp_idr (required); barcode_ean, serial_unique, is_active, sort_order. */
+/**
+ * Columns: range, channel (required) and a name: `nama_guardian` (the name Guardian uses, the key of
+ * the import) and optionally `nama` (our own name). The old header `name` is still accepted and means
+ * the Guardian name, so an older file never renames anything by accident (D149).
+ * Optional: rrp_idr, barcode_ean, serial_unique, is_active, sort_order.
+ */
 export function parseProductCsv(text: string) {
-  const parsed = readTable<ProductRow>(text, ['range', 'name', 'channel'], (get, _line, report) => {
+  const parsed = readTable<ProductRow>(text, ['range', 'channel'], (get, _line, report) => {
     const range = get('range').toUpperCase();
-    const name = get('name');
+    const guardianName = get('nama_guardian') || get('name');
+    const ownName = get('nama');
     const channelText = get('channel')
       .toUpperCase()
       .replace(/\s*&\s*/g, ' & ');
     const channel = PRODUCT_CHANNELS.find((c) => c === channelText);
     if (!range) report('range', 'required');
-    if (!name) report('name', 'required');
+    if (!guardianName) report('nama_guardian', 'required');
     if (!channel) report('channel', 'bad_channel');
 
     let rrpIdr: number | null = null;
@@ -129,7 +138,7 @@ export function parseProductCsv(text: string) {
 
     if (
       !range ||
-      !name ||
+      !guardianName ||
       !channel ||
       (rawSerial !== '' && serialUnique === null) ||
       (rawActive !== '' && isActive === null)
@@ -137,7 +146,8 @@ export function parseProductCsv(text: string) {
       return null;
     return {
       range,
-      name,
+      guardianName,
+      name: ownName === '' ? null : ownName,
       channel,
       rrpIdr,
       barcodeEan: ean === '' ? null : ean,
@@ -149,8 +159,8 @@ export function parseProductCsv(text: string) {
   const rows = flagUniques(
     parsed.rows,
     parsed.issues,
-    'name',
-    (r) => r.name.toLowerCase(),
+    'nama_guardian',
+    (r) => r.guardianName.toLowerCase(),
     'duplicate_name',
   );
   return {
@@ -186,7 +196,10 @@ export function parseRegionCsv(text: string) {
 
 export type OutletImportRow = {
   region: string;
-  name: string;
+  /** The name Guardian uses (the key of the import). */
+  guardianName: string;
+  /** OUR name, or null when the file has none: a new outlet then takes the Guardian name. */
+  name: string | null;
   city: string;
   opensAt: string | null;
   closesAt: string | null;
@@ -195,41 +208,43 @@ export type OutletImportRow = {
 
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** Columns: region, name, city (required); opens_at, closes_at as HH:MM; is_active. */
+/**
+ * Columns: region, city (required) and a name: `nama_guardian` (the key of the import) and optionally
+ * `nama` (our own name). The old header `name` still works and means the Guardian name (D149).
+ * Optional: opens_at, closes_at as HH:MM; is_active.
+ */
 export function parseOutletCsv(text: string) {
-  const parsed = readTable<OutletImportRow>(
-    text,
-    ['region', 'name', 'city'],
-    (get, _line, report) => {
-      const region = get('region');
-      const name = get('name');
-      const city = get('city');
-      if (!region) report('region', 'required');
-      if (!name) report('name', 'required');
-      if (!city) report('city', 'required');
-      const opens = get('opens_at');
-      const closes = get('closes_at');
-      if (opens !== '' && !CLOCK.test(opens)) report('opens_at', 'bad_clock');
-      if (closes !== '' && !CLOCK.test(closes)) report('closes_at', 'bad_clock');
-      const isActive = parseBool(get('is_active'), true);
-      if (isActive === null) report('is_active', 'bad_boolean');
-      if (!region || !name || !city || isActive === null) return null;
-      return {
-        region,
-        name,
-        city,
-        opensAt: opens === '' ? null : opens,
-        closesAt: closes === '' ? null : closes,
-        isActive,
-      };
-    },
-  );
+  const parsed = readTable<OutletImportRow>(text, ['region', 'city'], (get, _line, report) => {
+    const region = get('region');
+    const guardianName = get('nama_guardian') || get('name');
+    const ownName = get('nama');
+    const city = get('city');
+    if (!region) report('region', 'required');
+    if (!guardianName) report('nama_guardian', 'required');
+    if (!city) report('city', 'required');
+    const opens = get('opens_at');
+    const closes = get('closes_at');
+    if (opens !== '' && !CLOCK.test(opens)) report('opens_at', 'bad_clock');
+    if (closes !== '' && !CLOCK.test(closes)) report('closes_at', 'bad_clock');
+    const isActive = parseBool(get('is_active'), true);
+    if (isActive === null) report('is_active', 'bad_boolean');
+    if (!region || !guardianName || !city || isActive === null) return null;
+    return {
+      region,
+      guardianName,
+      name: ownName === '' ? null : ownName,
+      city,
+      opensAt: opens === '' ? null : opens,
+      closesAt: closes === '' ? null : closes,
+      isActive,
+    };
+  });
   return {
     rows: flagUniques(
       parsed.rows,
       parsed.issues,
-      'name',
-      (r) => r.name.toLowerCase(),
+      'nama_guardian',
+      (r) => r.guardianName.toLowerCase(),
       'duplicate_name',
     ),
     issues: parsed.issues,

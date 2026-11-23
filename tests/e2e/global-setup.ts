@@ -77,6 +77,7 @@ async function createPerson(db: Db, hash: string, person: Person): Promise<strin
         id: newId(),
         regionId,
         name: `Outlet ${person.username} ${n}`,
+        guardianName: `GUARD ${person.username} ${n}`,
         city: 'Jakarta',
         isDummy: true,
       })),
