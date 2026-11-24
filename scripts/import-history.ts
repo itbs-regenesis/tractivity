@@ -2,11 +2,11 @@
 // Default is a CHECK: it plans, compares with the database and prints a report, writes nothing.
 //
 //   pnpm history:import -- --da "<file>.xlsx" --spv "<file>.xlsx" --maps data-history/prep \
-//       --exclude-da 7,8 --report-out data-history/report-history.md
+//       --report-out data-history/report-history.md
 //   pnpm history:import -- ... --apply --backup-done        (writes; read the report first)
 //
 // Options: --importer <username> (default superadmin; the account the records are entered under),
-// --spv-user <username> (default sigit.purnomo), --go-live <YYYY-MM-DD> (default 2026-11-23).
+// --spv-user <username> (default sigit.pratomo), --go-live <YYYY-MM-DD> (default 2026-11-23).
 // It needs DATABASE_URL (the application role) and, to write, a fresh backup (--backup-done) and
 // the application stopped, so that no notification can be sent while the alerts of the history
 // are being closed. See docs/runbooks/LAUNCH_PRODUCTION.md.
@@ -97,7 +97,7 @@ if (!url) {
         da,
         spv,
         importerUsername: arg('importer') ?? 'superadmin',
-        spvUsername: arg('spv-user') ?? 'sigit.purnomo',
+        spvUsername: arg('spv-user') ?? 'sigit.pratomo',
         goLive,
         files: {
           da: daFile.split(/[\\/]/).pop() ?? daFile,

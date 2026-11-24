@@ -2,9 +2,9 @@
 
 Untuk penguji pilot di https://tractivity.regenesis.co.id. Berkas untuk diisi: `docs/QA_PILOT_TESTING.xlsx` (kasus yang sama, dengan status, catatan, sheet Temuan dan Ringkasan). Dibuat oleh `pnpm qa:sheet`; ubah kasus di `scripts/gen-qa-sheet.ts`.
 
-**Akun**: DA nino, desi, syafika.yahya, bobi.sakadewo, sekti; Manager ari.sulistianti, dominico.adityo; SPV sigit.purnomo; Superadmin; akun uji ba.admin, spv.admin, manager.admin (kata sandi sementara dari administrator, wajib diganti saat masuk pertama).
+**Akun**: DA nino, desi, syafika.yahya, bobi.sakadewo, sekti; Manager ari.sulistianti, dominico.adityo; SPV sigit.pratomo; Manager andiar.rinanda.agastya; Superadmin (kata sandi sementara dari administrator, wajib diganti saat masuk pertama).
 **Prioritas**: Kritis harus lulus; Tinggi harus lulus atau ada keputusan tertulis; Sedang dicatat.
-**Jumlah kasus**: 120 (33 kritis).
+**Jumlah kasus**: 145 (39 kritis).
 
 ## Akses dan akun
 
@@ -14,15 +14,15 @@ Untuk penguji pilot di https://tractivity.regenesis.co.id. Berkas untuk diisi: `
 | AK-02 | BA | Ganti kata sandi: aturan | Isi kata sandi baru yang pendek (misal "pendek"). Lalu isi yang valid (minimal 10 karakter). | Yang pendek ditolak dengan pesan jelas. Yang valid diterima dan DA masuk ke Hari Ini. | Tinggi | [ ] |
 | AK-03 | BA | Kata sandi salah | Masuk dengan kata sandi salah satu kali. | Pesan berbahasa Indonesia, tetap di halaman masuk, tidak membocorkan apakah nama pengguna ada. | Tinggi | [ ] |
 | AK-04 | BA | Akun terkunci setelah lima kali salah | Masukkan kata sandi salah lima kali berturut-turut, lalu coba kata sandi yang benar. | Akun terkunci sementara (sekitar 15 menit) dengan pesan yang jelas; tombol menunjukkan hitung mundur. Manager melihat kejadian di Log audit. | Tinggi | [ ] |
-| AK-05 | Manager (laptop) | Masuk pertama Manager dan pemasangan 2FA | Masuk sebagai ari.sulistianti dengan kata sandi sementara, ganti kata sandi, ikuti 4 langkah 2FA: pasang aplikasi autentikator, pindai QR (coba juga Salin kunci), ketik 6 angka, simpan kode pemulihan. | Setiap langkah jelas. Tombol Selesai baru aktif setelah kotak "Saya sudah menyimpan kode pemulihan" dicentang. Setelah selesai masuk ke Ringkasan. | Kritis | [ ] |
-| AK-06 | Manager | Masuk berikutnya dengan kode 2FA | Keluar lalu masuk lagi: kata sandi, lalu kode 6 angka. | Kode salah ditolak dengan pesan; kode benar masuk. Kode yang sama tidak bisa dipakai dua kali. | Kritis | [ ] |
-| AK-07 | Manager | Kode pemulihan | Keluar, masuk dengan kata sandi, pilih memakai kode pemulihan, ketik salah satu kode. | Masuk berhasil; kode itu tidak bisa dipakai lagi. Sisa kode tampil di halaman Akun. | Tinggi | [ ] |
-| AK-08 | SPV | Masuk pertama SPV dan 2FA | Sama dengan Manager untuk akun sigit.purnomo. | SPV wajib memasang 2FA sebelum bisa membuka dashboard. | Kritis | [ ] |
-| AK-09 | Manager | Ingat perangkat (perangkat tepercaya) | Saat masuk dengan 2FA, centang ingat perangkat ini. Keluar lalu masuk lagi di peramban yang sama. Lalu cabut perangkat di halaman Akun. | Masuk berikutnya tanpa kode sampai dicabut; setelah dicabut kode diminta lagi. | Sedang | [ ] |
+| AK-05 | Manager (laptop) | Masuk pertama Manager | Masuk sebagai ari.sulistianti dengan kata sandi sementara, lalu ganti kata sandi sesuai petunjuk di layar. | Setelah kata sandi diganti langsung masuk ke Ringkasan. Tidak ada langkah dua faktor atau kode 6 angka. | Kritis | [ ] |
+| AK-06 | Manager | Masuk dengan sidik jari atau wajah | Di Akun, tekan Tambah sidik jari atau wajah dan ikuti perintah perangkat. Keluar, lalu di halaman masuk tekan tombol sidik jari atau wajah. | Masuk tanpa mengetik kata sandi. Perangkat tampil di daftar Akun. Kata sandi tetap bisa dipakai. | Kritis | [ ] |
+| AK-07 | Manager | Mencabut perangkat sidik jari | Di Akun, cabut perangkat yang tadi didaftarkan. Keluar, lalu coba masuk lagi dengan sidik jari atau wajah di perangkat itu. | Perangkat hilang dari daftar dan masuk dengan sidik jari ditolak dengan pesan yang jelas. Masuk dengan kata sandi tetap berhasil. | Tinggi | [ ] |
+| AK-08 | SPV | Masuk pertama SPV | Sama dengan Manager untuk akun sigit.pratomo. | SPV mengganti kata sandi lalu membuka dashboard. | Kritis | [ ] |
+| AK-09 | Manager | Batas waktu sesi dan peringatan | Masuk, lalu diamkan layar tanpa menyentuh apa pun selama 18 menit. | Dua menit sebelum 20 menit muncul peringatan dengan tombol tetap masuk. Bila dibiarkan, aplikasi keluar sendiri ke halaman masuk dengan pesan sesi berakhir. Sesi juga berakhir paling lama 12 jam setelah masuk. | Tinggi | [ ] |
 | AK-10 | Semua | Keluar akun | Buka Akun, tekan Keluar, konfirmasi. | Kembali ke halaman masuk. Tombol Kembali peramban tidak membuka halaman yang butuh login. | Tinggi | [ ] |
 | AK-11 | Semua | Sesi habis | Biarkan aplikasi terbuka tanpa aktivitas lama (atau hapus cookie dari peramban lain), lalu lakukan tindakan. | Muncul pemberitahuan sesi berakhir dan diarahkan masuk lagi; data yang belum terkirim di tablet DA tidak hilang. | Tinggi | [ ] |
 | AK-12 | Semua | Alamat dan HTTPS | Buka alamat dengan http:// (tanpa s) dan dengan https://. | Selalu berakhir di https dengan gembok valid dan nama tractivity.regenesis.co.id; tidak ada peringatan sertifikat. | Kritis | [ ] |
-| AK-13 | Manager | Reset kata sandi dan reset 2FA | Di Pengguna: reset kata sandi seorang DA lalu minta DA itu masuk. Untuk akun staf coba Reset 2FA. | Kata sandi sementara tampil sekali, ada tombol Salin petunjuk login. DA wajib menggantinya. Semua perangkat lama akun itu keluar. | Tinggi | [ ] |
+| AK-13 | Manager | Reset kata sandi | Di Pengguna: reset kata sandi seorang DA lalu minta DA itu masuk. | Kata sandi sementara tampil sekali, ada tombol Salin petunjuk login. DA wajib menggantinya. Semua perangkat lama dan semua sidik jari akun itu dicabut. | Tinggi | [ ] |
 
 ## Perangkat dan aplikasi
 
@@ -138,7 +138,7 @@ Untuk penguji pilot di https://tractivity.regenesis.co.id. Berkas untuk diisi: `
 | IN-03 | Admin | Uji pemulihan | bash docker/ops/restore-test.sh backups/NAMA.dump | Pemulihan ke basis data uji berhasil dan jumlah baris wajar; data asli tidak tersentuh. | Kritis | [ ] |
 | IN-04 | Admin | Salinan .env dan cadangan di luar server | Pastikan .env tersimpan di tempat aman dan cadangan disalin ke mesin lain. | Ada salinan yang bisa dibuka bila server rusak. | Kritis | [ ] |
 | IN-05 | Admin | Perbarui aplikasi | Kirim arsip kode baru, jalankan bash docker/ops/update.sh. | Cadangan dibuat dulu, aplikasi naik kembali dan siap; data utuh. | Tinggi | [ ] |
-| IN-06 | Admin | Sertifikat dan jam | doctor.sh: masa berlaku sertifikat dan sinkron jam. | Sertifikat lebih dari 14 hari; jam tersinkron (kode 2FA bergantung padanya). | Tinggi | [ ] |
+| IN-06 | Admin | Sertifikat dan jam | doctor.sh: masa berlaku sertifikat dan sinkron jam. | Sertifikat lebih dari 14 hari; jam tersinkron (sesi dan masuk dengan sidik jari bergantung padanya). | Tinggi | [ ] |
 
 ## Revisi 4: fitur dan tampilan baru
 
@@ -185,4 +185,34 @@ Untuk penguji pilot di https://tractivity.regenesis.co.id. Berkas untuk diisi: `
 | R7-11 | Admin | Notifikasi di server | Jalankan docker/ops/doctor.sh. Bila ada peringatan tanpa kunci VAPID, jalankan docker/ops/push-keys.sh --apply lalu mulai ulang aplikasi. | Doctor menampilkan "push notifications: VAPID keys are set". Kartu Notifikasi tidak lagi berkata belum disiapkan. | Tinggi | [ ] |
 | R7-12 | SPV, Manager, Superadmin | Halaman Wawasan | Buka Wawasan. Ganti wilayah dan periode (3, 6, 12, 24 bulan). Pilih wilayah pembanding. Cocokkan skor terakhir sebuah toko dengan halaman Scorecard. | Grafik garis, daftar pertanyaan yang sering gagal, toko menurut skor, kompetitor, traffic, dan kesehatan kunjungan tampil, berubah menurut filter, dan angkanya sama dengan halaman sumbernya. Panel skor di Ringkasan sejalan. | Tinggi | [ ] |
 | R7-13 | Semua peran | Tampilan di berbagai ukuran layar | Buka halaman utama tiap peran di HP kecil, HP besar, tablet potret dan lanskap, laptop, dan monitor besar. Putar layar. | Tidak ada tombol saling menimpa, teks terpotong, atau halaman yang bergeser ke samping. Tab, tombol segmen, dan tombol halaman mudah diketuk. | Tinggi | [ ] |
+
+## Revisi 8: nama, DA, sesi, offline, klasifikasi, libur, ekspor, tabel
+
+| No | Peran | Skenario | Langkah | Hasil yang diharapkan | Prioritas | Lulus |
+|---|---|---|---|---|---|---|
+| R8-01 | Semua peran | Istilah DA | Buka menu, judul halaman, Bantuan, dan ekspor di semua peran. | Tidak ada tulisan BA atau Beauty Advisor di layar yang dibaca pengguna; yang ada DA (Derma Advisor). | Tinggi | [ ] |
+| R8-02 | Manager | Nama kita dan nama Guardian | Buka Data master, toko dan produk. Lalu lakukan impor laporan Guardian bulan berjalan. | Layar menampilkan nama Regenesis; nama Guardian tampil kecil di bawahnya. Pencocokan laporan Guardian memakai nama Guardian dan tidak berubah. | Tinggi | [ ] |
+| R8-03 | DA | Catat penjualan tanpa sinyal | Buka aplikasi dengan sinyal, lalu matikan sinyal (mode pesawat) dan catat dua penjualan. Nyalakan sinyal lagi. | Penjualan tersimpan di tablet tanpa halaman "offline", tanda di pojok menunjukkan yang menunggu, dan kedua penjualan terkirim satu kali dengan waktu saat dicatat. | Kritis | [ ] |
+| R8-04 | DA | Membuka aplikasi tanpa sinyal | Setelah pernah membuka aplikasi dengan sinyal, matikan sinyal, tutup peramban, lalu buka lagi dari ikon. | Hari Ini, Mulai hari kerja, Jual, Traffic, Selesai, dan Riwayat terbuka. Akun, Performa, dan Bantuan berkata butuh sinyal. | Kritis | [ ] |
+| R8-05 | DA | Tablet dipakai bergantian | DA pertama mencatat penjualan tanpa sinyal, keluar. DA kedua masuk di tablet yang sama dengan sinyal. | Catatan DA pertama tidak terkirim atas nama DA kedua; tanda sinkron berkata menunggu pemilik akun, dan terkirim saat DA pertama masuk lagi. | Tinggi | [ ] |
+| R8-06 | Manager | Impor laporan Guardian yang bermasalah | Unggah berkas dari Excel yang disimpan sebagai CSV UTF-16 atau CSV biasa, dan satu berkas dengan bulan lain. | Berkas terbaca. Bila tidak ada baris di bulan itu, pesan menyebut bulan yang dicari dan bulan yang ditemukan, bukan "tidak bisa dibaca". | Tinggi | [ ] |
+| R8-07 | SPV, Manager | Kelas manual toko | Buka Klasifikasi manual, pilih kelas sebuah toko, tulis catatan, simpan. Lihat di Klasifikasi toko, Stok realtime, dan ekspor. Lalu pilih Ikuti aturan. | Kelas pilihan mengalahkan aturan di semua tempat dan diberi tanda Manual; hasil aturan tetap terlihat. Mengikuti aturan mengembalikan kelas semula. | Tinggi | [ ] |
+| R8-08 | Manager | Periksa dampak aturan | Ubah sebuah aturan kelas, tekan Periksa dampak. | Muncul jumlah toko yang berubah kelas dan daftarnya; aturan baru tersimpan hanya setelah Simpan aturan. | Tinggi | [ ] |
+| R8-09 | Manager | Tabel nilai manual dan tempel | Buka Klasifikasi, tab Nilai manual. Ketik nilai di satu sel, lalu tempel blok dari spreadsheet. | Sel tersimpan dengan tanda Tersimpan. Pratinjau tempel menunjukkan baris bermasalah sebelum disimpan; menempel dua kali tidak menambah apa pun. | Sedang | [ ] |
+| R8-10 | Manager | Mengapa untuk toko tanpa nilai | Tekan Mengapa untuk toko yang belum punya semua nilai, toko tanpa aturan cocok, dan toko tanpa wilayah. | Dialog selalu terbuka dengan satu kalimat jawaban dan alasan per aturan, tidak pernah halaman galat. | Kritis | [ ] |
+| R8-11 | Manager | Libur untuk semua DA | Di Hari libur, pilih Libur untuk semua DA untuk satu tanggal depan dan satu tanggal yang sudah lewat. | Tanggal depan ditandai untuk semua DA aktif. Tanggal lewat menolak alasan pendek dan memberi peringatan mundur; hasilnya tercatat di log audit. | Tinggi | [ ] |
+| R8-12 | DA | Layar saat libur | Tandai seorang DA libur hari ini, lalu buka aplikasinya. | Tampil Hari ini libur dan Hari libur: tidak ada yang perlu diisi, tanpa pengingat. Tombol Tetap bekerja hari ini tetap membuka hari kerja. | Tinggi | [ ] |
+| R8-13 | SPV | Libur di Aktivitas dan SPV tidak boleh mengubah | Buka Aktivitas dan Hari libur sebagai SPV. | Baris Libur tampil tanpa toko; halaman Hari libur hanya bisa dilihat. | Sedang | [ ] |
+| R8-14 | SPV | Ekspor data untuk SPV | Buka Ekspor data. Unduh semua (Excel) dan Log penjualan. | Menu dan halaman ada. Tidak ada Pelanggan, Pengguna, KPI, Target, atau Log audit; Log penjualan tanpa nama dan nomor HP pelanggan. | Tinggi | [ ] |
+| R8-15 | DA | Pertanyaan traffic baru | Buka Traffic. | Pertanyaannya "Berapa orang yang masuk ke lorong derma skincare". | Tinggi | [ ] |
+| R8-16 | Manager | Traffic data history bukan nol | Buka Data traffic untuk 1 sampai 22 November. | Angka lorong tampil Tidak tersedia, bukan 0, di tabel dan corong; persentasenya hanya dari hari yang punya angkanya. | Tinggi | [ ] |
+| R8-17 | Semua peran | Notifikasi uji di Android Chrome | Di Akun, Aktifkan di perangkat ini, izinkan, lalu Kirim notifikasi uji. | Kartu berkata Notifikasi push: aktif; notifikasi tiba dalam beberapa detik; bila gagal, pesan menyebut alasan yang tepat. | Kritis | [ ] |
+| R8-18 | Semua peran | Notifikasi uji di iPhone | Tambahkan aplikasi ke Layar Utama (iOS 16.4 atau lebih baru), buka dari ikon, aktifkan notifikasi, kirim uji. | Notifikasi tiba. Di tab Safari biasa kartu menjelaskan perlu Layar Utama. | Tinggi | [ ] |
+| R8-19 | Superadmin | Status push di Sistem | Buka Sistem, Ringkasan, panel Notifikasi push. | Status aktif, pengirim otomatis berjalan dengan waktu terakhir, jumlah perangkat dan orang, dan jumlah terkirim 24 jam. | Tinggi | [ ] |
+| R8-20 | Superadmin | Ubah username | Di Pengguna, menu baris seorang DA, Ubah username. Tulis username baru dan alasan, konfirmasi. | Alasan wajib. Setelah itu DA keluar di semua perangkat dan masuk dengan username baru; sidik jari yang sudah didaftarkan tetap berlaku. Manager tidak melihat menu ini. | Tinggi | [ ] |
+| R8-21 | Semua peran | Tabel terbaca di laptop dan tablet | Buka Stok realtime (tabel Per toko), Penjualan, Pengguna, dan Log audit di layar 1366x768 dan tablet 10 inci. | Nama toko tampil utuh satu atau dua baris, kolom angka ringkas, kolom terakhir terlihat dengan menggeser, kolom pertama dan judul tetap. | Tinggi | [ ] |
+| R8-22 | Manager | Stok sebagian bukan Habis | Buka Stok realtime untuk toko yang hanya punya hitungan 14 dari 31 produk. | Produk tanpa hitungan tidak tampil sebagai Habis; tertulis belum dihitung atau belum masuk toko, dan tidak masuk saran pemindahan. | Tinggi | [ ] |
+| R8-23 | Admin server | Akun peluncuran | Jalankan pnpm launch:accounts (rencana), baca, lalu --apply dengan --adopt dan --credentials-out. | Rencana tidak mengubah apa pun. Setelah apply: satu Superadmin, tiga Manager, satu SPV, lima DA; tabel akhir tanpa kata sandi; menjalankan lagi tidak mengubah apa pun. | Kritis | [ ] |
+| R8-24 | Admin server | Urutan peluncuran di salinan | Jalankan docs/runbooks/LAUNCH_PRODUCTION.md langkah demi langkah pada salinan basis data. | Setiap langkah menghasilkan keluaran yang dijanjikan; angka pemeriksaan (31 produk, 38 hari kerja, 11 hari libur) cocok. | Kritis | [ ] |
+| R8-25 | DA | Aktivasi akun DA di Desember | Ikuti docs/runbooks/DA_ONBOARDING_DECEMBER.md untuk satu DA: aktifkan akun, masuk pertama, buka hari kerja. | DA masuk, mengganti kata sandi, dan membuka hari kerja tanpa bantuan selain panduan. | Tinggi | [ ] |
 

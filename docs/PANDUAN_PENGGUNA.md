@@ -65,11 +65,10 @@ Lihat ikon di pojok atas:
 ## Halaman 2. Untuk Manager dan SPV
 
 ### Masuk
-Nama pengguna dan kata sandi, lalu **6 angka dari aplikasi autentikator** (atau satu kode pemulihan
-bila ponsel hilang). Akun baru mengganti kata sandi, lalu mendaftarkan 2FA dalam **empat langkah**: pasang
-aplikasi autentikator, pindai kode QR (atau salin kunci), ketik kode pertama, simpan **8 kode pemulihan**
-(salin, unduh atau cetak; tombol Selesai baru aktif setelah dicentang). Di komputer pribadi boleh mencentang
-**Ingat perangkat ini** (bawaan 14 hari) supaya kode tidak diminta lagi di sana; cabut kapan saja di *Akun*.
+Nama pengguna (boleh berupa alamat email) dan kata sandi, atau tombol **sidik jari atau wajah** bila perangkat itu sudah didaftarkan di
+*Akun*. Akun baru mengganti kata sandi lalu langsung masuk; tidak ada dua faktor atau aplikasi autentikator lagi. Bila layar tidak
+disentuh selama 20 menit, aplikasi memberi peringatan dua menit sebelumnya lalu keluar sendiri; sesi juga berakhir paling lama 12 jam
+setelah masuk.
 
 ### Siapa boleh apa
 | | Manager | SPV |
@@ -127,11 +126,10 @@ Hak ini ditegakkan di server; tombol yang bukan hakmu memang tidak ditampilkan.
 - *Pengguna*: **Akun baru** (Manager untuk semua peran, SPV hanya DA; DA punya satu wilayah) atau **Impor DA
   dari CSV**. **Reset kata sandi**: sandi sementara tampil **satu kali**; **Salin petunjuk login** menyalin
   pesan siap kirim, hasil impor bisa diunduh sebagai CSV (hapus setelah dibagikan). Semua perangkat
-  pemiliknya keluar. **Reset 2FA** (Manager) bila ponsel dan kode pemulihan hilang; kolom 2FA menunjukkan
-  siapa yang belum aktif. Akun tidak dihapus, hanya **dinonaktifkan**.
+  pemiliknya keluar dan sidik jarinya dicabut. Akun tidak dihapus, hanya **dinonaktifkan**.
 - **Data master** (Manager): wilayah, outlet (jam buka dan tutup opsional), produk (31 SKU), bisa diimpor
   dari CSV. **Pengaturan**: ambang warna (merah di bawah 70, hijau dari 100), batas input, jendela batal
-  5 menit, lama ingat perangkat 2FA (0 = mati), selisih cocok-otomatis Guardian, ambang anomali.
+  5 menit, batas sesi (hanya Superadmin), selisih cocok-otomatis Guardian, ambang anomali.
   **Log audit**: siapa mengubah apa dan kapan; tidak bisa diubah atau dihapus.
 
 
@@ -248,6 +246,12 @@ perubahannya berlaku seketika.
 - **Ringkasan**: panel skor scorecard enam bulan terakhir; ketuk **Buka semua** untuk Wawasan.
 - **Tampilan**: semua halaman DA, SPV, Manager, dan Superadmin diperiksa di ponsel, tablet kecil, tablet, laptop, dan desktop.
   Tab, tombol segmen, dan tombol halaman kini cukup besar untuk jari.
+
+### Superadmin: ubah username
+
+Di **Pengguna**, menu baris, **Ubah username**. Tulis username baru dan alasannya; konfirmasi menjelaskan bahwa pemiliknya harus masuk lagi dengan
+username baru. Akunnya sama, riwayatnya sama, dan sidik jari atau wajah yang sudah didaftarkan tetap berlaku (nama lama mungkin masih tampil sebagai
+label di daftar passkey ponselnya). Nama yang sudah dipakai akun lain ditolak, huruf besar atau kecil tidak berbeda.
 
 ### Ekspor data untuk SPV
 

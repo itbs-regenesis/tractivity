@@ -13,7 +13,7 @@ const schema = z.object({
   APP_URL: z.url(),
   DATABASE_URL: postgresUrl,
   MIGRATOR_DATABASE_URL: postgresUrl.optional(),
-  /** Seals TOTP secrets at rest. At least 32 characters; losing it means re-enrolling 2FA. */
+  /** The application secret. At least 32 characters. It sealed the two factor secrets until Revision 8 (D151). */
   APP_SECRET: z.string().min(32, 'must be at least 32 characters'),
   /**
    * Who sets the client address header: cloudflare (Tunnel), caddy, or none. Per address limits and

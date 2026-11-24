@@ -11,7 +11,7 @@ import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { useDebouncedValue } from '@/lib/use-debounced';
 import { EmptyLine, Panel } from './panels';
-import { SortableTable } from './sortable-table';
+import { LongText, SortableTable } from './sortable-table';
 
 type Page = { items: AuditEntryDto[]; nextCursor: string | null };
 
@@ -100,7 +100,12 @@ export function AuditScreen() {
                   header: t.dash.audit.entity,
                   cell: (r) => `${r.entityType}${r.entityId ? ` ${r.entityId.slice(0, 8)}` : ''}`,
                 },
-                { key: 'reason', header: t.dash.audit.reason, cell: (r) => r.reason ?? '-' },
+                {
+                  key: 'reason',
+                  header: t.dash.audit.reason,
+                  kind: 'text',
+                  cell: (r) => (r.reason ? <LongText text={r.reason} /> : '-'),
+                },
                 {
                   key: 'detail',
                   header: t.dash.audit.detail,

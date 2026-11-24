@@ -1,6 +1,7 @@
-import { and, asc, count, eq, gt, ilike, ne, or, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, gt, ilike, ne, or, type SQL, sql } from 'drizzle-orm';
 import type { UserRole } from '@/domain/enums';
 import { AppError } from '@/domain/errors';
+import { isReservedUsername, isValidUsername, normalizeUsername } from '@/domain/username';
 import type { CredentialDto, UserDto } from '@/lib/api-schemas';
 import { type RequestContext, writeAudit } from '../audit/audit';
 import { revokeAllPasskeys, revokePasskeysAndSessions } from '../auth/passkeys';
@@ -343,5 +344,67 @@ export async function revokeUserPasskeys(
     if (!target) throw new AppError('NOT_FOUND');
     const done = await revokePasskeysAndSessions(tx, context, id, reason, now);
     return { revoked: done.passkeys };
+  });
+}
+
+/**
+ * Changes the sign in name of an account (Superadmin only, R12). The account is the same one: it
+ * keeps its id, its sales, its history and its passkeys (a passkey belongs to the user id, not to the
+ * name), and every audit record and report refers to it by id. What changes is the name typed at
+ * sign in, so every session of the account ends and the person signs in again with the new name.
+ *
+ * Refused: a name that is not valid (R3.3), a reserved name, the name the account already has, and a
+ * name another account has (compared without regard to case). A reason is required and is kept in
+ * the audit log together with the old and the new name.
+ */
+export async function changeUsername(
+  db: Db,
+  context: RequestContext,
+  actor: { id: string; role: UserRole },
+  targetId: string,
+  input: { username: string; reason: string },
+  now: Date,
+): Promise<UserDto> {
+  // the route already says Superadmin only; the rule is repeated here so no other caller can skip it
+  if (actor.role !== 'SUPERADMIN') throw new AppError('ROLE_NOT_ALLOWED');
+  const username = normalizeUsername(input.username);
+  const reason = input.reason.trim();
+  const fields = (message: string) =>
+    new AppError('VALIDATION_FAILED', { fields: [{ path: 'username', message }] });
+  if (reason.length < 3) {
+    throw new AppError('VALIDATION_FAILED', { fields: [{ path: 'reason', message: 'required' }] });
+  }
+  if (!isValidUsername(username)) throw fields('bad_username');
+  if (isReservedUsername(username)) throw fields('reserved_username');
+
+  return db.transaction(async (tx) => {
+    const [target] = await tx.select().from(users).where(eq(users.id, targetId)).for('update');
+    if (!target) throw new AppError('NOT_FOUND');
+    if (target.username === username) throw fields('unchanged');
+    // case insensitive: stored names are lower case, but a name that differs only in case is the same name
+    const [taken] = await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(and(sql`lower(${users.username}) = ${username}`, ne(users.id, targetId)));
+    if (taken) throw new AppError('CONFLICT', { field: 'username' });
+    try {
+      await tx.update(users).set({ username, updatedAt: now }).where(eq(users.id, targetId));
+    } catch (error) {
+      // two requests at once: the unique index decides
+      if (pgCode(error) === PG_UNIQUE_VIOLATION) {
+        throw new AppError('CONFLICT', { field: 'username' });
+      }
+      throw error;
+    }
+    const sessionsEnded = await revokeAllSessions(tx, targetId, now);
+    await writeAudit(tx, context, {
+      action: 'user.username_changed',
+      entityType: 'user',
+      entityId: targetId,
+      before: { username: target.username },
+      after: { username, sessionsRevoked: sessionsEnded },
+      reason,
+    });
+    return toUserDto(await loadRow(tx, targetId));
   });
 }

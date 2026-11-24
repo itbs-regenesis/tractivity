@@ -430,6 +430,7 @@ export function TrafficScreen({ today, canExport }: { today: BusinessDate; canEx
                 },
                 {
                   key: 'detail',
+                  kind: 'actions',
                   header: t.dash.traffic.revisions,
                   cell: (d) =>
                     d.revisions > 0 ? (

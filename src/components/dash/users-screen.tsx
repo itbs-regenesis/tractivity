@@ -29,6 +29,7 @@ import { fill } from '@/lib/i18n/fill';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { useDebouncedValue } from '@/lib/use-debounced';
+import { ChangeUsernameDialog } from './change-username-dialog';
 import { CsvImportButton } from './csv-import';
 import { EmptyLine, Panel } from './panels';
 import { SetPasswordDialog } from './set-password-dialog';
@@ -109,7 +110,8 @@ function CredentialBox({
 type Edit =
   | { kind: 'form'; user: UserDto | null }
   | { kind: 'reset'; user: UserDto }
-  | { kind: 'setpw'; user: UserDto };
+  | { kind: 'setpw'; user: UserDto }
+  | { kind: 'username'; user: UserDto };
 
 /** The roles an account of each role may hand out: a Superadmin only by a Superadmin (D125). */
 const ROLE_CHOICES: Record<'SUPERADMIN' | 'MANAGER' | 'SPV', readonly UserRole[]> = {
@@ -418,6 +420,10 @@ export function UsersScreen({
                               label: t.admin.system.password.action,
                               onSelect: () => setEdit({ kind: 'setpw', user: u }),
                             },
+                            {
+                              label: t.admin.system.username.action,
+                              onSelect: () => setEdit({ kind: 'username', user: u }),
+                            },
                           ]
                         : []),
                       ...(u.id !== me
@@ -589,6 +595,19 @@ export function UsersScreen({
           onDone={() => {
             setEdit(null);
             setNotice(t.admin.system.password.saved);
+            list.reload();
+          }}
+        />
+      ) : null}
+
+      {edit?.kind === 'username' ? (
+        <ChangeUsernameDialog
+          user={edit.user}
+          isSelf={edit.user.id === me}
+          onClose={() => setEdit(null)}
+          onDone={() => {
+            setEdit(null);
+            setNotice(t.admin.system.username.saved);
             list.reload();
           }}
         />

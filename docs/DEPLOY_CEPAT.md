@@ -16,7 +16,7 @@ Anda (admin)  ---- OpenVPN ---->  jaringan kantor  ---->  SSH ke server  (tidak 
 ```
 
 - **Aplikasi harus bisa dibuka tanpa VPN.** DA bekerja di toko Guardian, bukan di kantor; memasang VPN di tiap tablet
-  rumit dan tidak perlu. Yang melindungi aplikasi: HTTPS, kata sandi, 2FA untuk Manager dan SPV, penguncian akun,
+  rumit dan tidak perlu. Yang melindungi aplikasi: HTTPS, kata sandi, sidik jari atau wajah (opsional), batas sesi, penguncian akun,
   pembatas laju dan semua pengamanan di `docs/DEPLOY.md` bagian 13.
 - **VPN hanya untuk Anda**: untuk SSH ke server, mengunggah kode, dan memeriksa. Port SSH tidak dibuka ke internet.
 - Di server hanya satu program yang dipasang: **Docker**. Basis data, aplikasi, cadangan harian dan pintu masuk
@@ -110,7 +110,7 @@ sudo bash docker/ops/install.sh --domain tractivity.regenesis.co.id --mode tunne
      --tunnel-token eyJ...TOKEN... --pilot-xlsx ~/"Database BA URIAGE AND STORE.xlsx"
 ```
 
-Yang dikerjakannya, berurutan: memperbarui sistem; jam sinkron NTP dan zona Asia/Jakarta (kode 2FA bergantung pada jam);
+Yang dikerjakannya, berurutan: memperbarui sistem; jam sinkron NTP dan zona Asia/Jakarta (sesi dan masuk dengan sidik jari bergantung pada jam);
 memasang Docker; firewall (hanya SSH, ditambah 80 dan 443 untuk Caddy); fail2ban; pembaruan keamanan otomatis; membuat `.env` dengan
 rahasia acak baru (tidak menimpa `.env` yang sudah ada); membangun dan menyalakan semuanya; menunggu sampai aplikasi siap;
 memuat data nyata (31 SKU, wilayah, outlet, 4 DA, Manager, SPV) bila `--pilot-xlsx` diberikan; lalu menjalankan pemeriksa.
@@ -124,7 +124,7 @@ server (aman bila server hanya terjangkau dari dalam kantor atau VPN).
 Setelah selesai:
 
 1. **Salin `.env` ke tempat aman di luar server** (pengelola kata sandi atau brankas). Tanpa `APP_SECRET` yang sama, semua
-   Manager dan SPV harus mendaftar ulang 2FA, dan cadangan tidak bisa dipakai di mesin baru.
+   semua perangkat harus mengaktifkan notifikasi lagi, dan salinan kata sandi basis data hilang.
 2. Kata sandi sementara ada di `~/tractivity/secrets/akun-pilot.csv`. Bagikan langsung ke tiap orang, lalu **hapus berkas itu dan
    berkas Excel** dari server.
 3. Buka **https://tractivity.regenesis.co.id** dari ponsel dengan data seluler (bukan wifi kantor, agar terbukti bisa diakses dari luar).
@@ -138,7 +138,7 @@ Akun Manager pertama: isi `INITIAL_MANAGER_USERNAME` dan `INITIAL_MANAGER_NAME` 
 ## 7. Hari pertama orang masuk
 
 1. Tiap orang membuka alamat, masuk dengan kata sandi sementara, dan **wajib** mengganti kata sandi.
-2. Manager dan SPV lalu memasang 2FA (aplikasi autentikator seperti Google Authenticator) dan menyimpan kode pemulihan.
+2. Setelah mengganti kata sandi, mereka langsung masuk. Sidik jari atau wajah bisa ditambahkan di halaman Akun.
 3. DA memasang aplikasi di tablet: Chrome, menu titik tiga, **Instal aplikasi** (butuh HTTPS; sudah dipenuhi).
 4. Manager membuat KPI dan target, dan mengganti nama "John Doe" dengan nama SPV (halaman Pengguna).
 
@@ -150,7 +150,7 @@ Akun Manager pertama: isi `INITIAL_MANAGER_USERNAME` dan `INITIAL_MANAGER_NAME` 
 | Firewall: hanya SSH (dan 80/443 bila Caddy); basis data dan port 3000 tidak terbuka ke jaringan | Otomatis oleh pemasang, diperiksa oleh `doctor.sh` |
 | fail2ban untuk SSH, pembaruan keamanan otomatis, jam NTP | Otomatis |
 | Rahasia acak, `.env` hanya dibaca pemiliknya | Otomatis |
-| Penguncian akun, pembatas laju, 2FA Manager dan SPV, log audit | Sudah ada di aplikasi |
+| Penguncian akun, pembatas laju, batas sesi, sidik jari atau wajah, log audit | Sudah ada di aplikasi |
 | Cadangan basis data harian di `~/tractivity/backups` (14 hari) | Otomatis; **salinan keluar server perlu Anda atur** |
 | **Masuk SSH hanya dengan kunci**, bukan kata sandi | **Anda atur** (di bawah) |
 | **Salinan cadangan di mesin lain** (NAS atau komputer kantor, lewat VPN) | **Anda atur** (di bawah) |
@@ -177,7 +177,7 @@ Pemeriksaan rutin: `bash docker/ops/doctor.sh` (tiap kali selesai memperbarui, d
 | Sertifikat tidak terbit | port 80 diblokir atau DNS salah | `dc logs caddy` menyebut alasannya |
 | Cloudflare "502" atau "Bad gateway" | Public Hostname salah | URL harus `app:3000` jenis HTTP; `dc ps` |
 | Masuk berhasil tetapi tindakan ditolak ("Origin") | alamat yang diketik tidak sama dengan `APP_URL` | selalu buka `https://tractivity.regenesis.co.id` (bukan IP); `APP_URL` di `.env` harus persis sama |
-| Kode 2FA selalu salah | jam server menyimpang | `timedatectl`; `sudo timedatectl set-ntp true` |
+| Sesi berakhir terlalu cepat atau sidik jari ditolak | jam server menyimpang | `timedatectl`; `sudo timedatectl set-ntp true` |
 | Aplikasi tidak naik | kata sandi basis data di `.env` berubah setelah volume dibuat | `dc logs migrate app`; `docs/DEPLOY.md` bagian 13 dan 14 |
 
 ## 10. Memperbarui nanti

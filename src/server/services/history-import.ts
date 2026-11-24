@@ -119,13 +119,27 @@ async function resolveNames(db: Db | Tx, input: HistoryImportInput) {
   }
   const [u, o, p] = await Promise.all([
     db.select({ id: users.id, name: users.username }).from(users),
-    db.select({ id: outlets.id, name: outlets.name }).from(outlets),
-    db.select({ id: products.id, name: products.name }).from(products),
+    db
+      .select({ id: outlets.id, name: outlets.name, guardianName: outlets.guardianName })
+      .from(outlets),
+    db
+      .select({ id: products.id, name: products.name, guardianName: products.guardianName })
+      .from(products),
   ]);
+  /**
+   * The forms use OUR names (the Regenesis names), so a name is looked up in `name` first. The Guardian
+   * name is the fallback, for a store or product that has no Regenesis name yet (R13). A name that is
+   * one store's own name and another store's Guardian name belongs to the first: our name wins.
+   */
+  const byName = (rows: { id: string; name: string; guardianName: string }[]) => {
+    const map = new Map(rows.map((r) => [lower(r.name), r.id]));
+    for (const r of rows) if (!map.has(lower(r.guardianName))) map.set(lower(r.guardianName), r.id);
+    return map;
+  };
   const lookups: Lookups = {
     users: new Map(u.map((r) => [lower(r.name), r.id])),
-    outlets: new Map(o.map((r) => [lower(r.name), r.id])),
-    products: new Map(p.map((r) => [lower(r.name), r.id])),
+    outlets: byName(o),
+    products: byName(p),
   };
   const missing: HistoryImportReport['missing'] = [];
   for (const name of wantedUsers) {

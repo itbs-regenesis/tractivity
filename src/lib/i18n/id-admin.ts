@@ -66,7 +66,8 @@ export const idAdmin = {
     detailHint: 'Produk diurutkan dari stok paling sedikit.',
     closeDetail: 'Tutup rincian',
     notCounted: 'Belum ada hitungan',
-    neverCounted: '{n} dari {total} produk belum pernah dihitung di toko ini.',
+    neverCounted:
+      '{n} dari {total} produk belum dihitung atau belum masuk toko ini. Itu bukan Habis: stoknya belum diketahui, jadi tidak muncul di tabel.',
     chooseProduct: 'Pilih produk',
     productHint: 'Lihat satu produk di semua toko: di mana habis dan di mana stoknya berlebih.',
     transfers: {
@@ -749,6 +750,20 @@ export const idAdmin = {
       maintenanceHint:
         'Pekerjaan perawatan dilakukan lewat skrip di server agar tercatat dan aman.',
       loadFailed: 'Informasi basis data belum bisa dimuat.',
+    },
+    username: {
+      action: 'Ubah username',
+      title: 'Ubah username {name}',
+      body: 'Username adalah nama yang diketik saat masuk. Akunnya tetap sama: riwayat, penjualan, dan sidik jari atau wajah yang sudah didaftarkan tetap berlaku. Yang berubah, pemiliknya wajib masuk lagi dengan username baru, dan semua perangkatnya dikeluarkan sekarang.',
+      current: 'Username sekarang',
+      label: 'Username baru',
+      hint: 'Huruf kecil, angka, titik, garis bawah, strip, atau alamat email. Minimal 3 karakter.',
+      reason: 'Alasan',
+      reasonHint: 'Wajib. Dicatat di log audit bersama username lama dan baru.',
+      reasonPlaceholder: 'Contoh: diganti ke alamat email perusahaan',
+      save: 'Ubah username',
+      saved: 'Username diubah. Beri tahu pemiliknya untuk masuk dengan username baru.',
+      self: 'Ini akun Anda sendiri: Anda akan keluar dan perlu masuk lagi dengan username baru.',
     },
     password: {
       action: 'Atur kata sandi',

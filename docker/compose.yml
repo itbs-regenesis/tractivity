@@ -70,6 +70,9 @@ services:
       DATABASE_URL: postgres://tractivity_app:${APP_DB_PASSWORD}@db:5432/tractivity
       LOG_LEVEL: ${LOG_LEVEL:-info}
       ANOMALY_JOB: ${ANOMALY_JOB:-on}
+      # on = every page shows the maintenance page and the API answers 503 (the launch runbook uses it to
+      # freeze the users while the data is changed); off = normal. Takes effect with `up -d app`.
+      MAINTENANCE: ${MAINTENANCE:-off}
       # Push notifications (D147): the key pair from install.sh, docker/ops/push-keys.sh or pnpm
       # push:keys. Empty = off. The minute by minute job runs inside this service, so these three
       # variables are all it needs. A change to .env reaches the app only after
@@ -124,7 +127,7 @@ services:
       - ../backups:/backups
     entrypoint: ["bash", "/ops/backup-loop.sh"]
 
-  # Jobs run by hand: first Manager, reset of 2FA. Not started by `up`.
+  # Jobs run by hand: first Manager, launch accounts, history import. Not started by `up`.
   #   docker compose --env-file .env -f docker/compose.yml run --rm tools \
   #     node_modules/.bin/tsx scripts/create-manager.ts
   tools:

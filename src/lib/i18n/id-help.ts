@@ -135,6 +135,10 @@ export const idHelp = {
       a: 'Semua yang dapat dilakukan Manager, ditambah halaman Sistem (kondisi aplikasi dan basis data, sesi masuk, akun terkunci, percobaan masuk) dan mengatur kata sandi akun mana pun dari halaman Pengguna. Akun Superadmin tidak terlihat oleh Manager.',
     },
     {
+      q: 'Bagaimana mengubah username seseorang?',
+      a: 'Hanya Superadmin. Di halaman Pengguna, buka menu baris orangnya, pilih Ubah username, tulis username baru (huruf kecil, angka, titik, atau alamat email) dan alasannya, lalu konfirmasi. Akunnya tetap sama dengan riwayat yang sama dan sidik jari atau wajah yang sudah didaftarkan tetap berlaku, tetapi semua perangkatnya keluar dan ia masuk lagi dengan username baru. Perubahan tercatat di log audit.',
+    },
+    {
       q: 'Bagaimana masuk dengan sidik jari atau wajah?',
       a: 'Masuk dulu dengan kata sandi, buka Akun, lalu pilih Aktifkan sidik jari atau pengenalan wajah di perangkat ini dan beri nama perangkatnya. Setelah itu halaman masuk punya tombol Masuk dengan sidik jari atau wajah. Hanya perangkat yang memeriksa sidik jarinya, server hanya menyimpan kunci publik. Kata sandi tetap berlaku. Reset kata sandi oleh Manager atau Superadmin mencabut semua perangkat pengguna itu; Superadmin juga bisa mencabutnya langsung bila ponsel hilang.',
     },

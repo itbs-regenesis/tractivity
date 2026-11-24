@@ -1162,3 +1162,19 @@ the status is OFF (no key) or BROKEN (wrong key) with a reason, shown on the acc
 button names the exact answer of the push service. The server keeps no sender for wrong keys and hands out no public key. The job is the
 `app` service itself (no extra service), so the three variables in compose are all it needs. How to change: the reasons live in
 `src/server/push-keys.ts`; the texts in `src/lib/i18n/id-notify.ts`.
+
+**D163. A table scrolls; it never squeezes and never breaks a word.** The shared table gives each column a width by kind (name, text,
+short, number, actions), keeps the first column sticky at every width and scrolls inside its box. Free text wraps at word boundaries only
+and very long text is cut to three lines with a "lihat selengkapnya". `overflow-wrap: anywhere` is not used on a narrow column. An automatic
+check (`tests/e2e/tables.spec.ts`) fails on a split word, a cut off cell, a narrow first column or a very tall row. How to change: the widths
+are `KIND_CLASS` and the short limit is `SHORT_LIMIT` in `src/components/dash/sortable-table.tsx`.
+
+**D164. A username change is a Superadmin action on the same account.** The id, history and passkeys stay; sessions end; the old name stops
+working at once and the new one is checked like any username (case insensitive, valid, not reserved, not taken). A reason is required
+and audited with both names. How to change: the rule is `changeUsername` in `src/server/services/users.ts`.
+
+**D165. Launch accounts are one idempotent command, and the owner is one account.** `launch:accounts` makes the target accounts through the
+screens' own services, finds the SPV by role, adopts the owner's account instead of creating a second person, stops on any ambiguity (several SPV, a
+taken login, a wrong role) before it changes anything, and switches the DA off or on only when told. The history importer resolves stores and products by our
+name first and the Guardian name second. Desi's two fake-number rows are days off: the earlier decision to drop them is replaced. How to change: the target
+names are `LAUNCH` in `src/server/services/launch-accounts.ts`.

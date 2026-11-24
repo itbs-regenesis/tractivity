@@ -97,6 +97,9 @@ export default async function globalSetup(): Promise<void> {
     const db = createDb(sql);
     // 21 days of history for the dashboards: sellers, targets, anomalies and a Guardian-free state
     await seedDummy(db, { days: 21, fastPasswords: true });
+    // two stores with the long names of the real data, so the table checks (R11) see what the owner saw
+    await sql`update outlets set name = 'GUARD LIVING WORLD GRAND WISATA BEKASI' where name = 'Outlet Contoh B3'`;
+    await sql`update outlets set name = 'GUARD AEON MALL SENTUL CITY' where name = 'Outlet Contoh D3'`;
 
     const hash = await hashPassword(E2E_PASSWORD);
     const sessions: Record<string, string> = {};

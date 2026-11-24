@@ -83,6 +83,18 @@ describe('stock added (closing above opening)', () => {
     expect(stockAddedFinding(s)?.dedupeKey).toBe('STOK_BERTAMBAH:s1');
   });
 
+  it('does not read a product counted only at the end as added stock (a partly counted day)', () => {
+    const s = shift({
+      opening: new Map([['p2', 6]]),
+      closing: new Map([
+        ['p1', 9],
+        ['p2', 6],
+      ]),
+    });
+    expect(addedStock(s)).toEqual([]);
+    expect(stockAddedFinding(s)).toBeNull();
+  });
+
   it('is quiet when stock only went down or stayed', () => {
     expect(stockAddedFinding(shift())).toBeNull();
   });
@@ -125,10 +137,42 @@ describe('claim above the stock difference', () => {
     expect(claimExceedsFinding(s)).toBeNull();
   });
 
-  it('treats a product that was sold but not counted as a drop of zero', () => {
+  // R14 changed this rule: it used to read a product with no count as a count of zero, which made a
+  // day that counted only some of the 31 products look like a claim above the stock difference.
+  it('does not check a product that was not counted (belum dihitung is not zero)', () => {
     const s = shift({ sales: [sale('a', at('10:00'), [['p3', 1]])] });
+    expect(claimExceedsFinding(s)).toBeNull();
+  });
+
+  it('does not check a product that has only one of the two counts', () => {
+    const onlyClosing = shift({
+      opening: new Map([['p2', 6]]),
+      closing: new Map([
+        ['p1', 4],
+        ['p2', 6],
+      ]),
+      sales: [sale('a', at('10:00'), [['p1', 5]])],
+    });
+    expect(claimExceedsFinding(onlyClosing)).toBeNull();
+    const onlyOpening = shift({
+      opening: new Map([
+        ['p1', 6],
+        ['p2', 6],
+      ]),
+      closing: new Map([['p2', 6]]),
+      sales: [sale('a', at('10:00'), [['p1', 5]])],
+    });
+    expect(claimExceedsFinding(onlyOpening)).toBeNull();
+  });
+
+  it('still checks the products that were counted at both ends of a partly counted day', () => {
+    const s = shift({
+      opening: new Map([['p1', 6]]),
+      closing: new Map([['p1', 4]]),
+      sales: [sale('a', at('10:00'), [['p1', 5]])],
+    });
     expect(claimExceedsFinding(s)?.detail).toEqual({
-      products: [{ productId: 'p3', claimed: 1, drop: 0 }],
+      products: [{ productId: 'p1', claimed: 5, drop: 2 }],
     });
   });
 
@@ -376,12 +420,14 @@ describe('stock of zero', () => {
     expect(stockAddedFinding(s)).toBeNull();
   });
 
-  it('a product with no opening line counts as opening 0, never as a crash', () => {
+  // R14 changed this rule: a product with no opening line used to be read as an opening count of 0.
+  it('a product with no opening line is left out (belum dihitung), never read as 0 and never a crash', () => {
     const s = shift({
       opening: counts([]),
       closing: counts([['p1', 2]]),
       sales: [],
     });
-    expect(addedStock(s)).toEqual([{ productId: 'p1', added: 2 }]);
+    expect(addedStock(s)).toEqual([]);
+    expect(stockAddedFinding(s)).toBeNull();
   });
 });

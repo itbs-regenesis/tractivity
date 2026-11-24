@@ -24,6 +24,9 @@ Laporan: [`docs/REPORT_REVISI_8.md`](docs/REPORT_REVISI_8.md) (disusun di akhir 
 - **Tabel nilai manual** per toko dan variabel, dengan tempel dari spreadsheet dan pratinjau.
 - **Ekspor data untuk SPV**: halaman Ekspor data dan satu berkas Excel berisi data operasional. Data pelanggan, akun, pengaturan, dan log audit tetap hanya untuk Manager; log penjualan SPV tanpa nama dan nomor HP pelanggan. Setiap unduhan dicatat beserta filternya.
 - **Notifikasi push jujur**: kartu Notifikasi dan halaman Sistem menyebut apakah push aktif, belum dikonfigurasi, atau kuncinya salah, lengkap dengan alasannya; tombol uji menyebut alasan pesan tidak sampai. `doctor.sh` memeriksa kunci dan container. Panduan: `docs/runbooks/PUSH_NOTIFICATIONS.md`.
+- **Tabel yang terbaca**: kolom nama tidak lagi terpotong huruf demi huruf; tabel yang lebar bergeser di dalam kotaknya dengan kolom pertama dan judul tetap terlihat; teks panjang punya "lihat selengkapnya". Dicek otomatis di tiga ukuran layar.
+- **Ubah username** (Superadmin): satu akun, alasan wajib dan dicatat; semua perangkatnya keluar dan masuk lagi dengan username baru, sidik jari atau wajah tetap berlaku.
+- **Akun peluncuran**: `pnpm launch:accounts` menyiapkan akun Superadmin, Manager, SPV, dan DA dengan nama asli, mengganti nama SPV dan akun pemilik lewat layanan yang sama dengan halaman Pengguna, serta menonaktifkan atau mengaktifkan DA sampai tanggal mulai. Impor history memakai nama Regenesis lebih dulu, dan dua baris libur Desi masuk sebagai hari libur.
 - **Libur untuk semua DA** (Manager dan Superadmin) dan baris **Libur** di halaman Aktivitas. Layar DA berkata "Hari ini libur. Hari libur: tidak ada yang perlu diisi". Penjelasan lengkap: `docs/launch/SKEMA_HARI_LIBUR.md`.
 
 ### Diubah

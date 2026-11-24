@@ -123,6 +123,11 @@ export const updateUserBody = z.object({
   role: z.enum(USER_ROLES).optional(),
   regionId: uuid().nullable().optional(),
 });
+/** The Superadmin changes the sign in name of an account; the reason is kept in the audit log (R12). */
+export const changeUsernameBody = z.object({
+  username,
+  reason: z.string().trim().min(3).max(300),
+});
 export const credentialDto = z.object({ user: userDto, temporaryPassword: z.string() });
 export type CredentialDto = z.infer<typeof credentialDto>;
 

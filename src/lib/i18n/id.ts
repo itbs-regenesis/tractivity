@@ -92,6 +92,8 @@ export const id = {
     networkError: 'Tidak bisa terhubung. Periksa sinyal lalu coba lagi.',
     required: 'Wajib diisi.',
     scrollable: 'Tabel, geser untuk melihat kolom lainnya',
+    showMore: 'lihat selengkapnya',
+    showLess: 'sembunyikan',
     loadMore: 'Muat lebih banyak',
     pcs: 'pcs',
     today: 'Hari ini',
@@ -455,6 +457,10 @@ export const id = {
   } as Record<string, string>,
 
   validation: {
+    bad_username:
+      'Username hanya boleh huruf kecil, angka, titik, garis bawah, strip, atau alamat email, minimal 3 karakter.',
+    reserved_username: 'Username itu dicadangkan sistem. Pilih yang lain.',
+    unchanged: 'Username baru sama dengan yang sekarang.',
     past_needs_retroactive: 'Tanggal di masa lalu memerlukan koreksi surut yang dicentang.',
     before_current_version: 'Tanggal tidak boleh lebih awal dari awal versi yang berlaku.',
     required: 'Wajib diisi.',

@@ -99,8 +99,8 @@ docs             spesifikasi, arsitektur, panduan, laporan, keputusan
   (`pnpm check:rules`) berjalan pada setiap commit dan di CI.
 - Tes unit (logika murni), tes integrasi pada PostgreSQL sungguhan (termasuk matriks otorisasi tiap
   rute dan uji teks berbahaya), serta tes uji ujung ke ujung pada ponsel dan desktop.
-- Keamanan: sesi dan CSRF di server, otorisasi per rute, Argon2id, 2FA untuk Manager, SPV, dan
-  Superadmin, pembatas laju, CSP ketat dengan nonce, log audit hanya-tambah, tanpa layanan luar.
+- Keamanan: sesi dan CSRF di server, otorisasi per rute, Argon2id, sidik jari atau wajah (passkey) opsional, batas sesi,
+  pembatas laju, CSP ketat dengan nonce, log audit hanya-tambah, tanpa layanan luar.
   Pemindaian: gitleaks, semgrep, trivy, OWASP ZAP, schemathesis (`docs/reports/SECURITY_REPORT.md`).
 - Rahasia hanya ada di `.env` dan folder `secrets/`; keduanya tidak pernah masuk Git.
 

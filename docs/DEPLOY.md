@@ -141,14 +141,14 @@ openssl rand -base64 36 | tr -d '/+=' | cut -c1-40
 | `APP_URL` | Alamat yang akan diketik orang, misalnya `https://uriage.contohdomain.com` (tanpa garis miring di akhir) |
 | `DOMAIN` | Nama host yang sama tanpa `https://` (dipakai Caddy saja) |
 | `TRUSTED_PROXY` | Pintu masuk mana yang menulis alamat pengunjung: `cloudflare` bila `COMPOSE_PROFILES=tunnel`, `caddy` bila `caddy`, `none` bila tidak ada. Lihat bagian 4.1 |
-| `APP_SECRET` | 40 karakter acak. **Jangan pernah diubah setelah dipakai**: kunci ini menyegel rahasia 2FA |
+| `APP_SECRET` | 40 karakter acak. **Jangan pernah diubah setelah dipakai**. Dua faktor (2FA) sudah dihapus di Revisi 8, tetapi kunci ini tetap wajib diisi dan tetap disimpan |
 | `APP_DB_PASSWORD`, `MIGRATOR_DB_PASSWORD`, `POSTGRES_PASSWORD` | Tiga kata sandi acak yang berbeda, hanya huruf dan angka |
 | `TUNNEL_TOKEN` | Diisi di bagian 5 |
 | `INITIAL_MANAGER_*` | Akun Manager pertama (bagian 8) |
 
 **Simpan salinan `.env` di tempat aman di luar server** (pengelola kata sandi atau brankas
-kantor). Tanpa `APP_SECRET` yang sama, semua Manager dan SPV harus mendaftarkan ulang 2FA, dan
-cadangan basis data tidak bisa dipakai di mesin baru bersama aplikasi yang membaca 2FA.
+kantor). Tanpa salinan itu, pemulihan di mesin baru harus membuat ulang semua kata sandi basis data dan kunci notifikasi (semua perangkat
+harus mengaktifkan notifikasi lagi).
 
 ### 4.1 Alamat pengunjung dan `TRUSTED_PROXY`
 
@@ -277,18 +277,15 @@ Perintah mencetak kata sandi sementara **satu kali**. Salin. Kosongkan lagi
 Masuk dengan akun itu di peramban:
 
 1. Aplikasi meminta **ganti kata sandi** (minimal 10 karakter).
-2. Lalu **aktifkan 2FA**: pindai kode QR dengan aplikasi autentikator (Google Authenticator,
-   Microsoft Authenticator, atau yang lain), ketik 6 angkanya.
-3. Aplikasi menampilkan **8 kode pemulihan**. Simpan di tempat aman (dicetak atau di pengelola
-   kata sandi). Satu kode bisa dipakai sekali bila ponsel hilang.
+2. Setelah itu langsung masuk ke Ringkasan. Tidak ada langkah dua faktor lagi (dihapus di Revisi 8).
+3. Di halaman *Akun*, tambahkan sidik jari atau wajah di perangkat yang dipakai (opsional, kata sandi tetap bisa dipakai).
 
 Buat Manager kedua dengan perintah yang sama (username lain) atau dari halaman *Pengguna*, supaya
 tidak ada satu orang yang menjadi satu-satunya pemegang akses.
 
 Lupa kata sandi Manager? Manager lain membuka *Pengguna*, memilih akun itu, lalu *Reset kata sandi*.
 Bila hanya ada satu Manager, buat Manager baru dengan perintah di atas lalu pakai akun itu.
-Ponsel dan kode pemulihan hilang? `dc run --rm tools node_modules/.bin/tsx scripts/reset-2fa.ts --username budi`,
-lalu akun itu mendaftar 2FA lagi saat masuk.
+Perangkat sidik jari hilang? Pemiliknya mencabutnya di halaman *Akun*, atau Superadmin mencabut semuanya di *Pengguna*.
 
 ## 9. Isi data nyata
 
@@ -318,7 +315,7 @@ dc run --rm -v "$PWD/Database BA URIAGE AND STORE.xlsx:/tmp/toko.xlsx:ro" -v "$P
 Pilihan: `--manager "Nama"` dan `--spv "Nama"` mengganti nama bawaan. Perintah aman diulang: yang sudah ada
 dibiarkan, hanya akun baru yang mendapat kata sandi sementara. Bagikan kata sandi ke tiap orang, lalu **hapus
 `secrets/akun-pilot.csv` dan berkas Excel dari server**. Saat masuk pertama, tiap orang mengganti kata sandi;
-Manager dan SPV lalu memasang 2FA (lihat bagian 8). Di mesin pengembang: `pnpm db:reset` lalu
+Manager dan SPV lalu masuk ke dashboard (tanpa dua faktor). Di mesin pengembang: `pnpm db:reset` lalu
 `pnpm pilot:init -- --master "Database BA URIAGE AND STORE.xlsx" --apply --credentials-out secrets/akun-pilot.csv`.
 
 KPI dan target **tidak** diisi oleh perintah ini: itu keputusan Manager (langkah 6 di bawah). Sampai ada,
@@ -444,8 +441,7 @@ dc run --rm tools node_modules/.bin/tsx scripts/pilot-update.ts --apply --creden
 dc run --rm tools node_modules/.bin/tsx scripts/seed-qa.ts
 ```
 
-Kata sandi sementara dicetak sekali dan ditulis ke `secrets/` (bagikan, lalu hapus berkas itu). Akun Superadmin, Manager,
-dan SPV memasang 2FA saat masuk pertama. Akun uji (`ba.admin`, `spv.admin`, `manager.admin`), wilayah `UJI SISTEM`, tiga toko
+Kata sandi sementara dicetak sekali dan ditulis ke `secrets/` (bagikan, lalu hapus berkas itu). Akun uji (`ba.admin`, `spv.admin`, `manager.admin`), wilayah `UJI SISTEM`, tiga toko
 uji, dan semua data contoh QA bertanda *data contoh*: **sebelum dipakai sungguhan**, periksa dengan
 `dc run --rm tools node_modules/.bin/tsx scripts/purge-dummy.ts --dry-run`, lalu jalankan tanpa `--dry-run`. Penghapusan
 memakai peran pemilik skema (peran aplikasi sengaja tidak boleh menghapus) dan tidak menyentuh data nyata.
@@ -500,17 +496,14 @@ df -h /                            # sisa disk (cadangan dan basis data tumbuh)
 - `.env` hanya bisa dibaca pemiliknya (`chmod 600`). Jangan kirim lewat obrolan atau surel.
 - Aplikasi memakai dua peran basis data: `tractivity_app` (tanpa hak mengubah skema, tanpa hak
   mengubah atau menghapus riwayat) dan `tractivity_migrator` (hanya untuk migrasi dan cadangan).
-- Manager dan SPV wajib 2FA. Kata sandi minimal 10 karakter, akun terkunci sementara setelah lima
-  kali salah.
-- **Perangkat tepercaya** (Pengaturan > Keamanan > "Ingat perangkat selama"): Manager dan SPV bisa
-  mencentang "Ingat perangkat ini" di langkah kode saat masuk, lalu perangkat itu tidak diminta kode 2FA
-  selama sekian hari (bawaan 14, isi 0 untuk mematikan fitur, maksimum 90). Kata sandi tetap selalu diminta.
-  Perangkat dicabut otomatis bila kata sandi diganti atau direset, 2FA direset, peran berubah atau akun
-  dinonaktifkan; pemilik juga bisa mencabutnya sendiri di halaman Akun. Hanya hash tokennya yang disimpan.
-  Jangan dicentang di komputer yang dipakai bersama.
-- **Kode pemulihan**: delapan kode, tiap kode sekali pakai, diberikan saat mendaftar 2FA (bisa disalin,
-  diunduh atau dicetak) dan bisa dibuat ulang di halaman Akun dengan kode dari aplikasi. Masuk dengan kode
-  pemulihan tidak pernah mengingat perangkat (ponsel mungkin hilang).
+- Masuk dengan kata sandi, atau dengan sidik jari atau wajah (passkey) yang didaftarkan sendiri. Dua faktor dengan aplikasi autentikator
+  sudah dihapus. Kata sandi minimal 10 karakter, akun terkunci sementara setelah lima kali salah.
+- **Batas sesi** (Superadmin, Pengaturan): sesi berakhir setelah tidak dipakai sekian menit (bawaan 20, 5 sampai 60) dan paling lama sekian jam
+  setelah masuk (bawaan 12, 1 sampai 72). Layar memberi peringatan dua menit sebelumnya. Pemantauan otomatis di latar tidak memperpanjang sesi.
+- **Sidik jari atau wajah (passkey)**: tiap orang mendaftarkan perangkatnya di halaman Akun. Server hanya menyimpan kunci publik. Alamat
+  `APP_URL` harus `https://` dan sama dengan alamat yang dibuka di peramban, kalau tidak pendaftaran ditolak. Mengganti kata sandi lewat reset
+  oleh Manager mencabut semua passkey akun itu; Superadmin juga bisa mencabut semuanya di Pengguna. Passkey ikut akun, bukan username, jadi tetap
+  berlaku setelah Superadmin mengubah username.
 - **Pembatas laju**: 900 permintaan per menit per alamat, 60 per menit dari satu alamat tanpa sesi,
   120 perubahan per menit per pengguna, 8 unduhan, 120 kueri dasbor dan 6 unggahan Guardian per menit per
   pengguna. Penghitungnya di memori proses `app` (lihat `docs/SCALING.md`). Orang yang kena batas melihat
@@ -525,8 +518,8 @@ df -h /                            # sisa disk (cadangan dan basis data tumbuh)
   ```
 
   (Gunakan kata sandi baru yang sama dengan yang Anda tulis di `.env`.)
-- **Jangan ubah `APP_SECRET`.** Bila terpaksa, semua Manager dan SPV harus didaftarkan ulang 2FA-nya
-  dengan `reset-2fa.ts`.
+- **Jangan ubah `APP_SECRET`.** Dua faktor sudah dihapus, tetapi kunci ini tetap bagian dari konfigurasi; mengubahnya tanpa alasan
+  hanya menambah risiko.
 - Perbarui sistem: `sudo apt-get update && sudo apt-get upgrade` tiap bulan, dan `bash docker/ops/update.sh`
   bila ada versi aplikasi baru (gambar PostgreSQL juga ikut diperbarui saat `docker compose pull`).
 
@@ -563,7 +556,7 @@ bash docker/ops/restore-test.sh backups/FILE   # uji pemulihan (aman)
 bash docker/ops/restore.sh backups/FILE        # pulihkan (mengganti data!)
 bash docker/ops/update.sh --pull               # perbarui aplikasi dengan aman
 dc run --rm tools node_modules/.bin/tsx scripts/create-manager.ts       # Manager baru
-dc run --rm tools node_modules/.bin/tsx scripts/reset-2fa.ts --username NAMA   # reset 2FA
+dc run --rm tools node_modules/.bin/tsx scripts/launch-accounts.ts          # akun peluncuran (rencana)
 ```
 
 `dc down -v` **menghapus volume basis data**. Jangan pernah dijalankan di server yang sudah berisi

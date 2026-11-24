@@ -18,7 +18,7 @@ import { fill } from '@/lib/i18n/fill';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
 import { EmptyLine, Panel } from './panels';
-import { SortableTable } from './sortable-table';
+import { LongText, SortableTable } from './sortable-table';
 
 export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isManager: boolean }) {
   const monthId = useId();
@@ -274,8 +274,12 @@ export function DaysOffScreen({ today, isManager }: { today: BusinessDate; isMan
               {
                 key: 'reason',
                 header: t.dash.daysOff.reason,
-                cell: (r) =>
-                  `${r.reason} ${fill(t.dash.daysOff.markedBy, { name: r.createdByName })}`,
+                kind: 'text',
+                cell: (r) => (
+                  <LongText
+                    text={`${r.reason} ${fill(t.dash.daysOff.markedBy, { name: r.createdByName })}`}
+                  />
+                ),
               },
               ...(isManager
                 ? [

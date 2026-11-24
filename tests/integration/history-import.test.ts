@@ -1,15 +1,17 @@
 import { randomBytes } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { businessDateOf } from '../../src/domain/dates';
 import type { DaPlan, DaShiftPlan } from '../../src/domain/history/da';
 import type { SpvPlan } from '../../src/domain/history/spv';
 import { newId } from '../../src/server/db/ids';
-import { anomalyFlags, products } from '../../src/server/db/schema';
+import { anomalyFlags, products, pushSubscriptions } from '../../src/server/db/schema';
 import {
   type HistoryImportInput,
   importHistory,
   settleHistoryAnomalies,
 } from '../../src/server/services/history-import';
+import { runNotificationJob, type Sender } from '../../src/server/services/notifications';
 import { ensureScorecardDefaults } from '../../src/server/services/scorecards';
 import { configureApi, makeUser } from './api-helpers';
 import { createBa, createOutlet, createRegion } from './fixtures';
@@ -229,6 +231,88 @@ describe('history import', () => {
     await expect(importHistory(db, broken, true)).rejects.toThrow(/missing/);
   });
 
+  it('finds a store and a product by OUR name, and by the Guardian name when there is no Regenesis name (R13)', async () => {
+    await ensureScorecardDefaults(db);
+    const { input, outlet, skuA } = await world();
+    // the store and the product get Regenesis names; the forms use those
+    const tag = randomBytes(3).toString('hex');
+    const ourStore = `Toko Kita ${tag}`;
+    const ourSku = `Produk Kita ${tag}`;
+    await migratorSql`update outlets set name = ${ourStore}, guardian_name = ${outlet.name} where id = ${outlet.id}`;
+    await migratorSql`update products set name = ${ourSku} where name = ${skuA}`;
+    const ours = {
+      ...input,
+      da: {
+        ...input.da,
+        shifts: input.da.shifts.map((x) => ({
+          ...x,
+          outletName: ourStore,
+          sold: x.sold.map((l) => ({ ...l, sku: ourSku })),
+          opening: x.opening.map((l) => (l.sku === skuA ? { ...l, sku: ourSku } : l)),
+          closing: x.closing.map((l) => (l.sku === skuA ? { ...l, sku: ourSku } : l)),
+        })),
+      },
+      spv: {
+        ...input.spv,
+        visits: input.spv.visits.map((v) => ({
+          ...v,
+          outletName: ourStore,
+          stock: v.stock.map((l) => ({ ...l, sku: ourSku })),
+        })),
+      },
+    };
+    expect((await importHistory(db, ours, false)).missing).toEqual([]);
+
+    // the Guardian names of the same store and product still resolve (the fallback)
+    const guardian = {
+      ...ours,
+      da: {
+        ...ours.da,
+        shifts: ours.da.shifts.map((x) => ({
+          ...x,
+          outletName: outlet.name,
+          sold: x.sold.map((l) => ({ ...l, sku: skuA })),
+          opening: x.opening.map((l) => (l.sku === ourSku ? { ...l, sku: skuA } : l)),
+          closing: x.closing.map((l) => (l.sku === ourSku ? { ...l, sku: skuA } : l)),
+        })),
+      },
+      spv: {
+        ...ours.spv,
+        visits: ours.spv.visits.map((v) => ({
+          ...v,
+          outletName: outlet.name,
+          stock: v.stock.map((l) => ({ ...l, sku: skuA })),
+        })),
+      },
+    };
+    expect((await importHistory(db, guardian, false)).missing).toEqual([]);
+
+    // a name nobody has stays missing and blocks the run
+    const unknown = {
+      ...ours,
+      da: {
+        ...ours.da,
+        shifts: ours.da.shifts.map((x) => ({ ...x, outletName: 'TOKO TANPA NAMA' })),
+      },
+    };
+    expect((await importHistory(db, unknown, false)).missing).toEqual([
+      { kind: 'outlet', name: 'TOKO TANPA NAMA' },
+    ]);
+  });
+
+  it('imports an OFF row as a day off only, never as a work day, whatever numbers the form carried', async () => {
+    await ensureScorecardDefaults(db);
+    const { input, ba } = await world();
+    const report = await importHistory(db, input, true);
+    expect(report.created.nonWorkingDays).toBe(1);
+    const rows =
+      await migratorSql`select reason from non_working_days where ba_id = ${ba.id} and business_date = ${OFF_DAY}`;
+    expect(rows).toHaveLength(1);
+    const shiftOnOffDay =
+      await migratorSql`select count(*)::int as n from shifts where ba_id = ${ba.id} and business_date = ${OFF_DAY}`;
+    expect(shiftOnOffDay[0]?.n).toBe(0);
+  });
+
   it('closes the alerts of history and leaves the live ones alone', async () => {
     await ensureScorecardDefaults(db);
     const { input, ba } = await world();
@@ -246,5 +330,64 @@ describe('history import', () => {
       .from(anomalyFlags)
       .where(eq(anomalyFlags.baId, ba.id));
     for (const flag of flags) expect(flag.status).not.toBe('BARU');
+  });
+
+  it('after the import and the settling, the notification job sends nothing: no alert, no scorecard, no reminder (R14)', async () => {
+    await ensureScorecardDefaults(db);
+    const { input, ba } = await world();
+    // a supervisor with a device who would hear about anything new
+    const staff = await makeUser(db, { role: 'SPV' });
+    await db.insert(pushSubscriptions).values({
+      id: newId(),
+      userId: staff.id,
+      endpoint: `https://push.example.test/${newId()}`,
+      p256dh: 'p'.repeat(40),
+      auth: 'a'.repeat(16),
+    });
+    const logBefore = await countOf('notification_log');
+
+    await importHistory(db, input, true);
+    await settleHistoryAnomalies(db, {
+      from: DAY,
+      goLive: GO_LIVE,
+      batchId: input.batchId,
+      actorUserId: null,
+      now: new Date(),
+    });
+
+    // the runbook switches the DA off before the import and on again for their start date: an
+    // active DA with no work day today IS reminded and reported, by design, history or not
+    await migratorSql`update users set is_active = false where id = ${ba.id}`;
+
+    const sent: string[] = [];
+    const send: Sender = async (_target, payload) => {
+      sent.push(payload.title);
+    };
+    // a morning when a reminder or a "belum mulai" alert would normally be due
+    const [y, mo, d] = businessDateOf(new Date()).split('-').map(Number) as [
+      number,
+      number,
+      number,
+    ];
+    for (const hour of [7, 8, 9, 17]) {
+      await runNotificationJob(
+        db,
+        new Date(Date.UTC(y, mo - 1, d, hour - 7, hour === 7 ? 52 : 40)),
+        send,
+        {
+          baIds: [ba.id],
+        },
+      );
+    }
+    // a switched off DA is not reminded and not reported; the history raised no alert and no low scorecard
+    expect(sent).toEqual([]);
+    const flagsNew = await db
+      .select({ id: anomalyFlags.id })
+      .from(anomalyFlags)
+      .where(and(eq(anomalyFlags.baId, ba.id), eq(anomalyFlags.status, 'BARU')));
+    expect(flagsNew).toHaveLength(0);
+    // the jobs write their decisions to the log only when they decided something about this DA
+    const logAfter = await countOf('notification_log');
+    expect(logAfter - logBefore).toBeLessThanOrEqual(4);
   });
 });

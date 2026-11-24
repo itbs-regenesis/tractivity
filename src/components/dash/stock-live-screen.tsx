@@ -334,6 +334,7 @@ function StoreView({
             },
             {
               key: 'detail',
+              kind: 'actions',
               header: a.col.detail,
               cell: (r) => (
                 <Button

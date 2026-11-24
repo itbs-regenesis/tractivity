@@ -449,3 +449,111 @@ on this machine and gave an 87 and 43 character pair whose public key matches th
 
 Delivery to a real device, behaviour behind a firewall that blocks the push services, and the iPhone Home Screen flow: for the session with the
 owner.
+
+## R11. Tables: column widths and readability
+
+### Findings
+
+Eighteen screens draw their tables with the one shared component `SortableTable` (the other `<table>` elements are the classification matrix,
+the Guardian import preview and screen reader only chart tables). The root cause of the squeezed "Toko" column on the live stock page
+("Per toko"): the first cell had `overflow-wrap: anywhere`, which makes the smallest width of that column almost nothing, so the browser
+gave the width to the other columns and cut the name into single letters; the table was also `w-full min-w-[40rem]`, so it squeezed instead of
+scrolling, and the first column was sticky only on a phone. The result was the one letter lines and the cut off last column of the owner's
+screenshot (`docs/launch/screenshots/masalah-tabel-per-toko.png`).
+
+### Done (D163)
+
+- `SortableTable` now gives every column a kind: `name` (the first column, 14 rem at least, wraps at word boundaries), `text` (10 to 28 rem,
+  word boundaries), `short` (one line: dates, statuses, codes), `number` (one line, 5 rem at least), `actions` (one line, 7 rem at least). A
+  column that does not say is read from its data (figures and values up to 18 characters stay on one line, longer values are text, the
+  column titled Tindakan is actions). No cell uses `overflow-wrap: anywhere` any more.
+- The table is `w-max min-w-full`: it scrolls horizontally inside its box instead of squeezing, the header is sticky at the top and the first
+  column is sticky at every width (10 rem on a phone, 14 rem otherwise).
+- `LongText` (exported from the same file): very long text shows three lines and "lihat selengkapnya". Used for the reason columns of the audit
+  log and of the days off table.
+- Button columns (traffic revisions, live stock detail) are declared `actions`.
+
+### Automatic check
+
+`tests/e2e/tables.spec.ts` visits sixteen pages (and the four tabs of the classification page) at 1366x768, 1920x1080 and 820x1180 with the
+Manager account, with two stores renamed to the long real names (`GUARD LIVING WORLD GRAND WISATA BEKASI`, `GUARD AEON MALL SENTUL CITY`).
+For every visible table it fails when: a cell breaks words anywhere (computed style), a cell's content is wider than the cell, a word sits on
+two lines (every token is measured with a range), the first column is under 14 rem (10 rem under 800 px), or a row is more than 170 px tall. A
+second test squeezes the first column on purpose and proves the check fails. The spec has to run one test at a time (the server is shared).
+With `TABLE_SHOTS=1` it saves a picture of each table to `docs/launch/screenshots/tabel-<page>-<size>.png`.
+
+Pages checked (all 3 sizes): live store stock (the first regression page, "Per toko"), store stock visits, sales, achievement, traffic,
+scorecards, store visits, attention, verification, KPI, days off, master data, users, audit log, manual classification, classification (Hasil,
+Variabel, Kelas dan aturan, Nilai manual). 30 pictures are in `docs/launch/screenshots/`.
+
+### Limits
+
+- The sizes are the three named in the brief; the phone widths are covered by the existing collision detector in `fit.spec.ts`, which also
+  runs against the new table.
+- The Guardian import preview and the manual value matrix keep their own tables (nowrap cells, scrolling inside their box).
+- A single unbroken token longer than its column (a 40 character code) can still overflow its cell; the check reports it as a cut off cell.
+
+## R12. Superadmin can change a user's username
+
+### Done (D164)
+
+- `POST /api/v1/users/{id}/username` (Superadmin only; Manager, SPV and DA get 403, nobody signed in 401). Body: the new username and a reason
+  (3 to 300 characters, required). Service: `changeUsername` in `src/server/services/users.ts`; it repeats the Superadmin check so no other
+  caller can skip it.
+- Validation as in R3.3 (`isValidUsername`: letters, digits and `. _ - +`, optionally an email address, 3 to 254 characters), stored lower case,
+  a reserved name (`admin`, `root`, `system`, ...) is refused, the name the account already has is refused ("unchanged"), and a name taken by
+  another account is refused with 409 whatever its case. The unique index decides when two requests race.
+- The account stays the same one: id, sales, history and audit records refer to it by id. **Passkeys keep working**: a passkey is tied to the
+  user id (the WebAuthn user handle is the id bytes, the credential row has `user_id`); the name only appears as a label in the phone's
+  own list of passkeys, which keeps showing the old name until the person re-registers (cosmetic, said in the runbook). Proved in a test with a
+  virtual authenticator that signs in after the rename.
+- Every session of the account is revoked (the person signs in again with the new name; the old name no longer signs in). A Superadmin may
+  rename their own account and is signed out by it (the dialog says so).
+- Audit entry `user.username_changed` with the old name, the new name, the number of sessions ended, the reason and the actor.
+- UI: Pengguna, row menu, "Ubah username" (Superadmin only) with the current name, the new name, the reason, and a confirmation that says
+  "old becomes new", that the person signs in again and that fingerprint or face sign in stays valid.
+- Where a username is shown or stored as text: `login_attempts.username` is the name typed at the time (history, left alone, a lockout counts per
+  typed name so the new name starts clean); exports and screens read the name from `users` by id, so they show the new name beside the same
+  rows (checked for the list of users and the traffic export); notifications and the activity feed use the full name.
+
+### Tests
+
+`tests/integration/username-change.test.ts` (10): success with sessions ended and the old name refused, case insensitivity and duplicates, invalid
+and reserved and unchanged names and a missing reason, an email address as the name, the audit entry, permissions (Manager, SPV, DA, nobody),
+404, a passkey that still signs in, the account keeping its sales, the Superadmin renaming themself. `tests/e2e/username.spec.ts` (mobile
+and desktop): the whole flow in the screen with the reason rule and the confirmation, and a Manager who has no action and gets 403.
+
+## R13. Production state: accounts, master data, history
+
+### Done (D165)
+
+- `pnpm launch:accounts` (`scripts/launch-accounts.ts`, logic in `src/server/services/launch-accounts.ts`): plan by default, `--apply` to change. It
+  ensures the Superadmin, the three Managers (Andiar Rinanda Agastya, Ari Sulistianti, Dominico Adityo), the one SPV and the five DA
+  (`bobi.sakadewo`, `desi`, `nino`, `sekti`, `syafika.yahya`) exist with the right role and full name, through the services of the Pengguna page
+  (audited, sessions end, password and history stay).
+- `--spv-name` (default "Sigit Pratomo"): the only SPV account is found by its role, whatever its login is (`john.doe`, `sigit.purnomo` or already
+  `sigit.pratomo`), and renamed (full name and login, the login through the R12 service). More than one SPV, or a taken login, stops the run
+  with a clear message and changes nothing.
+- `--adopt super-administrator`: the owner's own Manager account becomes Andiar Rinanda Agastya (`andiar.rinanda.agastya`), also through R12. It fails
+  when that login belongs to another account. Without `--adopt`, if no Andiar exists but `super-administrator` does, the run stops and asks for
+  `--adopt` so the owner never becomes two accounts.
+- `--deactivate-da` switches the five DA off until their start date (sessions end; works for a DA without a region, such as Sekti, which `updateUser`
+  would refuse); `--activate-da` switches them on for the first week of December; both together are refused. Nothing is deleted or switched off
+  without a flag. A role that differs from the expected one is reported as a problem, never changed silently.
+- Temporary passwords of accounts that had to be created are printed once, and written to `--credentials-out` (mode 0600; on Windows the mode bits
+  do not apply). The final table shows role, username, active and name, never a password. Safe to run again: the second run only says "already right".
+- **History importer**: stores and products are looked up by OUR name (`name`) first, with the Guardian name as the fallback (a name that is one store's
+  own name and another's Guardian name belongs to the first). The default SPV login is `sigit.pratomo`; the example no longer passes
+  `--exclude-da 7,8`. Dermo Advisor rows 7 and 8 (Desi) are OFF rows: the importer ignores the numbers of an OFF row, so they import as days off on 2026-11-06 and
+  2026-11-07 and the duplicate OFF row 25 is superseded. Checked against the real files with `history:preview` (no database): rows 7 and 8 are LIBUR with the
+  flags TANGGAL_DITUKAR and LIBUR_TAPI_ADA_TOKO, row 25 is DIGANTIKAN; 38 rows imported, 11 days off, 1 superseded, 0 skipped. The earlier decision to drop the two rows is
+  replaced, because the owner confirmed Desi was off. The 14 products of the form are the 14 SKUs in the stores this month; the other 17 SKUs have no count
+  and show as not counted (R14).
+
+### Tests
+
+`tests/integration/launch-accounts.test.ts` (13, in a scratch database with the state the owner described): plan changes nothing and shows no password, SPV
+rename by role with sessions ended and password hash kept, adoption of the owner account, an SPV already renamed by an earlier plan, idempotence, another SPV name, a missing
+account created with a one time password, more than one SPV, a taken login, Andiar existing, the missing `--adopt`, a wrong role, the DA switch (sessions ended,
+Sekti without a region, idempotent, audited, only with the flag, both flags refused), and the command line itself (plan, applying, the credentials file, no password in the table).
+`tests/integration/history-import.test.ts` (2 new): lookup by our name and the Guardian fallback, an OFF row as a day off only.

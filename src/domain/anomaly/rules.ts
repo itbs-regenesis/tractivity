@@ -67,12 +67,17 @@ const finding = (
   detail,
 });
 
-/** Products whose closing count is above the opening count: stock was probably added. */
+/**
+ * Products whose closing count is above the opening count: stock was probably added. A product that
+ * was counted only at the end of the day has nothing to compare with: it is left out, never read as
+ * an opening count of 0 (a day that counted 14 of 31 products must not look like added stock).
+ */
 export function addedStock(shift: ShiftInput): Array<{ productId: string; added: number }> {
   if (!shift.closing) return [];
   const added: Array<{ productId: string; added: number }> = [];
   for (const [productId, closing] of shift.closing) {
-    const opening = shift.opening.get(productId) ?? 0;
+    const opening = shift.opening.get(productId);
+    if (opening === undefined) continue;
     if (closing > opening) added.push({ productId, added: closing - opening });
   }
   return added.sort((a, b) => a.productId.localeCompare(b.productId));
@@ -106,7 +111,11 @@ export function claimExceedsFinding(shift: ShiftInput): Finding | null {
   const over: Array<{ productId: string; claimed: number; drop: number }> = [];
   for (const [productId, qty] of claimed) {
     if (skip.has(productId)) continue;
-    const drop = (shift.opening.get(productId) ?? 0) - (shift.closing.get(productId) ?? 0);
+    // a product without an opening or a closing count has no drop to compare with: not checked
+    const opening = shift.opening.get(productId);
+    const closing = shift.closing.get(productId);
+    if (opening === undefined || closing === undefined) continue;
+    const drop = opening - closing;
     if (qty > drop) over.push({ productId, claimed: qty, drop });
   }
   over.sort((a, b) => a.productId.localeCompare(b.productId));

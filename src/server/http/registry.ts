@@ -123,6 +123,7 @@ import * as usersIdResetPassword from '@/app/api/v1/users/[id]/reset-password/ro
 import * as usersIdRevokePasskeys from '@/app/api/v1/users/[id]/revoke-passkeys/route';
 import * as usersId from '@/app/api/v1/users/[id]/route';
 import * as usersIdSetPassword from '@/app/api/v1/users/[id]/set-password/route';
+import * as usersIdUsername from '@/app/api/v1/users/[id]/username/route';
 import * as usersImport from '@/app/api/v1/users/import/route';
 import * as users from '@/app/api/v1/users/route';
 import * as visitPlan from '@/app/api/v1/visit-plan/route';
@@ -255,6 +256,7 @@ const MODULES: Array<Record<string, unknown>> = [
   usersIdResetPassword,
   usersIdRevokePasskeys,
   usersIdSetPassword,
+  usersIdUsername,
   usersImport,
   visitPlan,
 ];

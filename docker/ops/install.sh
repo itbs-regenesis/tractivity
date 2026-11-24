@@ -85,7 +85,7 @@ if [ "$SKIP_OS" = 0 ]; then
   apt-get install -y ca-certificates curl gnupg git openssl ufw fail2ban unattended-upgrades
 
   timedatectl set-timezone Asia/Jakarta || true
-  # The two factor codes depend on the clock: keep it synchronised
+  # Sessions and sign in by fingerprint depend on the clock: keep it synchronised
   timedatectl set-ntp true || true
 
   cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOT'
@@ -160,7 +160,7 @@ else
     setenv TRUSTED_PROXY caddy
   fi
   echo ".env written with new random secrets. KEEP A COPY OF IT OUTSIDE THIS SERVER:"
-  echo "without APP_SECRET every Manager and SPV must enrol 2FA again."
+echo "APP_SECRET and the database passwords cannot be recovered without it."
 fi
 chmod 600 .env
 if grep -Eq '^[A-Z_]+=CHANGE_ME' .env; then fail ".env still has CHANGE_ME values: edit it (nano .env) and run this again"; fi
