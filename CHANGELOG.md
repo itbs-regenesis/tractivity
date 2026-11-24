@@ -27,6 +27,8 @@ Laporan: [`docs/REPORT_REVISI_8.md`](docs/REPORT_REVISI_8.md) (disusun di akhir 
 - **Tabel yang terbaca**: kolom nama tidak lagi terpotong huruf demi huruf; tabel yang lebar bergeser di dalam kotaknya dengan kolom pertama dan judul tetap terlihat; teks panjang punya "lihat selengkapnya". Dicek otomatis di tiga ukuran layar.
 - **Ubah username** (Superadmin): satu akun, alasan wajib dan dicatat; semua perangkatnya keluar dan masuk lagi dengan username baru, sidik jari atau wajah tetap berlaku.
 - **Akun peluncuran**: `pnpm launch:accounts` menyiapkan akun Superadmin, Manager, SPV, dan DA dengan nama asli, mengganti nama SPV dan akun pemilik lewat layanan yang sama dengan halaman Pengguna, serta menonaktifkan atau mengaktifkan DA sampai tanggal mulai. Impor history memakai nama Regenesis lebih dulu, dan dua baris libur Desi masuk sebagai hari libur.
+- **Stok sebagian**: hari atau kunjungan yang hanya menghitung sebagian dari 31 produk tidak lagi memicu temuan "stok bertambah" atau "klaim melebihi selisih"; produk yang belum dihitung tertulis belum dihitung, bukan Habis.
+- **Panduan peluncuran**: `docs/runbooks/LAUNCH_PRODUCTION.md` dan `DA_ONBOARDING_DECEMBER.md`; `MAINTENANCE` kini sampai ke kontainer aplikasi.
 - **Libur untuk semua DA** (Manager dan Superadmin) dan baris **Libur** di halaman Aktivitas. Layar DA berkata "Hari ini libur. Hari libur: tidak ada yang perlu diisi". Penjelasan lengkap: `docs/launch/SKEMA_HARI_LIBUR.md`.
 
 ### Diubah

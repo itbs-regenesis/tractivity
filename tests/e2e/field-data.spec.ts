@@ -127,6 +127,8 @@ test.describe('customer, Data Traffic and stock visits', () => {
     await shop.click();
     expect(await page.getByRole('listbox').getByRole('option').count()).toBeGreaterThan(1);
     await page.keyboard.press('Escape');
+    // on a phone the list is a sheet that slides away: wait for it before opening it again
+    await expect(page.getByRole('listbox')).toBeHidden();
     const shopName = await pickOption(page, shop, { index: 1 });
     await expect(save).toBeDisabled(); // nothing counted yet
 

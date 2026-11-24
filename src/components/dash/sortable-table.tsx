@@ -53,10 +53,14 @@ const STICKY_HEAD = 'left-0 z-[3]';
 const STICKY_CELL =
   'sticky left-0 z-[1] bg-card [box-shadow:6px_0_8px_-6px_rgb(36_92_76/0.25)] max-sm:min-w-[10rem] max-sm:max-w-[12rem]';
 
-/** Widths and wrapping per kind. Wrapping is at word boundaries (the browser default), never anywhere. */
+/**
+ * Widths and wrapping per kind. Wrapping is at word boundaries. `break-word` only splits a token that is wider than
+ * the column's own maximum (a pasted address, hostile text): unlike `anywhere` it does not shrink the column's
+ * smallest width, so an ordinary name is never cut into letters.
+ */
 export const KIND_CLASS: Record<ColumnKind, string> = {
-  name: 'min-w-[14rem] max-w-[22rem] whitespace-normal [overflow-wrap:normal] [word-break:normal]',
-  text: 'min-w-[10rem] max-w-[28rem] whitespace-normal [overflow-wrap:normal] [word-break:normal]',
+  name: 'min-w-[14rem] max-w-[22rem] whitespace-normal [overflow-wrap:break-word] [word-break:normal]',
+  text: 'min-w-[10rem] max-w-[28rem] whitespace-normal [overflow-wrap:break-word] [word-break:normal]',
   short: 'whitespace-nowrap',
   number: 'min-w-[5rem] whitespace-nowrap',
   actions: 'min-w-[7rem] whitespace-nowrap',

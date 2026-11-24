@@ -280,3 +280,22 @@ Tabel lengkap situasi demi situasi: `docs/launch/SKEMA_HARI_LIBUR.md`.
   Tiap jenis punya saklar sendiri; **Kirim notifikasi uji** memastikan perangkat ini menerima. Di iPhone dan iPad, tambahkan aplikasi
   ke Layar Utama lebih dulu. Bila izin ditolak, izinkan lagi lewat pengaturan situs di peramban.
 - **Tema terang** kini tetap terang di peramban yang diatur menggelapkan halaman web. Tema gelap tetap tersedia dari tombol tema.
+
+### Baru di Revisi 8
+
+- **DA (Derma Advisor)** adalah istilah di semua layar; BA tidak dipakai lagi.
+- **Nama toko dan produk**: layar memakai nama Regenesis, nama Guardian tampil kecil di bawahnya dan tetap dipakai untuk mencocokkan laporan Guardian.
+- **Masuk**: tanpa dua faktor; sidik jari atau wajah opsional di *Akun*; username boleh berupa alamat email; sesi berakhir setelah 20 menit tanpa disentuh
+  (peringatan dua menit sebelumnya) atau 12 jam setelah masuk.
+- **Tanpa sinyal**: halaman Hari Ini, Mulai, Jual, Traffic, Selesai, dan Riwayat terbuka dari tablet yang pernah membuka aplikasi dengan sinyal; catatan terkirim
+  sendiri. Catatan DA lain di tablet yang sama menunggu pemiliknya.
+- **Impor laporan Guardian** menyebut bulan dan baris yang dicari bila tidak ada yang cocok, dan membaca berkas CSV dari Excel dengan berbagai pengodean.
+- **Klasifikasi toko**: halaman *Klasifikasi manual* (SPV, Manager, Superadmin) memilih kelas sebuah toko dengan tangan; *Periksa dampak* sebelum menyimpan aturan;
+  tab *Nilai manual* berupa tabel yang bisa ditempel dari spreadsheet; *Mengapa* memberi satu kalimat jawaban.
+- **Libur untuk semua DA**, layar DA "Hari ini libur", dan baris Libur di *Aktivitas* (bagian Cara kerja skema hari libur di atas).
+- **Ekspor data untuk SPV** (data operasional, tanpa data pelanggan).
+- **Data traffic**: pertanyaan "Berapa orang yang masuk ke lorong derma skincare"; data history 1 sampai 22 November menampilkan "Tidak tersedia", bukan 0.
+- **Notifikasi**: kartu di *Akun* dan halaman *Sistem* berkata terus terang apakah push aktif atau mengapa tidak; tombol uji menyebut alasan kegagalan.
+- **Tabel** menggeser ke samping di dalam kotaknya dengan kolom pertama tetap, dan tidak memotong kata.
+- **Superadmin** bisa mengubah username seseorang dengan alasan wajib.
+- **Stok sebagian**: produk yang belum dihitung di sebuah toko tidak tampil sebagai Habis.

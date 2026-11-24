@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { AccountKey } from './accounts';
-import { startAs } from './auth-helpers';
+import { ensureDayOpen, startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
 
 // Broken links are found by walking the app the way a person would (D118): every page of every
@@ -30,15 +30,12 @@ const STAFF_PAGES = [
   '/dasbor/kpi',
   '/dasbor/hari-libur',
   '/dasbor/pengguna',
+  '/dasbor/ekspor',
   '/dasbor/akun',
   '/dasbor/bantuan',
 ];
-const MANAGER_ONLY_PAGES = [
-  '/dasbor/master',
-  '/dasbor/ekspor',
-  '/dasbor/pengaturan',
-  '/dasbor/audit',
-];
+// the SPV has the export page since Revision 8 (R9), so it is no longer in this list
+const MANAGER_ONLY_PAGES = ['/dasbor/master', '/dasbor/pengaturan', '/dasbor/audit'];
 
 type Walk = { account: AccountKey; pages: string[]; home: string; mayNotSee: string[] };
 
@@ -84,6 +81,8 @@ for (const walk of WALKS) {
   test(`${walk.account}: every page opens and every link on it works`, async ({ page }, info) => {
     test.setTimeout(240_000);
     await startAs(page, info, walk.account);
+    // the DA pages show their title once the day is open; whether another test opened it first must not matter
+    if (walk.account === 'baView') await ensureDayOpen(page.request);
     const followed = new Map<string, number>();
     const problems: string[] = [];
 

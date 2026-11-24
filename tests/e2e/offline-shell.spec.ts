@@ -178,8 +178,14 @@ test.describe('the DA app with no signal', () => {
     await startAs(otherPage, info, 'baView');
     const mine = await (await page.request.get('/ba/jual')).text();
     const theirs = await (await otherPage.request.get('/ba/jual')).text();
+    // the nonce differs on every request, and where the server splits its stream into chunks depends on
+    // timing once a document is over 16 KB: the glue between two chunks is not part of the content
     const plain = (html: string) =>
-      html.replace(/nonce="[^"]*"/g, '').replace(/"nonce":"[^"]*"/g, '');
+      html
+        .replace(/nonce="[^"]*"/g, '')
+        .replace(/"nonce":"[^"]*"/g, '')
+        .replace(/\\"nonce\\":\\"[^"\\]*\\"/g, '')
+        .replace(/"\]\)<\/script><script\s*>self\.__next_f\.push\(\[1,"/g, '');
     expect(plain(theirs).length).toBe(plain(mine).length);
     await other.close();
   });

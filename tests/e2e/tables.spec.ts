@@ -83,6 +83,8 @@ async function inspect(page: Page, narrow: boolean): Promise<Problem[]> {
             const range = document.createRange();
             range.setStart(node, match.index ?? 0);
             range.setEnd(node, (match.index ?? 0) + match[0].length);
+            // a token wider than the widest column (28 rem) can only be split; ordinary words never are
+            if (match[0].length > 30) continue;
             const tops = [...range.getClientRects()].map((r) => r.top);
             if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 6) {
               problems.push({

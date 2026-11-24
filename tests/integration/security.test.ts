@@ -6,6 +6,7 @@ import { call, configureApi, freshIp, makeUser, PASSWORD, sessionCookie } from '
 import {
   activeProductIds,
   actorOf,
+  allCounts,
   context,
   createBa,
   createOutlet,
@@ -356,7 +357,8 @@ describe('the same request sent twice at once', () => {
     const ba = await createBa(db, world.region.id);
     const outlet = await createOutlet(db, world.region.id);
     const cookie = await sessionCookie(db, ba);
-    const counts = world.ids.map((productId) => ({ productId, qty: 3 }));
+    // the products that are active NOW: other test files add products to the shared catalog while this one runs
+    const counts = await allCounts(db, 3);
     const body = { clientUuid: crypto.randomUUID(), outletId: outlet.id, counts };
     const responses = await Promise.all(
       Array.from({ length: 6 }, () => call('POST', '/shifts/open', { cookie, body })),

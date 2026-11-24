@@ -38,9 +38,15 @@ export function OfflineWarmup() {
       }
       if (!navigator.serviceWorker.controller || cancelled) return;
       const results = await Promise.allSettled(
-        SHELL_ROUTES.map((path) =>
-          fetch(path, { credentials: 'same-origin', headers: { [SHELL_HEADER]: '1' } }),
-        ),
+        SHELL_ROUTES.map(async (path) => {
+          const response = await fetch(path, {
+            credentials: 'same-origin',
+            headers: { [SHELL_HEADER]: '1' },
+          });
+          // read the body to the end: a response nobody reads keeps its connection open (and a test
+          // browser waits for it forever), although the worker has already kept its copy
+          await response.arrayBuffer();
+        }),
       );
       if (cancelled || results.some((r) => r.status === 'rejected')) return;
       try {

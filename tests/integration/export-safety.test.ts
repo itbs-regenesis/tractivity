@@ -72,6 +72,8 @@ describe('files that a Manager opens in Excel', () => {
       const csv = toCsv(table);
       for (const line of csv.split('\r\n').slice(1)) {
         for (const cell of line.split(',')) {
+          // a plain negative number (a stock movement of -5) is a number, written as one: it is not text
+          if (/^-\d+(\.\d+)?$/.test(cell)) continue;
           expect(dangerous(cell.replace(/^"/, '')), `${kind}: ${cell}`).toBe(false);
         }
       }

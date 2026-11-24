@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { openDayViaApi, startAs } from './auth-helpers';
 import { CSRF_HEADER, ORIGIN } from './env';
-import { expect, test } from './fixtures';
+import { allowOfflineNoise, expect, test } from './fixtures';
 import { skipCustomer } from './ui-helpers';
 
 // Both tests use the same DA and the same work day, so they run in order and count relative to
@@ -27,6 +27,7 @@ test.describe('offline and a flaky network', () => {
   test('a sale made offline waits on the device and is sent once the signal returns', async ({
     page,
     context,
+    problems,
   }, info) => {
     test.setTimeout(90_000);
     await startAs(page, info, 'baOffline');
@@ -49,6 +50,8 @@ test.describe('offline and a flaky network', () => {
     const after = await today(page);
     expect(after.transactions).toBe(1);
     expect(after.units).toBe(2);
+    // the device was offline on purpose: the browser logs the requests it could not make
+    allowOfflineNoise(problems);
   });
 
   test('a sale whose answer got lost is stored once, not twice', async ({ page }, info) => {

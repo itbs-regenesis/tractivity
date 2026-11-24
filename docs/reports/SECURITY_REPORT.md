@@ -123,3 +123,46 @@ diperbaiki dengan tes.
 | # | Temuan | Tingkat | Perbaikan | Tes |
 |---|---|---|---|---|
 | S8 | NUL di nama pengguna pada masuk menjadi 500 | Rendah (500, tidak bocor isi) | `containsNul` di `route()` untuk isi dan query | `body-nul.test.ts`, `security.test.ts` |
+
+## 7. Revisi 8 (peluncuran produksi), diambil 24 November 2026
+
+Pemeriksaan ulang setelah perubahan autentikasi dan fitur baru. Semua dijalankan lokal, tanpa data nyata.
+
+### 7.1 Alat
+
+| Alat | Hasil |
+|---|---|
+| `pnpm audit --prod` | 2 temuan sedang, keduanya `glob` dan `minimatch` di dalam alat build Serwist (hanya berjalan saat build, D156). `uuid` dan Next.js tidak lagi muncul |
+| gitleaks (125 komit, termasuk Revisi 8) | tidak ada kebocoran |
+| Semgrep (96 aturan TypeScript, Next.js, OWASP pada 524 berkas yang dilacak git) | 0 temuan. Jumlah aturan lebih kecil daripada pengambilan 29 Oktober (693) karena paket aturan yang diunduh hari ini lebih sedikit; aturan dan versinya tidak diperiksa lebih jauh |
+| Trivy, citra `runner` dibangun dari kode ini | 0 temuan paket Node.js; 38 temuan HIGH atau CRITICAL pada paket OS Debian (sebelumnya 57), diterima dengan alasan 4.2 |
+| Trivy, `pnpm-lock.yaml`, Dockerfile, Compose | 0 HIGH atau CRITICAL |
+| OWASP ZAP dan Schemathesis | **Tidak dijalankan ulang.** Keduanya menyerang server uji di port 3200 dengan basis data buangan berisi data setahun (`pnpm load:prepare`) dan memerlukan unduhan citra besar. Permukaan yang berubah (autentikasi, rute baru) dicakup oleh matriks otorisasi untuk 122 berkas rute dan tes keamanan integrasi. Disarankan dijalankan sekali sebelum pembukaan akses, lihat `scripts/security/README.md` |
+| Tes keamanan dan otorisasi | hijau: `authorization.test.ts`, `security.test.ts`, `passkeys.test.ts`, `sessions.test.ts`, `rate-limits.test.ts`, e2e `security.spec.ts` |
+
+### 7.2 Perubahan yang menyentuh keamanan, dan yang diperiksa
+
+| # | Perubahan | Risiko yang dipikirkan | Yang membatasi risiko | Bukti |
+|---|---|---|---|---|
+| R8-1 | **2FA dihapus** dari alur masuk (keputusan pemilik, D151) | Manager, SPV, dan Superadmin kini hanya dilindungi kata sandi atau passkey. Ini penurunan perlindungan, dan pemilik harus tahu | Kata sandi minimal 10 karakter dan bukan kata sandi umum; penguncian akun dan alamat; batas laju; sesi 20 menit idle dan 12 jam mutlak; passkey (sidik jari atau wajah) sebagai pilihan yang lebih kuat; reset kata sandi oleh Manager mencabut passkey dan semua sesi | `auth.test.ts`, `sessions.test.ts`, `passkeys.test.ts`, `rate-limits.test.ts` |
+| R8-2 | **Passkey (WebAuthn)** | Pemutaran ulang jawaban, klon kredensial, asal salah, mendaftar tanpa pemeriksaan pengguna | Tantangan sekali pakai berumur 5 menit, asal dan RP ID dicek terhadap `APP_URL` (harus https, gagal tertutup bila berbeda), verifikasi pengguna wajib, penghitung yang tidak naik ditolak sebagai kemungkinan klon, perangkat tak dikenal dan asal salah dijawab sama, perangkat bisa dicabut (sendiri atau oleh Superadmin), akun nonaktif tidak bisa masuk | `passkeys.test.ts` (perangkat virtual) |
+| R8-3 | **Sesi** idle dan mutlak, cookie sesi tanpa Max-Age, polling latar tidak memperpanjang | Sesi yang tidak pernah berakhir di tablet bersama | Server yang memutuskan (bukan peramban), batas bisa diatur Superadmin dalam rentang aman, pemutusan tercatat di log audit | `sessions.test.ts` |
+| R8-4 | **Cangkang offline DA** di service worker (D155) | Menyimpan halaman berotentikasi atau data seseorang di perangkat bersama | Hanya enam dokumen yang sama untuk semua orang dan tanpa data siapa pun, jalur persis, hanya jawaban 200 biasa, dikosongkan saat keluar dan saat pembaruan; identitas dibaca dari perangkat hanya bila server tidak bisa dijawab; catatan akun lain menunggu pemiliknya dan tidak terkirim atas nama orang lain | `offline-shell.spec.ts` (dokumen tidak memuat id, username, atau nama; dua orang mendapat dokumen yang sama), `outbox.test.ts` |
+| R8-5 | **Ubah username** oleh Superadmin | Pengambilalihan akun lewat nama, tabrakan nama, sesi lama tetap hidup | Hanya Superadmin (rute dan layanan), alasan wajib, unik tanpa memperhatikan huruf besar atau kecil, nama cadangan ditolak, semua sesi akun berakhir, passkey tetap milik akun, tercatat dengan nama lama dan baru | `username-change.test.ts` |
+| R8-6 | **Ekspor untuk SPV** | SPV mengunduh data pelanggan, akun, atau log audit | Aturan peran di server per jenis ekspor (bukan hanya menu), log penjualan SPV tanpa kolom pelanggan, lembar kerja SPV hanya data operasional, tiap unduhan dicatat dengan filternya dan bendera data pribadi | `exports-full.test.ts` (semua jenis, CSV dan Excel, tanpa nomor atau nama pelanggan), `field-data.spec.ts` |
+| R8-7 | **Notifikasi push** | Kunci server bocor atau salah, alamat langganan bocor, kegagalan diam-diam | Pasangan kunci diperiksa bentuk dan kecocokannya, kunci publik tidak dibagikan bila salah, alamat langganan harus https dan milik pengguna itu, alamat tidak masuk log audit, status dan alasan kegagalan ditampilkan, kunci privat tidak pernah ditampilkan atau dicatat | `push-status.test.ts`, `notifications.test.ts` |
+| R8-8 | **`pnpm launch:accounts`** (skrip server) | Kata sandi sementara bocor, skrip mengubah akun yang salah | Rencana secara bawaan, berhenti bila ada ambiguitas (lebih dari satu SPV, nama dipakai, peran berbeda), kata sandi sementara dicetak sekali dan ditulis hanya ke berkas yang diminta (mode 0600), tabel akhir tanpa kata sandi, semua perubahan lewat layanan yang tercatat di log audit | `launch-accounts.test.ts` (termasuk baris perintah) |
+| R8-9 | **Klasifikasi manual, matriks nilai, ekspor klasifikasi** | SPV mengubah data yang bukan haknya | Rute `manual` boleh untuk SPV, Manager, Superadmin dan DA mendapat 403; pembangun, matriks, dan pratinjau hanya Manager; semua perubahan tercatat dengan sebelum dan sesudah, tidak ada yang dihapus | `classification-r6.test.ts` (matriks izin) |
+| R8-10 | **Hari libur untuk semua DA**, hari libur mundur | Pengubahan target yang sudah berjalan tanpa jejak | Hanya Manager dan Superadmin, alasan lima huruf untuk tanggal lampau, tercatat dengan tanda mundur | `days-off.test.ts` |
+| R8-11 | **Next.js 16.4.6** | Dua temuan sedang `use cache` pada 16.2 sampai 16.4.4 | Aplikasi tidak memakai `use cache`; tetap dinaikkan ke versi yang diperbaiki (D156) | `pnpm audit --prod` |
+| R8-12 | **Tabel**: `overflow-wrap: break-word` hanya untuk token yang melebihi lebar kolom terlebar | Teks bermusuhan yang sangat panjang merusak tata letak | Teks tetap hanya teks (React meloloskan), tidak pernah HTML; uji teks bermusuhan e2e tetap hijau | `security.spec.ts`, `revision-5.spec.ts` |
+
+### 7.3 Yang tidak diubah dan tetap benar
+
+Matriks otorisasi untuk setiap rute (`authorization.test.ts`) dijalankan ulang bersama rute baru (122 berkas rute); CSRF, cookie, Origin, pembatas laju, CSP dengan nonce, dan log audit hanya-tambah tidak berubah.
+
+### 7.4 Risiko yang tersisa
+
+1. Tanpa 2FA, kata sandi yang bocor cukup untuk masuk sebagai Manager atau Superadmin. Mitigasi: anjurkan passkey untuk akun staf dan Superadmin; pertimbangkan untuk mewajibkan passkey bagi Superadmin di revisi berikutnya.
+2. Uji lewat perangkat sungguhan untuk passkey dan push belum dilakukan.
+3. Dua temuan sedang `glob` dan `minimatch` pada alat build Serwist tetap ada (hanya berjalan saat build pada berkas proyek sendiri).

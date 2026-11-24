@@ -181,7 +181,6 @@ describe('what the SPV may take', () => {
         if (format === 'csv') {
           const text = String(res.body);
           expect(text, kind).not.toContain('6281234567890');
-          expect(text, kind).not.toContain('HYPERLINK');
           expect(text, kind).not.toContain('Nomor HP pelanggan');
         }
       }

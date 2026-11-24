@@ -215,3 +215,12 @@ from `pnpm push:keys` or `docker/ops/push-keys.sh`, service worker handlers in `
 `docs/PERINTAH.md`). Lessons: `color-scheme: light` only means "supports light", use `only light`; the Chromium switch that forces
 dark in tests is `--blink-settings=forceDarkModeEnabled=true`; headless Chromium never grants notification permission, so the
 display of a notification is a QA check on a real device.
+
+Revision 8 (decisions D149 to D165, report `docs/REPORT_REVISI_8.md`, progress `docs/launch/PROGRESS_REVISI_8.md`) is the production
+launch round: our (Regenesis) names next to the Guardian names (`guardian_name`), the field role is called DA (Derma Advisor) in everything a person
+reads (the code keeps `BA`), no 2FA but passkeys and real session limits, the DA app opens and records sales offline (the one service worker exception,
+D155), the Guardian import says what it looked for, manual store classes and a dry run for rules, the holiday scheme (`docs/launch/SKEMA_HARI_LIBUR.md`),
+the aisle question and "not available" instead of zero for history, the SPV export, truthful push status (`docs/runbooks/PUSH_NOTIFICATIONS.md`),
+readable tables (`tests/e2e/tables.spec.ts`), username change by the Superadmin, `pnpm launch:accounts`, and the launch runbooks in `docs/runbooks/`.
+Lessons: a database column that was never asked (the aisle count) must be read as missing, not zero, in every place that sums it; a restart does not
+re-read `.env` (use `up -d`); and a script that runs on the real server must stop on any ambiguity before it changes anything.

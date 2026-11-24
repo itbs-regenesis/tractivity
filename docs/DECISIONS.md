@@ -1178,3 +1178,8 @@ screens' own services, finds the SPV by role, adopts the owner's account instead
 taken login, a wrong role) before it changes anything, and switches the DA off or on only when told. The history importer resolves stores and products by our
 name first and the Guardian name second. Desi's two fake-number rows are days off: the earlier decision to drop them is replaced. How to change: the target
 names are `LAUNCH` in `src/server/services/launch-accounts.ts`.
+
+**D166. A missing count is not a count of zero.** The anomaly rules compare an opening and a closing count; a product that lacks either is left out of the comparison instead of being read as
+0, so a day or a visit that counted some of the 31 products cannot raise a flag by itself. Complete counts behave as before. The live stock pages already showed only counted products, and now say that
+the others are "belum dihitung", not "Habis". The same rule as D160 (history aisle count): never present a missing value as a real zero. The KPI start is recommended at the go live date for daily and weekly
+KPI and at 2026-12-01 for a monthly one, because a KPI measures a whole period and history would otherwise count in the first month. How to change: `addedStock` and `claimExceedsFinding` in `src/domain/anomaly/rules.ts`.

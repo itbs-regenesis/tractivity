@@ -557,3 +557,57 @@ rename by role with sessions ended and password hash kept, adoption of the owner
 account created with a one time password, more than one SPV, a taken login, Andiar existing, the missing `--adopt`, a wrong role, the DA switch (sessions ended,
 Sekti without a region, idempotent, audited, only with the flag, both flags refused), and the command line itself (plan, applying, the credentials file, no password in the table).
 `tests/integration/history-import.test.ts` (2 new): lookup by our name and the Guardian fallback, an OFF row as a day off only.
+
+## R14. Production readiness
+
+### 1. Partial stock
+
+Established by reading the code and by tests. A count that covers only 12 to 14 of the 31 SKUs (the history, or a supervisor's visit that counted some products):
+
+| Place | Before | Now |
+|---|---|---|
+| Live stock (list, detail, per product, export) | Only counted products have a line; a product with no count never appears as Habis; the list shows "14/31" | unchanged, and the detail text now says the uncounted products are "belum dihitung atau belum masuk toko, bukan Habis" |
+| Habis, Menipis, Aman | computed from the counted lines only | unchanged |
+| Transfer suggestions | built from the stores that have a count of that product | unchanged |
+| Store visit work list (alert "OUT_OF_STOCK") | counts only counted lines | unchanged |
+| Anomaly STOK_BERTAMBAH | **a product with a closing count and no opening count was read as opening 0 and flagged as added stock** | a product without an opening count is left out |
+| Anomaly KLAIM_MELEBIHI_SELISIH | **a sold product with no opening or no closing count was read as 0 and flagged** | a product that lacks either count is not checked |
+
+The two rule changes are the smallest safe fix: complete counts behave exactly as before (the tests of complete days are untouched). Two older unit tests
+encoded the "missing is zero" reading and were updated with a note in the test (`tests/unit/anomaly-rules.test.ts`); new tests cover a partly counted day.
+
+### 2. Notifications and alerts from the history
+
+The importer writes no notification log row and sends nothing (existing test). New test: after the import and the settling of the alerts, a supervisor with a
+subscribed device and a switched off DA get nothing from the job at any hour; no anomaly flag of the DA is `BARU`. The history scorecard has `recorded_at` equal to
+its capture time, so the "low scorecard" job (last 24 hours) does not see it. An **active** DA with no work day today is reminded and reported by design, which is why the
+runbook switches the five DA off before the import and on for their start date.
+
+### 3. KPI start
+
+With no KPI defined every Capaian card says there is nothing to score (no error); Penjualan and Ringkasan read the sales, so the history is in them. A KPI valid from the go live date (2026-11-23, a
+Monday) never scores the weeks and days before it; a MONTHLY KPI valid from 23 November would score all of November with the history in it, so the recommendation is: daily and weekly KPI from
+2026-11-23, monthly KPI from 2026-12-01. How the Manager sets it is in the runbook (section 4). Test: `tests/integration/kpi-start.test.ts`, in a scratch database.
+
+### 4 and 5. Hardening checklist and runbooks
+
+`docs/runbooks/LAUNCH_PRODUCTION.md` (checklist table, numbered commands, expected output, stop conditions, time, rollback with its data loss, the read only SQL checks and the KPI
+recommendation) and `docs/runbooks/DA_ONBOARDING_DECEMBER.md`. Findings while writing them: `MAINTENANCE` was read by the proxy but never reached the container, so it could not be switched from
+`.env` (compose now passes it, default off); `VAPID_SUBJECT` was not passed either (R10); stale text about 2FA remained in the deployment guides, `.env` examples, `install.sh` and
+`doctor.sh` (corrected, the missing `reset-2fa.ts` command removed from the guide). Wording check: no "Pilot", "QA" or "dummy" in what a person reads; the words "Contoh" and "data uji" appear only as a label on rows flagged as demo data,
+none of which remain after `seed:production`.
+
+### 6. Documents
+
+`docs/PANDUAN_PENGGUNA.md` (a Revisi 8 section, the sections on sign in, accounts and settings rewritten, days off, SPV export, username change), the Help page (days off, username, export for SPV, classification,
+live stock), `docs/DEPLOY.md`, `docs/DEPLOY_CEPAT.md`, `README.md`, and the QA sheet through its generator (`pnpm qa:sheet`, 145 cases, a new Revision 8 area of 25 cases, the 2FA cases replaced by passkey and session cases).
+Generated files were not edited by hand.
+
+### R14 verification record
+
+- `pnpm quality`: green, 585 unit tests. Whole integration suite on the final code: 37 files, 1315 tests, all passed (three test-only problems found and fixed on the way, see the report, section 5).
+- Playwright on the production build: 368 passed, 63 skipped, 1 flaky phone test that passed on its own twice. Fixes made on the way: the help text path, `overflow-wrap: break-word` in tables,
+  the SPV link walk (the SPV has the export page now), a flaky sheet in the restock test, the offline test's expected console noise, the shell comparison ignoring stream chunk glue (the document grew past 16 KB), and the warm-up
+  fetch now reads its response to the end.
+- `pnpm audit --prod`: 2 moderate (Serwist build tool). gitleaks: no leaks. Semgrep: 0 findings. Trivy: 0 Node.js findings, 38 OS package findings. ZAP and Schemathesis not re-run (reason in `docs/reports/SECURITY_REPORT.md`, section 7).
+- Security report updated: `docs/reports/SECURITY_REPORT.md`, section 7 (12 changes of this revision and the risks that remain, including the loss of the second factor).

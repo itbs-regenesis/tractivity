@@ -84,7 +84,7 @@ export const idHelp = {
     },
     {
       q: 'Bagaimana mengekspor data?',
-      a: 'Hanya Manager. Buka Ekspor data: satu berkas Excel berisi semua data, atau tiap jenis sebagai Excel atau CSV. Setiap unduhan tercatat di log audit. Dari Ringkasan, tombol Ekspor mengunduh peringkat dan log penjualan untuk periode yang sedang dilihat.',
+      a: 'Manager, Superadmin, dan SPV. Buka Ekspor data: satu berkas Excel berisi semua data yang boleh Anda unduh, atau tiap jenis sebagai Excel atau CSV. Manager dan Superadmin juga mendapat data pelanggan, akun, data master, KPI, target, dan log audit; SPV mendapat data operasional, dan log penjualan SPV tanpa nama dan nomor HP pelanggan. Setiap unduhan tercatat di log audit beserta filternya. Dari Ringkasan, tombol Ekspor mengunduh peringkat dan log penjualan untuk periode yang sedang dilihat.',
     },
     {
       q: 'Bagaimana mengelola akun DA?',
@@ -96,7 +96,7 @@ export const idHelp = {
     },
     {
       q: 'Cara kerja skema hari libur',
-      a: 'Hari libur berarti tidak ada kewajiban dan tidak ada peringatan: DA yang libur tidak diingatkan, tidak dilaporkan sebagai belum mulai, tidak menimbulkan temuan, dan tampil sebagai Libur di Aktivitas; layar DA berkata Hari ini libur. Target yang proporsional dikurangi sebanyak hari libur. Kalau DA tetap bekerja pada hari libur, kerjanya dihitung penuh dan hari itu tidak lagi mengurangi target. Hari libur bisa dibuat untuk satu atau banyak DA, satu rentang tanggal, atau semua DA sekaligus. Penjelasan lengkap dengan tabelnya ada di docs/launch/SKEMA_HARI_LIBUR.md.',
+      a: 'Hari libur berarti tidak ada kewajiban dan tidak ada peringatan: DA yang libur tidak diingatkan, tidak dilaporkan sebagai belum mulai, tidak menimbulkan temuan, dan tampil sebagai Libur di Aktivitas; layar DA berkata Hari ini libur. Target yang proporsional dikurangi sebanyak hari libur. Kalau DA tetap bekerja pada hari libur, kerjanya dihitung penuh dan hari itu tidak lagi mengurangi target. Hari libur bisa dibuat untuk satu atau banyak DA, satu rentang tanggal, atau semua DA sekaligus. Penjelasan lengkap dengan tabelnya ada di panduan pengguna, bagian Cara kerja skema hari libur.',
     },
     {
       q: 'Bagaimana keamanan akun Anda?',
@@ -104,7 +104,7 @@ export const idHelp = {
     },
     {
       q: 'Bagaimana membaca Stok realtime?',
-      a: 'Stok realtime menampilkan perkiraan stok tiap toko: hitungan terakhir (stok awal atau akhir DA, atau hitungan SPV) dikurangi penjualan sesudahnya. Pengiriman barang dan pemindahan stok tidak tercatat di sana, jadi hitung ulang di toko untuk memastikan. Di tampilan Per produk, saran pemindahan menunjukkan toko yang berlebih dan lambat sebagai sumber untuk toko yang habis.',
+      a: 'Stok realtime menampilkan perkiraan stok tiap toko: hitungan terakhir (stok awal atau akhir DA, atau hitungan SPV) dikurangi penjualan sesudahnya. Pengiriman barang dan pemindahan stok tidak tercatat di sana, jadi hitung ulang di toko untuk memastikan. Produk yang belum pernah dihitung di sebuah toko tidak tampil sebagai Habis: stoknya belum diketahui, dan jumlah produk yang sudah dihitung tertulis (misalnya 14/31). Di tampilan Per produk, saran pemindahan menunjukkan toko yang berlebih dan lambat sebagai sumber untuk toko yang habis.',
     },
     {
       q: 'Bagaimana mengisi scorecard toko?',
@@ -112,7 +112,7 @@ export const idHelp = {
     },
     {
       q: 'Bagaimana klasifikasi toko bekerja?',
-      a: 'Manager menyusun variabel pengukuran (diketik atau diukur sistem), kelas, dan aturan di halaman Klasifikasi toko. Toko masuk kelas tertinggi yang salah satu aturannya cocok; toko yang nilainya belum ada tidak dimasukkan ke kelas atas dengan tebakan. Tombol Mengapa menunjukkan tiap syarat dan nilai yang dilihat. SPV hanya melihat hasil.',
+      a: 'Manager menyusun variabel pengukuran (diketik atau diukur sistem), kelas, dan aturan di halaman Klasifikasi toko. Toko masuk kelas tertinggi yang salah satu aturannya cocok; toko yang nilainya belum ada tidak dimasukkan ke kelas atas dengan tebakan. Tombol Mengapa memberi satu kalimat jawaban, lalu tiap aturan, syarat, dan nilai yang dilihat, dan penjelasan cara kerjanya. Aturan boleh memakai nama toko, nama Guardian, kota, dan wilayah. Sebelum menyimpan aturan, Periksa dampak menunjukkan toko mana yang akan berubah kelas. SPV, Manager, dan Superadmin bisa memilih kelas sebuah toko dengan tangan di halaman Klasifikasi manual: pilihan itu mengalahkan aturan sampai dikembalikan ke Ikuti aturan, dan hasil aturan tetap terlihat. Nilai yang diketik Manager ada di tab Nilai manual (tabel toko dan variabel, bisa tempel dari spreadsheet).',
     },
     {
       q: 'Apa isi halaman Aktivitas?',

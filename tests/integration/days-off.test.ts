@@ -114,7 +114,10 @@ describe('a day off for a DA who does nothing', () => {
     await runNotificationJob(db, todayAt('07:52'), send, { baIds: [w.ba.id] });
     await runNotificationJob(db, todayAt('08:40'), send, { baIds: [w.ba.id] });
     expect(calls.filter((c) => c.endpoint === baEndpoint)).toHaveLength(0);
-    expect(calls.filter((c) => c.endpoint === spvEndpoint)).toHaveLength(0);
+    // the supervisor hears nothing about THIS DA (other findings of a shared test database are not the point)
+    expect(
+      calls.filter((c) => c.endpoint === spvEndpoint && c.payload.title === 'DA belum mulai kerja'),
+    ).toHaveLength(0);
 
     // the same DA without a day off is reminded (the control for the test above)
     const other = await createBa(db, w.region.id);
