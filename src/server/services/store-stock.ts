@@ -29,8 +29,9 @@ import { getSettings } from './settings';
 /*
  * The stock of every store "right now" (D126). It is an ESTIMATE built from what people counted:
  * the newest count of each product at each store (the DA's opening or closing count of a work day,
- * or the SPV's count on a visit) minus the units sold at that store since the count. Deliveries and
- * transfers are not recorded anywhere, so the next count corrects the figure. Nothing is typed in
+ * or the SPV's count on a visit) minus the units sold at that store since the count, plus the
+ * deliveries and transfers recorded since the count (D139). Stock that moves without a record is not
+ * seen, so the next count corrects the figure. Nothing is typed in
  * for this page and nothing is changed by it: it is a reading, like the rest of the stock features.
  */
 

@@ -18,7 +18,7 @@ export const idAdmin = {
     subtitle:
       'Perkiraan stok setiap toko saat ini, untuk memutuskan stok mana yang perlu dipindahkan.',
     estimateNote:
-      'Angka adalah perkiraan: hitungan terakhir (DA saat buka atau tutup, atau SPV saat kunjungan) dikurangi penjualan sesudahnya. Pengiriman barang dan pemindahan stok tidak tercatat di sini, jadi hitung ulang di toko untuk memastikan.',
+      'Angka adalah perkiraan: hitungan terakhir (DA saat buka atau tutup, atau SPV saat kunjungan), dikurangi penjualan sesudahnya, ditambah pengiriman dan pemindahan yang dicatat sesudahnya. Barang yang datang atau pindah tanpa dicatat tidak terlihat, jadi hitung ulang di toko untuk memastikan.',
     viewStore: 'Per toko',
     viewProduct: 'Per produk',
     viewLabel: 'Cara melihat',

@@ -155,7 +155,7 @@ test.describe('help', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Bantuan' })).toBeVisible();
 
     const question = page.getByText('Bagaimana memulai hari kerja?');
-    const answer = page.getByText(/hitung stok awal semua produk dan simpan/);
+    const answer = page.getByText(/lalu hitung fisik setiap produk di toko itu/);
     await expect(answer).toBeHidden();
     await question.click();
     await expect(answer).toBeVisible();

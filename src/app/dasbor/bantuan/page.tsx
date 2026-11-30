@@ -6,6 +6,6 @@ import { requireUser } from '@/server/auth/current-user';
 export const metadata: Metadata = { title: idHelp.title };
 
 export default async function DashHelpPage() {
-  await requireUser(['MANAGER', 'SPV']);
-  return <HelpView audience="staff" />;
+  const user = await requireUser(['MANAGER', 'SPV']);
+  return <HelpView audience="staff" role={user.role} />;
 }

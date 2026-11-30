@@ -45,8 +45,8 @@ export const idBa = {
     outletHint: 'Pilih toko tempat kamu bertugas hari ini. Yang tampil hanya toko kerja kamu.',
     lastUsed: 'Terakhir kamu pakai',
     taken: 'Dipakai DA lain hari ini',
-    noOutlets: 'Belum ada outlet di wilayah kamu.',
-    noOutletsHint: 'Hubungi atasan kamu untuk menambahkannya.',
+    noOutlets: 'Belum ada toko kerja yang bisa dibuka.',
+    noOutletsHint: 'Minta Manager atau SPV memeriksa toko kerja kamu.',
     next: 'Hitung stok awal',
     countHint:
       'Hitung fisik setiap produk di outlet ini. Angka awal diambil dari stok akhir terakhir, ubah kalau berbeda.',
