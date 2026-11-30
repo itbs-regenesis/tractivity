@@ -13,6 +13,7 @@ import { newId } from '../db/ids';
 import { baRegions, regions, users } from '../db/schema';
 import { decodeCursor, encodeCursor } from '../http/cursor';
 import { likePattern } from './search';
+import { workplaceCounts } from './workplaces';
 
 /** Who is acting. Passed explicitly so the role rules live in the service, not in the route. */
 export type Actor = { id: string; role: UserRole };
@@ -38,6 +39,7 @@ export function toUserDto({ user, regionId, regionName }: Row): UserDto {
     lastLoginAt: user.lastLoginAt ? user.lastLoginAt.toISOString() : null,
     createdAt: user.createdAt.toISOString(),
     isDummy: user.isDummy,
+    workplaceCount: null,
   };
 }
 
@@ -113,8 +115,15 @@ export async function listUsers(
   const hasMore = rows.length > options.limit;
   const pageRows = hasMore ? rows.slice(0, options.limit) : rows;
   const last = pageRows[pageRows.length - 1];
+  const counts = await workplaceCounts(
+    db,
+    pageRows.filter((r) => r.user.role === 'BA').map((r) => r.user.id),
+  );
   return {
-    items: pageRows.map(toUserDto),
+    items: pageRows.map((row) => ({
+      ...toUserDto(row),
+      workplaceCount: row.user.role === 'BA' ? (counts.get(row.user.id) ?? 0) : null,
+    })),
     nextCursor: hasMore && last ? encodeCursor([last.user.username, last.user.id]) : null,
   };
 }
@@ -166,13 +175,9 @@ export async function createUser(
   extra: { isDummy?: boolean; password?: string; allowNoRegion?: boolean } = {},
 ): Promise<CredentialDto> {
   assertCanManage(actor, input.role);
-  // a DA needs a region, except when a script adds one whose region is not known yet (the Manager
-  // sets it on the Pengguna page; until then the DA sees "Wilayah belum diatur")
-  if (input.role === 'BA' && !input.regionId && !extra.allowNoRegion) {
-    throw new AppError('VALIDATION_FAILED', {
-      fields: [{ path: 'regionId', message: 'required' }],
-    });
-  }
+  // the main region of a DA is optional since D167: the stores a DA works at are assigned
+  // separately (Pengguna, "Atur toko kerja"), and the main region follows from them
+  void extra.allowNoRegion;
   const temporaryPassword = extra.password ?? generateTemporaryPassword(input.username);
   const passwordHash = await hashPassword(temporaryPassword);
   try {
@@ -259,11 +264,6 @@ export async function updateUser(
       }
 
       const nextRegion = patch.regionId === undefined ? before.regionId : patch.regionId;
-      if (newRole === 'BA' && !nextRegion) {
-        throw new AppError('VALIDATION_FAILED', {
-          fields: [{ path: 'regionId', message: 'required' }],
-        });
-      }
 
       const set: Partial<typeof users.$inferInsert> = { updatedAt: now };
       if (patch.fullName !== undefined) set.fullName = patch.fullName;

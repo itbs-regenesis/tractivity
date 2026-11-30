@@ -98,8 +98,27 @@ export const userDto = z.object({
   lastLoginAt: iso().nullable(),
   createdAt: iso(),
   isDummy: z.boolean(),
+  /** For a DA: how many stores are assigned as work places (D167); null for other roles. */
+  workplaceCount: z.number().int().nullable(),
 });
 export type UserDto = z.infer<typeof userDto>;
+
+/** The stores a DA may work at (D167). ASSIGNED: chosen one by one; REGION: no store chosen yet, the stores of the main region are used; NONE: nowhere. */
+export const workplacesDto = z.object({
+  baId: uuid(),
+  source: z.enum(['ASSIGNED', 'REGION', 'NONE']),
+  outlets: z.array(
+    z.object({
+      outletId: uuid(),
+      outletName: z.string(),
+      guardianName: z.string(),
+      city: z.string(),
+      regionName: z.string(),
+    }),
+  ),
+});
+export type WorkplacesDto = z.infer<typeof workplacesDto>;
+export const workplacesBody = z.object({ outletIds: z.array(uuid()).max(300) });
 
 export const userListQuery = pageQuery.extend({
   role: z.enum(USER_ROLES).optional(),
@@ -112,7 +131,7 @@ export const createUserBody = z.object({
   email: email.nullish(),
   phone: z.string().trim().max(30).nullish(),
   role: z.enum(USER_ROLES),
-  /** Required for a DA: a DA belongs to exactly one region. */
+  /** The main region of a DA, for reports (optional since D167; the work places are assigned separately). */
   regionId: uuid().nullish(),
 });
 export const updateUserBody = z.object({

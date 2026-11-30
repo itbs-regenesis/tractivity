@@ -34,6 +34,7 @@ import { CsvImportButton } from './csv-import';
 import { EmptyLine, Panel } from './panels';
 import { SetPasswordDialog } from './set-password-dialog';
 import { SortableTable } from './sortable-table';
+import { WorkplacesDialog } from './workplaces-dialog';
 
 function CredentialBox({
   credential,
@@ -111,7 +112,8 @@ type Edit =
   | { kind: 'form'; user: UserDto | null }
   | { kind: 'reset'; user: UserDto }
   | { kind: 'setpw'; user: UserDto }
-  | { kind: 'username'; user: UserDto };
+  | { kind: 'username'; user: UserDto }
+  | { kind: 'workplaces'; user: UserDto };
 
 /** The roles an account of each role may hand out: a Superadmin only by a Superadmin (D125). */
 const ROLE_CHOICES: Record<'SUPERADMIN' | 'MANAGER' | 'SPV', readonly UserRole[]> = {
@@ -382,6 +384,19 @@ export function UsersScreen({
                 cell: (u) => u.regionName ?? '-',
               },
               {
+                key: 'workplaces',
+                header: t.dash.users.workplaces.column,
+                sortValue: (u) => u.workplaceCount ?? -1,
+                cell: (u) =>
+                  u.role !== 'BA' ? (
+                    '-'
+                  ) : u.workplaceCount ? (
+                    fill(t.dash.users.workplaces.count, { n: u.workplaceCount })
+                  ) : (
+                    <span className="text-warning">{t.dash.users.workplaces.notSet}</span>
+                  ),
+              },
+              {
                 key: 'login',
                 header: t.dash.users.lastLogin,
                 sortValue: (u) => u.lastLoginAt ?? '',
@@ -410,6 +425,14 @@ export function UsersScreen({
                     primary={{ label: t.common.edit, onSelect: () => openForm(u) }}
                     moreLabel={fill(t.dash.users.moreActions, { name: u.fullName })}
                     more={[
+                      ...(u.role === 'BA'
+                        ? [
+                            {
+                              label: t.dash.users.workplaces.action,
+                              onSelect: () => setEdit({ kind: 'workplaces', user: u }),
+                            },
+                          ]
+                        : []),
                       {
                         label: t.dash.users.resetPassword,
                         onSelect: () => setEdit({ kind: 'reset', user: u }),
@@ -595,6 +618,17 @@ export function UsersScreen({
           onDone={() => {
             setEdit(null);
             setNotice(t.admin.system.password.saved);
+            list.reload();
+          }}
+        />
+      ) : null}
+
+      {edit?.kind === 'workplaces' ? (
+        <WorkplacesDialog
+          user={edit.user}
+          onClose={() => setEdit(null)}
+          onSaved={() => {
+            setEdit(null);
             list.reload();
           }}
         />

@@ -25,6 +25,12 @@ import { useToday } from './use-today';
 type Suggestion = { counts: CountLine[]; source: 'LAST_CLOSING' | 'NONE'; fromDate: string | null };
 
 /** Start of the work day: pick the outlet, then count the opening stock. */
+/** City and region: a DA may work in several regions (D167). A day saved before that has no region. */
+const placeOf = (outlet: { city: string; regionName?: string }) =>
+  outlet.regionName && outlet.regionName.toLowerCase() !== outlet.city.toLowerCase()
+    ? `${outlet.city} · ${outlet.regionName}`
+    : outlet.city;
+
 export function OpenScreen() {
   const router = useRouter();
   const { enqueue } = useSync();
@@ -166,8 +172,8 @@ export function OpenScreen() {
                       {outlet.takenByOther
                         ? t.ba.open.taken
                         : outlet.id === today.lastOutletId
-                          ? `${outlet.city}, ${t.ba.open.lastUsed}`
-                          : outlet.city}
+                          ? `${placeOf(outlet)}, ${t.ba.open.lastUsed}`
+                          : placeOf(outlet)}
                     </span>
                   </span>
                   {selected ? (

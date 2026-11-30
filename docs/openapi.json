@@ -22053,11 +22053,14 @@
                           "city": {
                             "type": "string"
                           },
+                          "regionName": {
+                            "type": "string"
+                          },
                           "takenByOther": {
                             "type": "boolean"
                           }
                         },
-                        "required": ["id", "name", "city", "takenByOther"],
+                        "required": ["id", "name", "city", "regionName", "takenByOther"],
                         "additionalProperties": false
                       }
                     },
@@ -23533,6 +23536,18 @@
                           },
                           "isDummy": {
                             "type": "boolean"
+                          },
+                          "workplaceCount": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -23548,7 +23563,8 @@
                           "regionName",
                           "lastLoginAt",
                           "createdAt",
-                          "isDummy"
+                          "isDummy",
+                          "workplaceCount"
                         ],
                         "additionalProperties": false
                       }
@@ -23738,6 +23754,18 @@
                         },
                         "isDummy": {
                           "type": "boolean"
+                        },
+                        "workplaceCount": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -23753,7 +23781,8 @@
                         "regionName",
                         "lastLoginAt",
                         "createdAt",
-                        "isDummy"
+                        "isDummy",
+                        "workplaceCount"
                       ],
                       "additionalProperties": false
                     },
@@ -23891,6 +23920,18 @@
                     },
                     "isDummy": {
                       "type": "boolean"
+                    },
+                    "workplaceCount": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -23906,7 +23947,8 @@
                     "regionName",
                     "lastLoginAt",
                     "createdAt",
-                    "isDummy"
+                    "isDummy",
+                    "workplaceCount"
                   ],
                   "additionalProperties": false
                 }
@@ -24096,6 +24138,18 @@
                     },
                     "isDummy": {
                       "type": "boolean"
+                    },
+                    "workplaceCount": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -24111,7 +24165,8 @@
                     "regionName",
                     "lastLoginAt",
                     "createdAt",
-                    "isDummy"
+                    "isDummy",
+                    "workplaceCount"
                   ],
                   "additionalProperties": false
                 }
@@ -24245,6 +24300,18 @@
                         },
                         "isDummy": {
                           "type": "boolean"
+                        },
+                        "workplaceCount": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -24260,7 +24327,8 @@
                         "regionName",
                         "lastLoginAt",
                         "createdAt",
-                        "isDummy"
+                        "isDummy",
+                        "workplaceCount"
                       ],
                       "additionalProperties": false
                     },
@@ -24607,6 +24675,18 @@
                     },
                     "isDummy": {
                       "type": "boolean"
+                    },
+                    "workplaceCount": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -24622,8 +24702,254 @@
                     "regionName",
                     "lastLoginAt",
                     "createdAt",
-                    "isDummy"
+                    "isDummy",
+                    "workplaceCount"
                   ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {code, message, details, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message", "details", "requestId"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}/workplaces": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "The stores a DA may open a work day at (any regions), and where that list comes from",
+        "x-access": "MANAGER,SPV,SUPERADMIN",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "baId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "REGION", "NONE"]
+                    },
+                    "outlets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "outletId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "outletName": {
+                            "type": "string"
+                          },
+                          "guardianName": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string"
+                          },
+                          "regionName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "outletId",
+                          "outletName",
+                          "guardianName",
+                          "city",
+                          "regionName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["baId", "source", "outlets"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {code, message, details, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message", "details", "requestId"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Users"],
+        "summary": "Replace the stores a DA may work at (Manager, Superadmin, or the SPV for DA accounts); audited",
+        "x-access": "MANAGER,SPV,SUPERADMIN",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outletIds": {
+                    "maxItems": 300,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": ["outletIds"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "baId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "REGION", "NONE"]
+                    },
+                    "outlets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "outletId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "outletName": {
+                            "type": "string"
+                          },
+                          "guardianName": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string"
+                          },
+                          "regionName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "outletId",
+                          "outletName",
+                          "guardianName",
+                          "city",
+                          "regionName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["baId", "source", "outlets"],
                   "additionalProperties": false
                 }
               }

@@ -46,7 +46,10 @@ export const outlets = pgTable(
   ],
 );
 
-/** A DA belongs to exactly one region: the primary key on ba_id is that rule. */
+/**
+ * The main region of a DA, used to group the DA in reports and filters (one row per DA). Since
+ * Revision 9 it is no longer where the DA may work: that is `ba_outlets` (D167).
+ */
 export const baRegions = pgTable(
   'ba_regions',
   {
@@ -59,4 +62,28 @@ export const baRegions = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('ba_regions_region_idx').on(t.regionId)],
+);
+
+/**
+ * The stores a DA may work at (Revision 9, D167): any number of stores in any regions, assigned by
+ * the Manager, the Superadmin or the SPV. Opening a work day is allowed only at one of them. A DA
+ * with no row here falls back to the stores of the main region (installations before Revision 9).
+ * An assignment is not history (the work days keep their store), so a row can be removed.
+ */
+export const baOutlets = pgTable(
+  'ba_outlets',
+  {
+    baId: fk()
+      .notNull()
+      .references(() => users.id),
+    outletId: fk()
+      .notNull()
+      .references(() => outlets.id),
+    createdBy: fk().references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('ba_outlets_pair_key').on(t.baId, t.outletId),
+    index('ba_outlets_outlet_idx').on(t.outletId),
+  ],
 );

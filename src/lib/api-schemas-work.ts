@@ -89,6 +89,8 @@ export const todayOutletDto = z.object({
   id: uuid(),
   name: z.string(),
   city: z.string(),
+  /** The region of the store (a DA may work in several regions, D167). */
+  regionName: z.string(),
   /** Another DA already works here today. */
   takenByOther: z.boolean(),
 });

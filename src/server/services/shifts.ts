@@ -32,6 +32,7 @@ import { regionOfBa } from './org';
 import { activeCatalogue } from './products';
 import { getSettings } from './settings';
 import type { Actor } from './users';
+import { workplacesOf } from './workplaces';
 
 type ShiftRow = typeof shifts.$inferSelect;
 
@@ -80,15 +81,20 @@ async function shiftTotals(
 export async function getToday(db: Db, actor: Actor, now: Date): Promise<TodayDto> {
   const businessDate = businessDateOf(now);
   const settings = await getSettings(db);
-  const region = await regionOfBa(db, actor.id);
-
-  const regionOutlets = region
-    ? await db
-        .select({ id: outlets.id, name: outlets.name, city: outlets.city })
-        .from(outlets)
-        .where(and(eq(outlets.regionId, region.id), eq(outlets.isActive, true)))
-        .orderBy(asc(outlets.name))
-    : [];
+  // the stores this DA may open a day at: the assigned ones, or the main region's (D167)
+  const places = await workplacesOf(db, actor.id);
+  const home = await regionOfBa(db, actor.id);
+  const firstPlace = places.outlets[0];
+  const region =
+    places.outlets.length === 0
+      ? null
+      : (home ?? (firstPlace ? { id: firstPlace.regionId, name: firstPlace.regionName } : null));
+  const regionOutlets = places.outlets.map((o) => ({
+    id: o.id,
+    name: o.name,
+    city: o.city,
+    regionName: o.regionName,
+  }));
   const takenToday = new Set(
     (
       await db
@@ -280,10 +286,10 @@ export async function openShift(
     throw new AppError('SHIFT_EXISTS');
   }
 
-  const region = await regionOfBa(db, actor.id);
-  if (!region) throw new AppError('NO_REGION');
+  const places = await workplacesOf(db, actor.id);
+  if (places.outlets.length === 0) throw new AppError('NO_REGION');
   const [outlet] = await db.select().from(outlets).where(eq(outlets.id, input.outletId));
-  if (!outlet?.isActive || outlet.regionId !== region.id) {
+  if (!outlet?.isActive || !places.outlets.some((p) => p.id === outlet.id)) {
     throw new AppError('OUTLET_NOT_ALLOWED');
   }
   await validateCounts(db, input.counts, settings.max_stock_qty);

@@ -216,8 +216,9 @@ export const id = {
     CONFLICT: 'Data bentrok dengan data yang sudah ada.',
     RATE_LIMITED: 'Terlalu banyak permintaan. Coba lagi dalam {retryAfterSeconds} detik.',
     CSRF_REJECTED: 'Permintaan ditolak karena asalnya tidak dikenali.',
-    NO_REGION: 'Akun kamu belum punya wilayah. Hubungi atasan kamu.',
-    OUTLET_NOT_ALLOWED: 'Outlet ini bukan di wilayah kamu atau sudah tidak aktif.',
+    NO_REGION:
+      'Akun kamu belum punya toko kerja. Minta Manager atau SPV mengatur toko kerja kamu di halaman Pengguna.',
+    OUTLET_NOT_ALLOWED: 'Toko ini bukan toko kerja kamu atau sudah tidak aktif.',
     OUTLET_TAKEN: 'Outlet ini sudah dipakai DA lain hari ini.',
     SHIFT_EXISTS: 'Kamu sudah memulai hari kerja ini.',
     SHIFT_NOT_OPEN: 'Mulai hari kerja dulu dengan menghitung stok awal.',

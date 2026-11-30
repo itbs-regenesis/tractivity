@@ -109,6 +109,11 @@ export async function purgeDummy(
       await tx`delete from passkeys where user_id in (select id from dummy_users)`;
       await tx`delete from webauthn_challenges where user_id in (select id from dummy_users)`;
       await tx`delete from sessions where user_id in (select id from dummy_users)`;
+      // the stores of a demo DA, and any assignment to a demo store; a real assignment made by a demo
+      // account keeps the store and forgets who made it (D167)
+      await tx`delete from ba_outlets
+        where ba_id in (select id from dummy_users) or outlet_id in (select id from outlets where is_dummy)`;
+      await tx`update ba_outlets set created_by = null where created_by in (select id from dummy_users)`;
       await tx`delete from ba_regions where ba_id in (select id from dummy_users)`;
       await count('users', tx`delete from users where is_dummy`);
       await count('outlets', tx`delete from outlets where is_dummy`);

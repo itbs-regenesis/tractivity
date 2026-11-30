@@ -11,7 +11,7 @@
     "dev": "next dev",
     "dev:up": "node scripts/dev-up.mjs",
     "dev:down": "docker compose -f docker/compose.dev.yml down",
-    "build": "next build",
+    "build": "next build && node scripts/check-standalone.mjs",
     "start": "node .next/standalone/server.js",
     "lint": "biome check .",
     "format": "biome format --write .",
@@ -47,6 +47,7 @@
     "demo:users": "tsx --env-file-if-exists=.env scripts/demo-users.ts",
     "pilot:update": "tsx --env-file-if-exists=.env scripts/pilot-update.ts",
     "launch:accounts": "tsx --env-file-if-exists=.env scripts/launch-accounts.ts",
+    "assign:stores": "tsx --env-file-if-exists=.env scripts/assign-stores.ts",
     "seed:qa": "tsx --env-file-if-exists=.env scripts/seed-qa.ts",
     "seed:pilot": "tsx --env-file-if-exists=.env scripts/seed-pilot.ts",
     "seed:production": "tsx --env-file-if-exists=.env scripts/seed-production.ts",
@@ -60,6 +61,7 @@
     "master:import": "tsx --env-file-if-exists=.env scripts/import-master.ts",
     "purge:dummy": "tsx --env-file-if-exists=.env scripts/purge-dummy.ts",
     "history:import": "tsx --env-file-if-exists=.env scripts/import-history.ts",
+    "history:sales": "tsx --env-file-if-exists=.env scripts/import-sales-report.ts",
     "master:names": "tsx --env-file-if-exists=.env scripts/master-names.ts"
   },
   "simple-git-hooks": {

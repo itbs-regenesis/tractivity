@@ -3,9 +3,9 @@ export const idBa = {
   today: {
     title: 'Hari Ini',
     greeting: 'Halo, {name}',
-    noRegionTitle: 'Wilayah belum diatur',
+    noRegionTitle: 'Toko kerja belum diatur',
     noRegionBody:
-      'Akun kamu belum punya wilayah, jadi belum ada outlet untuk dipilih. Hubungi atasan kamu.',
+      'Akun kamu belum punya toko kerja, jadi belum ada toko untuk dipilih. Minta Manager atau SPV mengatur toko kerja kamu.',
     startTitle: 'Mulai hari kerja',
     startBody:
       'Hitung stok awal di outlet tempat kamu bertugas hari ini. Setelah itu kamu bisa mencatat penjualan.',
@@ -42,7 +42,7 @@ export const idBa = {
   open: {
     title: 'Mulai hari kerja',
     chooseOutlet: 'Pilih outlet',
-    outletHint: 'Pilih outlet tempat kamu bertugas hari ini.',
+    outletHint: 'Pilih toko tempat kamu bertugas hari ini. Yang tampil hanya toko kerja kamu.',
     lastUsed: 'Terakhir kamu pakai',
     taken: 'Dipakai DA lain hari ini',
     noOutlets: 'Belum ada outlet di wilayah kamu.',

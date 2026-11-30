@@ -1183,3 +1183,35 @@ names are `LAUNCH` in `src/server/services/launch-accounts.ts`.
 0, so a day or a visit that counted some of the 31 products cannot raise a flag by itself. Complete counts behave as before. The live stock pages already showed only counted products, and now say that
 the others are "belum dihitung", not "Habis". The same rule as D160 (history aisle count): never present a missing value as a real zero. The KPI start is recommended at the go live date for daily and weekly
 KPI and at 2026-12-01 for a monthly one, because a KPI measures a whole period and history would otherwise count in the first month. How to change: `addedStock` and `claimExceedsFinding` in `src/domain/anomaly/rules.ts`.
+
+## Revision 9 (2026-11-30): store assignment, October history, Help, build hygiene
+
+**D167. A DA works at stores assigned one by one, in any regions.** The owner reported that one DA covers many malls across several regions
+(Bobi Sakadewo: eight stores in Jakarta Selatan, Jakarta Barat, Jakarta Pusat, Tangerang, Depok and Bekasi). Of the two options offered, the
+second is built: a Manager, the Superadmin or an SPV ticks the stores of each DA in the "Atur toko kerja" dialog on the Pengguna page (table
+`ba_outlets`, migration 0011, additive). The DA start screen offers exactly those stores, with their region; the server refuses any other
+(`OUTLET_NOT_ALLOWED`). While a DA has no assigned store, the old rule still holds (every store of the main region), so nothing changes for a DA
+until someone assigns stores; with neither, the DA cannot open a day (`NO_REGION`, now worded "toko kerja belum diatur"). The region of a DA
+(`ba_regions`) stays as the main region used by reports and filters; it is no longer required when an account is made, and it is set from the
+most frequent region of the stores when it is empty. Assigning or removing a store never moves a past work day. The coverage sheet of the owner
+(`Database BA URIAGE AND STORE.xlsx`, sheet COVERAGE BA) loads with `pnpm assign:stores` (plan by default, `--apply` to write, stops when a DA or a
+store is not found). Why not option one (many regions per DA): a region holds stores the DA never visits, so the list on the start screen would
+be wrong and a typo store could be opened. How to change: `workplacesOf` and `setWorkplaces` in `src/server/services/workplaces.ts`.
+
+**D168. The October sales report is history like the form history.** `REPORT PENJUALAN URIAGE by DA - GUARDIAN - Okt.xlsx` (sheet RAW) has one
+line per DA, store, date and product. Each DA and date becomes one closed work day (10:00 to 22:00 Jakarta time) at the store of the line with
+one sale holding the products of that day, written by the same tested importer as the form history (fixed ids, so a second run writes nothing;
+a day that already exists for that DA is reported and left alone; the anomalies of these days are set to ABAIKAN). Nothing is invented: no
+stock count, no traffic, no shift, no customer, so stock pages and stock anomalies ignore these days. Prices and sales value are ignored (no
+money in the app). Only the chosen month is read: the November lines of the same file overlap the form history already imported and are not
+read. "Sutrisno" in the report is the DA account `nino` (owner). Mapping files live in `data-history/prep/oktober` (never committed). One
+line (Syafika Yahya, 15 October, "LIPPO MALL PLUIT", 1 unit) waits for the owner, because two Guardian stores could be meant. How to change:
+`planSalesReport` in `src/domain/history/sales-report.ts`; the command is `pnpm history:sales`.
+
+**D169. The build output never holds real data or secrets.** Next's file tracing copied the whole project into `.next/standalone` (the
+folder the runner image copies) because the Superadmin system routes read a folder named by `BACKUP_DIR` and the migration journal under
+`process.cwd()`, paths the tracer cannot resolve. The local output held the owner's Excel files, `secrets/` and `data-history/`; the server
+image was protected only because those files were outside the build context, and `.dockerignore` matched `*.xlsx` in the top folder only.
+Now `outputFileTracingExcludes` drops them, `.dockerignore` matches them in any folder, and `scripts/check-standalone.mjs` runs after every
+`pnpm build` (also inside the Docker build) and fails if one returns. The one `.env` at the top of a local build is Next's own copy of the file
+it loaded; the image never has one. How to change: the list in `next.config.ts` and the rules in `scripts/check-standalone.mjs`.
