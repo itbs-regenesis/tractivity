@@ -224,3 +224,10 @@ the aisle question and "not available" instead of zero for history, the SPV expo
 readable tables (`tests/e2e/tables.spec.ts`), username change by the Superadmin, `pnpm launch:accounts`, and the launch runbooks in `docs/runbooks/`.
 Lessons: a database column that was never asked (the aisle count) must be read as missing, not zero, in every place that sums it; a restart does not
 re-read `.env` (use `up -d`); and a script that runs on the real server must stop on any ambiguity before it changes anything.
+
+Revision 9 (decisions D167 to D170, runbook `docs/runbooks/REVISION_9_UPDATE.md`, progress `docs/launch/PROGRESS_REVISI_9.md`): a DA works at
+stores assigned one by one in any regions (`ba_outlets`, "Atur toko kerja" on the Pengguna page, `pnpm assign:stores`; without an assignment the
+main region still applies), the monthly DA sales report imports as history (`pnpm history:sales`, October 2026: 41 days, 65 units), the Help page is a
+guide per feature with steps, columns and formulas, and the build fails if real data or secrets reach `.next/standalone` (`scripts/check-standalone.mjs`).
+Lessons: a file read by a path the tracer cannot resolve (an env folder, `process.cwd()` plus a variable) copies the whole project into the standalone
+output, so exclude it and check the output; and writing help against the code finds stale screen text (the Stok realtime note was wrong since Revision 5).

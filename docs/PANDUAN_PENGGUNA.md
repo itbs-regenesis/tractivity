@@ -123,7 +123,7 @@ Hak ini ditegakkan di server; tombol yang bukan hakmu memang tidak ditampilkan.
   membuktikannya; keputusan tetap di tangan manusia.
 
 ### Akun, data master, pengaturan
-- *Pengguna*: **Akun baru** (Manager untuk semua peran, SPV hanya DA; DA punya satu wilayah) atau **Impor DA
+- *Pengguna*: **Akun baru** (Manager untuk semua peran, SPV hanya DA). Toko tempat DA bekerja diatur lewat **Atur toko kerja** (boleh di banyak wilayah) atau **Impor DA
   dari CSV**. **Reset kata sandi**: sandi sementara tampil **satu kali**; **Salin petunjuk login** menyalin
   pesan siap kirim, hasil impor bisa diunduh sebagai CSV (hapus setelah dibagikan). Semua perangkat
   pemiliknya keluar dan sidik jarinya dicabut. Akun tidak dihapus, hanya **dinonaktifkan**.
@@ -299,3 +299,12 @@ Tabel lengkap situasi demi situasi: `docs/launch/SKEMA_HARI_LIBUR.md`.
 - **Tabel** menggeser ke samping di dalam kotaknya dengan kolom pertama tetap, dan tidak memotong kata.
 - **Superadmin** bisa mengubah username seseorang dengan alasan wajib.
 - **Stok sebagian**: produk yang belum dihitung di sebuah toko tidak tampil sebagai Habis.
+
+### Baru di Revisi 9
+
+- **Toko kerja DA**: di *Pengguna*, menu baris DA, **Atur toko kerja**: centang semua toko tempat DA itu bertugas, di wilayah mana pun, lalu
+  **Simpan toko kerja**. Layar Mulai hari kerja DA hanya menampilkan toko itu. Tanpa toko kerja, DA memakai semua toko di wilayah utamanya.
+- **Bantuan** kini panduan lengkap per fitur: langkah, arti setiap kolom, rumus setiap angka (misalnya Stok perkiraan), contoh, daftar isi,
+  dan pencarian. Bila panduan ini dan halaman Bantuan berbeda, halaman Bantuan yang berlaku.
+- **Stok realtime** menghitung pengiriman dan pemindahan yang dicatat sesudah hitungan terakhir.
+- **Data Oktober** dari laporan penjualan DA masuk sebagai history: hari kerja tertutup tanpa hitungan stok.

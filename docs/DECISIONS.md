@@ -1215,3 +1215,11 @@ image was protected only because those files were outside the build context, and
 Now `outputFileTracingExcludes` drops them, `.dockerignore` matches them in any folder, and `scripts/check-standalone.mjs` runs after every
 `pnpm build` (also inside the Docker build) and fails if one returns. The one `.env` at the top of a local build is Next's own copy of the file
 it loaded; the image never has one. How to change: the list in `next.config.ts` and the rules in `scripts/check-standalone.mjs`.
+
+**D170. Help is a guide per feature, and it must stay true.** The Help page became one section per screen (DA: 8 sections; staff: 23,
+filtered by role, so an SPV does not read the KPI or settings guide) with numbered steps, the meaning of every column, the formula behind
+each number (for example Stok perkiraan = Dihitung - Terjual sejak itu + Masuk dan keluar sejak itu), worked examples, a table of contents
+and a search box. Writing it against the code found three stale texts, fixed with it: the Stok realtime note said deliveries and transfers
+were not counted (they are, since D139), the DA start screen still said "outlet di wilayah kamu", and the old help said the same as the
+first. The content is plain data (`src/lib/i18n/id-help.ts`, `id-help-staff.ts`) rendered by `src/components/help/help-guide.tsx`. How
+to change: edit the section of the screen that changed, in the same commit as the screen.

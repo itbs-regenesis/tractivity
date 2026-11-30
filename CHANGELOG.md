@@ -3,6 +3,27 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). Tiap revisi punya laporan
 lengkap di `docs/` dan keputusan terkait di [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
+## Revisi 9, 30 November 2026 (D167 sampai D170)
+
+Panduan server: [`docs/runbooks/REVISION_9_UPDATE.md`](docs/runbooks/REVISION_9_UPDATE.md).
+
+### Ditambahkan
+
+- **Toko kerja DA**: satu DA bisa bekerja di banyak toko di banyak wilayah. Manager, Superadmin, dan SPV mencentang toko tiap DA lewat
+  menu Atur toko kerja di halaman Pengguna; layar Mulai hari kerja hanya menawarkan toko itu, lengkap dengan wilayahnya, dan server
+  menolak toko lain. Tanpa toko kerja, DA tetap memakai toko di wilayah utamanya. Migrasi `0011_revision_9_ba_outlets`.
+  `pnpm assign:stores` memuat daftar toko dari sheet COVERAGE BA.
+- **Impor laporan penjualan DA per bulan** (`pnpm history:sales`): Oktober 2026 menjadi 41 hari kerja dan 65 unit, tanpa harga, tanpa
+  hitungan stok, dengan pemeriksaan lebih dulu dan tulis hanya dengan `--apply --backup-done`.
+- **Halaman Bantuan baru**: panduan per fitur dengan langkah, arti setiap kolom, rumus setiap angka, contoh, daftar isi, dan pencarian.
+  Bagian untuk dasbor menyesuaikan peran.
+
+### Diperbaiki
+
+- Hasil build tidak lagi memuat berkas Excel, `secrets/`, atau `data-history/`, dan build gagal bila salah satunya kembali.
+- Keterangan Stok realtime kini benar: pengiriman dan pemindahan yang dicatat ikut dihitung.
+- Layar Mulai hari kerja DA tidak lagi menyebut "outlet di wilayah kamu".
+
 ## Revisi 8, 23 November 2026 (D149 dan seterusnya)
 
 Laporan: [`docs/REPORT_REVISI_8.md`](docs/REPORT_REVISI_8.md) (disusun di akhir revisi).
