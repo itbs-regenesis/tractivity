@@ -2,10 +2,19 @@ import { randomBytes } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { businessDateOf } from '../../src/domain/dates';
+import { readNameMap } from '../../src/domain/history/common';
 import type { DaPlan, DaShiftPlan } from '../../src/domain/history/da';
+import { planSalesReport } from '../../src/domain/history/sales-report';
 import type { SpvPlan } from '../../src/domain/history/spv';
 import { newId } from '../../src/server/db/ids';
-import { anomalyFlags, products, pushSubscriptions } from '../../src/server/db/schema';
+import {
+  anomalyFlags,
+  products,
+  pushSubscriptions,
+  saleItems,
+  sales,
+  shifts,
+} from '../../src/server/db/schema';
 import {
   type HistoryImportInput,
   importHistory,
@@ -389,5 +398,65 @@ describe('history import', () => {
     // the jobs write their decisions to the log only when they decided something about this DA
     const logAfter = await countOf('notification_log');
     expect(logAfter - logBefore).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('the DA sales report as history (Revision 9, D168)', () => {
+  it('writes one closed day per DA and date with one sale, leaves a day that exists alone, and runs once', async () => {
+    const { input, ba, outlet, skuA } = await world();
+    // the form history already holds this DA on DAY
+    await importHistory(db, input, true);
+    const map = (from: string, to: string) =>
+      readNameMap(`nama_di_form,usulan_target,keyakinan,keputusan_anda\n${from},${to},HIGH,TERIMA`);
+    const plan = planSalesReport(
+      [
+        ['NAME SALESMAN', 'OUTLET', 'DATE', 'NAME PRODUCT', 'QTY'],
+        ['Nama Laporan', 'TOKO LAPORAN', new Date('2020-02-03T00:00:00Z'), 'PRODUK LAPORAN', 2],
+        ['Nama Laporan', 'TOKO LAPORAN', new Date('2020-02-03T00:00:00Z'), 'PRODUK LAPORAN', 1],
+        ['Nama Laporan', 'TOKO LAPORAN', new Date(`${DAY}T00:00:00Z`), 'PRODUK LAPORAN', 4],
+      ],
+      {
+        bas: map('Nama Laporan', ba.username),
+        outlets: map('TOKO LAPORAN', outlet.name),
+        products: map('PRODUK LAPORAN', skuA),
+      },
+      { month: '2020-02' },
+    );
+    expect(plan.otherMonths).toBe(1);
+    const report = { ...input, da: plan, spv: { visits: [], outcomes: [], emptyRows: 0 } };
+    const first = await importHistory(db, { ...report, batchId: `${input.batchId}-sales` }, true);
+    expect(first.created).toMatchObject({ shifts: 1, sales: 1, saleItems: 1, stockCounts: 0 });
+    const [day] = await db
+      .select()
+      .from(shifts)
+      .where(and(eq(shifts.baId, ba.id), eq(shifts.businessDate, '2020-02-03')));
+    expect(day?.status).toBe('CLOSED');
+    const sold = await db
+      .select({ qty: saleItems.qty })
+      .from(saleItems)
+      .innerJoin(sales, eq(sales.id, saleItems.saleId))
+      .where(eq(sales.shiftId, day?.id as string));
+    expect(sold).toEqual([{ qty: 3 }]);
+
+    // a day on DAY from the sales report meets the form history day: it is left alone
+    const withDay = planSalesReport(
+      [
+        ['NAME SALESMAN', 'OUTLET', 'DATE', 'NAME PRODUCT', 'QTY'],
+        ['Nama Laporan', 'TOKO LAPORAN', new Date(`${DAY}T00:00:00Z`), 'PRODUK LAPORAN', 4],
+      ],
+      {
+        bas: map('Nama Laporan', ba.username),
+        outlets: map('TOKO LAPORAN', outlet.name),
+        products: map('PRODUK LAPORAN', skuA),
+      },
+      { month: DAY.slice(0, 7) },
+    );
+    const blocked = await importHistory(db, { ...report, da: withDay }, true);
+    expect(blocked.created.shifts).toBe(0);
+    expect(blocked.blocked).toHaveLength(1);
+
+    const again = await importHistory(db, { ...report, batchId: `${input.batchId}-again` }, true);
+    expect(again.created.shifts).toBe(0);
+    expect(again.alreadyThere.shifts).toBe(1);
   });
 });
