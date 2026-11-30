@@ -111,6 +111,13 @@ if (!url) {
 } else {
   const sql = postgres(url, { max: 2, onnotice: () => {} });
   try {
+    const [demo] = await sql`select count(*)::int as n from users where is_dummy`;
+    if ((demo?.n ?? 0) > 0) {
+      const text = 'basis data masih memuat data demo (is_dummy). Jalankan seed:production dulu.';
+      if (apply) fail(text);
+      say(`Catatan: ${text}`);
+      say();
+    }
     const db = createDb(sql);
     const now = new Date();
     const batchId = `sales-${month}-${now.toISOString().slice(0, 19).replace(/[:T]/g, '')}`;
