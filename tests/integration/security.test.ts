@@ -357,12 +357,17 @@ describe('the same request sent twice at once', () => {
     const ba = await createBa(db, world.region.id);
     const outlet = await createOutlet(db, world.region.id);
     const cookie = await sessionCookie(db, ba);
-    // the products that are active NOW: other test files add products to the shared catalog while this one runs
-    const counts = await allCounts(db, 3);
-    const body = { clientUuid: crypto.randomUUID(), outletId: outlet.id, counts };
-    const responses = await Promise.all(
-      Array.from({ length: 6 }, () => call('POST', '/shifts/open', { cookie, body })),
-    );
+    // the products that are active NOW: other test files add products to the shared catalog while this
+    // one runs, so when every tap is refused for an incomplete count the batch is sent again, fresh
+    let responses: Awaited<ReturnType<typeof call>>[] = [];
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const counts = await allCounts(db, 3);
+      const body = { clientUuid: crypto.randomUUID(), outletId: outlet.id, counts };
+      responses = await Promise.all(
+        Array.from({ length: 6 }, () => call('POST', '/shifts/open', { cookie, body })),
+      );
+      if (!responses.every((r) => r.body?.code === 'VALIDATION_FAILED')) break;
+    }
     for (const r of responses) expect([200, 201]).toContain(r.status);
     expect(new Set(responses.map((r) => r.body.id)).size).toBe(1);
   });

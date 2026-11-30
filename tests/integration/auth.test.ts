@@ -212,7 +212,7 @@ describe('password and sessions', () => {
 });
 
 describe('accounts', () => {
-  it('a DA needs a region, and changing role away from DA drops it', async () => {
+  it('a DA may start without a main region (D167), and changing role away from DA drops it', async () => {
     const region = await createRegion(db);
     const manager = await makeUser(db, { role: 'MANAGER' });
     const cookie = await sessionCookie(db, manager);
@@ -224,7 +224,9 @@ describe('accounts', () => {
         role: 'BA',
       },
     });
-    expect([noRegion.status, noRegion.body.code]).toEqual([400, 'VALIDATION_FAILED']);
+    // the stores a DA works at are assigned separately; the main region follows from them
+    expect(noRegion.status).toBe(201);
+    expect(noRegion.body.user).toMatchObject({ role: 'BA', regionId: null });
 
     const ba = await createBa(db, region.id);
     const promoted = await call('PATCH', '/users/{id}', {
@@ -239,7 +241,7 @@ describe('accounts', () => {
       params: { id: ba.id },
       body: { role: 'BA' },
     });
-    expect(back.body.code).toBe('VALIDATION_FAILED'); // a region is needed again
+    expect(back.status).toBe(200); // a DA again, without a main region until stores are assigned
   });
 
   it('nobody locks themselves out, and the last Manager is protected', async () => {

@@ -21,7 +21,27 @@ import { openConnections } from './helpers';
  * of one region. Without an assignment the DA keeps the stores of the main region.
  */
 const { appDb: db } = openConnections();
-beforeAll(configureApi);
+beforeAll(async () => {
+  await configureApi();
+  // a few products once for the whole file: the catalog is shared by every test file, and a count list
+  // has at most 500 lines, so products are not added per test
+  await createProducts(db, 2);
+});
+
+/**
+ * Opens a day through the API with every active product counted. Other test files add products while
+ * this one runs (one shared database), so a count list read a moment ago can miss one; the request is
+ * then sent again with a fresh list. Any other answer is returned as it is.
+ */
+async function tryOpen(cookie: string, outletId: string) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await call('POST', '/shifts/open', {
+      cookie,
+      body: { clientUuid: crypto.randomUUID(), outletId, counts: await allCounts(db, 2) },
+    });
+    if (res.body?.code !== 'VALIDATION_FAILED' || attempt >= 4) return res;
+  }
+}
 
 async function world() {
   const south = await createRegion(db);
@@ -32,7 +52,6 @@ async function world() {
   const ba = await createBa(db, south.id);
   const manager = await makeUser(db, { role: 'MANAGER' });
   const spv = await makeUser(db, { role: 'SPV' });
-  await createProducts(db, 2);
   return { south, west, pim, kokas, puri, ba, manager, spv };
 }
 
@@ -61,18 +80,12 @@ describe('the stores a DA may work at', () => {
     const w = await world();
     await setWorkplaces(db, context(w.manager.id), actorOf(w.manager), w.ba.id, [w.puri.id]);
     const cookie = await sessionCookie(db, w.ba);
-    const refused = await call('POST', '/shifts/open', {
-      cookie,
-      body: {
-        clientUuid: crypto.randomUUID(),
-        outletId: w.kokas.id,
-        counts: await allCounts(db, 2),
-      },
-    });
+    const refused = await tryOpen(cookie, w.kokas.id);
     expect(refused.status).toBe(403);
     expect(refused.body.code).toBe('OUTLET_NOT_ALLOWED');
-    const shift = await open(db, w.ba, w.puri.id);
-    expect(shift.outletId).toBe(w.puri.id);
+    const opened = await tryOpen(cookie, w.puri.id);
+    expect(opened.status).toBe(201);
+    expect(opened.body.outletId).toBe(w.puri.id);
   });
 
   it('says there is nowhere to work when there is no store and no main region', async () => {
@@ -82,10 +95,7 @@ describe('the stores a DA may work at', () => {
     const today = await getToday(db, actorOf(loose), new Date());
     expect(today.region).toBeNull();
     expect(today.outlets).toEqual([]);
-    const res = await call('POST', '/shifts/open', {
-      cookie: await sessionCookie(db, loose),
-      body: { clientUuid: crypto.randomUUID(), outletId: w.pim.id, counts: await allCounts(db, 2) },
-    });
+    const res = await tryOpen(await sessionCookie(db, loose), w.pim.id);
     expect(res.body.code).toBe('NO_REGION');
   });
 
