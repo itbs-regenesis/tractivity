@@ -19,6 +19,29 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/api/ready': ['./drizzle/meta/_journal.json'],
   },
+  // A file read by a path the tracer cannot resolve (the backup folder from BACKUP_DIR, the
+  // migration journal under process.cwd()) makes it copy the whole project into the standalone
+  // folder, real data and secrets included. None of these is ever read at run time, so none is
+  // traced; scripts/check-standalone.mjs fails the build if one comes back (Revision 9).
+  outputFileTracingExcludes: {
+    '/*': [
+      './.env*',
+      './secrets/**',
+      './backups/**',
+      './data-history/**',
+      './data/Data History/**',
+      './**/*.xlsx',
+      './**/*.pdf',
+      './akun-*.csv',
+      './docs/**',
+      './tests/**',
+      './scripts/**',
+      './skill/**',
+      './playwright-report/**',
+      './test-results/**',
+      './scratch-*',
+    ],
+  },
   env: {
     NEXT_PUBLIC_APP_VERSION: process.env.npm_package_version ?? 'dev',
   },

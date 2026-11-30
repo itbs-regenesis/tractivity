@@ -22,3 +22,10 @@ docs
 kredensial*
 shot-*.png
 .tmp-*
+# ...and the same in any folder: the patterns above only match the top folder (Revision 9)
+**/*.xlsx
+**/*.pdf
+**/akun-*.csv
+data-history
+data/Data History
+scratch-*
