@@ -1,9 +1,15 @@
 # Riwayat perubahan
 
-Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). Tiap revisi punya laporan
-lengkap di `docs/` dan keputusan terkait di [`docs/DECISIONS.md`](docs/DECISIONS.md).
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan versi mengikuti
+[Semantic Versioning](https://semver.org/lang/id/). Setiap versi adalah tag Git `vX.Y.Z` dengan catatan rilis di
+[`docs/releases/`](docs/releases/). Tiap revisi punya laporan lengkap di `docs/` dan keputusan terkait di
+[`docs/DECISIONS.md`](docs/DECISIONS.md).
 
-## Revisi 9, 30 November 2026 (D167 sampai D170)
+## [Belum dirilis]
+
+Belum ada perubahan.
+
+## [1.0.0] Revisi 9, 30 November 2026 (D167 sampai D170)
 
 Panduan server: [`docs/runbooks/REVISION_9_UPDATE.md`](docs/runbooks/REVISION_9_UPDATE.md).
 
@@ -24,7 +30,7 @@ Panduan server: [`docs/runbooks/REVISION_9_UPDATE.md`](docs/runbooks/REVISION_9_
 - Keterangan Stok realtime kini benar: pengiriman dan pemindahan yang dicatat ikut dihitung.
 - Layar Mulai hari kerja DA tidak lagi menyebut "outlet di wilayah kamu".
 
-## Revisi 8, 23 November 2026 (D149 dan seterusnya)
+## [0.9.0] Revisi 8, 23 November 2026 (D149 sampai D166)
 
 Laporan: [`docs/REPORT_REVISI_8.md`](docs/REPORT_REVISI_8.md) (disusun di akhir revisi).
 
@@ -69,7 +75,7 @@ Laporan: [`docs/REPORT_REVISI_8.md`](docs/REPORT_REVISI_8.md) (disusun di akhir 
 - **Data traffic**: pertanyaan DA kini "Berapa orang yang masuk ke lorong derma skincare". Angka lorong dari data history (1 sampai 22 November, yang tidak pernah ditanyakan) tampil "Tidak tersedia", bukan nol, di dasbor, persentase, dan ekspor.
 - **Hari libur**: hari libur yang tetap dikerjakan DA tidak lagi mengurangi target; hari libur yang sudah lewat kini wajib beralasan jelas (minimal 5 huruf) dan dicatat sebagai mundur.
 
-## Revisi 7, 16 November 2026 (D146 sampai D148)
+## [0.8.0] Revisi 7, 16 November 2026 (D146 sampai D148)
 
 Laporan: [`docs/REPORT_REVISI_7.md`](docs/REPORT_REVISI_7.md).
 
@@ -88,7 +94,7 @@ Laporan: [`docs/REPORT_REVISI_7.md`](docs/REPORT_REVISI_7.md).
   menyalakan mode itu.
 - `pnpm lint` bersih lagi; peringatan `uuid` pada `exceljs` ditutup; tes warna radio tidak lagi membaca di tengah transisi.
 
-## Revisi 6, 12 November 2026 (D142 sampai D145)
+## [0.7.0] Revisi 6, 12 November 2026 (D142 sampai D145)
 
 Laporan: [`docs/REPORT_REVISI_6.md`](docs/REPORT_REVISI_6.md).
 
@@ -103,7 +109,7 @@ Laporan: [`docs/REPORT_REVISI_6.md`](docs/REPORT_REVISI_6.md).
 - Responsivitas semua peran: angka kartu yang meluap di kartu sempit; tab, tombol segmen, tombol halaman, dan tag kompetitor
   BA diperbesar ke sasaran sentuh yang cukup. Pemeriksa tabrakan kini 12 ukuran untuk BA, Manager, SPV, dan Superadmin.
 
-## Revisi 5, 12 November 2026 (D137 sampai D141)
+## [0.6.0] Revisi 5, 12 November 2026 (D137 sampai D141)
 
 Laporan: [`docs/REPORT_REVISI_5.md`](docs/REPORT_REVISI_5.md).
 
@@ -123,7 +129,7 @@ Laporan: [`docs/REPORT_REVISI_5.md`](docs/REPORT_REVISI_5.md).
 
 - `0006_revision_4_movements_tags`: `stock_movements` (hanya-tambah) dan `traffic_reports.competitor_tags`.
 
-## Revisi 4, 12 November 2026 (D125 sampai D136)
+## [0.5.0] Revisi 4, 12 November 2026 (D125 sampai D136)
 
 Laporan: [`docs/REPORT_REVISI_4.md`](docs/REPORT_REVISI_4.md).
 
@@ -162,7 +168,7 @@ Laporan: [`docs/REPORT_REVISI_4.md`](docs/REPORT_REVISI_4.md).
   `traffic_reports`, tabel scorecard dan kelas toko (catatan hanya-tambah). Jalankan `pnpm db:migrate`
   (atau `docker/ops/update.sh` di server).
 
-## Revisi 3, 9 November 2026 (D105 sampai D124)
+## [0.4.0] Revisi 3, 9 November 2026 (D105 sampai D124)
 
 Pilot dengan data nyata: nama internal diseragamkan, huruf Fredoka dan Quicksand, satu sistem warna, pemilih
 tanggal dan menu pilih baru, tabel 20 baris, kerangka muat, grafik baru, `pilot:init` (pengguna nyata, 73
@@ -170,17 +176,17 @@ outlet, 31 SKU, tanpa penjualan), format laporan standar, halaman bantuan, menu 
 pemasang satu perintah untuk server on premise, dan penyesuaian Traefik serta Docker snap (D123, D124).
 Laporan: [`docs/REPORT_REVISI_3.md`](docs/REPORT_REVISI_3.md).
 
-## Revisi 2, 7 November 2026 (D95 sampai D104)
+## [0.3.0] Revisi 2, 7 November 2026 (D95 sampai D104)
 
 Nama Tractivity dan logo, merek hijau, tema terang bawaan, pencatatan pelanggan pada penjualan, Data Traffic,
 kunjungan stok SPV, dan ekspor lengkap untuk Manager. Laporan: [`docs/REPORT_REVISI_2.md`](docs/REPORT_REVISI_2.md).
 
-## Revisi 1, 29 Oktober 2026 (D68 sampai D94)
+## [0.2.0] Revisi 1, 29 Oktober 2026 (D68 sampai D94)
 
 Desain claymorphism, dialog dan toast, halaman responsif, 2FA untuk penggunaan nyata, serta putaran uji,
 keamanan, dan ketahanan. Laporan: [`docs/REPORT_REVISI_1.md`](docs/REPORT_REVISI_1.md).
 
-## MVP, 27 Oktober 2026 (Tahap 0 sampai 6)
+## [0.1.0] MVP, 27 Oktober 2026 (Tahap 0 sampai 6)
 
 Aplikasi produktivitas BA: shift, penjualan idempoten, mesin KPI, anomali, rekonsiliasi laporan Guardian,
 dasbor Manager dan SPV, PWA offline, log audit hanya-tambah. Laporan: [`docs/REPORT_MVP.md`](docs/REPORT_MVP.md).

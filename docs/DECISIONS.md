@@ -1223,3 +1223,11 @@ and a search box. Writing it against the code found three stale texts, fixed wit
 were not counted (they are, since D139), the DA start screen still said "outlet di wilayah kamu", and the old help said the same as the
 first. The content is plain data (`src/lib/i18n/id-help.ts`, `id-help-staff.ts`) rendered by `src/components/help/help-guide.tsx`. How
 to change: edit the section of the screen that changed, in the same commit as the screen.
+
+**D171. Versions are tags on main, and the repository is private.** The owner chose Semantic Versioning with annotated tags: `v0.1.0` (MVP) to
+`v0.9.0` (Revision 8) on the last commit of each revision, and `v1.0.0` for Revision 9, the first production release, on a release commit that
+only adds documents and sets `package.json` to 1.0.0 (the code is the one deployed on 30 November). `launch-production` was fast forwarded into
+`main`. Each tag becomes a GitHub Release through `.github/workflows/release.yml` from `docs/releases/vX.Y.Z.md`, read from `main` because old
+tags predate that folder. The owner kept the git history as it is: the Guardian price list and the QA sheet removed on 12 November stay in old
+commits, so the repository must stay private (gitleaks found no secret in the 133 commits). The code is proprietary (`LICENSE`). The owner creates
+the repository and pushes (`docs/GITHUB_SETUP.md`). How to change: the release steps are `docs/RELEASING.md`.

@@ -231,3 +231,7 @@ main region still applies), the monthly DA sales report imports as history (`pnp
 guide per feature with steps, columns and formulas, and the build fails if real data or secrets reach `.next/standalone` (`scripts/check-standalone.mjs`).
 Lessons: a file read by a path the tracer cannot resolve (an env folder, `process.cwd()` plus a variable) copies the whole project into the standalone
 output, so exclude it and check the output; and writing help against the code finds stale screen text (the Stok realtime note was wrong since Revision 5).
+
+Releases (D171): Semantic Versioning, annotated tags `vX.Y.Z` on `main`, notes in `docs/releases/vX.Y.Z.md`, GitHub Release made by
+`.github/workflows/release.yml`; every user visible change goes under `## [Belum dirilis]` in `CHANGELOG.md`; steps in `docs/RELEASING.md`.
+The repository is private and proprietary (`LICENSE`). Never move or delete a pushed tag.
