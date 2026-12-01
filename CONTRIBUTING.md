@@ -63,6 +63,12 @@ Rahasia, berkas `.env`, kata sandi dan daftar akun, berkas Excel dan PDF pemilik
 data nyata, serta keluaran build dan tes. `.gitignore` menutup sebagian besar; pemindai gitleaks
 berjalan di CI. Bila ragu, jangan di-commit.
 
+## Versi dan rilis
+
+Perubahan yang terlihat pengguna ditulis di bagian `## [Belum dirilis]` di [`CHANGELOG.md`](CHANGELOG.md) dalam commit yang sama.
+Merilis (nomor versi, catatan rilis, tag `vX.Y.Z`, GitHub Release, memasang ke server) mengikuti
+[`docs/RELEASING.md`](docs/RELEASING.md). Tag rilis tidak pernah dipindah atau dihapus.
+
 ## Mendokumentasikan keputusan
 
 Hal yang tidak ditentukan spesifikasi diputuskan dengan opsi paling konservatif dan sederhana, lalu

@@ -4,8 +4,12 @@
 Derma Advisor (DA) Uriage di outlet Guardian di Indonesia terhadap target yang ditetapkan Manager.
 
 Tractivity bukan sistem kasir dan bukan sistem pengelolaan stok. Tidak ada harga, diskon, promosi,
-faktur, pesanan, retur, persetujuan, lokasi GPS, prospek, maupun notifikasi dorong. Aplikasi dipasang
-sendiri (self hosted) di server perusahaan dan tidak memakai layanan pihak ketiga.
+faktur, pesanan, retur, persetujuan, lokasi GPS, maupun prospek. Notifikasi hanya berupa pengingat yang
+diaktifkan sendiri oleh pengguna. Aplikasi dipasang sendiri (self hosted) di server perusahaan dan tidak
+memakai layanan pihak ketiga.
+
+**Versi terkini: 1.0.0** (Revisi 9, rilis produksi pertama). Riwayat versi ada di
+[`CHANGELOG.md`](CHANGELOG.md) dan cara merilis di [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Isi dokumen ini
 
@@ -18,13 +22,15 @@ sendiri (self hosted) di server perusahaan dan tidak memakai layanan pihak ketig
 7. [Dokumentasi](#dokumentasi)
 8. [Penyebaran](#penyebaran)
 9. [Kontribusi dan pelaporan masalah](#kontribusi-dan-pelaporan-masalah)
+10. [Versi dan rilis](#versi-dan-rilis)
+11. [Kepemilikan](#kepemilikan)
 
 ## Fitur utama
 
 | Peran | Yang dapat dilakukan |
 |---|---|
-| **DA** | Memilih shift (Pagi, Middle, Siang), menghitung stok awal, mencatat tiap pelanggan dan transaksinya, mengisi Data Traffic (termasuk lama stok kosong dan aktivitas kompetitor), menghitung stok akhir, melihat performa dan riwayat sendiri. Bekerja juga saat sinyal putus; catatan terkirim sendiri. |
-| **SPV** | Memantau semua DA dan outlet, melihat stok perkiraan tiap toko secara langsung beserta saran pemindahan stok, mengisi scorecard toko (dengan foto), menghitung stok di toko, melihat hasil klasifikasi toko dan aktivitas terbaru. |
+| **DA** | Membuka hari kerja di salah satu toko kerjanya (boleh di banyak wilayah), memilih shift (Pagi, Middle, Siang), menghitung stok awal, mencatat tiap pelanggan dan transaksinya, mengisi Data Traffic (termasuk lama stok kosong dan aktivitas kompetitor), menghitung stok akhir, melihat performa dan riwayat sendiri. Bekerja juga saat sinyal putus; catatan terkirim sendiri. |
+| **SPV** | Memantau semua DA dan outlet, melihat stok perkiraan tiap toko secara langsung beserta saran pemindahan stok, mengisi scorecard toko (dengan foto), menghitung stok di toko, melihat hasil klasifikasi toko dan aktivitas terbaru, mengelola akun DA beserta toko kerjanya, dan mengunduh data operasional. |
 | **Manager** | Semua yang dapat dilihat SPV, ditambah KPI dan target, hari tidak bekerja, koreksi (dengan alasan dan tercatat), impor dan rekonsiliasi laporan Guardian, data master, ekspor data, pengaturan, log audit, penyusun pertanyaan scorecard, dan penyusun klasifikasi toko (variabel, kelas, aturan). |
 | **Superadmin** | Semua yang dapat dilakukan Manager, ditambah mengatur kata sandi akun mana pun, melihat dan mengeluarkan sesi, membuka kunci akun, membaca percobaan masuk, serta melihat kondisi sistem, basis data, cadangan, dan data uji. |
 
@@ -72,6 +78,7 @@ Data nyata dan data contoh tidak boleh berada dalam satu basis data. Untuk memua
 | `pnpm security:audit` | Audit kerentanan paket; pemindai lain: `security:gitleaks`, `security:semgrep`, `security:trivy`, `security:zap`, `security:schemathesis` |
 | `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:reset` | Migrasi basis data |
 | `pnpm pilot:init`, `pnpm pilot:update`, `pnpm seed:qa`, `pnpm purge:dummy` | Data pilot, akun uji, data contoh QA, penghapusan data contoh |
+| `pnpm assign:stores`, `pnpm history:import`, `pnpm history:sales` | Toko kerja DA dari sheet cakupan, impor history formulir, impor laporan penjualan bulanan (semuanya memeriksa dulu, menulis hanya dengan `--apply`) |
 | `pnpm docs:openapi`, `pnpm registry:generate` | Menghasilkan `docs/openapi.json` dan daftar rute |
 
 Daftar lengkap ada di `package.json`. Pertama kali menjalankan tes uji ujung ke ujung:
@@ -119,7 +126,15 @@ Cara bekerja, aturan commit, dan daftar periksa sebelum permintaan tarik ada di
 [`CONTRIBUTING.md`](CONTRIBUTING.md). Kerentanan keamanan dilaporkan secara tertutup sesuai
 [`SECURITY.md`](SECURITY.md). Riwayat perubahan per revisi ada di [`CHANGELOG.md`](CHANGELOG.md).
 
+## Versi dan rilis
+
+Versi mengikuti [Semantic Versioning](https://semver.org/lang/id/). Setiap rilis adalah tag Git beranotasi
+`vX.Y.Z` di cabang `main` dengan catatan rilis di [`docs/releases/`](docs/releases/); GitHub Release dibuat
+otomatis dari tag itu. Revisi 1 sampai 8 ditandai `v0.2.0` sampai `v0.9.0`, MVP `v0.1.0`, dan versi produksi
+pertama `v1.0.0`. Langkah merilis dan memasang ke server: [`docs/RELEASING.md`](docs/RELEASING.md).
+
 ## Kepemilikan
 
-Perangkat lunak ini dikembangkan untuk Regenesis dan dipakai secara internal. Belum ada lisensi sumber
-terbuka: semua hak dipegang pemiliknya, dan kode tidak boleh disebarkan di luar perusahaan tanpa izin.
+Perangkat lunak ini dikembangkan untuk Regenesis dan dipakai secara internal. Bukan perangkat lunak sumber
+terbuka: semua hak dipegang pemiliknya (lihat [`LICENSE`](LICENSE)), dan kode tidak boleh disebarkan di luar
+perusahaan tanpa izin tertulis. Repositori GitHub-nya harus **privat**.
