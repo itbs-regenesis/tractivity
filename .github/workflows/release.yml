@@ -1,0 +1,50 @@
+name: Release
+
+# A pushed tag vX.Y.Z becomes a GitHub Release whose text is docs/releases/vX.Y.Z.md (docs/RELEASING.md).
+# GitHub sends no push event when more than three tags are pushed at once, so tags are pushed one by one,
+# or a release is made by hand from the Actions tab with the tag name.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag, for example v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: GitHub Release from the tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The notes live on main: an old tag (v0.x) points at a commit written before docs/releases existed
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check the tag and its notes
+        run: |
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a version tag: $TAG"; exit 1 ;; esac
+          git rev-parse --verify --quiet "refs/tags/$TAG" > /dev/null || { echo "tag $TAG does not exist"; exit 1; }
+          test -f "docs/releases/$TAG.md" || { echo "missing docs/releases/$TAG.md"; exit 1; }
+      - name: Create or update the release
+        run: |
+          latest=true
+          case "$TAG" in v0.*) latest=false ;; esac
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "Tractivity ${TAG#v}" --notes-file "docs/releases/$TAG.md" --latest="$latest"
+          else
+            gh release create "$TAG" --verify-tag --title "Tractivity ${TAG#v}" \
+              --notes-file "docs/releases/$TAG.md" --latest="$latest"
+          fi

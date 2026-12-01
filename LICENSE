@@ -1,0 +1,16 @@
+Copyright (c) 2026 Regenesis. All rights reserved.
+
+This software and its documentation ("Tractivity", the Regenesis Retail Productivity Tracker) are the
+proprietary and confidential property of Regenesis. They are provided for internal use by Regenesis
+and the people it authorises.
+
+No part of this software may be copied, modified, distributed, published, sublicensed, sold, or made
+available to any third party, in source or compiled form, without the prior written permission of
+Regenesis.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE
+USE OF THE SOFTWARE.
+
+Third party packages used by this software keep their own licenses (see package.json and
+docs/DEPENDENCIES.md).

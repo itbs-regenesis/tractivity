@@ -1,0 +1,40 @@
+name: Laporan masalah
+description: Sesuatu tidak bekerja seperti seharusnya.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Jangan menempelkan data nyata, nomor HP pelanggan, kata sandi, atau isi `.env`. Untuk kerentanan keamanan,
+        pakai jalur di SECURITY.md, bukan isu.
+  - type: textarea
+    id: what
+    attributes:
+      label: Apa yang terjadi
+      description: Apa yang Anda lihat, dan apa yang seharusnya terjadi.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah mengulangi
+      placeholder: "1. Masuk sebagai SPV\n2. Buka Stok realtime\n3. ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Peran
+      options: [DA, SPV, Manager, Superadmin, Tidak tahu]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versi
+      description: Tertulis di halaman Sistem (Superadmin) atau di tag rilis, misalnya 1.0.0.
+  - type: input
+    id: device
+    attributes:
+      label: Perangkat dan browser
+      placeholder: "Tablet Samsung, Chrome 131"

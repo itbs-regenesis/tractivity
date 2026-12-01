@@ -1,0 +1,26 @@
+name: Permintaan fitur atau perubahan
+description: Usulan fitur baru atau perubahan perilaku.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Tractivity mengukur produktivitas DA. Hal di daftar "tidak dibangun" pada docs/SPEC.md (harga, pesanan, retur,
+        persetujuan, GPS, dan lainnya) tidak akan dibangun.
+  - type: textarea
+    id: need
+    attributes:
+      label: Kebutuhan
+      description: Masalah apa yang ingin diselesaikan, dan untuk peran siapa.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Usulan
+      description: Bagaimana sebaiknya aplikasi bekerja.
+  - type: textarea
+    id: done
+    attributes:
+      label: Kapan dianggap selesai
+      placeholder: "SPV bisa ..., angka ... tampil di ..."

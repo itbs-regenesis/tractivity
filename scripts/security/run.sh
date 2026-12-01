@@ -24,7 +24,7 @@ session() { node -e "console.log(JSON.parse(require('fs').readFileSync('.load/se
 
 case "$tool" in
   gitleaks)
-    docker run --rm -v "$here:/repo" zricethezav/gitleaks:latest detect --source /repo --no-banner --redact \
+    docker run --rm -v "$here:/repo" zricethezav/gitleaks:v8.30.1 detect --source /repo --no-banner --redact \
       -c /repo/.gitleaks.toml --report-format json --report-path "/repo/$out/gitleaks.json"
     ;;
   semgrep)
