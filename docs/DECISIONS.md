@@ -1272,3 +1272,7 @@ a disclosure; the open row keeps its name and close button at the top while scro
 returning focus to the button that opened it. Reason: cards in columns jumped to full width when opened. How to change:
 `src/components/events/event-calendar.tsx`, `BaRow` in `src/components/dash/attainment-screen.tsx`.
 
+**D178. Weekly columns in the DA analysis (1.2.0).** The owner asked for drawings of one DA: best products, best stores and sales per week.
+The rankings existed; the weekly columns are new, drawn with plain boxes because the DA app carries no chart library. Weeks are Monday to
+Sunday, clipped to the period, a week without a sale stays visible, and a "3 bulan terakhir" preset gives them something to show. The day by
+day list folds away above 14 days. How to change: `weeksOf` in `src/domain/da-analytics.ts`, `src/components/analytics/weekly-chart.tsx`.

@@ -9,6 +9,18 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 Belum ada perubahan.
 
+## [1.2.0] Grafik mingguan di analisis DA, 10 Desember 2026 (D178)
+
+### Ditambahkan
+
+- **Grafik penjualan per minggu** di analisis DA, di akun DA (Performa) dan di Capaian (Lihat rincian).
+- Pilihan periode **3 bulan terakhir**.
+
+### Diubah
+
+- Urutan analisis: ringkasan, grafik mingguan, produk terlaris dan toko, penjualan per hari (terlipat bila lebih dari 14 hari), event,
+  riwayat transaksi.
+
 ## [1.1.1] Koreksi tampilan Revisi 10, 10 Desember 2026 (D177)
 
 ### Diubah

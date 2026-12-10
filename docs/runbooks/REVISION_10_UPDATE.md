@@ -1,4 +1,4 @@
-# Revision 10 update (1.1.1): event calendar, rupiah targets, DA analysis
+# Revision 10 update (1.2.0): event calendar, rupiah targets, DA analysis
 
 For the owner, on the production server. Stop at the first step whose result differs from "Expected". Commands use:
 
@@ -24,14 +24,14 @@ Expected: "Restore test passed." Copy the dump off the server.
 On Windows, in the project folder (only files in Git travel, no secrets or real data):
 
 ```powershell
-git archive --format=tar.gz -o ..\tractivity-v1.1.1.tgz v1.1.1
-scp ..\tractivity-v1.1.1.tgz NAMAUSER@IP-SERVER:~/
+git archive --format=tar.gz -o ..\tractivity-v1.2.0.tgz v1.2.0
+scp ..\tractivity-v1.2.0.tgz NAMAUSER@IP-SERVER:~/
 ```
 
 ## 3. Update
 
 ```bash
-tar -xzf ~/tractivity-v1.1.1.tgz -C ~/tractivity
+tar -xzf ~/tractivity-v1.2.0.tgz -C ~/tractivity
 cd ~/tractivity && bash docker/ops/update.sh
 ```
 
