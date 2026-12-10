@@ -119,6 +119,26 @@ const RULES: Rule[] = [
     // (D139): units and places only, no price, order or approval
     pattern: /(promotion|discount|sales_orders|unitPrice)/i,
     scope: ['src/'],
+    // the owner asked for an event calendar that records promotions and discount percentages for
+    // analysis only (D173): it prices nothing and orders nothing, and only these files name them
+    exclude: [
+      'src/app/api/v1/events/route.ts',
+      'src/components/events/event-calendar.tsx',
+      'src/components/events/event-form-dialog.tsx',
+      'src/domain/events.ts',
+      'src/lib/api-schemas-events.ts',
+      'src/lib/i18n/id-events.ts',
+      'src/lib/i18n/id-export.ts',
+      'src/lib/i18n/id-help-staff.ts',
+      'src/lib/i18n/id-help.ts',
+      'src/server/db/schema/events.ts',
+      // removes the demo rows of the calendar tables
+      'src/server/seed/purge.ts',
+      'src/server/services/events.ts',
+      'src/server/services/exports-events.ts',
+      // only lists the discount download of the calendar among the export kinds
+      'src/server/services/exports.ts',
+    ],
   },
   {
     id: 'no-adhoc-locale-format',

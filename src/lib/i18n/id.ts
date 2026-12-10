@@ -130,6 +130,7 @@ export const id = {
       classification: 'Klasifikasi toko',
       manualClass: 'Klasifikasi manual',
       activity: 'Aktivitas',
+      calendar: 'Kalender event',
       visits: 'Kunjungan toko',
       insights: 'Wawasan',
       system: 'Sistem',
@@ -372,6 +373,19 @@ export const id = {
     },
   },
 
+  // Labels of the date picker and the calendars, shared by the DA and the dashboard.
+  calendar: {
+    pickDate: 'Pilih tanggal',
+    pickMonth: 'Pilih bulan',
+    prevMonth: 'Bulan sebelumnya',
+    nextMonth: 'Bulan berikutnya',
+    prevYear: 'Tahun sebelumnya',
+    nextYear: 'Tahun berikutnya',
+    today: 'Hari ini',
+    thisMonth: 'Bulan ini',
+    clear: 'Hapus',
+  },
+
   // Names of the fixed KPI building blocks, shared by the DA and the dashboard.
   kpi: {
     metric: {
@@ -380,6 +394,7 @@ export const id = {
       jumlah_transaksi: 'Jumlah transaksi',
       unit_per_transaksi: 'Unit per transaksi',
       hari_aktif: 'Hari aktif',
+      nominal_transaksi: 'Nominal transaksi (Rp)',
     },
     metricHint: {
       unit_terjual: 'Total unit yang terjual',
@@ -387,6 +402,7 @@ export const id = {
       jumlah_transaksi: 'Berapa pelanggan yang membeli',
       unit_per_transaksi: 'Rata-rata unit dalam satu transaksi',
       hari_aktif: 'Jumlah hari kerja yang dibuka dengan stok awal',
+      nominal_transaksi: 'Nilai penjualan dalam rupiah: jumlah pcs dikali harga daftar produk',
     },
     unit: {
       unit_terjual: 'pcs',
@@ -394,6 +410,7 @@ export const id = {
       jumlah_transaksi: 'transaksi',
       unit_per_transaksi: 'pcs',
       hari_aktif: 'hari',
+      nominal_transaksi: 'Rp',
     },
     period: { DAILY: 'Harian', WEEKLY: 'Mingguan', MONTHLY: 'Bulanan', RANGE: 'Rentang tanggal' },
     scope: {

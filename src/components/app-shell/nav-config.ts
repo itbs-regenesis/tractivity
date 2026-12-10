@@ -1,6 +1,7 @@
 import {
   Activity,
   CalendarClock,
+  CalendarDays,
   CalendarOff,
   ClipboardCheck,
   ClipboardList,
@@ -65,6 +66,7 @@ const DASH_NAV: NavItem[] = [
     group: 'monitor',
   },
   { href: '/dasbor/aktivitas', label: id.nav.dash.activity, icon: Activity, group: 'monitor' },
+  { href: '/dasbor/kalender', label: id.nav.dash.calendar, icon: CalendarDays, group: 'monitor' },
   {
     href: '/dasbor/stok-realtime',
     label: id.nav.dash.stockLive,

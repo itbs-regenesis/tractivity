@@ -1,17 +1,5 @@
 /** Text for the Manager and SPV screens. Neutral form. */
 export const idDash = {
-  calendar: {
-    pickDate: 'Pilih tanggal',
-    pickMonth: 'Pilih bulan',
-    prevMonth: 'Bulan sebelumnya',
-    nextMonth: 'Bulan berikutnya',
-    prevYear: 'Tahun sebelumnya',
-    nextYear: 'Tahun berikutnya',
-    today: 'Hari ini',
-    thisMonth: 'Bulan ini',
-    clear: 'Hapus',
-  },
-
   filters: {
     label: 'Saring data',
     period: 'Periode',
@@ -510,8 +498,9 @@ export const idDash = {
     hoursHint: 'Kosongkan untuk memakai jam wajar dari Pengaturan.',
     range: 'Range',
     channel: 'Channel',
-    rrp: 'Harga acuan (RRP)',
-    rrpHint: 'Hanya sebagai referensi. Tidak dipakai untuk hitungan apa pun.',
+    rrp: 'Harga daftar (RRP)',
+    rrpHint:
+      'Dipakai menghitung nominal transaksi DA. Perubahan berlaku mulai hari ini; penjualan sebelumnya tetap memakai harga saat itu.',
     barcode: 'Barcode EAN-13',
     active: 'Aktif',
     inactive: 'Nonaktif',

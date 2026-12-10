@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { EventsToday } from '@/components/events/events-today';
 import { KpiItemCard, ScoreHeader } from '@/components/kpi/kpi-progress';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/states/empty-state';
@@ -109,6 +110,8 @@ export function TodayScreen() {
           {t.ba.today.offlineNote}
         </p>
       ) : null}
+
+      <EventsToday date={today.businessDate} />
 
       {today.staleShift ? (
         <Card className="gap-2 border-warning py-4">

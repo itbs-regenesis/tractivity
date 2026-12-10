@@ -29,7 +29,7 @@ import {
   WEEKDAY_SHORT,
   weekdayIndex,
 } from '@/lib/calendar';
-import { idStaff as t } from '@/lib/i18n/id-staff';
+import { id as t } from '@/lib/i18n/id';
 import { useNarrow } from '@/lib/use-media';
 import { cn } from '@/lib/utils';
 
@@ -150,7 +150,7 @@ function Calendar({
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label={view === 'months' ? t.dash.calendar.prevYear : t.dash.calendar.prevMonth}
+        aria-label={view === 'months' ? t.calendar.prevYear : t.calendar.prevMonth}
         onClick={() => (view === 'months' ? shiftYear(-1) : shiftMonth(-1))}
       >
         <ChevronLeft className="size-5" aria-hidden="true" />
@@ -171,7 +171,7 @@ function Calendar({
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label={view === 'months' ? t.dash.calendar.nextYear : t.dash.calendar.nextMonth}
+        aria-label={view === 'months' ? t.calendar.nextYear : t.calendar.nextMonth}
         onClick={() => (view === 'months' ? shiftYear(1) : shiftMonth(1))}
       >
         <ChevronRight className="size-5" aria-hidden="true" />
@@ -294,12 +294,12 @@ function Calendar({
           size="sm"
           onClick={() => onPick(mode === 'month' ? today.slice(0, 7) : clampDate(today, min, max))}
         >
-          {mode === 'month' ? t.dash.calendar.thisMonth : t.dash.calendar.today}
+          {mode === 'month' ? t.calendar.thisMonth : t.calendar.today}
         </Button>
         {clearable && value ? (
           <Button type="button" variant="ghost" size="sm" onClick={onClear}>
             <X className="size-4" aria-hidden="true" />
-            {t.dash.calendar.clear}
+            {t.calendar.clear}
           </Button>
         ) : null}
       </div>
@@ -356,7 +356,7 @@ export function DateField({
       : longDate(value)
     : null;
   const title =
-    aria['aria-label'] ?? (mode === 'month' ? t.dash.calendar.pickMonth : t.dash.calendar.pickDate);
+    aria['aria-label'] ?? (mode === 'month' ? t.calendar.pickMonth : t.calendar.pickDate);
 
   const close = () => setOpen(false);
   const calendar = (
