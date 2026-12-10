@@ -24,6 +24,12 @@ import {
   wib,
 } from './exports-data';
 import {
+  attainmentTable,
+  eventDiscountsTable,
+  eventsTable,
+  salesValueTable,
+} from './exports-events';
+import {
   classificationTable,
   movementsTable,
   realtimeStockTable,
@@ -59,6 +65,10 @@ export const EXPORT_KINDS = [
   'pemindahan-stok',
   'stok-realtime',
   'klasifikasi',
+  'nominal-penjualan',
+  'capaian-da',
+  'event-promo',
+  'event-diskon',
 ] as const;
 export type ExportKind = (typeof EXPORT_KINDS)[number];
 
@@ -117,6 +127,10 @@ export function allExportKinds(role: UserRole): ExportKind[] {
     'pemindahan-stok',
     'stok-realtime',
     'klasifikasi',
+    'nominal-penjualan',
+    'capaian-da',
+    'event-promo',
+    'event-diskon',
   ];
   return order.filter((kind) => isManagerRole(role) || !isManagerOnlyExport(kind));
 }
@@ -438,6 +452,14 @@ export async function buildTable(
       return realtimeStockTable(db, new Date());
     case 'klasifikasi':
       return classificationTable(db, new Date());
+    case 'nominal-penjualan':
+      return salesValueTable(db, range, filter);
+    case 'capaian-da':
+      return attainmentTable(db, range, filter, new Date());
+    case 'event-promo':
+      return eventsTable(db, range, filter);
+    case 'event-diskon':
+      return eventDiscountsTable(db, range, filter);
     default:
       throw new AppError('NOT_FOUND');
   }

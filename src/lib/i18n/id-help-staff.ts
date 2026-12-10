@@ -188,6 +188,14 @@ export const helpStaff: HelpSection[] = [
     summary: 'Skor setiap DA terhadap target KPI.',
     topics: [
       {
+        q: 'Bagaimana melihat analisis lengkap satu DA?',
+        body: [
+          {
+            p: 'Ketuk Lihat rincian pada nama DA. Selain KPI dan targetnya, tampil analisis yang sama dengan di akun DA: nominal, unit, transaksi, hari kerja, penjualan per hari, produk terlaris, toko dengan penjualan terbanyak, event di toko pada periode itu, dan riwayat transaksi. Pilih periode di atasnya; Unduh Excel mengunduh nilai penjualan DA itu.',
+          },
+        ],
+      },
+      {
         q: 'Bagaimana membaca halaman Capaian?',
         body: [
           {
@@ -355,6 +363,30 @@ export const helpStaff: HelpSection[] = [
           },
           {
             p: 'Hari kerja yang belum diisi DA tertulis jumlahnya dan tidak ikut dihitung. Unduh data traffic dari tombol di atas tabel.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kalender',
+    title: 'Kalender event',
+    summary: 'Event dan promo Guardian per toko, untuk menjelaskan naik turunnya penjualan.',
+    topics: [
+      {
+        q: 'Bagaimana mencatat event?',
+        body: [
+          {
+            steps: [
+              'Buka Pantau lalu Kalender event, ketuk tanggalnya.',
+              'Di Pilih toko untuk event baru, centang toko satu per satu atau Pilih semua yang tampil (bisa disaring wilayah), lalu Tambahkan event.',
+              'Isi Nama event, Tanggal mulai dan selesai (paling lama 62 hari), Jenis promosi, dan Catatan.',
+              'Jenis Lainnya wajib diberi nama. Jenis Diskon meminta persen setiap produk aktif; pakai Isi massal untuk mengisi sekaligus.',
+              'Simpan event.',
+            ],
+          },
+          {
+            p: 'DA juga bisa mencatat event untuk toko kerjanya sendiri. SPV, Manager, dan Superadmin bisa mengubah atau menghapus event mana pun; DA hanya miliknya. Event yang dihapus tidak tampil lagi dan tercatat di log audit. Event tidak pernah mengubah harga, penjualan, KPI, atau target.',
           },
         ],
       },
@@ -1008,6 +1040,10 @@ export const helpStaff: HelpSection[] = [
                 term: 'Hari aktif',
                 text: 'Jumlah hari kerja yang dibuka dengan stok awal.',
               },
+              {
+                term: 'Nominal transaksi (Rp)',
+                text: 'Jumlah pcs dikali harga daftar produk pada tanggal penjualan. Contoh: target bulanan Rp 20.000.000 per DA. Harga diubah di Data master dan berlaku mulai hari itu.',
+              },
             ],
           },
           {
@@ -1253,8 +1289,8 @@ export const helpStaff: HelpSection[] = [
                 text: 'Kelompok produk (misalnya CICA DAILY) dan saluran (RETAIL atau MEDICAL & RETAIL).',
               },
               {
-                term: 'Harga acuan (RRP)',
-                text: 'Hanya referensi; tidak dipakai untuk hitungan apa pun.',
+                term: 'Harga daftar (RRP)',
+                text: 'Dipakai menghitung nominal transaksi DA. Perubahan berlaku mulai hari ini; penjualan sebelumnya tetap memakai harga saat itu.',
               },
             ],
           },
@@ -1280,7 +1316,7 @@ export const helpStaff: HelpSection[] = [
             ],
           },
           {
-            p: 'Jenis data: log penjualan, pelanggan (Manager), data traffic, stok toko SPV, hari kerja, stok harian DA, scorecard, pengiriman dan pemindahan stok, stok realtime, klasifikasi toko, peringkat DA, outlet, wilayah, dan produk. Manager dan Superadmin juga mendapat log audit, pengguna, outlet dan wilayah, produk, KPI, dan target.',
+            p: 'Jenis data: log penjualan, pelanggan (Manager), data traffic, stok toko SPV, hari kerja, stok harian DA, scorecard, pengiriman dan pemindahan stok, stok realtime, klasifikasi toko, peringkat DA, outlet, wilayah, dan produk, nominal penjualan (Rp), capaian DA bulanan, event dan promo, serta diskon event per produk. Manager dan Superadmin juga mendapat log audit, pengguna, outlet dan wilayah, produk, KPI, dan target.',
           },
           {
             note: 'Log penjualan untuk SPV tidak memuat nama dan nomor HP pelanggan. Setiap unduhan tercatat di log audit beserta filternya.',

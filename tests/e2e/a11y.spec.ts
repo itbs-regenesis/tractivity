@@ -19,6 +19,7 @@ const DASH_PAGES = [
   '/dasbor/klasifikasi',
   '/dasbor/klasifikasi-manual',
   '/dasbor/aktivitas',
+  '/dasbor/kalender',
   '/dasbor/kunjungan',
   '/dasbor/wawasan',
   '/dasbor/ekspor',
@@ -56,6 +57,7 @@ for (const scheme of SCHEMES) {
         '/ba/traffic',
         '/ba/performa',
         '/ba/riwayat',
+        '/ba/kalender',
         '/ba/akun',
         '/ba/bantuan',
       ]) {

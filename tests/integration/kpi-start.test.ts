@@ -23,6 +23,8 @@ let db: Db;
 
 beforeAll(async () => {
   scratch = await createScratchDatabase('kpistart', '0010_revision_8_classification');
+  // the app only ever runs on the newest schema (update.sh migrates before it starts)
+  await scratch.migrateToLatest();
   client = postgres(scratch.url, { max: 3, onnotice: () => {} });
   db = createDb(client);
 });

@@ -37,6 +37,7 @@ const BA_PAGES: Entry[] = [
   { path: '/ba/traffic', account: 'baView', day: true },
   { path: '/ba/performa', account: 'baView', day: true },
   { path: '/ba/riwayat', account: 'baView', day: true },
+  { path: '/ba/kalender', account: 'baView', day: true },
   { path: '/ba/akun', account: 'baView', day: true },
   { path: '/ba/bantuan', account: 'baView', day: true },
 ];
@@ -54,6 +55,7 @@ const DASH_PAGES: Entry[] = [
   '/dasbor/klasifikasi',
   '/dasbor/klasifikasi-manual',
   '/dasbor/aktivitas',
+  '/dasbor/kalender',
   '/dasbor/kunjungan',
   '/dasbor/wawasan',
   '/dasbor/ekspor',

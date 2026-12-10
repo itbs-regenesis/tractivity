@@ -391,10 +391,81 @@ const ba: HelpSection[] = [
         ],
       },
       {
+        q: 'Bagaimana target nominal Rp dihitung?',
+        body: [
+          {
+            p: 'Nominal transaksi dihitung otomatis: jumlah pcs setiap produk dikali harga daftar produk pada hari penjualan, lalu dijumlahkan. Kamu tidak perlu mengetik rupiah. Diskon atau promo di toko tidak mengurangi angka ini, dan penjualan yang dibatalkan tidak dihitung.',
+          },
+          {
+            example:
+              'Target Rp 20.000.000 sebulan. Kamu menjual 2 Cica Daily Serum (Rp 710.000) dan 3 Thermal Water 50 ml (Rp 120.000): 1.420.000 + 360.000 = Rp 1.780.000, atau 8,9 persen dari target.',
+          },
+        ],
+      },
+      {
+        q: 'Apa isi Riwayat dan analisis penjualan di layar Performa?',
+        body: [
+          {
+            p: 'Di bawah target kamu ada analisis penjualanmu sendiri. Pilih periode: Bulan ini, Bulan lalu, Minggu ini, Minggu lalu, atau Rentang bebas. DA lain tidak bisa melihat angkamu.',
+          },
+          {
+            terms: [
+              {
+                term: 'Nominal, Unit, Transaksi, Hari kerja, Rata-rata per transaksi',
+                text: 'Ringkasan periode itu.',
+              },
+              {
+                term: 'Penjualan per hari',
+                text: 'Satu batang per hari yang ada penjualan. Hari yang ada event di toko diberi tanda dan nama event.',
+              },
+              {
+                term: 'Produk terlaris dan Toko dengan penjualan terbanyak',
+                text: 'Urutan produk menurut pcs, dan toko menurut nominal beserta jumlah hari kamu bertugas di sana.',
+              },
+              {
+                term: 'Riwayat transaksi',
+                text: 'Setiap transaksi: waktu, produk, toko, dan nominal. Yang dibatalkan tertulis Dibatalkan.',
+              },
+              {
+                term: 'Unduh Excel',
+                text: 'Menyimpan data periode yang dipilih sebagai berkas Excel.',
+              },
+            ],
+          },
+        ],
+      },
+      {
         q: 'Apa isi Riwayat?',
         body: [
           {
             p: 'Daftar hari kerja kamu, terbaru di atas, dengan status Berjalan atau Selesai, jumlah pcs dan transaksi. Ketuk satu hari untuk melihat rinciannya: setiap penjualan, stok awal, dan stok akhir. Penjualan hari yang sama bisa dibatalkan dari sini dengan alasan.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kalender',
+    title: 'Kalender event',
+    summary: 'Mencatat event dan promo di toko kerjamu.',
+    topics: [
+      {
+        q: 'Bagaimana menambah event?',
+        body: [
+          {
+            p: 'Buka kalender dari ikon kalender di bagian atas layar. Kalender hanya untuk catatan analisis: tidak mengubah harga, target, atau penjualanmu.',
+          },
+          {
+            steps: [
+              'Ketuk tanggal event.',
+              'Di bagian Pilih toko untuk event baru, centang satu atau beberapa toko kerjamu, lalu ketuk Tambahkan event.',
+              'Isi nama event, tanggal mulai dan selesai, serta jenis promosi: Diskon, Bundling, Referral, Workshop, Gift with Purchase, atau Lainnya (tulis namanya).',
+              'Untuk Diskon, isi persen setiap produk. Pakai Isi massal lalu Terapkan ke semua, kemudian ubah yang berbeda. Tulis 0 untuk produk tanpa diskon.',
+              'Tambahkan catatan bila perlu, lalu ketuk Simpan event.',
+            ],
+          },
+          {
+            p: 'Nama event tampil di bawah tanggalnya. Kamu bisa mengubah atau menghapus event yang kamu buat sendiri; event buatan SPV atau Manager hanya bisa kamu lihat. Kalender perlu sinyal.',
           },
         ],
       },

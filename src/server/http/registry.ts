@@ -7,6 +7,7 @@
 
 import * as activity from '@/app/api/v1/activity/route';
 import * as analyticsBaRanking from '@/app/api/v1/analytics/ba-ranking/route';
+import * as analyticsDaId from '@/app/api/v1/analytics/da/[id]/route';
 import * as analyticsLive from '@/app/api/v1/analytics/live/route';
 import * as analyticsMonthlyAverage from '@/app/api/v1/analytics/monthly-average/route';
 import * as analyticsOutletRanking from '@/app/api/v1/analytics/outlet-ranking/route';
@@ -46,6 +47,9 @@ import * as classificationPreview from '@/app/api/v1/classification/preview/rout
 import * as classification from '@/app/api/v1/classification/route';
 import * as classificationStoresIdValuesKey from '@/app/api/v1/classification/stores/[id]/values/[key]/route';
 import * as classificationVariables from '@/app/api/v1/classification/variables/route';
+import * as eventsId from '@/app/api/v1/events/[id]/route';
+import * as eventsOptions from '@/app/api/v1/events/options/route';
+import * as events from '@/app/api/v1/events/route';
 import * as exportsKind from '@/app/api/v1/exports/[kind]/route';
 import * as exportsAll from '@/app/api/v1/exports/all/route';
 import * as guardianRatios from '@/app/api/v1/guardian/ratios/route';
@@ -70,6 +74,8 @@ import * as notificationsTest from '@/app/api/v1/notifications/test/route';
 import * as outletsId from '@/app/api/v1/outlets/[id]/route';
 import * as outletsImport from '@/app/api/v1/outlets/import/route';
 import * as outlets from '@/app/api/v1/outlets/route';
+import * as performanceAnalyticsExport from '@/app/api/v1/performance/analytics/export/route';
+import * as performanceAnalytics from '@/app/api/v1/performance/analytics/route';
 import * as performance from '@/app/api/v1/performance/route';
 import * as productsId from '@/app/api/v1/products/[id]/route';
 import * as productsImport from '@/app/api/v1/products/import/route';
@@ -140,6 +146,7 @@ type Handler = ((
 const MODULES: Array<Record<string, unknown>> = [
   activity,
   analyticsBaRanking,
+  analyticsDaId,
   analyticsLive,
   analyticsMonthlyAverage,
   analyticsOutletRanking,
@@ -179,6 +186,9 @@ const MODULES: Array<Record<string, unknown>> = [
   classificationPreview,
   classificationStoresIdValuesKey,
   classificationVariables,
+  events,
+  eventsId,
+  eventsOptions,
   exportsKind,
   exportsAll,
   guardianRatios,
@@ -204,6 +214,8 @@ const MODULES: Array<Record<string, unknown>> = [
   outletsId,
   outletsImport,
   performance,
+  performanceAnalytics,
+  performanceAnalyticsExport,
   products,
   productsId,
   productsImport,

@@ -14,6 +14,7 @@ const BA_PAGES = [
   '/ba/traffic',
   '/ba/performa',
   '/ba/riwayat',
+  '/ba/kalender',
   '/ba/akun',
   '/ba/bantuan',
 ];
@@ -33,6 +34,7 @@ const STAFF_PAGES = [
   '/dasbor/ekspor',
   '/dasbor/akun',
   '/dasbor/bantuan',
+  '/dasbor/kalender',
 ];
 // the SPV has the export page since Revision 8 (R9), so it is no longer in this list
 const MANAGER_ONLY_PAGES = ['/dasbor/master', '/dasbor/pengaturan', '/dasbor/audit'];

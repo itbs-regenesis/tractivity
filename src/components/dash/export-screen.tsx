@@ -30,6 +30,10 @@ const DAILY: Kind[] = [
   'log-audit',
   'scorecard',
   'pemindahan-stok',
+  'nominal-penjualan',
+  'capaian-da',
+  'event-promo',
+  'event-diskon',
 ];
 const MASTER: Kind[] = [
   'stok-realtime',
