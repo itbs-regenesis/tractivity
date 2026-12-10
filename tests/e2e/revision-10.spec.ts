@@ -1,10 +1,36 @@
+import type { Page } from '@playwright/test';
 import { startAs } from './auth-helpers';
 import { expect, test } from './fixtures';
 
 // Revision 10: the event calendar (D173) and the DA analysis (D174).
 
+/**
+ * Opens the popup of one event of today. A mouse clicks its name; a finger taps the day first,
+ * and so does a mouse when the name is behind "+n lagi" (other tests add events too).
+ */
+async function openEvent(page: Page, name: string) {
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  const chip = page.getByRole('button', { name, exact: true });
+  const touch = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
+  if (!touch && (await chip.count()) > 0) return chip.click();
+  if (touch)
+    await page
+      .locator('button[data-day][aria-label*="event"]:not([aria-label$=" 0 event"])')
+      .first()
+      .click();
+  else
+    await page
+      .getByRole('button', { name: /^\+\d+ lagi$/ })
+      .first()
+      .click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: new RegExp(name) })
+    .click();
+}
+
 test.describe('event calendar', () => {
-  test('the SPV ticks stores and records a discount event for every product', async ({
+  test('the SPV clicks a date and records a discount event for every product', async ({
     page,
   }, info) => {
     await startAs(page, info, 'spv');
@@ -12,13 +38,12 @@ test.describe('event calendar', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Kalender event' })).toBeVisible();
     const name = `Beautyfest ${info.project.name} ${Date.now()}`;
 
-    const stores = page.getByRole('region', { name: 'Pilih toko untuk event baru' });
-    await stores.getByRole('checkbox').nth(0).check();
-    await stores.getByRole('checkbox').nth(1).check();
-    await stores.getByRole('button', { name: 'Tambahkan event (2 toko)' }).click();
-
+    await page.getByRole('button', { name: 'Tambah event' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Nama event').fill(name);
+    const stores = dialog.getByRole('list').first();
+    await stores.getByRole('checkbox').nth(0).check();
+    await stores.getByRole('checkbox').nth(1).check();
     await dialog.getByRole('button', { name: 'Simpan event' }).click();
     await expect(dialog.getByRole('alert')).toHaveText('Pilih minimal satu jenis promosi.');
     await dialog.getByRole('checkbox', { name: 'Diskon' }).check();
@@ -27,35 +52,37 @@ test.describe('event calendar', () => {
     await dialog.getByRole('button', { name: 'Simpan event' }).click();
     await expect(page.getByText('Event tersimpan.').first()).toBeVisible();
 
-    const day = page.getByRole('region', { name: /^Tanggal / });
-    await expect(day.getByRole('heading', { name })).toBeVisible();
-    await expect(day.getByText(/Diskon \d+ produk/).first()).toBeVisible();
-    await expect(
-      page.getByRole('region', { name: 'Event bulan ini' }).getByText(name),
-    ).toBeVisible();
+    await openEvent(page, name);
+    await expect(page.getByRole('dialog').getByRole('heading', { name })).toBeVisible();
+    await expect(page.getByRole('dialog').getByText(/Diskon \d+ produk/)).toBeVisible();
+    await expect(page.getByRole('dialog').getByText('Toko (2)')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
-  test('a DA opens the calendar from the top bar, adds an event and removes it', async ({
-    page,
-  }, info) => {
+  test('a DA taps a date, adds an event, opens it and removes it', async ({ page }, info) => {
     await startAs(page, info, 'baView');
     await page.goto('/ba');
     await page.getByRole('link', { name: 'Buka kalender event' }).click();
     await expect(page).toHaveURL(/\/ba\/kalender$/);
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
     const name = `Workshop ${info.project.name} ${Date.now()}`;
 
-    const stores = page.getByRole('region', { name: 'Pilih toko untuk event baru' });
-    await stores.getByRole('checkbox').first().check();
-    await stores.getByRole('button', { name: /Tambahkan event \(1 toko\)/ }).click();
+    await page.getByRole('button', { name: 'Tambah event' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Nama event').fill(name);
+    const first = dialog.getByRole('list').first().getByRole('checkbox').first();
+    // one work store is ticked already; with more, the DA ticks one
+    if (await first.isVisible()) await first.check();
     await dialog.getByRole('checkbox', { name: 'Workshop' }).check();
     await dialog.getByRole('button', { name: 'Simpan event' }).click();
+    await expect(page.getByText('Event tersimpan.').first()).toBeVisible();
 
-    const day = page.getByRole('region', { name: /^Tanggal / });
-    await day.getByRole('button', { name: `Hapus: ${name}` }).click();
+    await openEvent(page, name);
+    await page.getByRole('button', { name: `Hapus: ${name}` }).click();
     await page.getByRole('button', { name: 'Hapus event' }).click();
-    await expect(day.getByRole('heading', { name })).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
   });
 });
 
@@ -78,10 +105,27 @@ test.describe('DA analysis', () => {
   test('the Manager opens the full analysis of one DA on Capaian', async ({ page }, info) => {
     await startAs(page, info, 'manager');
     await page.goto('/dasbor/capaian');
-    const summary = page.getByText(/^Lihat rincian /).first();
-    await summary.click();
+    // the disclosure button of the first DA, whichever of its two names it has
+    const toggle = page.getByRole('button', { name: /^(Lihat|Tutup) rincian / }).first();
+    await toggle.click();
     await expect(page.getByRole('heading', { name: /^Analisis lengkap / })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Unduh Excel' })).toBeVisible();
     await expect(page.getByText('Unit terjual', { exact: true }).first()).toBeVisible();
+
+    // the button at the end closes it and gives focus back to the button that opened it
+    await page
+      .getByRole('button', { name: /^Tutup rincian / })
+      .last()
+      .click();
+    await expect(page.getByRole('heading', { name: /^Analisis lengkap / })).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    // and so does Escape, from the keyboard
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
   });
 });

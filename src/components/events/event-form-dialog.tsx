@@ -25,14 +25,12 @@ const percentOf = (text: string) => Math.round(Number(text.replace(',', '.')) * 
 export function EventFormDialog({
   event,
   day,
-  initialStores,
   options,
   onClose,
   onSaved,
 }: {
   event: EventDto | null;
   day: string;
-  initialStores: ReadonlySet<string>;
   options: EventOptionsDto;
   onClose: () => void;
   onSaved: () => void;
@@ -44,7 +42,11 @@ export function EventFormDialog({
   const [start, setStart] = useState(event?.startDate ?? day);
   const [end, setEnd] = useState(event?.endDate ?? day);
   const [stores, setStores] = useState<Set<string>>(
-    () => new Set(event ? event.outlets.map((o) => o.id) : initialStores),
+    // someone with one work store has nothing to choose
+    () => {
+      if (event) return new Set(event.outlets.map((o) => o.id));
+      return new Set(options.outlets.length === 1 ? options.outlets.map((o) => o.id) : []);
+    },
   );
   const [note, setNote] = useState(event?.note ?? '');
   const [types, setTypes] = useState<Set<PromoType>>(() => new Set(event?.promoTypes ?? []));
@@ -55,6 +57,8 @@ export function EventFormDialog({
   );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // the list is open while there is still a store to choose
+  const [storesOpen, setStoresOpen] = useState(() => stores.size === 0);
 
   const discounted = types.has('DISKON');
   const missing = options.products.filter((p) => !percentOk(percent[p.id] ?? '')).length;
@@ -146,7 +150,11 @@ export function EventFormDialog({
         </label>
       </div>
 
-      <details className="rounded-2xl border border-border px-3 py-1">
+      <details
+        className="rounded-2xl border border-border px-3 py-1"
+        open={storesOpen}
+        onToggle={(ev) => setStoresOpen(ev.currentTarget.open)}
+      >
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
           {fill(e.form.stores, { n: stores.size })}
           <span className="ml-auto text-primary-text">{e.form.changeStores}</span>

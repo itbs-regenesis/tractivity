@@ -1,10 +1,12 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
 import { DaAnalytics } from '@/components/analytics/da-analytics';
 import { metricValue, unitAfter } from '@/components/kpi/kpi-progress';
 import { ProgressBar, StatusPill } from '@/components/kpi/status-pill';
 import { PageHeader } from '@/components/layout/page-header';
+import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -86,86 +88,131 @@ function Items({ group }: { group: EvalGroupDto }) {
   );
 }
 
-/** One DA: who, the combined score in large type with its status, and the KPIs behind it. */
-function BaCard({ row, today }: { row: Row; today: BusinessDate }) {
+/**
+ * One DA in the list: who, the combined score with its status, and a disclosure that opens the
+ * KPIs and the analysis under the same row. While it is open the name stays at the top of the
+ * screen with its close button, and Escape or the button at the end closes it too.
+ */
+function BaRow({ row, today }: { row: Row; today: BusinessDate }) {
   const [open, setOpen] = useState(false);
+  const item = useRef<HTMLLIElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
   const { group } = row;
   const status = group.scoreStatus;
   const counts = { green: 0, yellow: 0, red: 0 };
-  for (const item of group.items) if (item.status) counts[item.status] += 1;
+  for (const kpi of group.items) if (kpi.status) counts[kpi.status] += 1;
+
+  /** Closing from far down: back to the button that opened it, with its row in view. */
+  const close = () => {
+    setOpen(false);
+    toggle.current?.focus({ preventScroll: true });
+    window.requestAnimationFrame(() => item.current?.scrollIntoView({ block: 'nearest' }));
+  };
+
   return (
     <li
-      className={cn(
-        'grid min-w-0 content-start gap-3 rounded-[var(--radius-card)] bg-card p-4 clay-flat',
-        // the analysis needs the whole width of the grid
-        open && 'md:col-span-2 xl:col-span-3',
-      )}
+      ref={item}
+      onKeyDown={(ev) => {
+        // a popup inside (a date, a list) takes Escape for itself first
+        if (ev.key === 'Escape' && open && !ev.defaultPrevented) close();
+      }}
+      className="min-w-0 scroll-mt-20 rounded-[var(--radius-card)] bg-card clay-flat"
     >
-      <div className="flex items-start gap-3">
+      <div
+        className={cn(
+          'relative flex items-center gap-3 rounded-[var(--radius-card)] p-3 sm:p-4',
+          !open && 'hover:bg-accent/50',
+          open &&
+            'sticky top-[var(--sticky-top)] z-20 rounded-b-none border-b border-border bg-card lg:top-0',
+        )}
+      >
         <span
           aria-hidden="true"
-          className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold ${tintOf(row.baName)}`}
+          className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold max-[359px]:hidden ${tintOf(row.baName)}`}
         >
           {initials(row.baName)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{row.baName}</p>
+          <h3 className="truncate text-base font-semibold">{row.baName}</h3>
           <p className="truncate text-xs text-muted-foreground">{row.regionName ?? '-'}</p>
         </div>
         {group.score !== null && status !== null ? (
-          <div className="grid justify-items-end gap-1">
+          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
             <span className={`num text-2xl font-bold ${SCORE_TEXT[status]}`}>
               {formatPct(group.score)}
             </span>
-            <StatusPill status={status} label={t.kpi.status[status]} />
+            <span className="max-sm:sr-only">
+              <StatusPill status={status} label={t.kpi.status[status]} />
+            </span>
           </div>
         ) : (
-          <span className="text-xs text-muted-foreground">{t.dash.attainment.noTargets}</span>
+          <p className="max-w-24 text-right text-xs text-muted-foreground sm:max-w-none">
+            {t.dash.attainment.noTargets}
+          </p>
         )}
-      </div>
-      {group.score !== null && status !== null ? (
-        <ProgressBar
-          pct={group.score}
-          status={status}
-          label={`${row.baName}, ${t.kpi.status[status]}`}
-        />
-      ) : null}
-      {group.items.length > 0 ? (
-        <p className="num text-xs text-muted-foreground">
-          {fill(t.dash.attainment.kpiCount, {
-            n: group.items.length,
-            green: counts.green,
-            yellow: counts.yellow,
-            red: counts.red,
+        {/* after:inset-0 makes the whole row the target; the button itself stays a real button */}
+        <button
+          ref={toggle}
+          type="button"
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          aria-label={fill(open ? t.dash.attainment.collapse : t.dash.attainment.expand, {
+            name: row.baName,
           })}
-        </p>
-      ) : null}
-      <details className="group/kpi" onToggle={(ev) => setOpen(ev.currentTarget.open)}>
-        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-primary-text">
-          {fill(t.dash.attainment.expand, { name: row.baName })}
-        </summary>
-        <div className="grid min-w-0 gap-4 pt-2">
-          <Items group={group} />
-          {open ? (
-            <section
-              aria-label={fill(a.staffTitle, { name: row.baName })}
-              className="grid min-w-0 gap-3 border-t border-border pt-4"
-            >
-              <h3 className="text-base font-semibold">
-                {fill(a.staffTitle, { name: row.baName })}
-              </h3>
-              <DaAnalytics
-                path={`/analytics/da/${row.baId}`}
-                today={today}
-                download={{
-                  path: '/exports/nominal-penjualan',
-                  query: { baId: row.baId, format: 'xlsx' },
-                }}
-              />
-            </section>
+          onClick={() => setOpen(!open)}
+          className="flex size-12 shrink-0 items-center justify-center gap-1 rounded-full text-sm font-medium text-primary-text after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-[var(--radius-card)] focus-visible:after:ring-[3px] focus-visible:after:ring-ring focus-visible:after:ring-inset sm:w-40 sm:justify-end"
+        >
+          <span className="max-sm:hidden">
+            {open ? t.dash.attainment.collapseShort : t.dash.attainment.expandShort}
+          </span>
+          <ChevronDown className={cn('size-5', open && 'rotate-180')} aria-hidden="true" />
+        </button>
+      </div>
+
+      {group.items.length > 0 ? (
+        <div className="grid gap-1.5 px-3 pb-3 sm:px-4 sm:pb-4">
+          {group.score !== null && status !== null ? (
+            <ProgressBar
+              pct={group.score}
+              status={status}
+              label={`${row.baName}, ${t.kpi.status[status]}`}
+            />
           ) : null}
+          <p className="num text-xs text-muted-foreground">
+            {fill(t.dash.attainment.kpiCount, {
+              n: group.items.length,
+              green: counts.green,
+              yellow: counts.yellow,
+              red: counts.red,
+            })}
+          </p>
         </div>
-      </details>
+      ) : null}
+
+      {open ? (
+        <div id={panelId} className="grid min-w-0 gap-4 px-3 pt-3 pb-4 sm:px-4">
+          <Items group={group} />
+          <section
+            aria-label={fill(a.staffTitle, { name: row.baName })}
+            className="grid min-w-0 gap-3 border-t border-border pt-4"
+          >
+            <h4 className="text-base font-semibold">{fill(a.staffTitle, { name: row.baName })}</h4>
+            <DaAnalytics
+              path={`/analytics/da/${row.baId}`}
+              today={today}
+              download={{
+                path: '/exports/nominal-penjualan',
+                query: { baId: row.baId, format: 'xlsx' },
+              }}
+            />
+          </section>
+          <Button type="button" variant="outline" className="min-h-12 sm:w-fit" onClick={close}>
+            <ChevronUp className="size-4" aria-hidden="true" />
+            {fill(t.dash.attainment.collapse, { name: row.baName })}
+          </Button>
+        </div>
+      ) : null}
     </li>
   );
 }
@@ -309,9 +356,9 @@ export function AttainmentScreen({ today }: { today: BusinessDate }) {
                     <option value="name">{t.dash.attainment.sortName}</option>
                   </NativeSelect>
                 </label>
-                <ul className="grid gap-3 rise-list md:grid-cols-2 xl:grid-cols-3">
+                <ul className="grid gap-3 rise-list">
                   {sorted.map((r) => (
-                    <BaCard key={r.baId} row={r} today={today} />
+                    <BaRow key={r.baId} row={r} today={today} />
                   ))}
                 </ul>
               </>

@@ -191,7 +191,7 @@ export const helpStaff: HelpSection[] = [
         q: 'Bagaimana melihat analisis lengkap satu DA?',
         body: [
           {
-            p: 'Ketuk Lihat rincian pada nama DA. Selain KPI dan targetnya, tampil analisis yang sama dengan di akun DA: nominal, unit, transaksi, hari kerja, penjualan per hari, produk terlaris, toko dengan penjualan terbanyak, event di toko pada periode itu, dan riwayat transaksi. Pilih periode di atasnya; Unduh Excel mengunduh nilai penjualan DA itu.',
+            p: 'DA tampil sebagai daftar. Ketuk baris DA (atau Lihat rincian) untuk membukanya; tutup dengan Tutup rincian di baris nama (ikut menempel di atas layar saat digulir) atau di bagian paling bawah, atau tombol Esc. Selain KPI dan targetnya, tampil analisis yang sama dengan di akun DA: nominal, unit, transaksi, hari kerja, penjualan per hari, produk terlaris, toko dengan penjualan terbanyak, event di toko pada periode itu, dan riwayat transaksi. Pilih periode di atasnya; Unduh Excel mengunduh nilai penjualan DA itu.',
           },
         ],
       },
@@ -378,12 +378,16 @@ export const helpStaff: HelpSection[] = [
         body: [
           {
             steps: [
-              'Buka Pantau lalu Kalender event, ketuk tanggalnya.',
-              'Di Pilih toko untuk event baru, centang toko satu per satu atau Pilih semua yang tampil (bisa disaring wilayah), lalu Tambahkan event.',
-              'Isi Nama event, Tanggal mulai dan selesai (paling lama 62 hari), Jenis promosi, dan Catatan.',
+              'Buka Pantau lalu Kalender event. Klik atau ketuk tanggalnya, atau tombol Tambah event.',
+              'Isi Nama event serta Tanggal mulai dan selesai (paling lama 62 hari).',
+              'Centang toko satu per satu atau Pilih semua yang tampil (bisa disaring wilayah).',
+              'Pilih Jenis promosi dan tambahkan Catatan bila perlu.',
               'Jenis Lainnya wajib diberi nama. Jenis Diskon meminta persen setiap produk aktif; pakai Isi massal untuk mengisi sekaligus.',
               'Simpan event.',
             ],
+          },
+          {
+            p: 'Untuk melihat rincian, klik nama event (di tablet: ketuk tanggalnya lalu nama event). Ikon pensil mengubah, ikon tempat sampah menghapus. Bila satu tanggal punya lebih dari dua event, klik +n lagi.',
           },
           {
             p: 'DA juga bisa mencatat event untuk toko kerjanya sendiri. SPV, Manager, dan Superadmin bisa mengubah atau menghapus event mana pun; DA hanya miliknya. Event yang dihapus tidak tampil lagi dan tercatat di log audit. Event tidak pernah mengubah harga, penjualan, KPI, atau target.',

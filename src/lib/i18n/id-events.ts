@@ -1,10 +1,8 @@
 /** Text of the event and promo calendar (D173), shared by the DA and the dashboard. */
 export const idEvents = {
   title: 'Kalender event',
-  staffHint:
-    'Catat event dan promo Guardian di toko. Hanya untuk analisis: tidak mengubah harga, penjualan, KPI, atau target.',
-  daHint:
-    'Catat event dan promo di toko kerjamu. Hanya untuk analisis: tidak mengubah harga atau targetmu.',
+  staffHint: 'Event dan promo di toko. Hanya analisis: tidak mengubah harga, KPI, atau target.',
+  daHint: 'Event dan promo di toko kerjamu. Tidak mengubah harga atau targetmu.',
   types: {
     DISKON: 'Diskon',
     BUNDLING: 'Bundling',
@@ -17,16 +15,11 @@ export const idEvents = {
   prevMonth: 'Bulan sebelumnya',
   nextMonth: 'Bulan berikutnya',
   today: 'Hari ini',
-  month: 'Bulan',
   calendarLabel: 'Kalender {month}',
   dayLabel: '{date}, {n} event',
-  more: '+{n}',
-  dayTitle: 'Tanggal {date}',
-  noEventDay: 'Belum ada event pada tanggal ini.',
-  monthList: 'Event bulan ini',
-  monthEmpty: 'Belum ada event bulan ini.',
-  monthEmptyHint: 'Pilih tanggal, centang toko, lalu tekan Tambahkan event.',
-  pickStores: 'Pilih toko untuk event baru',
+  moreEvents: '+{n} lagi',
+  moreStores: '{n} toko lainnya',
+  dayCount: '{n} event',
   search: 'Cari toko',
   searchHint: 'Nama toko atau kota',
   region: 'Wilayah',
@@ -35,8 +28,6 @@ export const idEvents = {
   clear: 'Kosongkan',
   picked: '{n} toko dipilih',
   noStores: 'Tidak ada toko yang cocok.',
-  add: 'Tambahkan event',
-  addCount: 'Tambahkan event ({n} toko)',
   edit: 'Ubah',
   remove: 'Hapus',
   by: 'Dicatat oleh {name}',
@@ -44,7 +35,6 @@ export const idEvents = {
   range: '{from} sampai {to}',
   discountSummary: 'Diskon {n} produk',
   discountNone: 'Tanpa diskon',
-  showDiscounts: 'Lihat diskon per produk',
   loadFailed: 'Kalender belum bisa dimuat.',
   form: {
     addTitle: 'Tambah event',

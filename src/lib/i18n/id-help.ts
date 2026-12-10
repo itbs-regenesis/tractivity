@@ -457,15 +457,15 @@ const ba: HelpSection[] = [
           },
           {
             steps: [
-              'Ketuk tanggal event.',
-              'Di bagian Pilih toko untuk event baru, centang satu atau beberapa toko kerjamu, lalu ketuk Tambahkan event.',
-              'Isi nama event, tanggal mulai dan selesai, serta jenis promosi: Diskon, Bundling, Referral, Workshop, Gift with Purchase, atau Lainnya (tulis namanya).',
+              'Ketuk tanggal event, atau tombol Tambah event. Bila tanggal itu sudah ada event, tampil daftarnya dulu: ketuk Tambah event di bawahnya.',
+              'Isi nama event dan tanggal mulai serta selesai, lalu centang satu atau beberapa toko kerjamu (bila toko kerjamu hanya satu, sudah tercentang).',
+              'Pilih jenis promosi: Diskon, Bundling, Referral, Workshop, Gift with Purchase, atau Lainnya (tulis namanya).',
               'Untuk Diskon, isi persen setiap produk. Pakai Isi massal lalu Terapkan ke semua, kemudian ubah yang berbeda. Tulis 0 untuk produk tanpa diskon.',
               'Tambahkan catatan bila perlu, lalu ketuk Simpan event.',
             ],
           },
           {
-            p: 'Nama event tampil di bawah tanggalnya. Kamu bisa mengubah atau menghapus event yang kamu buat sendiri; event buatan SPV atau Manager hanya bisa kamu lihat. Kalender perlu sinyal.',
+            p: 'Nama event tampil di kotak tanggalnya. Untuk melihat rincian, ketuk tanggalnya lalu nama event. Ikon pensil mengubah dan ikon tempat sampah menghapus, hanya untuk event yang kamu buat sendiri; event buatan SPV atau Manager hanya bisa kamu lihat. Kalender perlu sinyal.',
           },
         ],
       },

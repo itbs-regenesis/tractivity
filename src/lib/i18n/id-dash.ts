@@ -129,6 +129,9 @@ export const idDash = {
     loadFailed: 'Capaian belum bisa dimuat.',
     noKpi: 'Belum ada KPI yang berlaku pada periode ini.',
     expand: 'Lihat rincian {name}',
+    expandShort: 'Lihat rincian',
+    collapse: 'Tutup rincian {name}',
+    collapseShort: 'Tutup rincian',
     statusLabel: 'Status',
     legend:
       'Merah di bawah {red}%, kuning {red}% sampai di bawah {green}%, hijau {green}% ke atas.',

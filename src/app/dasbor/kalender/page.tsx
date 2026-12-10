@@ -8,5 +8,12 @@ export const metadata: Metadata = { title: e.title };
 
 export default async function DashCalendarPage() {
   await requireUser(['MANAGER', 'SPV']);
-  return <EventCalendar today={businessDateOf(new Date())} hint={e.staffHint} />;
+  // the dashboard has no top bar or bottom bar on a laptop, so the month may be taller there
+  return (
+    <EventCalendar
+      today={businessDateOf(new Date())}
+      hint={e.staffHint}
+      className="lg:min-h-[calc(100dvh-4rem)]"
+    />
+  );
 }

@@ -1,13 +1,11 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useConfirm, useToast } from '@/components/feedback/feedback-provider';
 import { PageHeader } from '@/components/layout/page-header';
-import { Section } from '@/components/layout/section';
 import { ErrorState } from '@/components/states/error-state';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import type { BusinessDate } from '@/domain/dates';
 import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
@@ -15,132 +13,51 @@ import type { EventDto, EventListDto, EventOptionsDto } from '@/lib/api-schemas-
 import { addMonths, MONTH_NAMES, monthGrid, parseDate, toYm } from '@/lib/calendar';
 import { formatBusinessDate } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
-import { id as t } from '@/lib/i18n/id';
 import { idEvents as e } from '@/lib/i18n/id-events';
 import { useAsync } from '@/lib/use-async';
 import { cn } from '@/lib/utils';
+import { DayEventsDialog, EventDetailDialog } from './event-dialogs';
 import { EventFormDialog } from './event-form-dialog';
-import { StorePicker } from './store-picker';
 
-/** Stores shown on a card before the rest are folded away. */
-const STORES_SHOWN = 3;
+/** Event names written in a day square before "+n lagi" stands for the rest. */
+const NAMES_SHOWN = 2;
+
+/** The popup that is open over the calendar, if any. */
+type Popup =
+  | { kind: 'day'; date: string }
+  | { kind: 'detail'; id: string }
+  | { kind: 'form'; event: EventDto | null; date: string };
 
 const onDay = (event: EventDto, ymd: string) => event.startDate <= ymd && ymd <= event.endDate;
 
-const rangeText = (event: EventDto) =>
-  event.startDate === event.endDate
-    ? formatBusinessDate(event.startDate, 'short')
-    : fill(e.range, {
-        from: formatBusinessDate(event.startDate, 'short'),
-        to: formatBusinessDate(event.endDate, 'short'),
-      });
-
-function EventCard({
-  event,
-  onEdit,
-  onRemove,
-}: {
-  event: EventDto;
-  onEdit: () => void;
-  onRemove: () => void;
-}) {
-  const discounted = event.discounts.filter((d) => d.percent > 0);
-  const names = event.outlets.map((o) => o.name);
-  return (
-    <li className="grid gap-2 rounded-2xl bg-muted/40 p-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="grid min-w-0 gap-0.5">
-          <h3 className="text-base font-semibold">{event.name}</h3>
-          <p className="text-xs text-muted-foreground">
-            {rangeText(event)} · {fill(e.by, { name: event.createdByName })}
-          </p>
-        </div>
-        {event.canEdit ? (
-          <div className="flex gap-1">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="min-h-12"
-              onClick={onEdit}
-              aria-label={`${e.edit}: ${event.name}`}
-            >
-              <Pencil className="size-4" aria-hidden="true" />
-              {e.edit}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="min-h-12"
-              onClick={onRemove}
-              aria-label={`${e.remove}: ${event.name}`}
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-              {e.remove}
-            </Button>
-          </div>
-        ) : null}
-      </div>
-      <ul className="flex flex-wrap gap-1.5">
-        {event.promoTypes.map((type) => (
-          <li
-            key={type}
-            className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground"
-          >
-            {type === 'LAINNYA' && event.otherPromo ? event.otherPromo : e.types[type]}
-          </li>
-        ))}
-      </ul>
-      <p className="text-sm">
-        {names.slice(0, STORES_SHOWN).join(', ')}
-        {names.length > STORES_SHOWN ? (
-          <details className="inline">
-            <summary className="inline cursor-pointer text-primary-text">
-              {' '}
-              {fill(e.more, { n: names.length - STORES_SHOWN })}
-            </summary>
-            <span> {names.slice(STORES_SHOWN).join(', ')}</span>
-          </details>
-        ) : null}
-      </p>
-      {event.note ? <p className="text-sm whitespace-pre-line">{event.note}</p> : null}
-      {event.promoTypes.includes('DISKON') ? (
-        <details>
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-primary-text">
-            {discounted.length > 0
-              ? fill(e.discountSummary, { n: discounted.length })
-              : e.discountNone}
-          </summary>
-          <ul className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
-            {discounted.map((d) => (
-              <li key={d.productId} className="flex justify-between gap-3">
-                <span className="min-w-0">{d.productName}</span>
-                <span className="num font-semibold">{d.percent}%</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-    </li>
-  );
-}
+/** A finger cannot pick one name out of a day square; a mouse can. */
+const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
 /**
  * The event and promo calendar (D173), the same for the DA and the staff; what each may see and
- * change is decided on the server. Pick a day, tick stores, add the event; the names stand under
- * their dates and in the list of the month.
+ * change is decided on the server. The page is the month itself: a date opens a popup to add an
+ * event, a name opens the popup of that event.
  */
-export function EventCalendar({ today, hint }: { today: BusinessDate; hint: string }) {
+export function EventCalendar({
+  today,
+  hint,
+  className,
+}: {
+  today: BusinessDate;
+  hint: string;
+  className?: string;
+}) {
   const { confirm } = useConfirm();
   const { toast } = useToast();
   const start = parseDate(today) ?? { year: 2026, month: 1, day: 1 };
   const [view, setView] = useState({ year: start.year, month: start.month });
-  const [selected, setSelected] = useState<string>(today);
-  const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [editing, setEditing] = useState<{ event: EventDto | null } | null>(null);
+  const [popup, setPopup] = useState<Popup | null>(null);
+  // where focus goes back to when the last popup closes: what opened it, or else its day
+  const opener = useRef<{ element: HTMLElement | null; date: string } | null>(null);
+  const grid = useRef<HTMLDivElement>(null);
 
-  const weeks = monthGrid(view.year, view.month);
+  // like a wall calendar: only the weeks this month touches (four to six), so the rows are tall
+  const weeks = monthGrid(view.year, view.month).filter((week) => week.some((c) => c.inMonth));
   const from = weeks[0]?.[0]?.ymd ?? today;
   const to = weeks.at(-1)?.at(-1)?.ymd ?? today;
   const list = useAsync(
@@ -150,20 +67,36 @@ export function EventCalendar({ today, hint }: { today: BusinessDate; hint: stri
   const options = useAsync(() => api<EventOptionsDto>('GET', '/events/options'), []);
 
   const events = list.status === 'ready' ? list.data.items : [];
-  const monthStart = `${toYm(view.year, view.month)}-01`;
-  const monthEnd =
-    weeks
-      .flat()
-      .filter((c) => c.inMonth)
-      .at(-1)?.ymd ?? monthStart;
-  const inMonth = events.filter((ev) => ev.startDate <= monthEnd && ev.endDate >= monthStart);
-  const ofDay = events.filter((ev) => onDay(ev, selected));
   const monthTitle = `${MONTH_NAMES[view.month - 1]} ${view.year}`;
+  const eventsOn = (ymd: string) => events.filter((ev) => onDay(ev, ymd));
 
-  const move = (delta: number) => {
-    const next = addMonths(view, delta);
-    setView(next);
-    setSelected(`${toYm(next.year, next.month)}-01`);
+  useEffect(() => {
+    if (popup || !opener.current) return;
+    const { element, date } = opener.current;
+    opener.current = null;
+    // after the dialog has let go of focus; a name that was removed leaves its day to return to
+    window.setTimeout(() => {
+      const target = element?.isConnected
+        ? element
+        : grid.current?.querySelector<HTMLElement>(`[data-day="${date}"]`);
+      target?.focus();
+    });
+  }, [popup]);
+
+  const open = (next: Popup, date: string) => {
+    opener.current = { element: document.activeElement as HTMLElement | null, date };
+    setPopup(next);
+  };
+
+  const openDay = (ymd: string) => {
+    if (eventsOn(ymd).length > 0 && isTouch()) open({ kind: 'day', date: ymd }, ymd);
+    else open({ kind: 'form', event: null, date: ymd }, ymd);
+  };
+
+  const addFromToolbar = () => {
+    const inView = today.startsWith(toYm(view.year, view.month));
+    const date = inView ? today : `${toYm(view.year, view.month)}-01`;
+    open({ kind: 'form', event: null, date }, date);
   };
 
   async function remove(event: EventDto) {
@@ -177,196 +110,177 @@ export function EventCalendar({ today, hint }: { today: BusinessDate; hint: stri
     try {
       await api('DELETE', `/events/${event.id}`);
       toast({ tone: 'success', title: e.removed });
+      setPopup(null);
       list.reload();
     } catch (err) {
       toast({ tone: 'error', title: describeError(err) });
     }
   }
 
+  const detail = popup?.kind === 'detail' ? events.find((ev) => ev.id === popup.id) : undefined;
+
   return (
-    <div className="grid gap-5">
+    <div className={cn('flex min-h-[calc(100dvh-11.5rem)] flex-col gap-4', className)}>
       <PageHeader title={e.title} description={hint} />
 
       <section
         aria-label={fill(e.calendarLabel, { month: monthTitle })}
-        className="grid gap-2 rounded-[var(--radius-card)] bg-card p-2 clay-flat sm:p-4"
+        className="flex flex-1 flex-col gap-2 rounded-[var(--radius-card)] bg-card p-2 clay-flat sm:p-3"
       >
-        {/* wraps on a 320px phone: "Hari ini" then takes its own line */}
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
-            size="icon"
-            className="size-12"
-            aria-label={e.prevMonth}
-            onClick={() => move(-1)}
+            className="min-h-12"
+            onClick={() => setView({ year: start.year, month: start.month })}
           >
-            <ChevronLeft className="size-5" aria-hidden="true" />
+            {e.today}
           </Button>
+          <div className="flex gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-12"
+              aria-label={e.prevMonth}
+              onClick={() => setView(addMonths(view, -1))}
+            >
+              <ChevronLeft className="size-5" aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-12"
+              aria-label={e.nextMonth}
+              onClick={() => setView(addMonths(view, 1))}
+            >
+              <ChevronRight className="size-5" aria-hidden="true" />
+            </Button>
+          </div>
           <h2
-            className="min-w-0 flex-1 text-center text-base font-semibold sm:text-lg"
+            className="min-w-0 flex-1 text-lg font-semibold max-[359px]:order-first max-[359px]:basis-full sm:text-xl"
             aria-live="polite"
           >
             {monthTitle}
           </h2>
           <Button
             type="button"
-            variant="outline"
-            size="icon"
-            className="size-12"
-            aria-label={e.nextMonth}
-            onClick={() => move(1)}
+            className="min-h-12 max-sm:w-full"
+            disabled={options.status !== 'ready'}
+            onClick={addFromToolbar}
           >
-            <ChevronRight className="size-5" aria-hidden="true" />
+            <Plus className="size-4" aria-hidden="true" />
+            {e.form.addTitle}
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            className="min-h-12 max-[359px]:w-full"
-            onClick={() => {
-              setView({ year: start.year, month: start.month });
-              setSelected(today);
+        </div>
+
+        {list.status === 'error' || options.status === 'error' ? (
+          <ErrorState
+            title={e.loadFailed}
+            onRetry={() => {
+              list.reload();
+              options.reload();
             }}
-          >
-            {e.today}
-          </Button>
-        </div>
-        <div className="grid grid-cols-7 text-center text-xs font-semibold text-muted-foreground">
-          {e.weekdays.map((day) => (
-            <span key={day} aria-hidden="true">
-              {day}
-            </span>
-          ))}
-        </div>
-        {list.status === 'error' ? (
-          <ErrorState title={e.loadFailed} onRetry={list.reload} />
+          />
         ) : (
-          <div className="grid grid-cols-7 gap-px">
-            {weeks.flat().map((cell) => {
-              const found = events.filter((ev) => onDay(ev, cell.ymd));
-              return (
-                <button
-                  key={cell.ymd}
-                  type="button"
-                  aria-pressed={cell.ymd === selected}
-                  aria-label={fill(e.dayLabel, {
-                    date: formatBusinessDate(cell.ymd),
-                    n: found.length,
-                  })}
-                  onClick={() => setSelected(cell.ymd)}
-                  className={cn(
-                    'flex min-h-16 min-w-0 flex-col items-stretch gap-0.5 rounded-lg border p-0.5 text-left sm:min-h-24 sm:p-1',
-                    cell.ymd === selected
-                      ? 'border-primary bg-primary/10'
-                      : 'border-transparent hover:bg-accent',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'num self-center text-sm font-semibold sm:self-start',
-                      // a muted colour, not transparency: the neighbouring days stay readable
-                      !cell.inMonth && 'font-normal text-muted-foreground',
-                      cell.ymd === today &&
-                        'rounded-full bg-primary px-1.5 text-primary-foreground',
-                    )}
+          <div className="flex flex-1 flex-col">
+            <div className="grid grid-cols-7 text-center text-xs font-semibold text-muted-foreground">
+              {e.weekdays.map((day) => (
+                <span key={day} aria-hidden="true" className="py-1">
+                  {day}
+                </span>
+              ))}
+            </div>
+            <div
+              ref={grid}
+              aria-busy={list.status === 'loading'}
+              // the weeks share whatever height the screen has left, and grow with their names
+              className="grid flex-1 auto-rows-[minmax(5.5rem,auto)] grid-cols-7 border-t border-l border-border"
+            >
+              {weeks.flat().map((cell) => {
+                const found = eventsOn(cell.ymd);
+                return (
+                  <div
+                    key={cell.ymd}
+                    className="relative flex min-w-0 flex-col gap-0.5 border-r border-b border-border p-0.5 hover:bg-accent/60 sm:p-1"
                   >
-                    {cell.day}
-                  </span>
-                  {found.slice(0, 2).map((ev) => (
-                    <span
-                      key={ev.id}
-                      className="block truncate rounded bg-secondary px-0.5 text-[0.65rem] leading-4 text-secondary-foreground sm:text-xs"
+                    {/* the button covers its whole square (after:inset-0); names sit above it */}
+                    <button
+                      type="button"
+                      data-day={cell.ymd}
+                      aria-label={fill(e.dayLabel, {
+                        date: formatBusinessDate(cell.ymd),
+                        n: found.length,
+                      })}
+                      onClick={() => openDay(cell.ymd)}
+                      className="flex h-7 w-full items-center justify-center after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring focus-visible:after:ring-inset"
                     >
-                      {ev.name}
-                    </span>
-                  ))}
-                  {found.length > 2 ? (
-                    <span className="text-[0.65rem] text-muted-foreground">
-                      {fill(e.more, { n: found.length - 2 })}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
+                      <span
+                        className={cn(
+                          'num text-sm font-semibold',
+                          // a muted colour, not transparency: the neighbouring days stay readable
+                          !cell.inMonth && 'font-normal text-muted-foreground',
+                          cell.ymd === today &&
+                            'rounded-full bg-primary px-2 py-0.5 text-primary-foreground',
+                        )}
+                      >
+                        {cell.day}
+                      </span>
+                    </button>
+                    {found.slice(0, NAMES_SHOWN).map((ev) => (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={() => open({ kind: 'detail', id: ev.id }, cell.ymd)}
+                        title={ev.name}
+                        className="relative z-10 block min-h-6 w-full min-w-0 truncate rounded bg-primary px-0.5 text-left text-[0.65rem] leading-6 font-semibold text-primary-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:px-1.5 sm:text-xs sm:leading-6 pointer-coarse:pointer-events-none"
+                      >
+                        {ev.name}
+                      </button>
+                    ))}
+                    {found.length > NAMES_SHOWN ? (
+                      <button
+                        type="button"
+                        onClick={() => open({ kind: 'day', date: cell.ymd }, cell.ymd)}
+                        className="relative z-10 min-h-6 w-full rounded text-left text-[0.65rem] font-semibold text-primary-text focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:px-1.5 sm:text-xs pointer-coarse:pointer-events-none"
+                      >
+                        {fill(e.moreEvents, { n: found.length - NAMES_SHOWN })}
+                      </button>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
       </section>
 
-      <Section id="event-day" title={fill(e.dayTitle, { date: formatBusinessDate(selected) })}>
-        {list.status === 'loading' ? (
-          <Skeleton className="h-20 w-full rounded-2xl" aria-label={t.common.loading} />
-        ) : ofDay.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{e.noEventDay}</p>
-        ) : (
-          <ul className="grid gap-3">
-            {ofDay.map((ev) => (
-              <EventCard
-                key={ev.id}
-                event={ev}
-                onEdit={() => setEditing({ event: ev })}
-                onRemove={() => void remove(ev)}
-              />
-            ))}
-          </ul>
-        )}
-      </Section>
-
-      <Section id="event-new" title={e.pickStores}>
-        {options.status === 'ready' ? (
-          <>
-            <StorePicker stores={options.data.outlets} picked={picked} onChange={setPicked} />
-            <Button
-              type="button"
-              className="min-h-12 w-full sm:w-fit"
-              disabled={picked.size === 0}
-              onClick={() => setEditing({ event: null })}
-            >
-              {picked.size === 0 ? e.add : fill(e.addCount, { n: picked.size })}
-            </Button>
-          </>
-        ) : options.status === 'error' ? (
-          <ErrorState title={e.loadFailed} onRetry={options.reload} />
-        ) : (
-          <Skeleton className="h-40 w-full rounded-2xl" aria-label={t.common.loading} />
-        )}
-      </Section>
-
-      <Section id="event-month" title={e.monthList}>
-        {inMonth.length === 0 ? (
-          <div className="grid gap-1 text-sm text-muted-foreground">
-            <p>{e.monthEmpty}</p>
-            <p>{e.monthEmptyHint}</p>
-          </div>
-        ) : (
-          <ul className="divide-y divide-border">
-            {inMonth.map((ev) => (
-              <li key={ev.id}>
-                <button
-                  type="button"
-                  className="flex min-h-12 w-full flex-wrap items-center justify-between gap-x-3 py-2 text-left"
-                  onClick={() => setSelected(ev.startDate < monthStart ? monthStart : ev.startDate)}
-                >
-                  <span className="font-medium">{ev.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {rangeText(ev)} · {fill(e.stores, { n: ev.outlets.length })}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-
-      {editing && options.status === 'ready' ? (
+      {popup?.kind === 'day' ? (
+        <DayEventsDialog
+          date={popup.date}
+          events={eventsOn(popup.date)}
+          onOpen={(ev) => setPopup({ kind: 'detail', id: ev.id })}
+          onAdd={() => setPopup({ kind: 'form', event: null, date: popup.date })}
+          onClose={() => setPopup(null)}
+        />
+      ) : null}
+      {detail ? (
+        <EventDetailDialog
+          event={detail}
+          onEdit={() => setPopup({ kind: 'form', event: detail, date: detail.startDate })}
+          onRemove={() => void remove(detail)}
+          onClose={() => setPopup(null)}
+        />
+      ) : null}
+      {popup?.kind === 'form' && options.status === 'ready' ? (
         <EventFormDialog
-          event={editing.event}
-          day={selected}
-          initialStores={picked}
+          event={popup.event}
+          day={popup.date}
           options={options.data}
-          onClose={() => setEditing(null)}
+          onClose={() => setPopup(null)}
           onSaved={() => {
-            setEditing(null);
-            setPicked(new Set());
+            setPopup(null);
             list.reload();
           }}
         />

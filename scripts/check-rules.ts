@@ -124,6 +124,7 @@ const RULES: Rule[] = [
     exclude: [
       'src/app/api/v1/events/route.ts',
       'src/components/events/event-calendar.tsx',
+      'src/components/events/event-dialogs.tsx',
       'src/components/events/event-form-dialog.tsx',
       'src/domain/events.ts',
       'src/lib/api-schemas-events.ts',
