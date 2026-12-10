@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { auditLog, sales, sessions, users } from '../../src/server/db/schema';
 import { createSale } from '../../src/server/services/sales';
 import { call, configureApi, freshIp, makeUser, PASSWORD, sessionCookie } from './api-helpers';
@@ -13,11 +13,18 @@ import {
   createProducts,
   createRegion,
   open,
+  parkCatalog,
 } from './fixtures';
 import { openConnections } from './helpers';
 
 const { appDb: db } = openConnections();
 beforeAll(configureApi);
+// work days are opened through the API with every active product counted (500 lines at most)
+let restoreCatalog = async () => {};
+beforeAll(async () => {
+  restoreCatalog = await parkCatalog(db);
+});
+afterAll(() => restoreCatalog());
 
 /** What a caller learns from a response, without anything that differs per request. */
 const shape = (r: { status: number; body: { code?: string } | null }) => [r.status, r.body?.code];

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { RequestContext } from '../../src/server/audit/audit';
 import type { Db } from '../../src/server/db/client';
 import { newId } from '../../src/server/db/ids';
@@ -99,6 +99,20 @@ export async function activeProductIds(db: Db): Promise<string[]> {
     .from(products)
     .where(eq(products.isActive, true));
   return rows.map((r) => r.id);
+}
+
+/**
+ * The catalog is shared by every integration file and a count list holds at most 500 lines (every
+ * active product). A file that opens work days through the API parks what earlier files left active,
+ * and gives it back when it is done. Files run one after another, so nobody else sees the gap.
+ */
+export async function parkCatalog(db: Db): Promise<() => Promise<void>> {
+  const ids = await activeProductIds(db);
+  if (ids.length === 0) return async () => {};
+  await db.update(products).set({ isActive: false }).where(inArray(products.id, ids));
+  return async () => {
+    await db.update(products).set({ isActive: true }).where(inArray(products.id, ids));
+  };
 }
 
 /** A complete stock count: every active product, same quantity (or a function of its position). */

@@ -79,8 +79,11 @@ test.describe('customer, Data Traffic and stock visits', () => {
 
     // updating is a new version, not an overwrite
     await page.getByLabel('Orang yang datang ke toko', { exact: true }).fill('34');
-    await page.getByRole('button', { name: 'Simpan data traffic' }).click();
-    await expect(page.getByText('Data traffic tersimpan.').last()).toBeVisible();
+    // the first toast is still on screen, so wait for the server and not for the words
+    await Promise.all([
+      page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/traffic')),
+      page.getByRole('button', { name: 'Simpan data traffic' }).click(),
+    ]);
   });
 
   test('the Manager sees the customer and the Data Traffic, with when it was recorded', async ({

@@ -53,8 +53,23 @@ async function world() {
   const skuA = `HIST A ${tag}`;
   const skuB = `HIST B ${tag}`;
   await db.insert(products).values([
-    { id: newId(), range: 'HIST', name: skuA, guardianName: skuA, channel: 'RETAIL' },
-    { id: newId(), range: 'HIST', name: skuB, guardianName: skuB, channel: 'RETAIL' },
+    // inactive: the import does not care, and the shared count list must stay short
+    {
+      id: newId(),
+      range: 'HIST',
+      name: skuA,
+      guardianName: skuA,
+      channel: 'RETAIL',
+      isActive: false,
+    },
+    {
+      id: newId(),
+      range: 'HIST',
+      name: skuB,
+      guardianName: skuB,
+      channel: 'RETAIL',
+      isActive: false,
+    },
   ]);
   const shift: DaShiftPlan = {
     sourceRow: 2,
@@ -355,6 +370,8 @@ describe('history import', () => {
       auth: 'a'.repeat(16),
     });
     const logBefore = await countOf('notification_log');
+    // alerts that earlier test files left unread would be announced too; this test is about history
+    await migratorSql`update anomaly_flags set status = 'ABAIKAN' where status = 'BARU'`;
 
     await importHistory(db, input, true);
     await settleHistoryAnomalies(db, {
@@ -604,6 +621,8 @@ describe('late entry of unrecorded sales', () => {
     expect(check.problems).toEqual([`${ba.username} adalah akun demo`]);
     await expect(importHistory(db, input, true)).rejects.toThrow(/akun demo/);
     expect(await migratorSql`select 1 from shifts where ba_id = ${ba.id}`).toHaveLength(0);
+    // the demo data tests of the same database refuse to run while any demo account exists
+    await migratorSql`update users set is_dummy = false where id = ${ba.id}`;
   });
 
   it('values the plan at the list price of the business date', async () => {

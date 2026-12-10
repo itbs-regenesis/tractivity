@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { auditLog, baOutlets, baRegions } from '../../src/server/db/schema';
 import { getToday } from '../../src/server/services/shifts';
 import { planWorkplaces, setWorkplaces, workplacesOf } from '../../src/server/services/workplaces';
@@ -13,6 +13,7 @@ import {
   createProducts,
   createRegion,
   open,
+  parkCatalog,
 } from './fixtures';
 import { openConnections } from './helpers';
 
@@ -21,8 +22,11 @@ import { openConnections } from './helpers';
  * of one region. Without an assignment the DA keeps the stores of the main region.
  */
 const { appDb: db } = openConnections();
+let restoreCatalog = async () => {};
+afterAll(() => restoreCatalog());
 beforeAll(async () => {
   await configureApi();
+  restoreCatalog = await parkCatalog(db);
   // a few products once for the whole file: the catalog is shared by every test file, and a count list
   // has at most 500 lines, so products are not added per test
   await createProducts(db, 2);

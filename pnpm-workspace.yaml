@@ -18,3 +18,6 @@ overrides:
   # exceljs asks for uuid 8, which has an advisory (buffer bounds in v3, v5 and v6; exceljs calls
   # none of them). The direct dependency is already 14, so everything uses that one.
   uuid: 14.0.2
+  # exceljs asks for unzipper 0.10, which has a path traversal advisory when extracting to disk (fixed
+  # in 0.12.4). Only the streaming reader of exceljs loads it, and the app never uses that reader.
+  unzipper: 0.12.5
