@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { eq, inArray } from 'drizzle-orm';
+import { onTestFinished, vi } from 'vitest';
+import { businessDateOf } from '../../src/domain/dates';
 import type { RequestContext } from '../../src/server/audit/audit';
 import type { Db } from '../../src/server/db/client';
 import { newId } from '../../src/server/db/ids';
@@ -99,6 +101,19 @@ export async function activeProductIds(db: Db): Promise<string[]> {
     .from(products)
     .where(eq(products.isActive, true));
   return rows.map((r) => r.id);
+}
+
+/**
+ * For a test that steps minutes or hours back from now: just after midnight in Jakarta that lands on
+ * the day before, and the test fails for a reason that has nothing to do with the app. Only Date is
+ * faked (midday of today), so timers and the database work as usual. Undone when the test ends.
+ */
+export function pinToMidday(): void {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(`${businessDateOf(new Date())}T05:00:00Z`));
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
 }
 
 /**

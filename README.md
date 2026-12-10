@@ -9,7 +9,7 @@ produk untuk target DA; event dan promo dicatat untuk analisis saja. Notifikasi 
 diaktifkan sendiri oleh pengguna. Aplikasi dipasang sendiri (self hosted) di server perusahaan dan tidak
 memakai layanan pihak ketiga.
 
-**Versi terkini: 1.2.0** (Revisi 10: kalender event, target nominal Rp, analisis per DA dengan grafik mingguan). Riwayat versi ada di
+**Versi terkini: 1.3.0** (Revisi 10: kalender event, target nominal Rp, analisis per DA; impor penjualan yang belum tercatat). Riwayat versi ada di
 [`CHANGELOG.md`](CHANGELOG.md) dan cara merilis di [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Isi dokumen ini
@@ -79,7 +79,7 @@ Data nyata dan data contoh tidak boleh berada dalam satu basis data. Untuk memua
 | `pnpm security:audit` | Audit kerentanan paket; pemindai lain: `security:gitleaks`, `security:semgrep`, `security:trivy`, `security:zap`, `security:schemathesis` |
 | `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:reset` | Migrasi basis data |
 | `pnpm pilot:init`, `pnpm pilot:update`, `pnpm seed:qa`, `pnpm purge:dummy` | Data pilot, akun uji, data contoh QA, penghapusan data contoh |
-| `pnpm assign:stores`, `pnpm history:import`, `pnpm history:sales` | Toko kerja DA dari sheet cakupan, impor history formulir, impor laporan penjualan bulanan (semuanya memeriksa dulu, menulis hanya dengan `--apply`) |
+| `pnpm assign:stores`, `pnpm history:import`, `pnpm history:sales` | Toko kerja DA dari sheet cakupan, impor history formulir, impor laporan penjualan (juga sesudah peluncuran, `--late-entry`) (semuanya memeriksa dulu, menulis hanya dengan `--apply`) |
 | `pnpm docs:openapi`, `pnpm registry:generate` | Menghasilkan `docs/openapi.json` dan daftar rute |
 
 Daftar lengkap ada di `package.json`. Pertama kali menjalankan tes uji ujung ke ujung:

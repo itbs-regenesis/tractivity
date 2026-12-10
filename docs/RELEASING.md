@@ -20,6 +20,10 @@ memuat versi itu. Riwayat:
 | `v0.1.0` | MVP (tahap 0 sampai 6) |
 | `v0.2.0` sampai `v0.9.0` | Revisi 1 sampai Revisi 8 (0.9.0 adalah versi peluncuran ke SPV) |
 | `v1.0.0` | Revisi 9, rilis produksi pertama (berjalan di server sejak 30 November 2026) |
+| `v1.1.0` | Revisi 10: kalender event, target nominal Rp, analisis per DA |
+| `v1.1.1` | Koreksi tampilan kalender dan Capaian |
+| `v1.2.0` | Grafik mingguan di analisis DA |
+| `v1.3.0` | Impor penjualan yang belum tercatat, dan hasil pemeriksaan akhir |
 
 Tag `v0.x` dibuat belakangan pada commit terakhir tiap revisi; isi `package.json` di commit itu masih `0.1.0`. Mulai `v1.0.0`,
 versi di `package.json` selalu sama dengan tag.

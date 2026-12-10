@@ -14,6 +14,7 @@ import {
   createProducts,
   createRegion,
   open,
+  pinToMidday,
 } from './fixtures';
 import { expectDbError, openConnections } from './helpers';
 
@@ -301,6 +302,7 @@ describe('Data Traffic', () => {
   });
 
   it('an offline save keeps the time it was seen and is marked late', async () => {
+    pinToMidday();
     const w = await world();
     await open(db, w.ba, w.outlet.id);
     const seen = new Date(Date.now() - 3 * 60 * 60 * 1000); // three hours ago, same shift

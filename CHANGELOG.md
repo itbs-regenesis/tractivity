@@ -9,7 +9,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 Belum ada perubahan.
 
-## [1.3.0] Impor penjualan yang belum tercatat, 10 Desember 2026 (D179)
+## [1.3.0] Impor penjualan yang belum tercatat, 11 Desember 2026 (D179)
 
 ### Ditambahkan
 
@@ -21,6 +21,12 @@ Belum ada perubahan.
 ### Diubah
 
 - Pembaca berkas penjualan juga menerima kolom `NAMA DA`.
+
+### Diperbaiki
+
+- Menambah pertanyaan scorecard atau variabel klasifikasi dengan judul yang hanya berisi satu huruf atau angka (misalnya "A?!")
+  tidak lagi gagal dengan galat server.
+- Pustaka `unzipper` diperbarui (advisory keamanan, tidak terjangkau dari aplikasi).
 
 ## [1.2.0] Grafik mingguan di analisis DA, 10 Desember 2026 (D178)
 

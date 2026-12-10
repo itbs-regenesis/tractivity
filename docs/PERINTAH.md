@@ -98,6 +98,7 @@ Akun dan data awal (lihat `docs/DEPLOY.md`):
 | `pnpm seed:pilot` | Seed 1: pilot dan QA, dengan data contoh bertanda |
 | `pnpm seed:production` (`-- --apply`) | Seed 2: naik ke produksi, menghapus semua data contoh. **Rencana dulu tanpa `--apply`** |
 | `pnpm user:reset-2fa` | Mengosongkan verifikasi dua langkah sebuah akun |
+| `pnpm history:sales -- ... --late-entry` | Memasukkan penjualan sesudah peluncuran yang belum tercatat, hanya menambah. Langkah lengkap: `docs/runbooks/DECEMBER_SALES_IMPORT.md` |
 
 ## 6. Lembar QA dan dokumen
 

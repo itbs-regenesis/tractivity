@@ -18,6 +18,8 @@ pengguna, dan pengelola server; dokumen teknis untuk pengembang berbahasa Inggri
 | [`REPORT_REVISI_6.md`](REPORT_REVISI_6.md) | Halaman Wawasan, tren scorecard di Ringkasan, responsivitas semua peran |
 | [`REPORT_REVISI_7.md`](REPORT_REVISI_7.md) | Tema terang di peramban gelap, notifikasi dorong, pemolesan |
 | [`REPORT_REVISI_8.md`](REPORT_REVISI_8.md) | Peluncuran produksi: nama Regenesis, DA, passkey, offline, impor history, hari libur |
+| [`AUDIT_REVISI_10.md`](AUDIT_REVISI_10.md) | Audit versi 1.0.0 sebelum Revisi 10 |
+| [`REPORT_FINAL_1.3.0.md`](REPORT_FINAL_1.3.0.md) | Pemeriksaan akhir 1.3.0 dan apa yang masih terbuka |
 | [`launch/RINGKASAN_REVISI_8.md`](launch/RINGKASAN_REVISI_8.md) | Ringkasan Revisi 8 untuk pemilik |
 | [`launch/PROGRESS_REVISI_9.md`](launch/PROGRESS_REVISI_9.md) | Revisi 9: toko kerja DA, history Oktober, Bantuan baru (Inggris) |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Riwayat perubahan per versi (v0.1.0 sampai v1.0.0) |
@@ -49,6 +51,8 @@ pengguna, dan pengelola server; dokumen teknis untuk pengembang berbahasa Inggri
 |---|---|
 | [`runbooks/LAUNCH_PRODUCTION.md`](runbooks/LAUNCH_PRODUCTION.md) | Langkah peluncuran produksi Revisi 8 (cadangan, pembaruan, impor history) |
 | [`runbooks/REVISION_9_UPDATE.md`](runbooks/REVISION_9_UPDATE.md) | Pembaruan Revisi 9: migrasi 0011, toko kerja, history Oktober |
+| [`runbooks/REVISION_10_UPDATE.md`](runbooks/REVISION_10_UPDATE.md) | Pembaruan server ke 1.3.0: migrasi 0012, KPI nominal |
+| [`runbooks/DECEMBER_SALES_IMPORT.md`](runbooks/DECEMBER_SALES_IMPORT.md) | Memasukkan penjualan 1 sampai 9 Desember yang belum tercatat |
 | [`runbooks/DA_ONBOARDING_DECEMBER.md`](runbooks/DA_ONBOARDING_DECEMBER.md) | Menyiapkan DA untuk mulai bekerja |
 | [`runbooks/PUSH_NOTIFIKASI.md`](runbooks/PUSH_NOTIFIKASI.md) | Notifikasi push: kunci, pemeriksaan, masalah umum |
 | [`launch/SKEMA_HARI_LIBUR.md`](launch/SKEMA_HARI_LIBUR.md) | Cara kerja hari libur |

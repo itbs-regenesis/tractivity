@@ -32,6 +32,7 @@ import {
   createProducts,
   createRegion,
   open,
+  pinToMidday,
 } from './fixtures';
 import { openConnections } from './helpers';
 
@@ -391,6 +392,7 @@ describe('voiding', () => {
   });
 
   it('after the window the same day it needs a reason', async () => {
+    pinToMidday();
     const w = await world();
     await open(db, w.a, w.o1.id);
     const now = new Date();
@@ -410,6 +412,7 @@ describe('voiding', () => {
   });
 
   it('the window is a setting', async () => {
+    pinToMidday();
     const w = await world();
     await open(db, w.a, w.o1.id);
     await updateSettings(db, context(w.manager.id), { cancel_window_minutes: 30 }, 'MANAGER');
