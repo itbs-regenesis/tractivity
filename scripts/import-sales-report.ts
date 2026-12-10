@@ -6,7 +6,8 @@
 //   pnpm history:sales -- --file "<file>.xlsx" --maps data-history/prep/oktober --month 2026-10 \
 //       --report-out data-history/report-oktober.md
 //   pnpm history:sales -- ... --apply --backup-done        (writes; read the report first)
-//   pnpm history:sales -- --file "<file>.xlsx" --maps data-history/prep/desember-awal --sheet DATA //       --month 2026-12 --late-entry
+//   pnpm history:sales -- --file "<file>.xlsx" --maps data-history/prep/desember-awal --sheet DATA \
+//       --month 2026-12 --late-entry
 //
 // Options: --sheet <name> (default RAW), --importer <username> (default superadmin),
 // --go-live <YYYY-MM-DD> (default 2026-11-23; every imported day must be before it).
@@ -225,9 +226,7 @@ if (!url) {
       say(
         `| **Total** | ${totals.units} | ${rupiah(totals.file)} | ${rupiah(totals.app)} | ${rupiah(totals.app - totals.file)} |`,
       );
-      if (totals.unpriced > 0)
-        say(`
-Unit tanpa harga daftar: ${totals.unpriced}.`);
+      if (totals.unpriced > 0) say(`Unit tanpa harga daftar: ${totals.unpriced}.`);
     }
     if (apply && report.applied && first && !lateEntry) {
       const [who] =
@@ -251,7 +250,15 @@ Unit tanpa harga daftar: ${totals.unpriced}.`);
 
 const reportOut = arg('report-out');
 if (reportOut) {
-  mkdirSync(dirname(reportOut), { recursive: true });
-  writeFileSync(reportOut, `${lines.join('\n')}\n`);
-  out(`\nLaporan ditulis ke ${reportOut}`);
+  // the folder is mounted from the server and may belong to another user than the container's; the
+  // import is finished by now, so a report that cannot be saved must not look like a failed run
+  try {
+    mkdirSync(dirname(reportOut), { recursive: true });
+    writeFileSync(reportOut, `${lines.join('\n')}\n`);
+    out(`\nLaporan ditulis ke ${reportOut}`);
+  } catch (error) {
+    out(
+      `\nLaporan TIDAK bisa disimpan ke ${reportOut} (${error instanceof Error ? error.message : error}). Isinya ada di layar di atas; hasil impor tidak terpengaruh.`,
+    );
+  }
 }
