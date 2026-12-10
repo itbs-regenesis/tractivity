@@ -18,6 +18,7 @@ import {
 import {
   type HistoryImportInput,
   importHistory,
+  listPriceValue,
   settleHistoryAnomalies,
 } from '../../src/server/services/history-import';
 import { runNotificationJob, type Sender } from '../../src/server/services/notifications';
@@ -458,5 +459,159 @@ describe('the DA sales report as history (Revision 9, D168)', () => {
     const again = await importHistory(db, { ...report, batchId: `${input.batchId}-again` }, true);
     expect(again.created.shifts).toBe(0);
     expect(again.alreadyThere.shifts).toBe(1);
+  });
+});
+
+// ---- sales of days after the launch that were never recorded in the app (D179) -----------------
+
+/** Every row of the tables a late import must not change, as text, in a stable order. */
+async function rowsOf(table: string): Promise<string[]> {
+  const rows = await migratorSql.unsafe(`select t::text as row from ${table} t order by 1`);
+  return rows.map((r) => r.row as string);
+}
+const KEPT = ['shifts', 'sales', 'sale_items', 'sale_customers', 'stock_counts', 'anomaly_flags'];
+const snapshot = async () => {
+  const all: Record<string, string[]> = {};
+  for (const table of KEPT) all[table] = await rowsOf(table);
+  return all;
+};
+const expectKept = async (before: Record<string, string[]>) => {
+  const after = await snapshot();
+  for (const table of KEPT) {
+    const now = new Set(after[table]);
+    expect(
+      (before[table] ?? []).filter((row) => !now.has(row)),
+      table,
+    ).toEqual([]);
+  }
+};
+
+/** A late entry input: one work day, one sale line, no stock count and nothing else. */
+async function lateWorld() {
+  const { input, ba, outlet, skuA } = await world();
+  const shift = input.da.shifts[0] as DaShiftPlan;
+  const late: HistoryImportInput = {
+    ...input,
+    lateEntry: true,
+    goLive: '2020-01-01',
+    spv: { visits: [], outcomes: [], emptyRows: 0 },
+    da: {
+      ...input.da,
+      offDays: [],
+      shifts: [{ ...shift, opening: [], closing: [], traffic: null, competitorTags: [] }],
+    },
+  };
+  const [row] = await db.select({ id: products.id }).from(products).where(eq(products.name, skuA));
+  return { input: late, ba, outlet, skuA, productId: row?.id as string };
+}
+
+async function openDay(baId: string, outletId: string) {
+  const id = newId();
+  await db.insert(shifts).values({
+    id,
+    baId,
+    outletId,
+    businessDate: DAY,
+    openedAt: new Date(`${DAY}T02:00:00Z`),
+    status: 'OPEN',
+    clientUuid: newId(),
+    isDummy: false,
+    createdAt: new Date(`${DAY}T02:00:00Z`),
+  });
+  return id;
+}
+
+describe('late entry of unrecorded sales', () => {
+  it('adds a new day with the late entry reason and changes nothing that exists', async () => {
+    const { input, ba } = await lateWorld();
+    const before = await snapshot();
+    const done = await importHistory(db, input, true);
+    expect(done.created).toMatchObject({ shifts: 1, sales: 1, saleItems: 1, stockCounts: 0 });
+    expect(done.attached).toEqual([]);
+    await expectKept(before);
+    const audit = one(
+      await migratorSql`
+      select reason from audit_log where action = 'history.import'
+      and request_id = ${`history:${input.batchId}`}`,
+    );
+    expect(audit.reason).toBe('Data penjualan yang belum tercatat di aplikasi');
+    expect(await migratorSql`select 1 from sales where ba_id = ${ba.id}`).toHaveLength(1);
+  });
+
+  it('adds the sale to a day the DA opened without any sale, once, and leaves the day as it was', async () => {
+    const { input, ba, outlet } = await lateWorld();
+    const shiftId = await openDay(ba.id, outlet.id);
+    const before = await snapshot();
+
+    const check = await importHistory(db, input, false);
+    expect(check.attached).toHaveLength(1);
+    await expectKept(before);
+    expect(await migratorSql`select 1 from sales where shift_id = ${shiftId}`).toHaveLength(0);
+
+    const done = await importHistory(db, input, true);
+    expect(done.attached).toMatchObject([{ units: 2, businessDate: DAY }]);
+    expect(done.created).toMatchObject({ shifts: 0, sales: 1 });
+    await expectKept(before);
+    expect(await migratorSql`select 1 from sales where shift_id = ${shiftId}`).toHaveLength(1);
+
+    const again = await importHistory(db, input, true);
+    expect(again.created).toMatchObject({ shifts: 0, sales: 0 });
+    expect(again.alreadyThere.shifts).toBe(1);
+    expect(await migratorSql`select 1 from sales where shift_id = ${shiftId}`).toHaveLength(1);
+  });
+
+  it('leaves a day that already has sales alone and reports both amounts', async () => {
+    const { input, ba, outlet, productId } = await lateWorld();
+    const shiftId = await openDay(ba.id, outlet.id);
+    const saleId = newId();
+    await db.insert(sales).values({
+      id: saleId,
+      clientUuid: newId(),
+      shiftId,
+      baId: ba.id,
+      outletId: outlet.id,
+      businessDate: DAY,
+      serverTime: new Date(`${DAY}T03:00:00Z`),
+      occurredAt: new Date(`${DAY}T03:00:00Z`),
+      createdBy: ba.id,
+      isDummy: false,
+    });
+    await db.insert(saleItems).values({ id: newId(), saleId, productId, qty: 1 });
+    const before = await snapshot();
+    const done = await importHistory(db, input, true);
+    expect(done.untouched).toMatchObject([{ appUnits: 1, fileUnits: 2 }]);
+    expect(done.created).toMatchObject({ shifts: 0, sales: 0 });
+    await expectKept(before);
+    expect(await migratorSql`select 1 from sales where shift_id = ${shiftId}`).toHaveLength(1);
+  });
+
+  it('does not write when the DA worked at another store that day', async () => {
+    const { input, ba } = await lateWorld();
+    const region = await createRegion(db);
+    const elsewhere = await createOutlet(db, region.id, {});
+    await openDay(ba.id, elsewhere.id);
+    const before = await snapshot();
+    const done = await importHistory(db, input, true);
+    expect(done.blocked).toHaveLength(1);
+    expect(done.created).toMatchObject({ shifts: 0, sales: 0 });
+    await expectKept(before);
+  });
+
+  it('refuses to write a sale to a demo account', async () => {
+    const { input, ba } = await lateWorld();
+    await migratorSql`update users set is_dummy = true where id = ${ba.id}`;
+    const check = await importHistory(db, input, false);
+    expect(check.problems).toEqual([`${ba.username} adalah akun demo`]);
+    await expect(importHistory(db, input, true)).rejects.toThrow(/akun demo/);
+    expect(await migratorSql`select 1 from shifts where ba_id = ${ba.id}`).toHaveLength(0);
+  });
+
+  it('values the plan at the list price of the business date', async () => {
+    const { input, skuA } = await lateWorld();
+    await migratorSql`
+      insert into product_prices (product_id, price_idr, valid_from)
+      select id, 120000, '2019-01-01' from products where name = ${skuA}`;
+    const [value] = await listPriceValue(db, input.da.shifts);
+    expect(value).toMatchObject({ valueIdr: 240000, unpriced: 0 });
   });
 });

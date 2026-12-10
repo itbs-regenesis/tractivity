@@ -46,6 +46,22 @@ const line = (da: string, outlet: string, date: string, product: string, qty: nu
   2026,
 ];
 
+describe('the December 2026 report', () => {
+  it('accepts the column NAMA DA and keeps the sales value of the file per DA and date', () => {
+    const plan = planSalesReport(
+      [
+        ['NAMA DA', ...header.slice(1)],
+        line('Sutrisno', 'AEON SENTUL', '2026-12-02', 'URIAGE EAU THERMALE WATER 50ML', 1),
+        line('Sutrisno', 'AEON SENTUL', '2026-12-02', 'URIAGE EAU THERMALE WATER 150ML', 2),
+      ],
+      maps,
+      { month: '2026-12' },
+    );
+    expect(plan.units).toBe(3);
+    expect(plan.fileValueIdr).toEqual({ 'nino|2026-12-02': 360000 });
+  });
+});
+
 describe('the DA sales report (October history)', () => {
   it('makes one closed day per DA and date, one sale with every product of the day, and ignores prices', () => {
     const plan = planSalesReport(

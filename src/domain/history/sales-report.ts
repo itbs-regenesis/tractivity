@@ -1,12 +1,14 @@
 /**
- * The DA sales report workbook ("REPORT PENJUALAN URIAGE by DA", sheet RAW): one line per DA, store,
+ * The DA sales report workbooks ("REPORT PENJUALAN URIAGE by DA", sheet RAW, and the sheet DATA of the
+ * December 2026 file): one line per DA, store,
  * date and product with the quantity sold (Revision 9, D168). It becomes the same plan as the Google
  * Form history, so the same tested importer writes it: one closed work day per DA and date at the
  * store of the line, and one sale holding every product of that day. Pure: no database, no I/O.
  *
  * What the workbook does not have, the plan does not invent: no stock count (opening and closing stay
  * empty, so the stock pages and the stock anomalies ignore these days), no traffic, no shift, no
- * customer. Prices and sales value columns are ignored: the app has no money (CLAUDE.md, section 1).
+ * customer. The price and sales value columns are never written: the value of a sale comes from the
+ * list price in the app (D172). The sales value column is only read so the report can compare both.
  * Only lines of the chosen month are read; lines of other months are counted and reported.
  */
 import {
@@ -37,10 +39,12 @@ export type SalesReportPlan = DaPlan & {
   otherMonths: number;
   /** Units of the chosen month that will be written. */
   units: number;
+  /** Rupiah the file itself states for the lines read, per "username|date". Never written. */
+  fileValueIdr: Record<string, number>;
 };
 
 const HEADERS = {
-  ba: /^name salesman$/,
+  ba: /^(name salesman|nama da)$/,
   outlet: /^outlet$/,
   date: /^date$/,
   product: /^name product$/,
@@ -52,6 +56,11 @@ function dateOf(cell: HistoryCell): string | null {
   if (cell instanceof Date) return cell.toISOString().slice(0, 10);
   const text = readText(cell);
   return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : null;
+}
+
+function fileValueOf(cell: HistoryCell | undefined): number {
+  const value = readNumber(cell ?? null);
+  return value.kind === 'number' ? value.value : 0;
 }
 
 export function planSalesReport(
@@ -66,12 +75,13 @@ export function planSalesReport(
       header.findIndex((h) => pattern.test(h)),
     ]),
   ) as Record<keyof typeof HEADERS, number>;
+  const valueAt = header.indexOf('sales');
   const missing = Object.entries(col)
     .filter(([, at]) => at < 0)
     .map(([key]) => key);
   if (missing.length > 0) {
     throw new Error(
-      `sales report: the first row must name the columns NAME SALESMAN, OUTLET, DATE, NAME PRODUCT, QTY (missing: ${missing.join(', ')})`,
+      `sales report: the first row must name the columns NAME SALESMAN, OUTLET, DATE, NAME PRODUCT, QTY, NAME SALESMAN also as NAMA DA (missing: ${missing.join(', ')})`,
     );
   }
 
@@ -86,6 +96,7 @@ export function planSalesReport(
     outlet: string;
     sku: string;
     qty: number;
+    fileValue: number;
   };
   const lines: Line[] = [];
 
@@ -154,6 +165,7 @@ export function planSalesReport(
       outlet: outlet.target,
       sku: product.target,
       qty: qty.value,
+      fileValue: fileValueOf(row[valueAt]),
     });
   };
   grid.slice(1).forEach((row, index) => {
@@ -173,6 +185,7 @@ export function planSalesReport(
   const closes = options.closesAt ?? '22:00';
   const sells = options.saleAt ?? '15:00';
   const storeDay = new Map<string, string>();
+  const fileValueIdr: Record<string, number> = {};
   for (const [key, list] of [...days.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const first = list[0] as Line;
     const stores = [...new Set(list.map((l) => l.outlet))];
@@ -200,6 +213,7 @@ export function planSalesReport(
       continue;
     }
     storeDay.set(`${first.outlet}|${first.date}`, first.ba);
+    fileValueIdr[key] = list.reduce((n, l) => n + l.fileValue, 0);
     const sold = new Map<string, number>();
     for (const line of list) sold.set(line.sku, (sold.get(line.sku) ?? 0) + line.qty);
     const closedAt = instantAt(first.date, closes);
@@ -226,7 +240,6 @@ export function planSalesReport(
       flags: [],
     });
     record('DIIMPOR', null);
-    void key;
   }
 
   outcomes.sort((a, b) => a.sourceRow - b.sourceRow);
@@ -242,5 +255,6 @@ export function planSalesReport(
     })),
     otherMonths,
     units: shifts.reduce((n, s) => n + s.sold.reduce((m, l) => m + l.qty, 0), 0),
+    fileValueIdr,
   };
 }

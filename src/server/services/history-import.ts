@@ -1,6 +1,8 @@
 /**
- * Writes the planned history (src/domain/history) into the database. It runs once, at the launch
- * of 2026-11-23, and only INSERTS: nothing that exists is changed or removed.
+ * Writes the planned history (src/domain/history) into the database. It was made for the launch of
+ * 2026-11-23 and only INSERTS: no record that exists is changed or removed. With `lateEntry` it also
+ * takes sales of days AFTER the launch that were never recorded in the app (D179): the database is
+ * then live, so a day that already has sales is left alone.
  *
  * Why it does not call the screens' services: those stamp "now" on every record and demand
  * photos, and a history row must keep the time it really happened. Everything else follows the
@@ -12,7 +14,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { v5 } from 'uuid';
 import { addDays, parseBusinessDate } from '@/domain/dates';
 import { isLowStock } from '@/domain/field';
-import type { DaPlan } from '@/domain/history/da';
+import type { DaPlan, DaShiftPlan } from '@/domain/history/da';
 import { HISTORY_TIER_VARIABLE, type SpvPlan } from '@/domain/history/spv';
 import { scoreScorecard, validateScorecard } from '@/domain/scorecard';
 import { type RequestContext, writeAudit } from '../audit/audit';
@@ -22,6 +24,7 @@ import {
   anomalyFlags,
   nonWorkingDays,
   outlets,
+  productPrices,
   products,
   saleCustomers,
   saleItems,
@@ -56,7 +59,11 @@ export type HistoryImportInput = {
   files: { da: string; spv: string };
   batchId: string;
   now: Date;
+  /** Sales of days after the launch that were never recorded in the app (D179). */
+  lateEntry?: boolean;
 };
+
+export type DayRef = { sourceRow: number; businessDate: string; ba: string; outlet: string };
 
 export type Counts = {
   shifts: number;
@@ -91,6 +98,12 @@ export type HistoryImportReport = {
   alreadyThere: { shifts: number; scorecards: number; stockVisits: number; nonWorkingDays: number };
   /** Work days skipped because a different shift of that DA or outlet holds the day. */
   blocked: { sourceRow: number; reason: string }[];
+  /** Late entry: days the DA had already opened without any sale; the sale is added to that day. */
+  attached: (DayRef & { units: number })[];
+  /** Late entry: days that already have sales in the app. Nothing is added to them. */
+  untouched: (DayRef & { appUnits: number; fileUnits: number })[];
+  /** Late entry: a mapping that points at an account or store it must not. Blocks --apply. */
+  problems: string[];
   scorecardIssues: { sourceRow: number; issues: string[] }[];
   anomalies: { checked: number; flagged: number; ignored: number } | null;
 };
@@ -184,6 +197,93 @@ async function ensureTierVariable(tx: Tx, now: Date): Promise<string> {
   return id;
 }
 
+/** One sale with every product of the day, and a customer record that says it was not asked. */
+async function insertSale(
+  tx: Tx,
+  plan: DaShiftPlan,
+  to: {
+    key: string;
+    shiftId: string;
+    baId: string;
+    outletId: string;
+    importerId: string;
+    lookups: Lookups;
+  },
+): Promise<string> {
+  const saleId = newId();
+  await tx.insert(sales).values({
+    id: saleId,
+    clientUuid: uid(`${to.key}:sale`),
+    shiftId: to.shiftId,
+    baId: to.baId,
+    outletId: to.outletId,
+    businessDate: plan.businessDate,
+    serverTime: plan.saleAt,
+    clientTime: null,
+    occurredAt: plan.saleAt,
+    createdBy: to.importerId,
+    isDummy: false,
+  });
+  await tx.insert(saleItems).values(
+    plan.sold.map((l) => ({
+      id: newId(),
+      saleId,
+      productId: idOf(to.lookups.products, l.sku),
+      qty: l.qty,
+    })),
+  );
+  await tx
+    .insert(saleCustomers)
+    .values({ saleId, declined: true, name: null, phone: null, recordedAt: plan.saleAt });
+  return saleId;
+}
+
+/** Real sales must never land on a demo account, a demo store or an account that is not a DA. */
+async function lateEntryProblems(db: Db, lookups: Lookups, da: DaPlan): Promise<string[]> {
+  const [u, o] = await Promise.all([
+    db.select({ id: users.id, role: users.role, isDummy: users.isDummy }).from(users),
+    db.select({ id: outlets.id, isDummy: outlets.isDummy }).from(outlets),
+  ]);
+  const problems = new Set<string>();
+  for (const s of da.shifts) {
+    const user = u.find((row) => row.id === lookups.users.get(lower(s.baUsername)));
+    if (user && user.role !== 'BA') problems.add(`${s.baUsername} bukan akun DA`);
+    if (user?.isDummy) problems.add(`${s.baUsername} adalah akun demo`);
+    const outlet = o.find((row) => row.id === lookups.outlets.get(lower(s.outletName)));
+    if (outlet?.isDummy) problems.add(`${s.outletName} adalah toko demo`);
+  }
+  return [...problems];
+}
+
+/**
+ * The list price value of each planned day on its own business date (D172), for the report that is
+ * compared with the sales value written in the file. Reads only.
+ */
+export async function listPriceValue(
+  db: Db,
+  plans: DaShiftPlan[],
+): Promise<{ ba: string; businessDate: string; valueIdr: number; unpriced: number }[]> {
+  const rows = await db
+    .select({ id: products.id, name: products.name, guardianName: products.guardianName })
+    .from(products);
+  const ids = new Map(rows.map((r) => [lower(r.guardianName), r.id]));
+  for (const r of rows) ids.set(lower(r.name), r.id);
+  const prices = await db.select().from(productPrices);
+  return plans.map((plan) => {
+    let valueIdr = 0;
+    let unpriced = 0;
+    for (const line of plan.sold) {
+      const id = ids.get(lower(line.sku));
+      const price = prices
+        .filter((p) => p.productId === id && p.validFrom <= plan.businessDate)
+        .sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0];
+      if (price) valueIdr += price.priceIdr * line.qty;
+      else unpriced += line.qty;
+    }
+    return { ba: plan.baUsername, businessDate: plan.businessDate, valueIdr, unpriced };
+  });
+}
+
 /**
  * Dry run or apply. A dry run reads the database (to find missing names and records that are
  * already there) and writes nothing. Apply writes everything in ONE transaction: all or nothing.
@@ -200,6 +300,9 @@ export async function importHistory(
     created: zero(),
     alreadyThere: { shifts: 0, scorecards: 0, stockVisits: 0, nonWorkingDays: 0 },
     blocked: [],
+    attached: [],
+    untouched: [],
+    problems: [],
     scorecardIssues: [],
     anomalies: null,
   };
@@ -207,6 +310,18 @@ export async function importHistory(
     if (apply) throw new Error('history import: names are missing, nothing was written');
     return report;
   }
+  if (input.lateEntry) {
+    report.problems = await lateEntryProblems(db, lookups, input.da);
+    if (report.problems.length > 0) {
+      if (apply) {
+        throw new Error(`history import: ${report.problems.join('; ')}. Nothing was written`);
+      }
+      return report;
+    }
+  }
+  const reason = input.lateEntry
+    ? 'Data penjualan yang belum tercatat di aplikasi'
+    : 'Data history sebelum peluncuran';
 
   const importerId = idOf(lookups.users, input.importerUsername);
   const spvId = idOf(lookups.users, input.spvUsername);
@@ -233,8 +348,26 @@ export async function importHistory(
         report.alreadyThere.shifts++;
         continue;
       }
-      const [taken] = await tx
-        .select({ id: shifts.id })
+      const day = {
+        sourceRow: plan.sourceRow,
+        businessDate: plan.businessDate,
+        ba: plan.baUsername,
+        outlet: plan.outletName,
+      };
+      const fileUnits = plan.sold.reduce((n, l) => n + l.qty, 0);
+      if (input.lateEntry) {
+        // a sale added to an existing day on an earlier run of this import
+        const [added] = await tx
+          .select({ id: sales.id })
+          .from(sales)
+          .where(eq(sales.clientUuid, uid(`${key}:sale`)));
+        if (added) {
+          report.alreadyThere.shifts++;
+          continue;
+        }
+      }
+      const taken = await tx
+        .select({ id: shifts.id, baId: shifts.baId, outletId: shifts.outletId })
         .from(shifts)
         .where(
           and(
@@ -242,10 +375,53 @@ export async function importHistory(
             sql`(${shifts.baId} = ${baId} or ${shifts.outletId} = ${outletId})`,
           ),
         );
-      if (taken) {
+      const own = taken.find((s) => s.baId === baId && s.outletId === outletId);
+      if (input.lateEntry && own && taken.length === 1 && fileUnits > 0) {
+        // voided sales count too: a voided day was looked at by a person, do not fill it again
+        const recorded = await tx
+          .select({ id: sales.id, voidedAt: sales.voidedAt, qty: saleItems.qty })
+          .from(sales)
+          .innerJoin(saleItems, eq(saleItems.saleId, sales.id))
+          .where(eq(sales.shiftId, own.id));
+        if (recorded.length > 0) {
+          const appUnits = recorded.reduce((n, r) => n + (r.voidedAt ? 0 : r.qty), 0);
+          report.untouched.push({ ...day, appUnits, fileUnits });
+          continue;
+        }
+        report.attached.push({ ...day, units: fileUnits });
+        report.created.sales++;
+        report.created.saleItems += plan.sold.length;
+        if (!write) continue;
+        const saleId = await insertSale(tx, plan, {
+          key,
+          shiftId: own.id,
+          baId,
+          outletId,
+          importerId,
+          lookups,
+        });
+        await writeAudit(tx, context, {
+          action: 'history.import',
+          entityType: 'sale',
+          entityId: saleId,
+          after: {
+            batchId: input.batchId,
+            source: 'sales-report',
+            file: input.files.da,
+            row: plan.sourceRow,
+            units: fileUnits,
+            shiftId: own.id,
+          },
+          reason,
+        });
+        continue;
+      }
+      if (taken.length > 0) {
         report.blocked.push({
           sourceRow: plan.sourceRow,
-          reason: 'Hari itu sudah dipegang shift lain untuk DA atau toko yang sama',
+          reason: input.lateEntry
+            ? `${plan.businessDate}, ${plan.baUsername}, ${plan.outletName}: hari itu DA atau toko ini sudah punya hari kerja lain`
+            : 'Hari itu sudah dipegang shift lain untuk DA atau toko yang sama',
         });
         continue;
       }
@@ -290,31 +466,7 @@ export async function importHistory(
         );
       }
       if (units > 0) {
-        const saleId = newId();
-        await tx.insert(sales).values({
-          id: saleId,
-          clientUuid: uid(`${key}:sale`),
-          shiftId,
-          baId,
-          outletId,
-          businessDate: plan.businessDate,
-          serverTime: plan.saleAt,
-          clientTime: null,
-          occurredAt: plan.saleAt,
-          createdBy: importerId,
-          isDummy: false,
-        });
-        await tx.insert(saleItems).values(
-          plan.sold.map((l) => ({
-            id: newId(),
-            saleId,
-            productId: idOf(lookups.products, l.sku),
-            qty: l.qty,
-          })),
-        );
-        await tx
-          .insert(saleCustomers)
-          .values({ saleId, declined: true, name: null, phone: null, recordedAt: plan.saleAt });
+        await insertSale(tx, plan, { key, shiftId, baId, outletId, importerId, lookups });
       }
       if (plan.traffic) {
         await tx.insert(trafficReports).values({
@@ -354,7 +506,7 @@ export async function importHistory(
           trafficReport: plan.traffic !== null,
           flags: plan.flags,
         },
-        reason: 'Data history sebelum peluncuran',
+        reason,
       });
     }
 
@@ -387,7 +539,7 @@ export async function importHistory(
         entityType: 'non_working_day',
         entityId: id,
         after: { batchId: input.batchId, file: input.files.da, row: off.sourceRow },
-        reason: 'Data history sebelum peluncuran',
+        reason,
       });
     }
 
@@ -451,7 +603,7 @@ export async function importHistory(
               photosAsLinks: true,
               flags: plan.flags,
             },
-            reason: 'Data history sebelum peluncuran',
+            reason,
           });
         }
       }
@@ -504,7 +656,7 @@ export async function importHistory(
                 row: plan.sourceRow,
                 items: plan.stock.length,
               },
-              reason: 'Data history sebelum peluncuran',
+              reason,
             });
           }
         }
@@ -555,8 +707,10 @@ export async function importHistory(
           created: report.created,
           alreadyThere: report.alreadyThere,
           blocked: report.blocked.length,
+          attached: report.attached.length,
+          untouched: report.untouched.length,
         },
-        reason: 'Data history sebelum peluncuran',
+        reason,
       });
     }
   };

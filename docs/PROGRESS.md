@@ -191,3 +191,8 @@ dorong atas izin pengguna (kartu Akun, ajakan, tugas tiap menit, enam jenis, tig
 pemolesan (lint, `uuid`, saklar 48 px, lembar QA 120 kasus) dan `docs/PERINTAH.md`. Keputusan D146 sampai D148.
 **Pengujian**: 497 unit, 1.292 integrasi, 347 e2e lulus. Belum dijalankan: notifikasi tampil di HP sungguhan, Samsung Internet,
 pemindai keamanan ulang, uji beban, CI, server Ubuntu. Rincian: `docs/REPORT_REVISI_7.md`.
+
+**1.3.0 (10 December, D179)**: sales of days after the launch that were never recorded can be imported from a file on the live server,
+adding rows only (`pnpm history:sales --late-entry`, runbook `docs/runbooks/DECEMBER_SALES_IMPORT.md`). Rehearsed on a throwaway
+database with stand in server data and the real December file: every existing row identical afterwards, a second run added nothing.
+Not run against the production server; the owner runs it. Report: `docs/REPORT_FINAL_1.3.0.md`.

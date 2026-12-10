@@ -1276,3 +1276,13 @@ returning focus to the button that opened it. Reason: cards in columns jumped to
 The rankings existed; the weekly columns are new, drawn with plain boxes because the DA app carries no chart library. Weeks are Monday to
 Sunday, clipped to the period, a week without a sale stays visible, and a "3 bulan terakhir" preset gives them something to show. The day by
 day list folds away above 14 days. How to change: `weeksOf` in `src/domain/da-analytics.ts`, `src/components/analytics/weekly-chart.tsx`.
+
+**D179. Sales of days after the launch can be entered from a file, adding rows only (1.3.0).** The owner has sales of 1 to 9 December
+that were never recorded in the app. `pnpm history:sales --late-entry` takes them with the tested history importer, on a live
+database: every date must be on or after the launch and before today. It never updates or deletes. A DA and date without a work day gets
+a closed day with one sale; a day the DA opened without any sale gets the sale; a day that already has any sale, voided ones too, is
+left alone and reported with both amounts; a day where the DA or the store holds another work day is reported and skipped. No alert is
+changed (the pre launch import closes alerts, which on a live server would touch real ones). A sale is never written to a demo account,
+a demo store or an account that is not a DA, and demo accounts elsewhere do not block the run, so a live server is never told to purge
+anything. The value shown is the list price of the day; the report compares it with the file and the difference is not written. How to
+change: `src/server/services/history-import.ts`, `scripts/import-sales-report.ts`.

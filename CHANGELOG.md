@@ -9,6 +9,19 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 Belum ada perubahan.
 
+## [1.3.0] Impor penjualan yang belum tercatat, 10 Desember 2026 (D179)
+
+### Ditambahkan
+
+- **Impor penjualan sesudah peluncuran** dari berkas Excel (`pnpm history:sales --late-entry`), untuk hari yang belum tercatat di
+  aplikasi. Hanya menambah: hari yang sudah punya penjualan dibiarkan dan dilaporkan; ada mode pemeriksaan tanpa menulis.
+- Laporan impor membandingkan nilai di berkas dengan nilai harga daftar di aplikasi.
+- Panduan server `docs/runbooks/DECEMBER_SALES_IMPORT.md`.
+
+### Diubah
+
+- Pembaca berkas penjualan juga menerima kolom `NAMA DA`.
+
 ## [1.2.0] Grafik mingguan di analisis DA, 10 Desember 2026 (D178)
 
 ### Ditambahkan

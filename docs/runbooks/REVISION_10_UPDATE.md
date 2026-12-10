@@ -1,6 +1,7 @@
-# Revision 10 update (1.2.0): event calendar, rupiah targets, DA analysis
+# Revision 10 update (1.3.0): event calendar, rupiah targets, DA analysis
 
-For the owner, on the production server. Stop at the first step whose result differs from "Expected". Commands use:
+For the owner, on the production server. Stop at the first step whose result differs from "Expected". Version 1.3.0 contains everything of 1.1.0 to 1.3.0; after this
+update, the sales of 1 to 9 December are added with `DECEMBER_SALES_IMPORT.md`. Commands use:
 
 ```bash
 alias dc='docker compose --env-file .env -f docker/compose.yml'
@@ -24,14 +25,14 @@ Expected: "Restore test passed." Copy the dump off the server.
 On Windows, in the project folder (only files in Git travel, no secrets or real data):
 
 ```powershell
-git archive --format=tar.gz -o ..\tractivity-v1.2.0.tgz v1.2.0
-scp ..\tractivity-v1.2.0.tgz NAMAUSER@IP-SERVER:~/
+git archive --format=tar.gz -o ..\tractivity-v1.3.0.tgz v1.3.0
+scp ..\tractivity-v1.3.0.tgz NAMAUSER@IP-SERVER:~/
 ```
 
 ## 3. Update
 
 ```bash
-tar -xzf ~/tractivity-v1.2.0.tgz -C ~/tractivity
+tar -xzf ~/tractivity-v1.3.0.tgz -C ~/tractivity
 cd ~/tractivity && bash docker/ops/update.sh
 ```
 

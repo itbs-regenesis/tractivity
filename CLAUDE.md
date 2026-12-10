@@ -243,5 +243,6 @@ business date (`product_prices`, written by a trigger on `products`; `priceOnSal
 anywhere" and "no promotions" of section 1 for these purposes only.
 Lessons: every test file shares one catalog, so tests add products inactive (a count list has at most 500 lines); a test that uses an old scratch
 schema must migrate to latest before running current services. Version 1.1.1 (D177) is the owner's layout correction: the calendar is
-the whole page with popups, and Capaian is a one column disclosure list.
+the whole page with popups, and Capaian is a one column disclosure list. Version 1.3.0 (D179) adds `history:sales --late-entry`
+for sales after the launch that were never recorded: it only inserts (runbook `docs/runbooks/DECEMBER_SALES_IMPORT.md`).
 
