@@ -1046,7 +1046,7 @@ export const helpStaff: HelpSection[] = [
               },
               {
                 term: 'Nominal transaksi (Rp)',
-                text: 'Jumlah pcs dikali harga daftar produk pada tanggal penjualan. Contoh: target bulanan Rp 20.000.000 per DA. Harga diubah di Data master dan berlaku mulai hari itu.',
+                text: 'Jumlah pcs dikali harga daftar produk pada tanggal penjualan. Contoh: target bulanan Rp 20.000.000 per DA. Harga diubah di Data master dan berlaku mulai hari itu. Penjualan yang diimpor dari berkas bisa menyimpan harga dari berkas itu, dan harga daftar tidak ikut berubah.',
               },
             ],
           },

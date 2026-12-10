@@ -9,7 +9,7 @@ produk untuk target DA; event dan promo dicatat untuk analisis saja. Notifikasi 
 diaktifkan sendiri oleh pengguna. Aplikasi dipasang sendiri (self hosted) di server perusahaan dan tidak
 memakai layanan pihak ketiga.
 
-**Versi terkini: 1.3.0** (Revisi 10: kalender event, target nominal Rp, analisis per DA; impor penjualan yang belum tercatat). Riwayat versi ada di
+**Versi terkini: 1.4.0** (Revisi 10: kalender event, target nominal Rp, analisis per DA; impor penjualan yang belum tercatat, dengan harga dari berkas). Riwayat versi ada di
 [`CHANGELOG.md`](CHANGELOG.md) dan cara merilis di [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Isi dokumen ini

@@ -150,6 +150,11 @@ export const saleItems = pgTable(
       .notNull()
       .references(() => products.id),
     qty: integer().notNull(),
+    /**
+     * Price per unit of this line, only for sales imported from a file that states its own price
+     * (D180). Null for every other sale: the list price of the business date counts (D172).
+     */
+    unitPriceIdr: integer(),
     /** Not used yet: prepared for per unit serial numbers (spec section 13). */
     serial: text(),
   },
@@ -157,6 +162,7 @@ export const saleItems = pgTable(
     index('sale_items_sale_idx').on(t.saleId),
     index('sale_items_product_idx').on(t.productId),
     check('sale_items_qty_chk', sql`${t.qty} between 1 and 1000`),
+    check('sale_items_unit_price_chk', sql`${t.unitPriceIdr} >= 0`),
   ],
 );
 

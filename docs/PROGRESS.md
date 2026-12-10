@@ -196,3 +196,6 @@ pemindai keamanan ulang, uji beban, CI, server Ubuntu. Rincian: `docs/REPORT_REV
 adding rows only (`pnpm history:sales --late-entry`, runbook `docs/runbooks/DECEMBER_SALES_IMPORT.md`). Rehearsed on a throwaway
 database with stand in server data and the real December file: every existing row identical afterwards, a second run added nothing.
 Not run against the production server; the owner runs it. Report: `docs/REPORT_FINAL_1.3.0.md`.
+
+**1.4.0 (11 December, D180)**: an imported sale line can keep the price per unit of its file (`--file-prices`, migration 0013); the
+list price is unchanged. Rehearsed with the December file on a throwaway database: Rp35.364.000, equal to the file.

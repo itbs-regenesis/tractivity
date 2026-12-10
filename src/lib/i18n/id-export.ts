@@ -39,7 +39,7 @@ export const idExport = {
   },
   /** Columns of the Revision 10 downloads: rupiah values, KPI results and the event calendar. */
   v: {
-    price: 'Harga daftar (Rp)',
+    price: 'Harga satuan (Rp)',
     value: 'Nominal (Rp)',
     status: 'Status',
     active: 'Aktif',
@@ -240,7 +240,7 @@ export const idExport = {
       'ranking-produk': { title: 'Produk terlaris', body: '50 produk dengan unit terbanyak.' },
       'nominal-penjualan': {
         title: 'Nominal penjualan (Rp)',
-        body: 'Setiap produk terjual dengan harga daftar saat itu dan nilainya. Tanpa data pelanggan.',
+        body: 'Setiap produk terjual dengan harga satuannya (harga daftar saat itu, atau harga di berkas impor) dan nilainya. Tanpa data pelanggan.',
       },
       'capaian-da': {
         title: 'Capaian DA (KPI bulanan)',

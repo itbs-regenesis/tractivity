@@ -9,10 +9,13 @@
 //   pnpm history:sales -- --file "<file>.xlsx" --maps data-history/prep/desember-awal --sheet DATA \
 //       --month 2026-12 --late-entry
 //
+// --file-prices stores the price per unit of each line (SALES divided by QTY), so these sales are
+// valued as the file says even where the list price differs (D180). The list price does not change.
+//
 // Options: --sheet <name> (default RAW), --importer <username> (default superadmin),
 // --go-live <YYYY-MM-DD> (default 2026-11-23; every imported day must be before it).
 // Each DA and date becomes one closed work day (10:00 to 22:00 Jakarta time) with one sale holding
-// the products of that day; no stock count, no traffic, no prices. Running it twice writes nothing
+// the products of that day; no stock count, no traffic, and no prices unless asked. Running it twice writes nothing
 // new: every record has a fixed id. A day that already exists for the DA (from the form history or
 // from the app) is reported and left alone.
 //
@@ -29,7 +32,7 @@ import type { SpvPlan } from '../src/domain/history/spv';
 import { createDb } from '../src/server/db/client';
 import {
   importHistory,
-  listPriceValue,
+  plannedSaleValue,
   settleHistoryAnomalies,
 } from '../src/server/services/history-import';
 import { readMaps, readSheet } from './lib/history-xlsx';
@@ -52,6 +55,7 @@ if (!file || !mapsDir || !month) fail('give --file, --maps and --month (YYYY-MM)
 if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) fail('--month must look like 2026-10');
 const apply = flag('apply');
 const lateEntry = flag('late-entry');
+const filePrices = flag('file-prices');
 const goLive = arg('go-live') ?? '2026-11-23';
 try {
   parseBusinessDate(goLive);
@@ -64,6 +68,7 @@ if (apply && !flag('backup-done')) {
 
 const plan = planSalesReport(await readSheet(file, arg('sheet') ?? 'RAW'), readMaps(mapsDir), {
   month,
+  filePrices,
 });
 const dates = plan.shifts.map((s) => s.businessDate).sort();
 const first = dates[0];
@@ -201,11 +206,17 @@ if (!url) {
       for (const b of report.blocked) say(`- Baris ${b.sourceRow}: ${b.reason}`);
     }
     if (report.missing.length === 0 && plan.shifts.length > 0) {
-      const values = await listPriceValue(db, plan.shifts);
+      const values = await plannedSaleValue(db, plan.shifts);
       const rupiah = (n: number) => `Rp ${n.toLocaleString('id-ID')}`;
       say();
-      say('## Nilai rencana: berkas dibanding harga daftar di aplikasi');
-      say('| DA | Unit | Nilai di berkas | Nilai harga daftar | Selisih |');
+      say(
+        filePrices
+          ? '## Nilai rencana: berkas dibanding aplikasi (harga per unit diambil dari berkas)'
+          : '## Nilai rencana: berkas dibanding harga daftar di aplikasi',
+      );
+      say(
+        `| DA | Unit | Nilai di berkas | ${filePrices ? 'Nilai di aplikasi' : 'Nilai harga daftar'} | Selisih |`,
+      );
       say('|---|---:|---:|---:|---:|');
       const totals = { units: 0, file: 0, app: 0, unpriced: 0 };
       for (const [da, v] of [...perDa.entries()].sort()) {

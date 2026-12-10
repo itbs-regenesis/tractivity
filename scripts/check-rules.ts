@@ -112,12 +112,29 @@ const RULES: Rule[] = [
     scope: ['src/', 'tests/'],
   },
   {
+    id: 'no-sale-price',
+    message:
+      'A sale line has no price of its own, except the one the history import stores from a file (D180). Never take a price from a screen or a request.',
+    pattern: /unitPrice/i,
+    scope: ['src/'],
+    exclude: [
+      // the file reader, the importer, the value expression, the column, and the Manager correction
+      // that carries an imported price to the replacement sale
+      'src/domain/history/da.ts',
+      'src/domain/history/sales-report.ts',
+      'src/server/db/price.ts',
+      'src/server/db/schema/work.ts',
+      'src/server/services/history-import.ts',
+      'src/server/services/sales.ts',
+    ],
+  },
+  {
     id: 'no-order-features',
     message:
       'Orders, prices, promotions, restock, returns and approvals are deliberately not part of this product (spec section 1).',
     // stock_movements was on this list until the owner approved recording deliveries and transfers
     // (D139): units and places only, no price, order or approval
-    pattern: /(promotion|discount|sales_orders|unitPrice)/i,
+    pattern: /(promotion|discount|sales_orders)/i,
     scope: ['src/'],
     // the owner asked for an event calendar that records promotions and discount percentages for
     // analysis only (D173): it prices nothing and orders nothing, and only these files name them

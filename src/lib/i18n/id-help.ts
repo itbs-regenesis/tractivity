@@ -394,7 +394,7 @@ const ba: HelpSection[] = [
         q: 'Bagaimana target nominal Rp dihitung?',
         body: [
           {
-            p: 'Nominal transaksi dihitung otomatis: jumlah pcs setiap produk dikali harga daftar produk pada hari penjualan, lalu dijumlahkan. Kamu tidak perlu mengetik rupiah. Diskon atau promo di toko tidak mengurangi angka ini, dan penjualan yang dibatalkan tidak dihitung.',
+            p: 'Nominal transaksi dihitung otomatis: jumlah pcs setiap produk dikali harga daftar produk pada hari penjualan, lalu dijumlahkan. Penjualan lama yang diimpor dari berkas bisa memakai harga di berkas itu. Kamu tidak perlu mengetik rupiah. Diskon atau promo di toko tidak mengurangi angka ini, dan penjualan yang dibatalkan tidak dihitung.',
           },
           {
             example:

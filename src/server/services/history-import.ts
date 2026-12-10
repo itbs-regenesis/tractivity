@@ -230,6 +230,7 @@ async function insertSale(
       saleId,
       productId: idOf(to.lookups.products, l.sku),
       qty: l.qty,
+      unitPriceIdr: l.unitPriceIdr ?? null,
     })),
   );
   await tx
@@ -256,10 +257,11 @@ async function lateEntryProblems(db: Db, lookups: Lookups, da: DaPlan): Promise<
 }
 
 /**
- * The list price value of each planned day on its own business date (D172), for the report that is
- * compared with the sales value written in the file. Reads only.
+ * The value the app will give each planned day: the price of the line when the plan carries one
+ * (D180), else the list price of the business date (D172). For the report that is compared with the
+ * sales value written in the file. Reads only.
  */
-export async function listPriceValue(
+export async function plannedSaleValue(
   db: Db,
   plans: DaShiftPlan[],
 ): Promise<{ ba: string; businessDate: string; valueIdr: number; unpriced: number }[]> {
@@ -277,8 +279,9 @@ export async function listPriceValue(
       const price = prices
         .filter((p) => p.productId === id && p.validFrom <= plan.businessDate)
         .sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0];
-      if (price) valueIdr += price.priceIdr * line.qty;
-      else unpriced += line.qty;
+      const unit = line.unitPriceIdr ?? price?.priceIdr;
+      if (unit === undefined) unpriced += line.qty;
+      else valueIdr += unit * line.qty;
     }
     return { ba: plan.baUsername, businessDate: plan.businessDate, valueIdr, unpriced };
   });

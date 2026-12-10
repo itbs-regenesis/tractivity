@@ -7,8 +7,9 @@
  *
  * What the workbook does not have, the plan does not invent: no stock count (opening and closing stay
  * empty, so the stock pages and the stock anomalies ignore these days), no traffic, no shift, no
- * customer. The price and sales value columns are never written: the value of a sale comes from the
- * list price in the app (D172). The sales value column is only read so the report can compare both.
+ * customer. By default no price is written: the value of a sale comes from the list price in the app
+ * (D172), and the sales value column is only read so the report can compare both. With `filePrices`
+ * each sold line keeps its price per unit, SALES divided by QTY (D180).
  * Only lines of the chosen month are read; lines of other months are counted and reported.
  */
 import {
@@ -21,7 +22,7 @@ import {
   readNumber,
   readText,
 } from './common';
-import type { DaOutcome, DaPlan, DaShiftPlan } from './da';
+import type { DaOutcome, DaPlan, DaShiftPlan, SoldLine } from './da';
 
 export type SalesReportMaps = { bas: NameMap; outlets: NameMap; products: NameMap };
 
@@ -32,6 +33,8 @@ export type SalesReportOptions = {
   opensAt?: string;
   closesAt?: string;
   saleAt?: string;
+  /** Keep the price per unit the file states on each sold line (D180). */
+  filePrices?: boolean;
 };
 
 export type SalesReportPlan = DaPlan & {
@@ -39,7 +42,7 @@ export type SalesReportPlan = DaPlan & {
   otherMonths: number;
   /** Units of the chosen month that will be written. */
   units: number;
-  /** Rupiah the file itself states for the lines read, per "username|date". Never written. */
+  /** Rupiah the file itself states for the lines read, per "username|date". For the report only. */
   fileValueIdr: Record<string, number>;
 };
 
@@ -97,6 +100,7 @@ export function planSalesReport(
     sku: string;
     qty: number;
     fileValue: number;
+    unitPriceIdr?: number;
   };
   const lines: Line[] = [];
 
@@ -158,6 +162,14 @@ export function planSalesReport(
         outletName: outlet.target,
       });
     }
+    const fileValue = fileValueOf(row[valueAt]);
+    const unitPrice = fileValue / qty.value;
+    // a price that cannot be read exactly stops the import: nothing is guessed
+    if (options.filePrices && !(unitPrice > 0 && Number.isInteger(unitPrice))) {
+      throw new Error(
+        `sales report: row ${sourceRow} has no whole price per unit (SALES divided by QTY)`,
+      );
+    }
     lines.push({
       sourceRow,
       date,
@@ -165,7 +177,8 @@ export function planSalesReport(
       outlet: outlet.target,
       sku: product.target,
       qty: qty.value,
-      fileValue: fileValueOf(row[valueAt]),
+      fileValue,
+      ...(options.filePrices ? { unitPriceIdr: unitPrice } : {}),
     });
   };
   grid.slice(1).forEach((row, index) => {
@@ -214,8 +227,14 @@ export function planSalesReport(
     }
     storeDay.set(`${first.outlet}|${first.date}`, first.ba);
     fileValueIdr[key] = list.reduce((n, l) => n + l.fileValue, 0);
-    const sold = new Map<string, number>();
-    for (const line of list) sold.set(line.sku, (sold.get(line.sku) ?? 0) + line.qty);
+    // one sold line per product and price
+    const sold = new Map<string, SoldLine>();
+    for (const { sku, qty, unitPriceIdr } of list) {
+      const key = `${sku}|${unitPriceIdr ?? ''}`;
+      const known = sold.get(key);
+      if (known) known.qty += qty;
+      else sold.set(key, { sku, qty, ...(unitPriceIdr ? { unitPriceIdr } : {}) });
+    }
     const closedAt = instantAt(first.date, closes);
     shifts.push({
       sourceRow: Math.min(...list.map((l) => l.sourceRow)),
@@ -228,7 +247,7 @@ export function planSalesReport(
       openedAt: instantAt(first.date, opens),
       closedAt,
       saleAt: instantAt(first.date, sells),
-      sold: [...sold.entries()].map(([sku, qty]) => ({ sku, qty })),
+      sold: [...sold.values()],
       opening: [],
       closing: [],
       traffic: null,

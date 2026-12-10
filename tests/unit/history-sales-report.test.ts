@@ -62,6 +62,49 @@ describe('the December 2026 report', () => {
   });
 });
 
+describe('unit prices taken from the file (D180)', () => {
+  const at = (price: number, qty: number) => [
+    'Sutrisno',
+    'AEON SENTUL',
+    new Date('2026-12-02T00:00:00Z'),
+    'URIAGE EAU THERMALE WATER 50ML',
+    price,
+    qty,
+    price * qty,
+    12,
+    2026,
+  ];
+
+  it('keeps the price per unit of each line, and two prices of one product stay two lines', () => {
+    const plan = planSalesReport([header, at(122000, 2), at(120000, 1), at(122000, 1)], maps, {
+      month: '2026-12',
+      filePrices: true,
+    });
+    expect(plan.shifts[0]?.sold).toEqual([
+      { sku: 'EAU THERMALE SP 50ML', qty: 3, unitPriceIdr: 122000 },
+      { sku: 'EAU THERMALE SP 50ML', qty: 1, unitPriceIdr: 120000 },
+    ]);
+    expect(plan.units).toBe(4);
+  });
+
+  it('takes no price without the option', () => {
+    const plan = planSalesReport([header, at(122000, 2)], maps, { month: '2026-12' });
+    expect(plan.shifts[0]?.sold).toEqual([{ sku: 'EAU THERMALE SP 50ML', qty: 2 }]);
+  });
+
+  it('stops when a line has no whole rupiah price per unit', () => {
+    const odd = at(122000, 3);
+    odd[6] = 100000;
+    const none = at(122000, 1);
+    none[6] = '';
+    for (const bad of [odd, none]) {
+      expect(() =>
+        planSalesReport([header, bad], maps, { month: '2026-12', filePrices: true }),
+      ).toThrow(/row 2/);
+    }
+  });
+});
+
 describe('the DA sales report (October history)', () => {
   it('makes one closed day per DA and date, one sale with every product of the day, and ignores prices', () => {
     const plan = planSalesReport(

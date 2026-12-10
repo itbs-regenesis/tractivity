@@ -24,6 +24,7 @@ memuat versi itu. Riwayat:
 | `v1.1.1` | Koreksi tampilan kalender dan Capaian |
 | `v1.2.0` | Grafik mingguan di analisis DA |
 | `v1.3.0` | Impor penjualan yang belum tercatat, dan hasil pemeriksaan akhir |
+| `v1.4.0` | Harga per unit dari berkas impor |
 
 Tag `v0.x` dibuat belakangan pada commit terakhir tiap revisi; isi `package.json` di commit itu masih `0.1.0`. Mulai `v1.0.0`,
 versi di `package.json` selalu sama dengan tag.

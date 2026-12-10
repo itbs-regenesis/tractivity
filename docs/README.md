@@ -51,7 +51,7 @@ pengguna, dan pengelola server; dokumen teknis untuk pengembang berbahasa Inggri
 |---|---|
 | [`runbooks/LAUNCH_PRODUCTION.md`](runbooks/LAUNCH_PRODUCTION.md) | Langkah peluncuran produksi Revisi 8 (cadangan, pembaruan, impor history) |
 | [`runbooks/REVISION_9_UPDATE.md`](runbooks/REVISION_9_UPDATE.md) | Pembaruan Revisi 9: migrasi 0011, toko kerja, history Oktober |
-| [`runbooks/REVISION_10_UPDATE.md`](runbooks/REVISION_10_UPDATE.md) | Pembaruan server ke 1.3.0: migrasi 0012, KPI nominal |
+| [`runbooks/REVISION_10_UPDATE.md`](runbooks/REVISION_10_UPDATE.md) | Pembaruan server ke 1.4.0: migrasi 0012 dan 0013, KPI nominal |
 | [`runbooks/DECEMBER_SALES_IMPORT.md`](runbooks/DECEMBER_SALES_IMPORT.md) | Memasukkan penjualan 1 sampai 9 Desember yang belum tercatat |
 | [`runbooks/DA_ONBOARDING_DECEMBER.md`](runbooks/DA_ONBOARDING_DECEMBER.md) | Menyiapkan DA untuk mulai bekerja |
 | [`runbooks/PUSH_NOTIFIKASI.md`](runbooks/PUSH_NOTIFIKASI.md) | Notifikasi push: kunci, pemeriksaan, masalah umum |

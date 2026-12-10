@@ -194,6 +194,8 @@ async function insertSale(
     createdBy: string;
     correctedFrom?: string;
     customer?: CustomerRecord | null;
+    /** Unit prices an imported sale carries (D180), per product. Never from a request. */
+    keptPrices?: Map<string, number>;
   },
 ): Promise<string> {
   const id = newId();
@@ -211,11 +213,15 @@ async function insertSale(
     correctedFrom: input.correctedFrom ?? null,
     isDummy: input.shift.isDummy,
   });
-  await tx
-    .insert(saleItems)
-    .values(
-      input.lines.map((l) => ({ id: newId(), saleId: id, productId: l.productId, qty: l.qty })),
-    );
+  await tx.insert(saleItems).values(
+    input.lines.map((l) => ({
+      id: newId(),
+      saleId: id,
+      productId: l.productId,
+      qty: l.qty,
+      unitPriceIdr: input.keptPrices?.get(l.productId) ?? null,
+    })),
+  );
   if (input.customer) {
     await tx.insert(saleCustomers).values({
       saleId: id,
@@ -438,6 +444,13 @@ export async function correctSale(
         ? { declined: true }
         : { declined: false, name: original.name, phone: original.phone }
       : null;
+    // an imported price belongs to the sale, so the replacement keeps it for the same product
+    const priced = await tx
+      .select({ productId: saleItems.productId, unitPriceIdr: saleItems.unitPriceIdr })
+      .from(saleItems)
+      .where(and(eq(saleItems.saleId, saleId), isNotNull(saleItems.unitPriceIdr)))
+      .orderBy(saleItems.unitPriceIdr);
+    const keptPrices = new Map(priced.map((l) => [l.productId, l.unitPriceIdr as number]));
 
     await tx
       .update(sales)
@@ -453,6 +466,7 @@ export async function correctSale(
       createdBy: actor.id,
       correctedFrom: saleId,
       customer,
+      keptPrices,
     });
     await writeAudit(tx, context, {
       action: 'sale.corrected',

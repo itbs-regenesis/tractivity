@@ -66,6 +66,9 @@ export type DaOutcome = {
 
 export type SkuQty = { sku: string; qty: number };
 
+/** A sold product of a day. A price only when the source file's own price must count (D180). */
+export type SoldLine = SkuQty & { unitPriceIdr?: number };
+
 export type DaTrafficPlan = {
   visitors: number;
   approached: number;
@@ -86,7 +89,7 @@ export type DaShiftPlan = {
   closedAt: Date;
   /** Midpoint of the shift window: the instant given to the day's sale. */
   saleAt: Date;
-  sold: SkuQty[];
+  sold: SoldLine[];
   opening: SkuQty[];
   closing: SkuQty[];
   traffic: DaTrafficPlan | null;

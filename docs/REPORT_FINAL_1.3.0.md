@@ -67,6 +67,11 @@ satu pada pemeriksaan ini.
 - Tiga tes integrasi yang gagal bila dijalankan antara pukul 00.00 dan 03.00 WIB (jam tesnya sekarang dipatok siang hari).
 - Galat server saat membuat pertanyaan scorecard atau variabel klasifikasi dengan judul seperti "A?!".
 
+## Sesudah laporan ini: 1.4.0
+
+Impor bisa memakai harga per unit dari berkas (D180, migrasi 0013). Pasang dan dorong `v1.4.0`, bukan `v1.3.0`; catatan rilisnya
+di [`releases/v1.4.0.md`](releases/v1.4.0.md).
+
 ## Yang Anda lakukan
 
 1. **Dorong ke GitHub.** Commit dulu, lalu tag paling banyak tiga sekaligus (lebih dari itu GitHub tidak membuat peristiwa tag,
@@ -75,7 +80,7 @@ satu pada pemeriksaan ini.
    ```powershell
    git push origin main
    git push origin v1.1.0 v1.1.1 v1.2.0
-   git push origin v1.3.0
+   git push origin v1.3.0 v1.4.0
    ```
 
 2. **Pasang di server:** [`runbooks/REVISION_10_UPDATE.md`](runbooks/REVISION_10_UPDATE.md) (cadangan, pembaruan, KPI nominal).

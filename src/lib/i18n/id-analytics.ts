@@ -26,7 +26,7 @@ export const idAnalytics = {
   activeDays: 'Hari kerja',
   perTransaction: 'Rata-rata per transaksi',
   valueNote:
-    'Nominal dihitung dari jumlah pcs dikali harga daftar produk pada tanggal penjualan. Diskon event tidak mengurangi.',
+    'Nominal dihitung dari jumlah pcs dikali harga daftar produk pada tanggal penjualan. Penjualan yang diimpor dari berkas bisa memakai harga di berkas itu. Diskon event tidak mengurangi.',
   unpriced: '{n} pcs berasal dari produk tanpa harga daftar, jadi tidak menambah nominal.',
   empty: 'Belum ada data di periode ini.',
   emptyAll:

@@ -245,4 +245,6 @@ Lessons: every test file shares one catalog, so tests add products inactive (a c
 schema must migrate to latest before running current services. Version 1.1.1 (D177) is the owner's layout correction: the calendar is
 the whole page with popups, and Capaian is a one column disclosure list. Version 1.3.0 (D179) adds `history:sales --late-entry`
 for sales after the launch that were never recorded: it only inserts (runbook `docs/runbooks/DECEMBER_SALES_IMPORT.md`).
+Version 1.4.0 (D180): with `--file-prices` an imported sale line keeps the file's price per unit (`sale_items.unit_price_idr`, read
+through `src/server/db/price.ts`); the list price is unchanged and no request can set it.
 

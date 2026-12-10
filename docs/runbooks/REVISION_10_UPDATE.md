@@ -1,13 +1,13 @@
-# Revision 10 update (1.3.0): event calendar, rupiah targets, DA analysis
+# Revision 10 update (1.4.0): event calendar, rupiah targets, DA analysis
 
-For the owner, on the production server. Stop at the first step whose result differs from "Expected". Version 1.3.0 contains everything of 1.1.0 to 1.3.0; after this
+For the owner, on the production server. Stop at the first step whose result differs from "Expected". Version 1.4.0 contains everything of 1.1.0 to 1.4.0; after this
 update, the sales of 1 to 9 December are added with `DECEMBER_SALES_IMPORT.md`. Commands use:
 
 ```bash
 alias dc='docker compose --env-file .env -f docker/compose.yml'
 ```
 
-This update runs migration `0012_revision_10_events_nominal`: new tables for list prices and events and one more KPI metric. It
+This update runs migrations `0012_revision_10_events_nominal` and `0013_revision_11_sale_unit_price` (one optional column on sale lines, D180). The first adds new tables for list prices and events and one more KPI metric. It
 changes no sale, shift, stock or account row. Existing products get their current price from 2000-01-01.
 
 ## 1. Backup
@@ -25,18 +25,18 @@ Expected: "Restore test passed." Copy the dump off the server.
 On Windows, in the project folder (only files in Git travel, no secrets or real data):
 
 ```powershell
-git archive --format=tar.gz -o ..\tractivity-v1.3.0.tgz v1.3.0
-scp ..\tractivity-v1.3.0.tgz NAMAUSER@IP-SERVER:~/
+git archive --format=tar.gz -o ..\tractivity-v1.4.0.tgz v1.4.0
+scp ..\tractivity-v1.4.0.tgz NAMAUSER@IP-SERVER:~/
 ```
 
 ## 3. Update
 
 ```bash
-tar -xzf ~/tractivity-v1.3.0.tgz -C ~/tractivity
+tar -xzf ~/tractivity-v1.4.0.tgz -C ~/tractivity
 cd ~/tractivity && bash docker/ops/update.sh
 ```
 
-Expected: "check-standalone: no real data or secrets in the build output", the migration reaches `0012_revision_10_events_nominal`,
+Expected: "check-standalone: no real data or secrets in the build output", the migration reaches `0013_revision_11_sale_unit_price`,
 and "Updated. The app is ready."
 
 ## 4. Check the prices (read only)

@@ -46,9 +46,21 @@ describe('check-rules', () => {
   });
 
   it('keeps the removed order, price and promotion features out of src', () => {
-    expect(rules('src/server/a.ts', 'const unitPrice = 1')).toEqual(['no-order-features']);
     expect(rules('src/server/a.ts', 'applyPromotion(cart)')).toEqual(['no-order-features']);
     expect(rules('docs/SPEC.md', 'jangan membangun fitur promo, diskon, harga')).toEqual([]);
+  });
+
+  it('allows a price on a sale line only where the history import and its readers are (D180)', () => {
+    const line = 'const unitPriceIdr = 1';
+    expect(rules('src/server/a.ts', line)).toEqual(['no-sale-price']);
+    // nothing a person sends may name a price
+    expect(rules('src/lib/api-schemas-work.ts', line)).toEqual(['no-sale-price']);
+    expect(rules('src/app/api/v1/sales/route.ts', line)).toEqual(['no-sale-price']);
+    expect(rules('src/server/services/history-import.ts', line)).toEqual([]);
+    // the exempt files are still held to the rest of the list
+    expect(rules('src/server/services/sales.ts', 'applyDiscount(cart)')).toEqual([
+      'no-order-features',
+    ]);
   });
 
   it('keeps the browser select and date inputs out of the screens (D108)', () => {

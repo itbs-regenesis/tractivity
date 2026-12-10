@@ -1286,3 +1286,10 @@ changed (the pre launch import closes alerts, which on a live server would touch
 a demo store or an account that is not a DA, and demo accounts elsewhere do not block the run, so a live server is never told to purge
 anything. The value shown is the list price of the day; the report compares it with the file and the difference is not written. How to
 change: `src/server/services/history-import.ts`, `scripts/import-sales-report.ts`.
+
+**D180. An imported sale line may keep the price of its file (1.4.0).** The owner's December file prices EAU THERMALE 50ML at
+Rp122.000 on 17 units while the list price stays Rp120.000, and asked for the imported data at the file's price. A sale line has a new
+optional `unit_price_idr`; when set it values the line instead of the list price of D172. Only `history:sales --file-prices` writes it
+(SALES divided by QTY, line by line; a line without a whole rupiah price stops the import). No request can set it, the list price and
+its history are untouched, and a Manager correction carries it to the replacement for the same product. A back dated list price was
+rejected: it would also revalue the sales the DA recorded in the app on the same days. How to change: `src/server/db/price.ts`.

@@ -9,8 +9,8 @@ alias dc='docker compose --env-file .env -f docker/compose.yml'
 
 ## 0. Before
 
-1. Update the server to **v1.3.0** first (`REVISION_10_UPDATE.md`, steps 1 to 3; it also applies when the server already runs 1.1.x
-   or 1.2.0).
+1. Update the server to **v1.4.0** first (`REVISION_10_UPDATE.md`, steps 1 to 3; it also applies when the server already runs 1.1.x
+   to 1.3.0).
 2. Ask the DA to open the app once while online, so a sale still waiting on a tablet is sent before the check. A sale that arrives
    after the import would be counted twice.
 
@@ -29,7 +29,7 @@ scp -r data-history\prep\desember-awal NAMAUSER@IP-SERVER:~/history-des/
 ```bash
 cd ~/tractivity
 dc run --rm -v ~/history-des:/h tools node_modules/.bin/tsx scripts/import-sales-report.ts \
-  --file /h/sales-des.xlsx --sheet DATA --maps /h/desember-awal --month 2026-12 --late-entry \
+  --file /h/sales-des.xlsx --sheet DATA --maps /h/desember-awal --month 2026-12 --late-entry --file-prices \
   --report-out /h/report-check.md
 less ~/history-des/report-check.md
 ```
@@ -40,8 +40,9 @@ Expected:
 - per DA (days, units): aya 3 and 10, bobi.sakadewo 6 and 14, bogi 4 and 5, desi 6 and 20, nino 3 and 4, sekti 4 and 11,
   syafika.yahya 6 and 16, yati 4 and 14;
 - **no** "Nama yang tidak ada di basis data" and **no** "Masalah pemetaan";
-- "Nilai rencana": the file total equals the grand total of its Pivot sheet. The list price total is a little lower, because of
-  EAU THERMALE 50ML: the file prices 17 units at 122.000 while the app's list price is 120.000. The app keeps its list price.
+- "Nilai rencana: berkas dibanding aplikasi": the totals are equal, Rp 35.364.000, and "Selisih" is Rp 0. `--file-prices` stores the
+  file's price per unit on these sales only (EAU THERMALE 50ML: 17 units at 122.000, 2 units at 120.000, as the file says). The list
+  price in the app stays 120.000.
 
 If the report says `user: superadmin` is missing, add `--importer <username of the Superadmin>` to every command.
 
@@ -62,7 +63,7 @@ Check two store mappings that the file words differently from the master list: "
 ```bash
 dc exec -T backup bash /ops/backup.sh
 dc run --rm -v ~/history-des:/h tools node_modules/.bin/tsx scripts/import-sales-report.ts \
-  --file /h/sales-des.xlsx --sheet DATA --maps /h/desember-awal --month 2026-12 --late-entry \
+  --file /h/sales-des.xlsx --sheet DATA --maps /h/desember-awal --month 2026-12 --late-entry --file-prices \
   --report-out /h/report-applied.md --apply --backup-done
 ```
 

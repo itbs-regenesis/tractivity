@@ -18,13 +18,14 @@ import {
 import {
   type HistoryImportInput,
   importHistory,
-  listPriceValue,
+  plannedSaleValue,
   settleHistoryAnomalies,
 } from '../../src/server/services/history-import';
 import { runNotificationJob, type Sender } from '../../src/server/services/notifications';
+import { correctSale } from '../../src/server/services/sales';
 import { ensureScorecardDefaults } from '../../src/server/services/scorecards';
 import { configureApi, makeUser } from './api-helpers';
-import { createBa, createOutlet, createRegion } from './fixtures';
+import { actorOf, context, createBa, createOutlet, createRegion } from './fixtures';
 import { openConnections } from './helpers';
 
 const conns = openConnections();
@@ -625,12 +626,49 @@ describe('late entry of unrecorded sales', () => {
     await migratorSql`update users set is_dummy = false where id = ${ba.id}`;
   });
 
+  it('stores the price of the file on the imported lines only, and a correction keeps it', async () => {
+    const { input, ba, productId } = await lateWorld();
+    await migratorSql`
+      insert into product_prices (product_id, price_idr, valid_from)
+      values (${productId}, 120000, '2019-01-01')`;
+    // sales of a product can only be corrected while it is active
+    await migratorSql`update products set is_active = true where id = ${productId}`;
+    const shift = input.da.shifts[0] as DaShiftPlan;
+    shift.sold = shift.sold.map((line) => ({ ...line, unitPriceIdr: 122000 }));
+
+    const [value] = await plannedSaleValue(db, input.da.shifts);
+    expect(value).toMatchObject({ valueIdr: 244000, unpriced: 0 });
+    await importHistory(db, input, true);
+
+    const stored = () => migratorSql`
+      select i.unit_price_idr::int as price from sale_items i join sales s on s.id = i.sale_id
+      where s.ba_id = ${ba.id} and s.voided_at is null`;
+    expect(await stored()).toEqual([{ price: 122000 }]);
+
+    const manager = await makeUser(db, { role: 'MANAGER' });
+    const sale = one(await migratorSql`select id from sales where ba_id = ${ba.id}`);
+    await correctSale(
+      db,
+      context(manager.id),
+      actorOf(manager),
+      sale.id,
+      { items: [{ productId, qty: 1 }], reason: 'Jumlah salah' },
+      new Date(),
+    );
+    expect(await stored()).toEqual([{ price: 122000 }]);
+    // the list price itself is untouched
+    expect(
+      await migratorSql`select price_idr::int as price from product_prices where product_id = ${productId}`,
+    ).toEqual([{ price: 120000 }]);
+    await migratorSql`update products set is_active = false where id = ${productId}`;
+  });
+
   it('values the plan at the list price of the business date', async () => {
     const { input, skuA } = await lateWorld();
     await migratorSql`
       insert into product_prices (product_id, price_idr, valid_from)
       select id, 120000, '2019-01-01' from products where name = ${skuA}`;
-    const [value] = await listPriceValue(db, input.da.shifts);
+    const [value] = await plannedSaleValue(db, input.da.shifts);
     expect(value).toMatchObject({ valueIdr: 240000, unpriced: 0 });
   });
 });
