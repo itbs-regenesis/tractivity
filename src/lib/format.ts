@@ -23,6 +23,18 @@ export function formatRupiah(amount: number): string {
   return rupiahFormat.format(amount).replace(NO_BREAK_SPACE, ' ');
 }
 
+const shortRupiahFormat = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+/** 1250000 -> "Rp 1,3 jt". Only above a column of a chart; the exact figure is read beside it. */
+export function formatRupiahShort(amount: number): string {
+  return shortRupiahFormat.format(amount).replaceAll(NO_BREAK_SPACE, ' ');
+}
+
 /** 1250 -> "1.250". For quantities and counters. */
 export function formatNumber(value: number): string {
   if (!Number.isSafeInteger(value)) throw new RangeError(`Not a whole number: ${value}`);

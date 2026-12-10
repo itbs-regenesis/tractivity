@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type SaleLineRow, summarizeDa } from '@/domain/da-analytics';
+import { type SaleLineRow, summarizeDa, weeksOf } from '@/domain/da-analytics';
+import type { BusinessDate } from '@/domain/dates';
 import { parseBusinessDate as d } from '@/domain/dates';
 import { checkEvent } from '@/domain/events';
 import { actualFor } from '@/domain/kpi/engine';
@@ -135,5 +136,28 @@ describe('the rules of an event', () => {
       'duplicate_product',
     );
     expect(checkEvent({ ...discount, discounts: one }, ['p1'])).toBeNull();
+  });
+});
+
+describe('weeksOf', () => {
+  const day = (date: string, units: number) => ({
+    date,
+    units,
+    valueIdr: units * 1000,
+    transactions: 1,
+  });
+
+  it('adds days to Monday weeks, clips the ends and keeps a quiet week', () => {
+    // 1 December 2026 is a Tuesday
+    const weeks = weeksOf(
+      [day('2026-12-01', 2), day('2026-12-06', 3), day('2026-12-15', 4)],
+      '2026-12-01' as BusinessDate,
+      '2026-12-16' as BusinessDate,
+    );
+    expect(weeks).toEqual([
+      { from: '2026-12-01', to: '2026-12-06', units: 5, valueIdr: 5000, transactions: 2 },
+      { from: '2026-12-07', to: '2026-12-13', units: 0, valueIdr: 0, transactions: 0 },
+      { from: '2026-12-14', to: '2026-12-16', units: 4, valueIdr: 4000, transactions: 1 },
+    ]);
   });
 });

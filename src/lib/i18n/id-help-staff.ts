@@ -191,7 +191,7 @@ export const helpStaff: HelpSection[] = [
         q: 'Bagaimana melihat analisis lengkap satu DA?',
         body: [
           {
-            p: 'DA tampil sebagai daftar. Ketuk baris DA (atau Lihat rincian) untuk membukanya; tutup dengan Tutup rincian di baris nama (ikut menempel di atas layar saat digulir) atau di bagian paling bawah, atau tombol Esc. Selain KPI dan targetnya, tampil analisis yang sama dengan di akun DA: nominal, unit, transaksi, hari kerja, penjualan per hari, produk terlaris, toko dengan penjualan terbanyak, event di toko pada periode itu, dan riwayat transaksi. Pilih periode di atasnya; Unduh Excel mengunduh nilai penjualan DA itu.',
+            p: 'DA tampil sebagai daftar. Ketuk baris DA (atau Lihat rincian) untuk membukanya; tutup dengan Tutup rincian di baris nama (ikut menempel di atas layar saat digulir) atau di bagian paling bawah, atau tombol Esc. Selain KPI dan targetnya, tampil analisis yang sama dengan di akun DA: nominal, unit, transaksi, hari kerja, grafik penjualan per minggu, penjualan per hari, produk terlaris, toko dengan penjualan terbanyak, event di toko pada periode itu, dan riwayat transaksi. Pilih periode di atasnya; Unduh Excel mengunduh nilai penjualan DA itu.',
           },
         ],
       },

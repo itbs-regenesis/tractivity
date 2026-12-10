@@ -406,7 +406,7 @@ const ba: HelpSection[] = [
         q: 'Apa isi Riwayat dan analisis penjualan di layar Performa?',
         body: [
           {
-            p: 'Di bawah target kamu ada analisis penjualanmu sendiri. Pilih periode: Bulan ini, Bulan lalu, Minggu ini, Minggu lalu, atau Rentang bebas. DA lain tidak bisa melihat angkamu.',
+            p: 'Di bawah target kamu ada analisis penjualanmu sendiri. Pilih periode: Bulan ini, Bulan lalu, 3 bulan terakhir, Minggu ini, Minggu lalu, atau Rentang bebas. Tampil grafik penjualan per minggu, produk terlarismu, toko dengan penjualan terbanyak, penjualan per hari, event, dan riwayat transaksi. DA lain tidak bisa melihat angkamu.',
           },
           {
             terms: [

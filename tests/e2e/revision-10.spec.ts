@@ -129,3 +129,99 @@ test.describe('DA analysis', () => {
     await expect(toggle).toBeFocused();
   });
 });
+
+/** Answers the analysis with a quarter of made up sales, so the drawings can be checked. */
+async function fakeSales(page: Page) {
+  await page.route(/\/api\/v1\/(analytics\/da\/|performance\/analytics\?)/, async (route) => {
+    const url = new URL(route.request().url());
+    const from = url.searchParams.get('from') as string;
+    const to = url.searchParams.get('to') as string;
+    const daily: Array<{ date: string; valueIdr: number; units: number; transactions: number }> =
+      [];
+    for (let at = Date.parse(from), i = 0; at <= Date.parse(to); at += 86_400_000, i++) {
+      if (i % 3 !== 0) continue;
+      const units = 2 + (i % 7);
+      daily.push({
+        date: new Date(at).toISOString().slice(0, 10),
+        units,
+        valueIdr: units * 210_000,
+        transactions: 2,
+      });
+    }
+    const units = daily.reduce((sum, d) => sum + d.units, 0);
+    const names = [
+      'Uriage Eau Thermale Water Cream 40 ml',
+      'Uriage Bariesun SPF50+ Fluid 50 ml',
+      'Uriage Hyseac Cleansing Gel 150 ml',
+      'Uriage Bariederm Cica Cream 40 ml',
+      'Uriage Xemose Lipid Cream 200 ml',
+      'Uriage Roseliane Anti Redness Cream 40 ml',
+    ];
+    const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+    await route.fulfill({
+      json: {
+        baId: id(99),
+        baName: 'Contoh',
+        from,
+        to,
+        totals: {
+          valueIdr: units * 210_000,
+          units,
+          transactions: daily.length * 2,
+          activeDays: daily.length,
+          valuePerTransaction: 420_000,
+        },
+        daily,
+        products: names.map((name, i) => ({
+          productId: id(i),
+          name,
+          units: 40 - i * 6,
+          valueIdr: (40 - i * 6) * 210_000,
+        })),
+        stores: ['GUARD GRAND INDONESIA', 'GUARD KOTA KASABLANKA', 'GUARD PONDOK INDAH MALL'].map(
+          (name, i) => ({
+            outletId: id(50 + i),
+            name,
+            activeDays: 12 - i * 3,
+            units: 60 - i * 15,
+            transactions: 20 - i * 4,
+            valueIdr: (60 - i * 15) * 210_000,
+          }),
+        ),
+        log: [],
+        unpricedUnits: 0,
+        events: [],
+      },
+    });
+  });
+}
+
+test.describe('DA analysis drawings', () => {
+  for (const [who, path] of [
+    ['manager', '/dasbor/capaian'],
+    ['baView', '/ba/performa'],
+  ] as const) {
+    test(`weekly columns, best products and stores on ${path}`, async ({ page }, info) => {
+      await fakeSales(page);
+      await startAs(page, info, who);
+      await page.goto(path);
+      if (who === 'manager') {
+        await page
+          .getByRole('button', { name: /^Lihat rincian / })
+          .first()
+          .click();
+      }
+      await page.getByRole('button', { name: '3 bulan terakhir' }).click();
+      const weekly = page.getByRole('region', { name: 'Penjualan per minggu' });
+      // a quarter is more than ten weeks
+      await expect.poll(() => weekly.getByRole('listitem').count()).toBeGreaterThan(9);
+      await expect(page.getByRole('heading', { name: 'Produk terlaris' })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'Toko dengan penjualan terbanyak' }),
+      ).toBeVisible();
+      await weekly.scrollIntoViewIfNeeded();
+      // the newest week is the one in sight, also when the quarter does not fit
+      await expect(weekly.getByRole('listitem').last()).toBeInViewport();
+    });
+  }
+});

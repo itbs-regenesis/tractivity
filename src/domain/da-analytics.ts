@@ -2,6 +2,7 @@
  * The figures of one DA over a period (D174): totals, days, products, stores and the sales log. Pure:
  * the server reads the rows, this adds them up. A voided sale stays in the log and counts nowhere.
  */
+import { addDays, type BusinessDate, weekStartOf } from './dates';
 
 export type SaleLineRow = {
   saleId: string;
@@ -159,4 +160,43 @@ export function summarizeDa(
     log: [...log.values()].sort((a, b) => b.serverTime.localeCompare(a.serverTime)),
     unpricedUnits,
   };
+}
+
+export type WeekFigures = {
+  /** First and last day of the week that fall inside the period. */
+  from: BusinessDate;
+  to: BusinessDate;
+  valueIdr: number;
+  units: number;
+  transactions: number;
+};
+
+/**
+ * The days of a period added up per week (Monday to Sunday). Every week the period touches is
+ * listed, also one without a sale, so a quiet week is seen as a gap and not skipped.
+ */
+export function weeksOf(
+  daily: DaFigures['daily'],
+  from: BusinessDate,
+  to: BusinessDate,
+): WeekFigures[] {
+  const weeks: WeekFigures[] = [];
+  for (let monday = weekStartOf(from); monday <= to; monday = addDays(monday, 7)) {
+    const sunday = addDays(monday, 6);
+    const week: WeekFigures = {
+      from: monday < from ? from : monday,
+      to: sunday > to ? to : sunday,
+      valueIdr: 0,
+      units: 0,
+      transactions: 0,
+    };
+    for (const day of daily) {
+      if (day.date < week.from || day.date > week.to) continue;
+      week.valueIdr += day.valueIdr;
+      week.units += day.units;
+      week.transactions += day.transactions;
+    }
+    weeks.push(week);
+  }
+  return weeks;
 }

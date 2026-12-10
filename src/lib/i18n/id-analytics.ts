@@ -8,6 +8,7 @@ export const idAnalytics = {
   presets: {
     thisMonth: 'Bulan ini',
     lastMonth: 'Bulan lalu',
+    threeMonths: '3 bulan terakhir',
     thisWeek: 'Minggu ini',
     lastWeek: 'Minggu lalu',
     custom: 'Rentang bebas',
@@ -28,6 +29,11 @@ export const idAnalytics = {
     'Nominal dihitung dari jumlah pcs dikali harga daftar produk pada tanggal penjualan. Diskon event tidak mengurangi.',
   unpriced: '{n} pcs berasal dari produk tanpa harga daftar, jadi tidak menambah nominal.',
   empty: 'Belum ada data di periode ini.',
+  emptyAll:
+    'Belum ada penjualan di periode ini. Grafik dan peringkat tampil setelah ada penjualan; coba periode lain.',
+  weekly: 'Penjualan per minggu',
+  weeklyNote: 'Batang garis putus-putus adalah minggu yang masih berjalan.',
+  weekRunning: 'Minggu ini masih berjalan',
   daily: 'Penjualan per hari',
   units: '{n} pcs',
   days: '{n} hari',

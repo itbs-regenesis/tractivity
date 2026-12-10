@@ -17,9 +17,17 @@ import { fill } from '@/lib/i18n/fill';
 import { idAnalytics as a } from '@/lib/i18n/id-analytics';
 import { useAsync } from '@/lib/use-async';
 import { cn } from '@/lib/utils';
+import { WeeklyChart } from './weekly-chart';
 
-type Preset = 'thisMonth' | 'lastMonth' | 'thisWeek' | 'lastWeek' | 'custom';
-const PRESETS: Preset[] = ['thisMonth', 'lastMonth', 'thisWeek', 'lastWeek', 'custom'];
+type Preset = 'thisMonth' | 'lastMonth' | 'threeMonths' | 'thisWeek' | 'lastWeek' | 'custom';
+const PRESETS: Preset[] = [
+  'thisMonth',
+  'lastMonth',
+  'threeMonths',
+  'thisWeek',
+  'lastWeek',
+  'custom',
+];
 
 export function periodOf(preset: Exclude<Preset, 'custom'>, today: BusinessDate) {
   const week = weekStartOf(today);
@@ -28,6 +36,11 @@ export function periodOf(preset: Exclude<Preset, 'custom'>, today: BusinessDate)
   const monthStart = `${monthOfDate(today)}-01` as BusinessDate;
   if (preset === 'thisMonth') return { from: monthStart, to: today };
   const previous = monthOfDate(addDays(monthStart, -1));
+  // this month and the two before it, so the weekly columns show a trend
+  if (preset === 'threeMonths') {
+    const first = monthOfDate(addDays(`${previous}-01` as BusinessDate, -1));
+    return { from: `${first}-01` as BusinessDate, to: today };
+  }
   return { from: `${previous}-01` as BusinessDate, to: lastDayOf(previous) };
 }
 
@@ -87,15 +100,23 @@ function Ranking({
   );
 }
 
+/** Days with sales listed open before the list folds away. */
+const DAYS_OPEN = 14;
+
 /** One bar per day of sales, highest day full height; an event day carries a calendar mark. */
 function Daily({ data }: { data: DaAnalyticsDto }) {
   const max = Math.max(1, ...data.daily.map((d) => d.valueIdr));
   const withEvent = (date: string) =>
     data.events.filter((ev) => ev.startDate <= date && date <= ev.endDate).map((ev) => ev.name);
   return (
-    <div className="grid gap-2">
-      <h3 className="text-base font-semibold">{a.daily}</h3>
-      <ul className="grid gap-1.5">
+    <details open={data.daily.length <= DAYS_OPEN}>
+      <summary className="flex min-h-12 cursor-pointer items-center gap-2 text-base font-semibold">
+        {a.daily}
+        <span className="text-sm font-normal text-muted-foreground">
+          {fill(a.days, { n: data.daily.length })}
+        </span>
+      </summary>
+      <ul className="grid gap-1.5 pt-1">
         {data.daily.map((day) => {
           const events = withEvent(day.date);
           return (
@@ -130,7 +151,7 @@ function Daily({ data }: { data: DaAnalyticsDto }) {
           );
         })}
       </ul>
-    </div>
+    </details>
   );
 }
 
@@ -255,13 +276,13 @@ export function DaAnalytics({
       ) : result.status === 'error' ? (
         <ErrorState title={a.loadFailed} onRetry={result.reload} />
       ) : (
-        <Body data={result.data} />
+        <Body data={result.data} today={today} />
       )}
     </div>
   );
 }
 
-function Body({ data }: { data: DaAnalyticsDto }) {
+function Body({ data, today }: { data: DaAnalyticsDto; today: BusinessDate }) {
   const { totals } = data;
   return (
     <div className="grid min-w-0 gap-5">
@@ -286,11 +307,18 @@ function Body({ data }: { data: DaAnalyticsDto }) {
 
       {data.log.length === 0 && totals.activeDays === 0 ? (
         <p className="rounded-2xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
-          {a.empty}
+          {a.emptyAll}
         </p>
       ) : (
         <>
-          {data.daily.length > 0 ? <Daily data={data} /> : null}
+          {data.daily.length > 0 ? (
+            <WeeklyChart
+              daily={data.daily}
+              from={data.from as BusinessDate}
+              to={data.to as BusinessDate}
+              today={today}
+            />
+          ) : null}
           <div className="grid gap-5 md:grid-cols-2">
             <Ranking
               title={a.topProducts}
@@ -313,6 +341,8 @@ function Body({ data }: { data: DaAnalyticsDto }) {
               }))}
             />
           </div>
+
+          {data.daily.length > 0 ? <Daily data={data} /> : null}
 
           {data.events.length > 0 ? (
             <div className="grid gap-2">
