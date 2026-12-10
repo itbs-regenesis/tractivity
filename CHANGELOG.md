@@ -9,6 +9,23 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 Belum ada perubahan.
 
+## [1.4.0] Harga per unit dari berkas impor, 11 Desember 2026 (D180)
+
+### Ditambahkan
+
+- Pilihan `--file-prices` pada impor penjualan: setiap baris menyimpan harga per unit dari berkas, sehingga nilai rupiahnya sama
+  dengan berkas walaupun harga daftar berbeda. Harga daftar tidak berubah. Koreksi oleh Manager membawa harga itu ke transaksi
+  pengganti.
+
+### Diubah
+
+- Ekspor penjualan bernilai: kolom "Harga daftar (Rp)" menjadi "Harga satuan (Rp)". Bantuan dan catatan di analisis menyebut
+  pengecualian untuk penjualan yang diimpor.
+
+### Basis data
+
+- Migrasi 0013: satu kolom baru yang boleh kosong, `sale_items.unit_price_idr`. Data yang ada tidak berubah.
+
 ## [1.3.0] Impor penjualan yang belum tercatat, 11 Desember 2026 (D179)
 
 ### Ditambahkan
