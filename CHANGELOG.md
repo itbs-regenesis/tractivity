@@ -9,6 +9,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 Belum ada perubahan.
 
+## [1.1.1] Koreksi tampilan Revisi 10, 10 Desember 2026 (D177)
+
+### Diubah
+
+- **Kalender event** kini satu halaman penuh berisi kalender sebulan. Klik tanggal membuka popup tambah event; klik nama event membuka
+  popup rincian dengan tombol ubah dan hapus. Daftar toko dipilih di dalam popup.
+- **Capaian** menampilkan DA sebagai daftar satu kolom. Rincian terbuka di bawah barisnya, baris nama menempel di atas layar saat
+  digulir, dan bisa ditutup dari atas, dari bawah, atau dengan tombol Esc.
+
 ## [1.1.0] Revisi 10, 10 Desember 2026 (D172 sampai D176)
 
 Panduan server: [`docs/runbooks/REVISION_10_UPDATE.md`](docs/runbooks/REVISION_10_UPDATE.md).

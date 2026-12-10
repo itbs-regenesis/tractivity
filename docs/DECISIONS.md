@@ -1264,3 +1264,11 @@ ask for another DA. How to change: `src/domain/da-analytics.ts` and `src/compone
 shop itself authorizes. The shop belongs to Guardian, so Regenesis cannot read it without Guardian's consent, and an authorization would show
 Guardian's whole order data, not only Uriage. To discuss with the owner before any code: whether Guardian agrees, or whether Guardian sends a
 Seller Centre export that is imported like the Guardian report.
+
+**D177. The calendar is the page, and Capaian is a list (1.1.1).** The owner's correction of Revision 10. The calendar page is the month
+itself (only the weeks the month touches): a date opens the add popup, a name opens the detail popup with change and remove. Where the
+pointer is coarse (tablet, phone) a name is too small to hit, so a tap on a day with events lists them first. Capaian shows one DA per row as
+a disclosure; the open row keeps its name and close button at the top while scrolling, and closes from the end of the panel or with Escape,
+returning focus to the button that opened it. Reason: cards in columns jumped to full width when opened. How to change:
+`src/components/events/event-calendar.tsx`, `BaRow` in `src/components/dash/attainment-screen.tsx`.
+
