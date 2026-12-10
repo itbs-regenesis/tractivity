@@ -163,7 +163,8 @@ export function fieldKeyFromLabel(label: string): string {
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '')
     .slice(0, 40);
-  return slug || 'pertanyaan';
+  // a key has at least two characters (database check); "A?!" would leave only one
+  return slug.length >= 2 ? slug : 'pertanyaan';
 }
 
 export const COMPETITORS = ['LRP', 'BIODERMA', 'CETAPHIL', 'LABORE', 'ERHA'] as const;

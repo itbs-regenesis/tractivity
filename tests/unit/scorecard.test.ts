@@ -124,6 +124,7 @@ describe('the scorecard of the owner (D126)', () => {
       'apakah_ada_ketidaksesuaian_harga',
     );
     expect(fieldKeyFromLabel('???')).toBe('pertanyaan');
+    expect(fieldKeyFromLabel('A?!')).toBe('pertanyaan');
   });
 });
 

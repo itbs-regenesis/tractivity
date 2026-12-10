@@ -270,7 +270,8 @@ export function variableKeyFromLabel(label: string): string {
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '')
     .slice(0, 40);
-  return slug || 'variabel';
+  // a key has at least two characters (database check); "A?!" would leave only one
+  return slug.length >= 2 ? slug : 'variabel';
 }
 
 /** The variables read from the store master data (R6): they need no typing and never go stale. */

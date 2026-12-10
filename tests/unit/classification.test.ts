@@ -193,6 +193,7 @@ describe('values and keys', () => {
   });
 
   it('makes a key from a label', () => {
+    expect(variableKeyFromLabel('A?!')).toBe('variabel');
     expect(variableKeyFromLabel('Penjualan per hari (juta)')).toBe('penjualan_per_hari_juta');
   });
 });
