@@ -23,6 +23,7 @@ import { type RequestContext, writeAudit } from '../audit/audit';
 import type { Db, Tx } from '../db/client';
 import { PG_EXCLUSION_VIOLATION, pgCode } from '../db/errors';
 import { newId } from '../db/ids';
+import { priceOnSaleDay } from '../db/price';
 import {
   baRegions,
   kpiDefinitions,
@@ -157,6 +158,7 @@ export async function loadFacts(
         productId: saleItems.productId,
         productRange: products.range,
         qty: sql<number>`sum(${saleItems.qty})::int`,
+        value: sql<number>`coalesce(sum(${saleItems.qty} * ${priceOnSaleDay}), 0)::float8`,
       })
       .from(sales)
       .innerJoin(saleItems, eq(saleItems.saleId, sales.id))
@@ -753,6 +755,11 @@ const targetAudit = (t: TargetRow) => ({
   validTo: t.validTo,
 });
 
+/** A count target above a million is a typing mistake; only a rupiah target may be larger. */
+function assertTargetSize(metric: KpiMetric, value: number): void {
+  if (metric !== 'nominal_transaksi' && value > 1_000_000) problem('value', 'too_large');
+}
+
 /** Creates one target per destination: every DA, every outlet, or every pair (bulk action). */
 export async function createTargets(
   db: Db,
@@ -807,6 +814,7 @@ export async function createTargets(
   await db.transaction(async (tx) => {
     const kpi = (await seriesVersions(tx, input.seriesId)).at(-1);
     if (!kpi) throw new AppError('NOT_FOUND');
+    assertTargetSize(kpi.metric as KpiMetric, input.value);
     const isRange = kpi.period === 'RANGE';
     if (isRange && (!input.rangeStart || !input.rangeEnd || input.rangeEnd < input.rangeStart)) {
       problem('rangeStart', 'range_required');
@@ -900,6 +908,10 @@ export async function patchTarget(
   const resultId = await db.transaction(async (tx) => {
     const open = await lockOpenTarget(tx, id);
     const from = effectiveDate(patch, open.validFrom, now);
+    if (patch.value !== undefined) {
+      const kpi = (await seriesVersions(tx, open.seriesId)).at(-1);
+      assertTargetSize(kpi?.metric as KpiMetric, patch.value);
+    }
     if (patch.rangeEnd !== undefined && open.rangeStart === null)
       problem('rangeEnd', 'range_not_allowed');
     if (

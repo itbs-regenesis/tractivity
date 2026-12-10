@@ -53,6 +53,8 @@ export function actualFor(facts: Facts, query: ActualQuery): number {
       const count = transactions();
       return count === 0 ? 0 : unitsWhere(() => true) / count;
     }
+    case 'nominal_transaksi':
+      return facts.units.reduce((sum, f) => (inScope(f) ? sum + f.value : sum), 0);
     case 'hari_aktif':
       return new Set(facts.shifts.filter(inScope).map((f) => f.date)).size;
   }

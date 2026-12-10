@@ -62,6 +62,7 @@ const facts: Facts = {
       productId: 'p1',
       productRange: 'R1',
       qty: 10,
+      value: 1000000,
     },
     {
       date: d('2026-10-06'),
@@ -70,6 +71,7 @@ const facts: Facts = {
       productId: 'p2',
       productRange: 'R2',
       qty: 20,
+      value: 3000000,
     },
     {
       date: d('2026-10-12'),
@@ -78,6 +80,7 @@ const facts: Facts = {
       productId: 'p1',
       productRange: 'R1',
       qty: 4,
+      value: 400000,
     },
     {
       date: d('2026-10-05'),
@@ -86,6 +89,7 @@ const facts: Facts = {
       productId: 'p1',
       productRange: 'R1',
       qty: 99,
+      value: 9900000,
     },
   ],
   transactions: [

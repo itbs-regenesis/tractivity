@@ -40,6 +40,8 @@ export type UnitFact = {
   productId: string;
   productRange: string;
   qty: number;
+  /** Rupiah at the list price of that day (D172). */
+  value: number;
 };
 
 /** Number of sales (customers) of one DA at one outlet on one day (voided sales left out). */

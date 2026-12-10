@@ -4,6 +4,7 @@ import { History as HistoryIcon, Pencil, Plus, Power } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useConfirm, useToast } from '@/components/feedback/feedback-provider';
 import { useDiscardGuard } from '@/components/feedback/use-discard-guard';
+import { metricValue, unitAfter } from '@/components/kpi/kpi-progress';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -42,7 +43,7 @@ import { api } from '@/lib/api-client';
 import { describeError } from '@/lib/api-error-message';
 import type { OutletDto, ProductDto, UserDto } from '@/lib/api-schemas';
 import type { KpiDto, TargetDto } from '@/lib/api-schemas-kpi';
-import { formatAmount, formatBusinessDate } from '@/lib/format';
+import { formatBusinessDate, formatRupiah } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
@@ -495,7 +496,14 @@ function TargetForm({
           </p>
         )}
         <div className="grid gap-3 sm:grid-cols-3">
-          <Field label={`${t.dash.kpi.value} (${t.kpi.unit[kpi.metric]})`}>
+          <Field
+            label={`${t.dash.kpi.value} (${t.kpi.unit[kpi.metric]})`}
+            hint={
+              kpi.metric === 'nominal_transaksi' && Number(value) > 0
+                ? formatRupiah(Math.round(Number(value)))
+                : undefined
+            }
+          >
             <Input
               type="number"
               inputMode="decimal"
@@ -711,7 +719,7 @@ function HistorySheet({ kpi, onClose }: { kpi: KpiDto; onClose: () => void }) {
                   {history.data.targets.map((tg) => (
                     <li key={tg.id} className="rounded-lg border px-3 py-2 text-sm">
                       <p className="font-medium">
-                        {formatAmount(tg.value)} {t.kpi.unit[kpi.metric]}
+                        {metricValue(kpi.metric, tg.value)} {unitAfter(kpi.metric)}
                         <span className="ml-2 text-xs font-normal text-muted-foreground">
                           {t.dash.kpi.scopeName[tg.scope]}
                           {tg.baName ? `: ${tg.baName}` : ''}
@@ -876,7 +884,7 @@ export function KpiScreen({ today, isManager }: { today: BusinessDate; isManager
                               >
                                 <span>
                                   <span className="num font-semibold">
-                                    {formatAmount(tg.value)} {t.kpi.unit[kpi.metric]}
+                                    {metricValue(kpi.metric, tg.value)} {unitAfter(kpi.metric)}
                                   </span>
                                   <span className="ml-2 text-muted-foreground">
                                     {t.dash.kpi.scopeName[tg.scope]}

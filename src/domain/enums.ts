@@ -37,6 +37,8 @@ export const KPI_METRICS = [
   'jumlah_transaksi',
   'unit_per_transaksi',
   'hari_aktif',
+  /** Rupiah value of the units sold at list price (D172). */
+  'nominal_transaksi',
 ] as const;
 export type KpiMetric = (typeof KPI_METRICS)[number];
 

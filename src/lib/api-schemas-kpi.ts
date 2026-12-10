@@ -95,8 +95,10 @@ export const kpiHistoryDto = z.object({
 });
 
 // ---- targets
+/** The database keeps 12 digits; counts are held to a smaller limit by the service. */
+const MAX_TARGET = 9_999_999_999;
 const targetShape = {
-  value: z.number().positive().max(1_000_000),
+  value: z.number().positive().max(MAX_TARGET),
   weight: z.number().int().min(1).max(1000).default(1),
   /** Percent cap used by the combined score. */
   capPct: z.number().int().min(1).max(1000).default(100),
@@ -116,7 +118,7 @@ export const targetBulkBody = z.object({
 });
 
 export const targetPatchBody = z.object({
-  value: z.number().positive().max(1_000_000).optional(),
+  value: z.number().positive().max(MAX_TARGET).optional(),
   weight: z.number().int().min(1).max(1000).optional(),
   capPct: z.number().int().min(1).max(1000).optional(),
   proportional: z.boolean().optional(),

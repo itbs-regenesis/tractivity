@@ -1,7 +1,8 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { metricValue } from '@/components/kpi/kpi-progress';
+import { DaAnalytics } from '@/components/analytics/da-analytics';
+import { metricValue, unitAfter } from '@/components/kpi/kpi-progress';
 import { ProgressBar, StatusPill } from '@/components/kpi/status-pill';
 import { PageHeader } from '@/components/layout/page-header';
 import { DateField } from '@/components/ui/date-field';
@@ -14,8 +15,10 @@ import type { RegionDto } from '@/lib/api-schemas';
 import type { AttainmentDto, EvalGroupDto, EvalItemDto } from '@/lib/api-schemas-kpi';
 import { formatBusinessDate, formatMonth, formatPct } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
+import { idAnalytics as a } from '@/lib/i18n/id-analytics';
 import { idStaff as t } from '@/lib/i18n/id-staff';
 import { useAsync } from '@/lib/use-async';
+import { cn } from '@/lib/utils';
 import { EmptyLine, Panel } from './panels';
 
 type Row = AttainmentDto['rows'][number];
@@ -74,7 +77,7 @@ function Items({ group }: { group: EvalGroupDto }) {
           <p className="num text-xs text-muted-foreground">
             {metricValue(item.metric, item.actual)} /{' '}
             {item.target === null ? '-' : metricValue(item.metric, item.target)}{' '}
-            {t.kpi.unit[item.metric]}
+            {unitAfter(item.metric)}
             {item.status ? ` · ${t.kpi.status[item.status]}` : ''}
           </p>
         </li>
@@ -84,13 +87,20 @@ function Items({ group }: { group: EvalGroupDto }) {
 }
 
 /** One DA: who, the combined score in large type with its status, and the KPIs behind it. */
-function BaCard({ row }: { row: Row }) {
+function BaCard({ row, today }: { row: Row; today: BusinessDate }) {
+  const [open, setOpen] = useState(false);
   const { group } = row;
   const status = group.scoreStatus;
   const counts = { green: 0, yellow: 0, red: 0 };
   for (const item of group.items) if (item.status) counts[item.status] += 1;
   return (
-    <li className="grid content-start gap-3 rounded-[var(--radius-card)] bg-card p-4 clay-flat">
+    <li
+      className={cn(
+        'grid min-w-0 content-start gap-3 rounded-[var(--radius-card)] bg-card p-4 clay-flat',
+        // the analysis needs the whole width of the grid
+        open && 'md:col-span-2 xl:col-span-3',
+      )}
+    >
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
@@ -130,12 +140,30 @@ function BaCard({ row }: { row: Row }) {
           })}
         </p>
       ) : null}
-      <details className="group/kpi">
+      <details className="group/kpi" onToggle={(ev) => setOpen(ev.currentTarget.open)}>
         <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-primary-text">
           {fill(t.dash.attainment.expand, { name: row.baName })}
         </summary>
-        <div className="pt-2">
+        <div className="grid min-w-0 gap-4 pt-2">
           <Items group={group} />
+          {open ? (
+            <section
+              aria-label={fill(a.staffTitle, { name: row.baName })}
+              className="grid min-w-0 gap-3 border-t border-border pt-4"
+            >
+              <h3 className="text-base font-semibold">
+                {fill(a.staffTitle, { name: row.baName })}
+              </h3>
+              <DaAnalytics
+                path={`/analytics/da/${row.baId}`}
+                today={today}
+                download={{
+                  path: '/exports/nominal-penjualan',
+                  query: { baId: row.baId, format: 'xlsx' },
+                }}
+              />
+            </section>
+          ) : null}
         </div>
       </details>
     </li>
@@ -283,7 +311,7 @@ export function AttainmentScreen({ today }: { today: BusinessDate }) {
                 </label>
                 <ul className="grid gap-3 rise-list md:grid-cols-2 xl:grid-cols-3">
                   {sorted.map((r) => (
-                    <BaCard key={r.baId} row={r} />
+                    <BaCard key={r.baId} row={r} today={today} />
                   ))}
                 </ul>
               </>

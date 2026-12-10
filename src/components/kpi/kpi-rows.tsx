@@ -3,7 +3,7 @@ import { formatBusinessDate, formatPct } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
 import { cn } from '@/lib/utils';
-import { metricValue } from './kpi-progress';
+import { metricValue, unitAfter } from './kpi-progress';
 import { ProgressBar, type Status, StatusPill } from './status-pill';
 
 const TEXT: Record<Status, string> = {
@@ -116,7 +116,7 @@ export function KpiRow({ item }: { item: EvalItemDto }) {
               <span className="font-semibold">{metricValue(item.metric, item.actual)}</span>
               <span className="text-muted-foreground">
                 {' / '}
-                {metricValue(item.metric, item.target as number)} {t.kpi.unit[item.metric]}
+                {metricValue(item.metric, item.target as number)} {unitAfter(item.metric)}
               </span>
             </span>
             <StatusPill status={item.status} label={t.ba.perf.status[item.status]} />

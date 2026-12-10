@@ -36,7 +36,8 @@ export async function purgeDummy(
         union select id::text from scorecards where is_dummy
         union select id::text from stock_movements where is_dummy
         union select id::text from anomaly_flags where is_dummy
-        union select id::text from guardian_reports where is_dummy`;
+        union select id::text from guardian_reports where is_dummy
+        union select id::text from promo_events where is_dummy`;
 
       // flags computed later for a demo DA (a recompute after the seed) are not marked, but belong to it
       await count(
@@ -109,6 +110,16 @@ export async function purgeDummy(
       await tx`delete from passkeys where user_id in (select id from dummy_users)`;
       await tx`delete from webauthn_challenges where user_id in (select id from dummy_users)`;
       await tx`delete from sessions where user_id in (select id from dummy_users)`;
+      // events a demo account recorded, and the demo stores of any other event (D173)
+      await tx`create temporary table dummy_events on commit drop as
+        select id from promo_events where is_dummy or created_by in (select id from dummy_users)`;
+      await tx`delete from promo_event_discounts where event_id in (select id from dummy_events)`;
+      await tx`delete from promo_event_outlets
+        where event_id in (select id from dummy_events)
+          or outlet_id in (select id from outlets where is_dummy)`;
+      await count('events', tx`delete from promo_events where id in (select id from dummy_events)`);
+      await tx`update promo_events set deleted_by = null
+        where deleted_by in (select id from dummy_users)`;
       // the stores of a demo DA, and any assignment to a demo store; a real assignment made by a demo
       // account keeps the store and forgets who made it (D167)
       await tx`delete from ba_outlets

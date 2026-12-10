@@ -23,7 +23,7 @@ export const products = pgTable(
     /** The name Guardian uses. The key for the Guardian report import and reconciliation. */
     guardianName: text().notNull(),
     channel: text().notNull(),
-    /** Recommended retail price in rupiah. Reference only: never used for any calculation. */
+    /** Current list price in rupiah. Its history (product_prices) values every sale (D172). */
     rrpIdr: bigint({ mode: 'number' }),
     /** Not used yet: prepared for barcode scanning (spec section 13). */
     barcodeEan: text(),

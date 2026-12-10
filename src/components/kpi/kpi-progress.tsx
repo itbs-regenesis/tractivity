@@ -1,11 +1,16 @@
 import { Card, CardContent } from '@/components/ui/card';
 import type { EvalGroupDto, EvalItemDto } from '@/lib/api-schemas-kpi';
-import { formatAmount, formatBusinessDate, formatPct } from '@/lib/format';
+import { formatAmount, formatBusinessDate, formatPct, formatRupiah } from '@/lib/format';
 import { fill } from '@/lib/i18n/fill';
 import { id as t } from '@/lib/i18n/id';
 import { ProgressBar, StatusPill } from './status-pill';
 
+/** The unit written after a figure; a rupiah figure already carries "Rp" in front. */
+export const unitAfter = (metric: EvalItemDto['metric']): string =>
+  metric === 'nominal_transaksi' ? '' : t.kpi.unit[metric];
+
 export function metricValue(metric: EvalItemDto['metric'], value: number): string {
+  if (metric === 'nominal_transaksi') return formatRupiah(Math.round(value));
   return metric === 'unit_per_transaksi'
     ? formatAmount(Math.floor(value * 10 + 1e-9) / 10)
     : formatAmount(value);
@@ -39,7 +44,7 @@ export function KpiItemCard({ item }: { item: EvalItemDto }) {
               <p className="num text-3xl font-bold tracking-tight">{formatPct(item.pct)}</p>
               <p className="num text-right text-sm text-muted-foreground">
                 {metricValue(item.metric, item.actual)} / {metricValue(item.metric, item.target)}{' '}
-                {t.kpi.unit[item.metric]}
+                {unitAfter(item.metric)}
               </p>
             </div>
             <ProgressBar pct={item.pct} status={item.status} label={`${item.kpiName}, ${label}`} />
