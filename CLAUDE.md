@@ -235,3 +235,12 @@ output, so exclude it and check the output; and writing help against the code fi
 Releases (D171): Semantic Versioning, annotated tags `vX.Y.Z` on `main`, notes in `docs/releases/vX.Y.Z.md`, GitHub Release made by
 `.github/workflows/release.yml`; every user visible change goes under `## [Belum dirilis]` in `CHANGELOG.md`; steps in `docs/RELEASING.md`.
 The repository is private and proprietary (`LICENSE`). Never move or delete a pushed tag.
+
+Revision 10 (decisions D172 to D176, runbook `docs/runbooks/REVISION_10_UPDATE.md`, release 1.1.0): rupiah value = quantity x list price of the
+business date (`product_prices`, written by a trigger on `products`; `priceOnSaleDay`), KPI metric `nominal_transaksi`; the event and promo calendar
+(analysis only, DA only own work stores; the words promotion and discount are allowed only in its files); one DA analysis for DA and staff
+(`/performance/analytics`, `/analytics/da/{id}`); four new export kinds; Shopee (D176) on hold until Guardian agrees. This replaces "no money
+anywhere" and "no promotions" of section 1 for these purposes only.
+Lessons: every test file shares one catalog, so tests add products inactive (a count list has at most 500 lines); a test that uses an old scratch
+schema must migrate to latest before running current services.
+

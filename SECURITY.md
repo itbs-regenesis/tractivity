@@ -14,7 +14,8 @@ Laporan ditanggapi dalam satu hari kerja. Perbaikan kritis dipasang secepatnya m
 
 | Versi | Didukung |
 |---|---|
-| 1.0.x (rilis terbaru di `main`) | Ya |
+| 1.1.x (rilis terbaru di `main`) | Ya |
+| 1.0.x | Tidak; perbarui ke 1.1 |
 | 0.x (MVP sampai Revisi 8) | Tidak; perbarui ke rilis terbaru |
 
 Perbaikan keamanan dirilis sebagai versi patch (misalnya `v1.0.1`), lihat [`docs/RELEASING.md`](docs/RELEASING.md).

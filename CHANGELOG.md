@@ -9,6 +9,29 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 Belum ada perubahan.
 
+## [1.1.0] Revisi 10, 10 Desember 2026 (D172 sampai D176)
+
+Panduan server: [`docs/runbooks/REVISION_10_UPDATE.md`](docs/runbooks/REVISION_10_UPDATE.md).
+
+### Ditambahkan
+
+- **Kalender event dan promo**: DA, SPV, Manager, dan Superadmin mencatat event per toko (centang banyak toko), dengan tanggal, jenis
+  promosi, catatan, dan untuk Diskon persen setiap produk (bisa diisi massal). Nama event tampil di bawah tanggalnya. Hanya untuk analisis.
+- **KPI Nominal transaksi (Rp)**: jumlah pcs dikali harga daftar pada hari penjualan. Perubahan harga di Data master tidak mengubah hasil lama.
+- **Analisis per DA** di layar Performa DA dan di Lihat rincian halaman Capaian: nominal, unit, transaksi, hari kerja, grafik per hari,
+  produk terlaris, toko terlaris, event pada periode itu, riwayat transaksi, filter periode, dan unduh Excel.
+- **Ekspor baru**: Nominal penjualan (Rp), Capaian DA, Event dan promo, Diskon event per produk.
+
+### Diubah
+
+- Harga acuan di Data master kini bernama Harga daftar (RRP) dan dipakai menghitung nominal.
+- Layar Performa DA membuka periode yang punya target (misalnya Bulanan) bila hari ini tidak punya target.
+
+### Migrasi
+
+- `0012_revision_10_events_nominal`: tabel baru (harga, event) dan metrik baru. Tidak mengubah data penjualan.
+
+
 ## [1.0.0] Revisi 9, 30 November 2026 (D167 sampai D170)
 
 Panduan server: [`docs/runbooks/REVISION_9_UPDATE.md`](docs/runbooks/REVISION_9_UPDATE.md).

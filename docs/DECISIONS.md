@@ -1231,3 +1231,36 @@ only adds documents and sets `package.json` to 1.0.0 (the code is the one deploy
 tags predate that folder. The owner kept the git history as it is: the Guardian price list and the QA sheet removed on 12 November stay in old
 commits, so the repository must stay private (gitleaks found no secret in the 133 commits). The code is proprietary (`LICENSE`). The owner creates
 the repository and pushes (`docs/GITHUB_SETUP.md`). How to change: the release steps are `docs/RELEASING.md`.
+
+## Revision 10 (2026-12-10): event calendar, rupiah value, DA analysis
+
+**D172. Nominal transaction value is quantity times the list price of the day.** The Manager sets targets in rupiah (Rp 20.000.000 a month per
+DA). The owner chose automatic calculation: the October report of the business already computed SALES that way, and its prices, the Guardian
+price list effective October 2026 and the 31 master prices are identical. DA type nothing extra; event discounts do not reduce the value. Every
+list price a product has had is kept in `product_prices`, written by a database trigger on `products` (any path: screen, CSV, seed, script):
+the first price counts from 2000-01-01 (so history has a value), a later change from that day. A sale is valued at the price of its business
+date, so changing a price never rewrites past results; correcting a wrong price also does not (state it to the owner). New KPI metric
+`nominal_transaksi`; target values above one million are allowed only for it. This ends the "no money anywhere" rule for values derived from the
+list price only: there are still no prices entered on transactions, no discounts applied, no invoices. How to change: `priceOnSaleDay` in
+`src/server/db/price.ts`, the metric in `src/domain/kpi/engine.ts`.
+
+**D173. Event and promo calendar for analysis only.** The owner asked for it, which replaces the "promotions are not built" line of the spec for
+this purpose. Events (`promo_events`, stores, per product discount percentages) change no price, sale, KPI or target. Staff add and change any
+event; a DA sees and adds events only for the stores they work at and changes only their own (owner's choice). A discount event states a
+percentage for every active product (0 for none), with bulk fill. Removing hides the event and is audited; nothing is deleted from the database
+by the app. The DA app reaches the calendar from a top bar icon and a "today's events" card, because six tabs already fill the bottom bar of a
+phone. The rule scanner allows the words promotion and discount only in the calendar's files. How to change: `src/domain/events.ts` (types and
+rules), `src/server/services/events.ts` (permissions).
+
+**D174. One DA analysis for the DA and for staff.** `/performance/analytics` (the signed in DA only) and `/analytics/da/{id}` (staff) return the
+same figures from one service, shown by one component on the DA Performa screen and inside "Lihat rincian" on Capaian: totals, sales per day
+(with event marks), best products and stores, events at those stores and the sales log, with period presets and an Excel download. A DA cannot
+ask for another DA. How to change: `src/domain/da-analytics.ts` and `src/components/analytics/da-analytics.tsx`.
+
+**D175. New downloads are new files.** Rupiah per sale line, monthly KPI results per DA, events and event discounts are four new export kinds
+(open to the SPV; no customer data); the existing files keep their columns. How to change: `src/server/services/exports-events.ts`.
+
+**D176. Shopee sales of Guardian Official Shop are on hold.** Shopee Open Platform gives order data of a shop only to an application that the
+shop itself authorizes. The shop belongs to Guardian, so Regenesis cannot read it without Guardian's consent, and an authorization would show
+Guardian's whole order data, not only Uriage. To discuss with the owner before any code: whether Guardian agrees, or whether Guardian sends a
+Seller Centre export that is imported like the Guardian report.

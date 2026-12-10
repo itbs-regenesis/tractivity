@@ -4,11 +4,12 @@
 Derma Advisor (DA) Uriage di outlet Guardian di Indonesia terhadap target yang ditetapkan Manager.
 
 Tractivity bukan sistem kasir dan bukan sistem pengelolaan stok. Tidak ada harga, diskon, promosi,
-faktur, pesanan, retur, persetujuan, lokasi GPS, maupun prospek. Notifikasi hanya berupa pengingat yang
+faktur, pesanan, retur, persetujuan, lokasi GPS, maupun prospek. Nilai rupiah hanya dihitung dari harga daftar
+produk untuk target DA; event dan promo dicatat untuk analisis saja. Notifikasi hanya berupa pengingat yang
 diaktifkan sendiri oleh pengguna. Aplikasi dipasang sendiri (self hosted) di server perusahaan dan tidak
 memakai layanan pihak ketiga.
 
-**Versi terkini: 1.0.0** (Revisi 9, rilis produksi pertama). Riwayat versi ada di
+**Versi terkini: 1.1.0** (Revisi 10: kalender event, target nominal Rp, analisis per DA). Riwayat versi ada di
 [`CHANGELOG.md`](CHANGELOG.md) dan cara merilis di [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Isi dokumen ini
