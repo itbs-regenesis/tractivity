@@ -8,7 +8,7 @@ pengguna, dan pengelola server; dokumen teknis untuk pengembang berbahasa Inggri
 | Dokumen | Isi |
 |---|---|
 | [`SPEC.md`](SPEC.md) | Permintaan pemilik apa adanya (versi 2) dan ringkasan tambahan Revisi 4 (Lampiran A) |
-| [`DECISIONS.md`](DECISIONS.md) | Setiap keputusan yang diambil saat spesifikasi diam: apa, mengapa, cara mengubahnya (D1 sampai D170) |
+| [`DECISIONS.md`](DECISIONS.md) | Setiap keputusan yang diambil saat spesifikasi diam: apa, mengapa, cara mengubahnya (D1 sampai D180) |
 | [`REPORT_MVP.md`](REPORT_MVP.md) | Yang sudah selesai, diputuskan, dibatasi, dan yang belum |
 | [`REPORT_REVISI_1.md`](REPORT_REVISI_1.md) | Desain claymorphism, dialog, responsif, 2FA, ketahanan |
 | [`REPORT_REVISI_2.md`](REPORT_REVISI_2.md) | Persiapan pilot: nama Tractivity, merek hijau, pelanggan, Data Traffic, kunjungan stok |
@@ -22,7 +22,7 @@ pengguna, dan pengelola server; dokumen teknis untuk pengembang berbahasa Inggri
 | [`REPORT_FINAL_1.3.0.md`](REPORT_FINAL_1.3.0.md) | Pemeriksaan akhir 1.3.0 dan apa yang masih terbuka |
 | [`launch/RINGKASAN_REVISI_8.md`](launch/RINGKASAN_REVISI_8.md) | Ringkasan Revisi 8 untuk pemilik |
 | [`launch/PROGRESS_REVISI_9.md`](launch/PROGRESS_REVISI_9.md) | Revisi 9: toko kerja DA, history Oktober, Bantuan baru (Inggris) |
-| [`../CHANGELOG.md`](../CHANGELOG.md) | Riwayat perubahan per versi (v0.1.0 sampai v1.0.0) |
+| [`../CHANGELOG.md`](../CHANGELOG.md) | Riwayat perubahan per versi (v0.1.0 sampai v1.4.0) |
 | [`releases/`](releases/) | Catatan rilis tiap versi, isi GitHub Release |
 | [`PERINTAH.md`](PERINTAH.md) | Panduan perintah: menjalankan, menguji, memeriksa, dan menyebarkan |
 | [`REPORT_VERIFIKASI_PILOT.md`](REPORT_VERIFIKASI_PILOT.md) | Verifikasi sebelum pilot: tumpukan Docker, pemindaian keamanan, hasil tes |
@@ -39,6 +39,8 @@ pengguna, dan pengelola server; dokumen teknis untuk pengembang berbahasa Inggri
 
 | Dokumen | Isi |
 |---|---|
+| [`PANDUAN_UPDATE_APLIKASI.md`](PANDUAN_UPDATE_APLIKASI.md) | **Update versi baru di server**: langkah, larangan, kembali ke versi lama, lembar centang |
+| [`CATATAN_UPDATE_2026-12.md`](CATATAN_UPDATE_2026-12.md) | Semua perubahan update Desember 2026 (1.0.0 ke 1.4.0) |
 | [`DEPLOY_CEPAT.md`](DEPLOY_CEPAT.md) | Jalur singkat: satu skrip pemasang, domain, VPN, keamanan |
 | [`DEPLOY.md`](DEPLOY.md) | Pemasangan langkah demi langkah, cadangan, pemulihan, pembaruan, data pilot |
 | [`SCALING.md`](SCALING.md) | Batas kapasitas, pembatas laju, dan apa yang berubah bila replika ditambah |

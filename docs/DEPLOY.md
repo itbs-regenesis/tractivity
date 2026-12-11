@@ -414,6 +414,8 @@ Pindah ke mesin baru: ulangi bagian 1 sampai 5 (pakai `.env` yang sama persis), 
 
 ## 11. Memperbarui aplikasi
 
+Panduan lengkap dan terbaru (cadangan, paket, pemeriksaan, kembali ke versi lama): [`PANDUAN_UPDATE_APLIKASI.md`](PANDUAN_UPDATE_APLIKASI.md).
+
 ```bash
 bash docker/ops/update.sh --pull        # tanpa --pull bila kode sudah Anda salin sendiri
 ```

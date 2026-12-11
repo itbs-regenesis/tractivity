@@ -71,5 +71,8 @@ not judged.
 ## 7. Back to 1.0.0 if needed
 
 The 1.0.0 application reports "not ready" on a migrated database (it sees a newer migration), so going back means restoring the
-backup of step 1 (`LAUNCH_PRODUCTION.md`, section 7) and updating with the `v1.0.0` package. Everything recorded after the backup
-is lost, so decide quickly.
+backup of step 1. **Order matters:** put the 1.0.0 images in place first, then restore. `restore.sh` applies the migrations of the
+build that is installed, so restoring while 1.4.0 is installed would migrate the old data again. Build the 1.0.0 images from a clean
+folder that holds the `v1.0.0` package and a copy of `.env` (`docker compose --env-file .env -f docker/compose.yml build`), then run
+`bash docker/ops/restore.sh` in `~/tractivity`. Everything recorded after the backup is lost, so decide quickly. Not tried on the
+server. For later updates keep the old images first: `docs/PANDUAN_UPDATE_APLIKASI.md`, sections 4 and 9.

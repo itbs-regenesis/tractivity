@@ -62,6 +62,8 @@ Tag tidak dipindah dan tidak dihapus setelah didorong. Rilis yang salah diperbai
 
 ## Memasang rilis ke server
 
+Ikuti [`PANDUAN_UPDATE_APLIKASI.md`](PANDUAN_UPDATE_APLIKASI.md). Ringkasannya:
+
 Paket dibuat dari tag, sehingga hanya berkas yang ada di Git yang ikut (tanpa `.env`, data nyata, atau keluaran build).
 
 Di komputer Windows, di folder proyek:
