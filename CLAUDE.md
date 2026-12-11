@@ -162,6 +162,8 @@ On Windows, Git Bash rewrites arguments that start with `/`; use `MSYS_NO_PATHCO
 - Read the client address anywhere but `src/server/security/client-ip.ts` (`TRUSTED_PROXY`; `pnpm check:rules` enforces it).
 - Set `RATE_LIMIT_FACTOR` on a real server (it exists only to attack a throwaway test server).
 - Commit secrets, `.env`, real data or build output.
+- Create, change or seed an account as part of an update, migration, startup job or data import. Account scripts stay a
+  separate step that a person runs by hand, and only when the owner asks (owner's rule, 11 December 2026).
 
 `pnpm check:rules` enforces the mechanical items above.
 
