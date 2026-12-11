@@ -10,7 +10,7 @@ Ringkasan semua yang berubah pada update ini, untuk pemilik dan pengembang berik
 | Server produksi | Sudah versi terbaru dan live (dilaporkan pemilik) |
 | Impor penjualan 1 sampai 9 Desember | Sudah dijalankan (dilaporkan pemilik) |
 | Hasil di server | Belum diperiksa oleh pengembang; perintah ceknya ada di bawah |
-| Dorong ke GitHub | Belum dikonfirmasi |
+| Dorong ke GitHub | `main` dan tag sampai `v1.4.0` sudah ada di GitHub (diperiksa 11 Desember) |
 
 ## Perubahan per versi
 
